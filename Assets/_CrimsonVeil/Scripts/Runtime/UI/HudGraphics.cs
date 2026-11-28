@@ -73,8 +73,9 @@ namespace CrimsonVeil.UI
                 }
             }
             lastHealth = health; lastMax = maxHealth;
-            pieces.RemoveAll(p => time - p.start > FallSeconds);
-            mends.RemoveAll(p => time - p.start > MendGlowSeconds);
+            // (by hand, not RemoveAll with a lambda: that made a new delegate every frame - garbage)
+            for (int i = pieces.Count - 1; i >= 0; i--) if (time - pieces[i].start > FallSeconds) pieces.RemoveAt(i);
+            for (int i = mends.Count - 1; i >= 0; i--) if (time - mends[i].start > MendGlowSeconds) mends.RemoveAt(i);
             bool low = health > 0f && health <= 1.01f;
             if (health != dHealth || hurtFlash != dFlash || maxHealth != dMax || shards != dShards || mend != dMend || mending != dMending
                 || low || CanMend || pieces.Count > 0 || mends.Count > 0)
@@ -561,10 +562,13 @@ namespace CrimsonVeil.UI
             }
         }
 
+        readonly System.Collections.Generic.List<Vector2> tendrilPoints = new System.Collections.Generic.List<Vector2>(48);
+
         /// <summary>A tendril: a thin line running on from a blade, then curling into a tightening spiral.</summary>
         void Tendril(VertexHelper vh, Vector2 from, Vector2 dir, float run, float radius, float turn, int seed, Color col)
         {
-            var pts = new System.Collections.Generic.List<Vector2>(48);
+            var pts = tendrilPoints;   // (one list kept, not a new one for each tendril each redraw)
+            pts.Clear();
             var side = new Vector2(-dir.y, dir.x);
             const int straight = 14;
             for (int j = 0; j <= straight; j++)

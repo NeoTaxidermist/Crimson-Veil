@@ -224,12 +224,24 @@ namespace CrimsonVeil.Core
             float settle = Time.realtimeSinceStartup + Settle;
             while (Time.realtimeSinceStartup < settle) { QualitySettings.vSyncCount = 0; guard?.Model?.GrantInvulnerability(1f); yield return null; }
             var dts = new List<float>();
+            // every frame's time, when it came and whether the garbage collector ran in it (v0.114.12: the spikes)
+            var frames = new List<(float dt, float at, bool gc)>();
+            float start = Time.realtimeSinceStartup;
+            int gcs = System.GC.CollectionCount(0), gcStart = gcs;
+            long memStart = System.GC.GetTotalMemory(false);
+            var allocRec = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame", 4);
+            var allocCount = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocation In Frame Count", 4);
+            double allocBytes = 0, allocs = 0; int allocFrames = 0;
             float end = Time.realtimeSinceStartup + Measure;
             while (Time.realtimeSinceStartup < end)
             {
                 guard?.Model?.GrantInvulnerability(1f);
                 yield return null;
                 dts.Add(Time.unscaledDeltaTime);
+                int g = System.GC.CollectionCount(0);
+                frames.Add((Time.unscaledDeltaTime, Time.realtimeSinceStartup - start, g != gcs));
+                gcs = g;
+                if (allocRec.Valid && allocRec.Count > 0) { allocBytes += allocRec.LastValue; allocs += allocCount.Valid ? allocCount.LastValue : 0; allocFrames++; }
                 for (int i = 0; i < recs.Count; i++) if (recs[i].rec.Valid && recs[i].rec.Count > 0) sums[i] += recs[i].rec.LastValue * 1e-6;
             }
             // -cvshot file.png: the picture as it is now (to compare two builds' looks)
@@ -248,6 +260,14 @@ namespace CrimsonVeil.Core
             if (QualitySettings.renderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset qa)
                 sb.AppendLine($"pipeline {qa.name}: scale {qa.renderScale:0.##}, cascades {qa.shadowCascadeCount}, shadow map {qa.mainLightShadowmapResolution}, AO {(QualityPresets.AmbientOcclusionOf(qa) is var ao && ao != null ? ao.isActive.ToString() : "none")}, AA {QualityPresets.AntiAliasing(QualityPresets.Current)}");
             sb.AppendLine($"median {At(0.5f):F2} ms ({1000f / At(0.5f):F0} fps), p10 {At(0.1f):F2}, p90 {At(0.9f):F2}, p99 {At(0.99f):F2}, worst {At(1f):F2}, frames a second on average {dts.Count / Measure:F0}");
+            int over7 = 0, over17 = 0;
+            foreach (var f in frames) { if (f.dt > 1f / 144f) over7++; if (f.dt > 1f / 60f) over17++; }
+            sb.AppendLine($"spikes: {over7} frames over 6.9 ms (a 144 Hz frame), {over17} over 16.7 ms (a 60 Hz frame); garbage collections {System.GC.CollectionCount(0) - gcStart}, managed memory {(System.GC.GetTotalMemory(false) - memStart) / 1024} KB more");
+            sb.AppendLine(allocFrames > 0 ? $"garbage made: {allocBytes / allocFrames:F0} bytes in {allocs / allocFrames:F1} allocations a frame" : "garbage made: (no counter in this build)");
+            allocRec.Dispose(); allocCount.Dispose();
+            frames.Sort((a, b) => b.dt.CompareTo(a.dt));
+            for (int i = 0; i < Mathf.Min(6, frames.Count); i++)
+                sb.AppendLine($"  worst {i + 1}: {frames[i].dt * 1000f:F2} ms at {frames[i].at:F2} s{(frames[i].gc ? ", garbage collected" : "")}");
             sb.AppendLine($"display {Screen.currentResolution.width}x{Screen.currentResolution.height} at {Screen.currentResolution.refreshRateRatio.value:F0} Hz, {Screen.fullScreenMode}");
             sb.AppendLine($"{SystemInfo.processorType}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, Unity {Application.unityVersion}");
             for (int i = 0; i < recs.Count; i++)

@@ -433,6 +433,17 @@ namespace CrimsonVeil.Player
             if (lib != null) library = lib;
             if (root != null) model = root;
             if (model == null) return;
+            // (v0.114.12) A clip that is not Legacy can be sampled outside the editor only on an object with an Animator.
+            // Without one every sample failed in a built game - the captured motion never showed there - and each
+            // failure was logged with its stack, every frame: 2 KB of garbage a frame, the development build's error
+            // console drawn over the game another 11 KB, the collector running twice a second. The Animator has no
+            // controller: it plays nothing and poses nothing of its own.
+            if (!model.TryGetComponent<Animator>(out var animator))
+            {
+                animator = model.gameObject.AddComponent<Animator>();
+                animator.applyRootMotion = false;
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            }
             var list = new List<Transform>();
             foreach (var n in BoneNames)
             {

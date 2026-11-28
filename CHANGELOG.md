@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.114.12] – 2026-11-28
+### Opraveno
+- **Motion capture v buildu vůbec nefungoval.** Uživatel: „Ty špičky mě děsí.“ Měření ukázalo, že úklid paměti běží 9–16× za 8 sekund kvůli 14 KB smetí za snímek. Profil z vývojového buildu našel příčinu: pohyby hrdiny z motion capture se přehrávají přes `SampleAnimation`, které mimo editor funguje jen s komponentou Animator. V buildu proto selhalo každé přehrání. Hrdina se hýbal jen procedurálně a chyba se každý snímek zapisovala do logu i se zásobníkem volání. Model hrdiny teď dostane Animator bez controlleru, který nic sám nepřehrává.
+  - Po opravě: úklid paměti 0–1× za 8 s, smetí 230 B za snímek. Full HD: start 2,81 ms (356 fps), u nepřátel 2,65 a 2,59 ms (378 a 386 fps). Nejhorší snímek 5,8–7,6 ms, žádný přes 16,7 ms.
+  - Pohyby hrdiny v buildu teď vypadají stejně jako v editoru.
+- HUD už každý snímek nevytváří smetí (výmaz starých kusů listů a seznam pro vlákna šály).
+
+### Měření
+- `Benchmark` hlásí špičky: snímky nad 6,9 ms (144 Hz) a nad 16,7 ms (60 Hz), šest nejhorších s časem a s tím, jestli v nich proběhl úklid paměti, počet úklidů a ve vývojovém buildu i smetí za snímek.
+
 ## [0.114.11] – 2026-11-28
 ### Dokumentace
 - **Výkon buildu na Lenovu (i7-9750H, RTX 2060).** Release build IL2CPP, Full HD v okně, kvalita Vysoká:

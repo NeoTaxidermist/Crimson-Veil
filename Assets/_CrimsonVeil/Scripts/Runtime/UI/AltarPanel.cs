@@ -88,6 +88,7 @@ namespace CrimsonVeil.UI
             {
                 GameSound.Play(Cue.Absorb);
                 CombatFx.Shake(0.15f);
+                CrimsonVeil.World.Checkpoint.Nearby?.SaveHere();   // (what was bought is kept)
             }
             Refresh();
         }
@@ -132,6 +133,8 @@ namespace CrimsonVeil.UI
         int shownCrimson = -1;
         float bump;
         RectTransform drop;
+        /// <summary>How long "uloženo" shows after the game saved itself.</summary>
+        public const float SavedHintSeconds = 1.8f;
 
         public static ProgressHud Create(Transform hud)
         {
@@ -186,12 +189,15 @@ namespace CrimsonVeil.UI
             string text = "";
             if (!AltarPanel.IsOpen && !InputBindings.GameplayBlocked)
             {
+                // the game was saved a moment ago (at a checkpoint)
+                bool saved = CrimsonVeil.World.SaveGame.LastSaved >= 0f && Time.unscaledTime - CrimsonVeil.World.SaveGame.LastSaved < SavedHintSeconds;
                 if (CrimsonVeil.World.Checkpoint.Nearby != null)
                     text = InputBindings.Shown(InputBindings.Find("Interact"), false) + "   oltář";
                 else if (health != null && health.IsAlive && HeroProgress.Mend >= 1f && health.Model.Current < health.Model.Max - 1e-3f)
                     text = InputBindings.Shown(InputBindings.Find("Heal"), false) + " (držet)   obvázat ránu";
+                if (saved) text = text.Length > 0 ? text + "      ·  uloženo" : "uloženo";
             }
-            hint.text = text;
+            if (hint.text != text) hint.text = text;   // (set only when it changes: no new string every frame)
         }
     }
 }

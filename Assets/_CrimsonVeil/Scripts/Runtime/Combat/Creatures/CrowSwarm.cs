@@ -68,6 +68,15 @@ namespace CrimsonVeil.Combat
             contactCooldown = Mathf.Max(contactCooldown, ShieldPause);
         }
 
+        /// <summary>A crow slain in a saved game: it is not there at all (no drop, no scatter).</summary>
+        public void Forget(Crow c)
+        {
+            if (c == null) return;
+            crows.Remove(c);
+            Destroy(c.gameObject);
+            if (crows.Count == 0) Destroy(gameObject);
+        }
+
         public void OnCrowDown(Crow c)
         {
             crows.Remove(c);

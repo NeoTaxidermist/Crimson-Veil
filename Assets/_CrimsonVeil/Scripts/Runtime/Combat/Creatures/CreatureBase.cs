@@ -184,6 +184,7 @@ namespace CrimsonVeil.Combat
             if (Health == null || (IsDead && diedFired)) return;
             if (!Health.IsDead) Health.TryDamage(new DamageInfo { amount = 9999f });
             diedFired = true;
+            CrimsonVeil.World.SaveGame.MarkGone(this);   // (slain for good once saved: no crimson bred by loading)
             Died?.Invoke();
             // slain, it sheds its crimson (v0.110); one that fell out of the world has none to give
             if (transform.position.y > killY) CrimsonDrop.Spill(transform.position + Vector3.up * 0.6f, CrimsonWorth);

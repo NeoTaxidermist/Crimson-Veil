@@ -31,6 +31,8 @@ namespace CrimsonVeil.UI
             new Chapter { scene = GameScene, number = "KAPITOLA 1", title = "Ruiny pod rudým stromem", line = "Hradby, propast a mnich se štítem" },
         };
 
+        /// <summary>Pokračovat: the saved game (only when there is one).</summary>
+        public Button Continue { get; private set; }
         public Button Play { get; private set; }
         public Button Settings { get; private set; }
         public Button Exit { get; private set; }
@@ -40,6 +42,11 @@ namespace CrimsonVeil.UI
         public bool ChaptersOpen => chapters != null && chapters.gameObject.activeSelf;
 
         RectTransform front, chapters, backdrop, frontBand;
+        readonly Dictionary<string, Text> cardLines = new Dictionary<string, Text>();
+        string confirmScene;
+        float confirmUntil = -1f;
+        /// <summary>The card's line while it asks whether to start over (a save would be lost).</summary>
+        public const string StartOverQuestion = "Potvrď znovu: začne se od začátku a uložená hra se smaže";
         readonly List<RectTransform> petals = new List<RectTransform>();
         readonly List<Vector3> petalMotion = new List<Vector3>();
         float time;
@@ -89,7 +96,9 @@ namespace CrimsonVeil.UI
             column.anchorMin = column.anchorMax = new Vector2(0f, 0.5f);
             column.pivot = new Vector2(0f, 0.5f);
             column.anchoredPosition = new Vector2(130f, -90f);
-            column.sizeDelta = new Vector2(520f, 300f);
+            column.sizeDelta = new Vector2(520f, 390f);   // (room for Pokračovat)
+            // (v0.114.13) a saved game: Pokračovat first, chosen at once
+            if (CrimsonVeil.World.SaveGame.Exists) Continue = Choice(column, "Pokračovat", ContinueGame);
             Play = Choice(column, "Hrát", OpenChapters);
             Settings = Choice(column, "Nastavení", OpenSettings);
             Exit = Choice(column, "Konec", MenuKit.Quit);
@@ -98,7 +107,7 @@ namespace CrimsonVeil.UI
 
             BuildChapters(root);
             SettingsPanel = SettingsPanel.Create(canvas.transform, CloseSettings);
-            MenuKit.Select(Play);
+            MenuKit.Select(Continue != null ? Continue : Play);
         }
 
         /// <summary>"CRIMSON VEIL", painted over a crimson stroke of the scarf.</summary>
@@ -218,6 +227,7 @@ namespace CrimsonVeil.UI
             title.fontStyle = FontStyle.Bold;
             Place(title.rectTransform, new Vector2(28f, 106f), new Vector2(560f, 48f));
             var line = MenuKit.Label(picRt, ch.line, 22, MenuKit.Dim, TextAnchor.MiddleLeft, "Line");
+            cardLines[ch.scene] = line;
             Place(line.rectTransform, new Vector2(28f, 62f), new Vector2(560f, 30f));
             rt.gameObject.AddComponent<CardLift>();
             return b;
@@ -271,6 +281,8 @@ namespace CrimsonVeil.UI
                 p.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(time * 2f + m.z) * 40f);
             }
             if (ChaptersOpen && SettingsPanel.MenuEscPressed()) CloseChapters();
+            // the question on a card lapses after a while
+            if (confirmScene != null && time > confirmUntil) { RestoreCardLine(confirmScene); confirmScene = null; }
         }
 
         /// <summary>Hrát: the chapters.</summary>
@@ -294,9 +306,39 @@ namespace CrimsonVeil.UI
         /// <summary>A new game in the first chapter (kept for the tests and the old Hrát).</summary>
         public void StartGame() => StartChapter(GameScene);
 
-        /// <summary>A new game in <paramref name="scene"/>: nothing carried over from an earlier run (v0.111).</summary>
+        /// <summary>Pokračovat: the saved game, at the checkpoint where he last rested.</summary>
+        public void ContinueGame()
+        {
+            CrimsonVeil.Core.GameClock.Reset();
+            InputBindings.GameplayBlocked = false;
+            if (!CrimsonVeil.World.SaveGame.Continue()) OpenChapters();
+        }
+
+        void RestoreCardLine(string scene)
+        {
+            foreach (var ch in Chapters)
+                if (ch.scene == scene && cardLines.TryGetValue(scene, out var t)) t.text = ch.line;
+        }
+
+        /// <summary>
+        /// A new game in <paramref name="scene"/>: nothing carried over from an earlier run (v0.111). A story chapter
+        /// with a saved game asks first - the card says the save will be lost - and starts on the second press
+        /// within a few seconds, deleting the save (v0.114.13). The test room keeps nothing and asks nothing.
+        /// </summary>
         public void StartChapter(string scene)
         {
+            if (CrimsonVeil.Combat.HeroProgress.ChapterOf(scene) > 0 && CrimsonVeil.World.SaveGame.Exists)
+            {
+                if (confirmScene != scene || time > confirmUntil)
+                {
+                    if (confirmScene != null) RestoreCardLine(confirmScene);
+                    confirmScene = scene; confirmUntil = time + 4f;
+                    if (cardLines.TryGetValue(scene, out var t)) t.text = StartOverQuestion;
+                    return;
+                }
+                confirmScene = null;
+                CrimsonVeil.World.SaveGame.Delete();
+            }
             CrimsonVeil.Core.GameClock.Reset();
             InputBindings.GameplayBlocked = false;
             CrimsonVeil.Combat.HeroProgress.Reset();

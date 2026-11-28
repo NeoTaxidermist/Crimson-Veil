@@ -5,6 +5,19 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.115.0] – 2026-11-28
+### Přidáno
+- **Ukládání hry.** Uživatel vybral „3“ ze seznamu toho, co chybí. Do teď se po zavření hry nic nepamatovalo.
+  - Hra se sama uloží pokaždé, když hrdina dojde ke checkpointu, a po nákupu u oltáře. V HUD se na chvilku ukáže „uloženo“.
+  - Ukládá se kapitola a checkpoint, karmín, úlomky, obvaz, vylepšení, stav na začátku kapitoly (restart kapitoly tak i po načtení vrátí, co se v ní nasbíralo), zabití nepřátelé, sebrané úlomky a hromádka karmínu po smrti.
+  - **Zabití nepřátelé zůstávají pryč.** Jinak by se dal karmín farmit ukládáním a načítáním, a právě tomu měl zabránit strop vylepšení podle kapitol. Vrátí je jen „Začít kapitolu znovu“.
+  - Co se stalo po posledním checkpointu, se neuloží, jak je v žánru zvykem.
+  - V hlavním menu je „Pokračovat“ (první a vybrané), když uložená hra existuje. Spuštění příběhové kapitoly od nuly se pak musí potvrdit druhým stiskem, karta napíše, že se uložená hra smaže. Zkušební místnost nic neukládá ani se neptá.
+  - Editor ukládá do vlastního souboru a testy do dočasného, takže hraní v editoru ani testy uložení v buildu nepřepíšou.
+
+### Testy
+- EditMode `SaveGameTests` (3): co se uloží, se vrátí, zkušební místnost neukládá, rozbitý soubor není uložení. PlayMode `SaveGamePlayTests` (2): zabitý plazivec a sebraný úlomek zůstanou pryč, hrdina se objeví u checkpointu, restart kapitoly vrátí nepřátele, menu nabídne Pokračovat a před smazáním se zeptá. Celkem EditMode 706, PlayMode 178.
+
 ## [0.114.12] – 2026-11-28
 ### Opraveno
 - **Motion capture v buildu vůbec nefungoval.** Uživatel: „Ty špičky mě děsí.“ Měření ukázalo, že úklid paměti běží 9–16× za 8 sekund kvůli 14 KB smetí za snímek. Profil z vývojového buildu našel příčinu: pohyby hrdiny z motion capture se přehrávají přes `SampleAnimation`, které mimo editor funguje jen s komponentou Animator. V buildu proto selhalo každé přehrání. Hrdina se hýbal jen procedurálně a chyba se každý snímek zapisovala do logu i se zásobníkem volání. Model hrdiny teď dostane Animator bez controlleru, který nic sám nepřehrává.

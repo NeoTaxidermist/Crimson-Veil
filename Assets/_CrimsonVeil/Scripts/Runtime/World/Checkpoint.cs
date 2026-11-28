@@ -32,6 +32,9 @@ namespace CrimsonVeil.World
 
         void OnDisable() { if (Nearby == this) Nearby = null; }
 
+        /// <summary>Saves the game with the hero to rise here (arriving, and after buying at the altar).</summary>
+        public bool SaveHere() => SaveGame.Save(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, transform.position);
+
         void Update()
         {
             if (player == null) return;
@@ -43,6 +46,7 @@ namespace CrimsonVeil.World
                 if (!Reached) Combat.CombatFx.Burst(transform.position + Vector3.up * 0.5f, Vector2.up, Combat.CombatFx.Crimson, 10, 2f);
                 Reached = true;
                 player.SetSpawnPoint(transform.position);
+                SaveHere();   // (v0.114.13: resting here saves the game)
                 if (health != null)
                 {
                     bool wounded = health.Model.Current < health.Model.Max - 1e-3f;

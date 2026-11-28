@@ -200,6 +200,7 @@ namespace CrimsonVeil.Combat
             d.z = 0f;
             if (d.magnitude > 0.9f) return;
             bool life = HeroProgress.AddShard();
+            CrimsonVeil.World.SaveGame.MarkGone(this);
             if (life) target.Health.GrowByOneLife();
             CombatFx.Burst(transform.position + Vector3.up * 0.6f, Vector2.up, CombatFx.Crimson, life ? 60 : 24, life ? 7f : 4f);
             GameSound.Play(Cue.Absorb);

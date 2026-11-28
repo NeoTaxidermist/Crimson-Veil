@@ -99,6 +99,7 @@ namespace CrimsonVeil.UI
             {
                 CrimsonVeil.Combat.HeroProgress.RestoreChapterStart();
                 CrimsonVeil.Combat.HeroProgress.Restarting = true;
+                CrimsonVeil.World.SaveGame.ForgetScene(scene);   // (its foes and shards all back)
             }
             IsOpen = false;
             CrimsonVeil.Core.GameClock.Reset();

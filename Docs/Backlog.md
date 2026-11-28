@@ -83,6 +83,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 ---
 
 ## Hotovo (posledních pár, pak smazat)
+- v0.115.0 – ukládání hry u checkpointů, „Pokračovat“ v menu, zabití nepřátelé a sebrané úlomky zůstávají pryč.
 - v0.114.9 – šála se silou dole ve stylu bojové šály: široké průsvitné pruhy v obloucích, ostré cípy, vlákna stočená do spirál.
 - v0.114.7 – HUD: uzel obvazu jen u větvičky, listy větší, šála vyhlazená; ceny vylepšení 40/90/150 podle karmínu v kapitole (147); úrovně kvality nafocené.
 - v0.114.2 – obvaz u kořene větvičky s náhledem toho, kolik doplní; tlumenější karmín bez neonového lesku.

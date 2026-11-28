@@ -174,6 +174,7 @@ namespace CrimsonVeil.Combat
             if (!Health.IsDead) Health.TryDamage(new DamageInfo { amount = 9999f });
             Brain.OnHurt(true);
             body.enabled = false;
+            CrimsonVeil.World.SaveGame.MarkGone(this);
             Died?.Invoke();
             CombatFx.Burst(transform.position + Vector3.up * 1.1f, Vector2.up, CombatFx.Ink, 40, 5f);
             GameSound.Play(Cue.Dissolve);

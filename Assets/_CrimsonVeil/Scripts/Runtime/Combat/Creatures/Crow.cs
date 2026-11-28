@@ -51,6 +51,7 @@ namespace CrimsonVeil.Combat
             fallVelocity = 2f;
             CombatFx.Burst(transform.position, info.knockback.normalized, CombatFx.Ink, 10, 3.5f);
             CrimsonDrop.Spill(transform.position, 1);   // (one drop a crow: a swarm is many)
+            CrimsonVeil.World.SaveGame.MarkGone(this);   // (slain for good once saved)
             if (Swarm != null) Swarm.OnCrowDown(this);
             return true;
         }

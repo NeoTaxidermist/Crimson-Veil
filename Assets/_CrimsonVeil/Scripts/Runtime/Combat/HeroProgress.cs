@@ -16,7 +16,7 @@ namespace CrimsonVeil.Combat
     /// <item><b>Upgrades</b> (each up to <see cref="MaxLevel"/>): a longer scarf (every weapon costs less of it), a
     /// stronger binding (heals more), a keener veil (blows hurt more).</item>
     /// </list>
-    /// Kept for the play session (the game has no saved progress yet).
+    /// Saved at checkpoints since v0.114.13 (<see cref="CrimsonVeil.World.SaveGame"/>).
     /// </summary>
     public static class HeroProgress
     {
@@ -99,6 +99,37 @@ namespace CrimsonVeil.Combat
 
         /// <summary>The next load of the chapter is a restart: it keeps the remembered start instead of taking a new one.</summary>
         public static bool Restarting { get; set; }
+        /// <summary>The next load of a chapter takes up a saved game: its start came with the save.</summary>
+        public static bool Loading { get; set; }
+
+        /// <summary>The upgrades' levels (a copy).</summary>
+        public static int[] Levels => (int[])levels.Clone();
+
+        /// <summary>A saved game's progress, as it was.</summary>
+        public static void Apply(int crimson, int shards, float mend, int[] lv)
+        {
+            Crimson = Mathf.Max(0, crimson); Shards = Mathf.Max(0, shards); Mend = Mathf.Clamp01(mend);
+            for (int i = 0; i < levels.Length; i++) levels[i] = lv != null && i < lv.Length ? Mathf.Clamp(lv[i], 0, MaxLevel) : 0;
+            Changed?.Invoke();
+        }
+
+        /// <summary>How he came into the chapter being played (for the saved game).</summary>
+        public static bool GetChapterStart(out string scene, out int crimson, out int shards, out float mend, out int[] lv)
+        {
+            scene = chapterScene; crimson = chapterStart.crimson; shards = chapterStart.shards; mend = chapterStart.mend;
+            lv = haveStart ? (int[])chapterStart.levels.Clone() : new int[levels.Length];
+            return haveStart;
+        }
+
+        /// <summary>A saved game's chapter start.</summary>
+        public static void SetChapterStart(string scene, int crimson, int shards, float mend, int[] lv)
+        {
+            chapterScene = scene;
+            var copy = new int[levels.Length];
+            for (int i = 0; i < copy.Length; i++) copy[i] = lv != null && i < lv.Length ? lv[i] : 0;
+            chapterStart = new Snapshot { crimson = crimson, shards = shards, mend = mend, levels = copy };
+            haveStart = true;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void HookScenes()
@@ -113,6 +144,8 @@ namespace CrimsonVeil.Combat
             int chapter = ChapterOf(s.name);
             if (chapter <= 0) return;
             ChapterCap = chapter;
+            // a saved game taken up brought its start with it
+            if (Loading) { Loading = false; Restarting = false; return; }
             // entering a chapter remembers how he came in; restarting it keeps what was remembered
             if (Restarting && haveStart && chapterScene == s.name) { Restarting = false; return; }
             Restarting = false;
@@ -201,7 +234,7 @@ namespace CrimsonVeil.Combat
         {
             Crimson = 0; Shards = 0; Mend = 0f;
             for (int i = 0; i < levels.Length; i++) levels[i] = 0;
-            ChapterCap = 0; haveStart = false; Restarting = false;
+            ChapterCap = 0; haveStart = false; Restarting = false; Loading = false;
             Changed?.Invoke();
         }
 

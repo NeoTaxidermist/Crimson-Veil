@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.115.3] – 2026-11-28
+### Dokumentace
+- Backlog: nápady na příběh a svět jsou zásobník, ne plán. Uživatel: „Tím ale nemyslím, že je nakonec uděláme všechny.“ Přibylo moje doporučené pořadí pro případ, že se do nich půjde.
+
 ## [0.115.2] – 2026-11-28
 ### Dokumentace
 - Backlog: nápady uživatele na příběh a svět. Hlavní zvrat je, že hrajeme za šálu, která posedla umírající tělo. Dále sestup peklem, o kterém si myslíme, že je výstup (Danteho kruhy), rudnoucí krvavý měsíc, odbíjející hodiny otevírající cesty, bílý králík, rudý sníh a sněhulák, viktoriánské lampy a noví nepřátelé (řezník, morový doktor, šašek, popravčí, ent). Zapsaný je i můj názor na ně.

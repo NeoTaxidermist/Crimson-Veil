@@ -81,7 +81,13 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - noví nepřátelé, každý humanoid zhruba M podle dosavadní přestavby, ent spíš L a jako boss,
   - checkpoint jako lampa,
   - závěrečná scéna se zvratem.
-- **Stav:** nápady, nic se nedělá, dokud uživatel neurčí směr a pořadí.
+- **Stav:** zásobník nápadů, ne plán. Uživatel (2026-11-28): „Zanes tyhle poznámky. Tím ale nemyslím, že je nakonec uděláme všechny.“ Nic z toho nestavět ani nepředpokládat v jiné práci, dokud uživatel konkrétní věc nevybere.
+- **Moje doporučené pořadí, kdyby se do toho šlo:**
+  1. sjednocující pravidlo světa,
+  2. rozpis kapitol podle kruhů,
+  3. prototyp odbíjejících hodin ve zkušební místnosti,
+  4. měsíc, lampy a králík,
+  5. nepřátelé jeden po druhém.
 
 ### Šála do Burst jobů · L  [návrh]
 - **Co:** přepsat simulaci a vykreslování šály (VeilRenderer 2,4 ms, simulace 1,0 ms ve v0.98) na Burst jobs.

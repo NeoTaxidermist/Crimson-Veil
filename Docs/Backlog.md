@@ -59,6 +59,30 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Mohlo by se (nápady a možnosti)
 
+### Příběh a svět – nápady uživatele (2026-11-28) · L  [nápad uživatele, nerozhodnuto]
+- **Co (slovy uživatele, zkráceně):**
+  - **Hlavní zvrat:** hrdina je jeden z nepřátel, který nečekaně procitl, a snaží se dostat z pekla. Celou dobu ale ovládáme šálu, symbiotické zlo, které se chce dostat ven. Na konci se ukáže, že jsme nehráli za hrdinu, ale za šálu, která posedla mrtvé nebo umírající tělo.
+  - **Sestup:** možná odkaz na Danteho kruhy pekla. Celou hru si myslíme, že lezeme vzhůru, ale ve skutečnosti klesáme hlouběji.
+  - **Krvavý měsíc**, který postupem hry rudne. Červené růže.
+  - **Obří hodiny** s ciferníkem a ozubenými koly, které odbíjejí. Během odbíjení se zpřístupní cesta, která normálně nejde. **Přesýpací hodiny.**
+  - **Bílý králík**, který nás povede do nory.
+  - **Rudý sníh, rudý sněhulák**, možná jako nepřítel. **Viktoriánské lampy.**
+  - **Nepřátelé:** řezník, morový doktor, šašek, popravčí se sekerou, ent (chodící strom).
+- **Můj názor (poslaný uživateli):** zvrat sedí na mechaniky, které už hra má, protože šála dělá zbraně, cítí tajemství i nepřátele a plete uzel z úderů. Nese ale riziko, že je známý a že bez stop bude působit podvodně. Navrhl jsem stopy během hry a volbu na konci.
+  - Sestup podle Danteho kruhů dává osu, na kterou lze navěsit ostatní motivy. Ent v Dantově lese sebevrahů je přímý odkaz (stromy, které krvácejí).
+  - Bez sjednocujícího pravidla hrozí, že vznikne slepenec odkazů (Dante, Alenka, viktoriánský Londýn, zima). Navrhl jsem, že peklo je složené ze vzpomínek mrtvých a každý kruh je vzpomínka jednoho.
+  - Mechanika odbíjení je silná, ale cyklus musí být krátký, aby se nečekalo.
+  - Měsíc jako ukazatel postupu je levný a čitelný.
+  - Viktoriánské lampy se hodí jako checkpointy.
+- **Dopady:**
+  - kapitoly a scény (kruhy),
+  - nebe a měsíc (`Atmosphere`, barva podle kapitoly),
+  - nová mechanika odbíjení (časovaný přístup: plošiny, dveře),
+  - noví nepřátelé, každý humanoid zhruba M podle dosavadní přestavby, ent spíš L a jako boss,
+  - checkpoint jako lampa,
+  - závěrečná scéna se zvratem.
+- **Stav:** nápady, nic se nedělá, dokud uživatel neurčí směr a pořadí.
+
 ### Šála do Burst jobů · L  [návrh]
 - **Co:** přepsat simulaci a vykreslování šály (VeilRenderer 2,4 ms, simulace 1,0 ms ve v0.98) na Burst jobs.
 - **Proč:** největší zbývající páka na výkon CPU; dnes je strop CPU ~2,3 ms.

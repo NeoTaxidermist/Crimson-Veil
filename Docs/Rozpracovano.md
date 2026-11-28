@@ -10,7 +10,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 - Nepracuj, pokud tu stojí, že druhý počítač má rozdělanou necommitnutou práci. Zeptej se uživatele.
 
 ## Teď pracuje
-**Lenovo** (session „Crimson Veil – Lenovo“) od 2026-11-28. Uživatel řekl „Teď budeš pracovat ty“. DELL je volný.
+**Nikdo.** Lenovo práci předalo 2026-11-28 (uživatel řekl „Předej práci“, v0.118.2). Všechno je commitnuté a pushnuté, nic není rozdělané. Kterýkoli počítač může rovnou navázat.
 
 ## Poslední session
 
@@ -136,8 +136,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
       - **Na DELLu:** pokud tam jsou staré commity 4a39468 / 267f566 (hook při pullu nahlásí „pull --ff-only FAILED“) a nic vlastního necommitovaného, stačí `git fetch --tags --force` a `git reset --hard origin/newFeatures`.
     - (7) Úrovně kvality jsem prošel ve Full HD a uživatel dostal srovnání. Fps v editoru (72–90) nic neříká, editor je omezený sám sebou. Platí měření z buildů na DELLu ve v0.106.0.
  Pozor: v okně Game o šířce 1399 px je HUD malý, protože se škáluje podle 1920×1080.
-- **Rozdělané:** nic.
-- **Další krok:** podle uživatele. Na DELLu by stálo za to změřit Vlastní (`bench.ps1 -Extra "-cvdetail","1,1,1,1"` apod.). Čeká se, až uživatel posoudí nové tvory (v0.103.0) a vyzkouší úrovně kvality.
+- **Rozdělané:** nic, práce je předaná (v0.118.2). Necommitnuté jsou jen soubory, které vytvořilo Unity (`Assets/Settings/Mobile_RPAsset.asset`, `Assets/Resources.meta`, `Assets/_Recovery`), a ty se necommitují. Na Lenovu zůstal otevřený editor s testovací místností.
+- **Další krok:**
+  - **Otázka pro uživatele, nezodpovězená:** kam umístit řezníka. Na výběr je konec ruin, nebo podle zásobníku příběhu vlastní kruh (obžerství, Dantův 3. kruh). Zatím má jen arénu v testovací místnosti: jít doprava a projít pod zdí.
+  - Uživatel souboj s řezníkem ještě nehrál a vyvážení je odhad.
+  - **Pozor na zprávy commitů:** od v0.118.1 je musí začínat `vX.Y.Z:`, jinak commit odmítne hook `commit-msg`. Uživatel na tom trvá („tohle se nikdy nemělo stát“).
+  - Na DELLu by stálo za to změřit Vlastní kvalitu (`bench.ps1 -Extra "-cvdetail","1,1,1,1"` apod.). Dál čeká posouzení nových tvorů (v0.103.0) a vyzkoušení úrovní kvality.
 
 ## Stav
 - Větev `newFeatures`, do `main` se slučuje jen na pokyn uživatele. Naposledy sloučeno 2026-11-28: `alpha_10` je na v0.109.1, `main` posunutý na v0.109.3 (obnovené README a obrázky).

@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.118.2] – 2026-11-28
+### Dokumentace
+- Předávka: Lenovo předalo práci, nikdo teď nepracuje. Otevřená otázka (kam umístit řezníka) a pravidlo verze ve zprávě commitu jsou v `Docs/Rozpracovano.md`.
+
 ## [0.118.1] – 2026-11-28
 ### Opraveno
 - Commity v0.117.0 a v0.118.0 odešly bez čísla verze na začátku zprávy. Tagy a CHANGELOG u nich byly v pořádku, ale v logu vypadaly neverzované. Uživatel řekl: „Přepsat. A tohle se nikdy nemělo stát.“

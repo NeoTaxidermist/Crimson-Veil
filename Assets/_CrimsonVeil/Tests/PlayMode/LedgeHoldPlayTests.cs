@@ -81,6 +81,7 @@ namespace CrimsonVeil.Tests
             baked = new Mesh();
             bodyInStone = 0f; hairInStone = 0f; bodyWorst = "-";
             handsOff = 0f; leftOff = 0f; firstOff = -1f; unsupported = 0f; holdFrames = 0;
+            unsupportedFrom = 9f; unsupportedTo = -1f; unsupportedWhy = "-";
         }
 
         [TearDown]
@@ -145,7 +146,8 @@ namespace CrimsonVeil.Tests
             }
         }
 
-        float handsOff, leftOff, firstOff = -1f, unsupported;
+        float handsOff, leftOff, firstOff = -1f, unsupported, unsupportedFrom = 9f, unsupportedTo = -1f;
+        string unsupportedWhy = "-";
         int holdFrames;
 
         /// <summary>How far (m) a hand's wrist is from its place on the lip.</summary>
@@ -182,7 +184,13 @@ namespace CrimsonVeil.Tests
             if (climbing)
             {
                 bool carried = Mathf.Min(l, r) < 0.06f || OnTheTop(footL) || OnTheTop(footR);
-                if (!carried) unsupported += Time.deltaTime;
+                if (!carried)
+                {
+                    unsupported += Time.deltaTime;
+                    float cp = controller.Motor.ClimbProgress;
+                    unsupportedFrom = Mathf.Min(unsupportedFrom, cp); unsupportedTo = Mathf.Max(unsupportedTo, cp);
+                    unsupportedWhy = $"hands {l:F2}/{r:F2} m off, feet {footL.position.y - controller.LipPoint.y:F2}/{footR.position.y - controller.LipPoint.y:F2} m over the top";
+                }
             }
         }
 
@@ -226,13 +234,13 @@ namespace CrimsonVeil.Tests
             yield return Watch(3f, "climbing", () => State == MotorState.Normal && controller.Motor.IsGrounded);
             yield return Watch(0.3f, "on the top", null, false);
             Debug.Log($"[lip hold] side {side}: hands off the lip {caught:F3} m in the frame he caught it, {hang:F3} m at worst hanging, {handsOff:F3} m up to the press ({holdFrames} frames); "
-                      + $"{unsupported:F3} s of the climb with no hand on the lip and no foot on the top; body in the stone {bodyInStone:F3} m ({bodyWorst}), hair {hairInStone:F3} m");
+                      + $"{unsupported:F3} s of the climb with no hand on the lip and no foot on the top (climb {unsupportedFrom:F2}-{unsupportedTo:F2}, last {unsupportedWhy}); body in the stone {bodyInStone:F3} m ({bodyWorst}), hair {hairInStone:F3} m");
             Assert.Greater(hung, 10, "hung a while");
             Assert.Less(caught, 0.04f, $"the hands are on the lip in the frame he catches it ({caught:F2} m off it; 0.15 to 0.25 m they were, for half a second)");
             Assert.Less(handsOff, 0.04f, $"and stay on it hanging, pulling up and pressing over ({handsOff:F2} m off it at worst)");
             Assert.Less(bodyInStone, Tolerance, $"the body stays out of the stone all the way up and over ({bodyInStone:F2} m in it: {bodyWorst})");
             Assert.Less(hairInStone, 0.08f, $"and the hair nearly (a lock swings {hairInStone:F2} m into the wall as he catches the lip)");
-            Assert.Less(unsupported, 0.15f, $"he is carried over the lip: a hand on it or a foot on the top ({unsupported:F2} s with neither; 0.25 s and 0.85 m of rise it was)");
+            Assert.Less(unsupported, 0.05f, $"he is carried over the lip: a hand on it or a foot on the top ({unsupported:F3} s with neither; 0.25 s and 0.85 m of rise it was, then 0.06 s until v0.115.1)");
             Assert.Greater(Pos.y, Top - 0.05f, "standing on the top");
             Assert.Greater(side * Pos.x, Face, "over the lip");
         }

@@ -51,7 +51,7 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(1f, HeroPoseSolver.LipHold(true, false, 0f));
             Assert.AreEqual(1f, HeroPoseSolver.LipHold(false, true, HeroPoseSolver.ClimbPullEnd));
             Assert.AreEqual(1f, HeroPoseSolver.LipHold(false, true, HeroPoseSolver.ClimbPressEnd), 1e-4f);
-            Assert.AreEqual(0f, HeroPoseSolver.LipHold(false, true, HeroPoseSolver.ClimbKneeEnd), 1e-4f, "the knee is up: let go");
+            Assert.AreEqual(0f, HeroPoseSolver.LipHold(false, true, HeroPoseSolver.LipFreeAt), 1e-4f, "the foot is over the corner: let go");
             Assert.Less(HeroPoseSolver.LipHandOffset(0f).x, 0f, "hanging: fingers hooked over the corner");
             Assert.Greater(HeroPoseSolver.LipHandOffset(HeroPoseSolver.ClimbPressEnd).x, 0.05f, "pressing: palms flat on the top");
         }

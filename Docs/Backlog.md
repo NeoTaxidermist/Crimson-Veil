@@ -50,12 +50,6 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Dopady:** vzhled (SSAO a mlha jsou součást nálady), nastavení hry a menu, testy kvality, CHANGELOG. Na Lenovu se nic nezhorší.
 - **Odkazy:** `Docs/claude/crimson-veil-performance.md` (sekce DELL).
 
-### Šála a zbraně – otevřené body z playtestů · M
-- **Co:** ve zbývajících 0,06–0,12 s vylézání není ruka na hraně ani noha nahoře; meč ve visu míří do zdi (ve visu teď zbraň mizí, ověřit, jestli to platí i tady).
-- **Starší (v0.16, ověřit, jestli ještě platí):** zubaté plameny prstence štítu, šála se po saltu na okamžik zmuchlá před tělem, zbraně mají starý plamenný vzhled.
-- **Dopady:** vzhled šály, testy šály. Zlomy šály uživatel nepřijímá vůbec („Zadne zalamovani“).
-- **Odkazy:** `Docs/claude/crimson-veil-scarf-state.md`, `crimson-veil-3d-veil-plan.md` (jak měřit zlomy), `crimson-veil-clipping-measure.md`.
-
 ### Galerie animací ukazuje v0.77  · M
 - **Co:** galerie (artifact) ukazuje v0.77; od té doby se změnila hlava a trup, bič, zbraně a šplhání.
 - **Pravidlo:** přetočit a publikovat **jen když o to uživatel požádá**.
@@ -83,6 +77,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 ---
 
 ## Hotovo (posledních pár, pak smazat)
+- v0.115.1 – body šály a zbraní z playtestů: při vylézání na hranu se hrdina ničeho nedrží nejvýš 1–2 snímky (dřív 0,06 s), prstenec štítu bez zubů. Šála po saltu se už nemuchlá a zbraně jsou ve stylu šály, ověřeno na snímcích.
 - v0.115.0 – ukládání hry u checkpointů, „Pokračovat“ v menu, zabití nepřátelé a sebrané úlomky zůstávají pryč.
 - v0.114.9 – šála se silou dole ve stylu bojové šály: široké průsvitné pruhy v obloucích, ostré cípy, vlákna stočená do spirál.
 - v0.114.7 – HUD: uzel obvazu jen u větvičky, listy větší, šála vyhlazená; ceny vylepšení 40/90/150 podle karmínu v kapitole (147); úrovně kvality nafocené.

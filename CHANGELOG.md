@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.115.1] – 2026-11-28
+### Opraveno
+Body šály a zbraní z playtestů (uživatel: „7“):
+- **Vylézání na hranu.** Ruce pouštěly hranu o chvilku dřív, než přední noha přešla přes roh. Asi 0,06 s se hrdina ničeho nedržel. Teď ruce pouštějí později a plynuleji (od 0,76 do 0,82 vylézání), zbývá 1–2 snímky, kdy noha dosedá těsně před hranou. Test teď dovolí nejvýš 0,05 s, dřív 0,15 s.
+- **Prstenec štítu bez zubů.** Vedlejší pruhy šály se kreslily jen v každém druhém bodě. Na kruhu kolem hrdiny, dlouhém asi 9 m, vedly mezi body rovně a lámaly se v ostrých rozích. Na štítu se teď kreslí v každém bodě a vlákna sledují hladký kruh hlavní šály, stejně jako při saltu.
+- Ověřeno na snímcích: šála se po saltu už nemuchlá před tělem a zbraně mají vzhled karmínové šály, ne starých plamenů. Oba starší body z v0.16 tak platí za hotové.
+
 ## [0.115.0] – 2026-11-28
 ### Přidáno
 - **Ukládání hry.** Uživatel vybral „3“ ze seznamu toho, co chybí. Do teď se po zavření hry nic nepamatovalo.

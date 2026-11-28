@@ -583,6 +583,10 @@ namespace CrimsonVeil.Veil
             for (int i = 1; i < samples; i++) arc += Vector3.Distance(centre[i - 1], centre[i]);
             float braidScale = rope ? RopeBraidScale(arc, sim.Settings.length) * RopeBraidTwist : 1f;
             bool shield = veil.ShapeForm == VeilForm.Shield;
+            // (v0.115.1) thrown round him as the shield's ring, the tongues follow the band's smooth circle as in a
+            // somersault: their own cloth, 14 nodes along a ring 9 m round, broke into straight runs and sharp corners
+            // ("zubaté plameny prstence štítu", open since v0.16)
+            float ringFollow = shield ? Mathf.SmoothStep(0f, 1f, veil.TransformProgress) : 0f;
             float shieldCut = Mathf.Ceil(hf * (n - 1)) / (n - 1) + 0.002f;
             Vector2 sc = veil.ShieldCentre;   // (up round the crouched body)
             Vector3 shieldCentre = p[0] + new Vector3(sc.x * facing, sc.y, 0f);
@@ -732,7 +736,9 @@ namespace CrimsonVeil.Veil
                 bool simulated = strands != null && !main && weaponness < 0.999f;
                 // A tongue runs only part of the scarf on as many samples as the band: every other one is enough, the
                 // ones between are laid half way (FillBetween).
-                int step = branch ? 2 : 1;
+                // (not on the shield's ring: its braided tongues, 9 m round, between every other sample ran straight
+                // and turned at sharp corners - the jagged ring)
+                int step = branch && !shield ? 2 : 1;
                 float defStart = 0f, defEnd = 1f;
                 if (simulated)
                 {
@@ -818,7 +824,7 @@ namespace CrimsonVeil.Veil
                     {
                         // (wound round the body in a somersault the tongues follow the band's smooth ring: their own
                         // cloth could not keep up with the spin and broke into sharp zigzags round him)
-                        float simW = loose * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(defStart, defStart + 0.04f, f)) * (1f - SwirlFollowBand * sim.SwirlWeight);
+                        float simW = loose * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(defStart, defStart + 0.04f, f)) * (1f - SwirlFollowBand * Mathf.Max(sim.SwirlWeight, ringFollow));
                         if (simW > 0f)
                         {
                             c = Vector3.Lerp(c, simPt[i], simW);

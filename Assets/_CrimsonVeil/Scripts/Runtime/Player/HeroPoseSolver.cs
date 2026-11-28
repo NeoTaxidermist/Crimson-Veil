@@ -746,12 +746,15 @@ namespace CrimsonVeil.Player
             if (!climbing) return 0f;
             // (they stay on the top while the knee comes up over it and the foot is set down, and are off it by the time
             // he is on his feet: let go straight after the press - at 0.6 to 0.72 it was - he rose the last 0.85 m with
-            // nothing under him)
-            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LipLetGo, ClimbKneeEnd, climbProgress));
+            // nothing under him; let go from 0.66, the hands were off a moment before the foot was over the corner -
+            // 0.06 s at 0.71-0.77 of the climb with nothing under him, the open point of v0.81)
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LipLetGo, LipFreeAt, climbProgress));
         }
 
-        /// <summary>Climb progress from which the hands come off the lip (they are off it at <see cref="ClimbKneeEnd"/>).</summary>
-        public const float LipLetGo = 0.66f;
+        /// <summary>Climb progress from which the hands come off the lip (v0.115.1: 0.76; it was 0.66).</summary>
+        public const float LipLetGo = 0.76f;
+        /// <summary>Climb progress at which the hands are off the lip: the foot is over the corner and down by then.</summary>
+        public const float LipFreeAt = 0.82f;
 
         /// <summary>
         /// Where the wrists are on the lip (x towards the ledge, y up, from the lip's corner) at climb progress

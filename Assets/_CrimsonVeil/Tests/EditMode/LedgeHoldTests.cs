@@ -34,8 +34,9 @@ namespace CrimsonVeil.Tests
             // (they let go straight after the press once: at 0.6 to 0.72 of the climb, and he rose the rest with nothing under him)
             Assert.Greater(HeroPoseSolver.LipLetGo, HeroPoseSolver.ClimbPressEnd + 0.04f, "they stay while the knee comes up");
             Assert.AreEqual(1f, HeroPoseSolver.LipHold(false, true, HeroPoseSolver.LipLetGo), 1e-5f);
-            Assert.Greater(HeroPoseSolver.LipHold(false, true, 0.5f * (HeroPoseSolver.LipLetGo + HeroPoseSolver.ClimbKneeEnd)), 0.3f, "and come off it gradually");
-            Assert.AreEqual(0f, HeroPoseSolver.LipHold(false, true, HeroPoseSolver.ClimbKneeEnd), 1e-5f);
+            Assert.Greater(HeroPoseSolver.LipHold(false, true, 0.5f * (HeroPoseSolver.LipLetGo + HeroPoseSolver.LipFreeAt)), 0.3f, "and come off it gradually");
+            Assert.Greater(HeroPoseSolver.LipFreeAt, HeroPoseSolver.ClimbKneeEnd, "not before the foot is over the corner (v0.115.1)");
+            Assert.AreEqual(0f, HeroPoseSolver.LipHold(false, true, HeroPoseSolver.LipFreeAt), 1e-5f);
             // hanging, the fingers curl over the corner (the user's choice over the open palm on the top, v0.107):
             // the wrist down the face, under the top
             Assert.AreEqual(HeroPoseSolver.LipHook, HeroPoseSolver.LedgeGrip(true, false, 0f), 1e-5f);

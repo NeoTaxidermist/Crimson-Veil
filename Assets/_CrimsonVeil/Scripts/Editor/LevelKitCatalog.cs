@@ -55,6 +55,8 @@ namespace CrimsonVeil.EditorTools
                 build = () => LevelKitFactory.Wraith(Vector3.zero) },
             new Entry { id = "ShieldMonk", label = "Mnich se štítem", hint = "Zepředu nezranitelný. Obejdi ho, nebo mu bičem vytrhni štít.", category = Category.Hra, previewSize = new Vector2(1.2f, 2f),
                 build = () => LevelKitFactory.ShieldMonk(Vector3.zero) },
+            new Entry { id = "Butcher", label = "Řezník (boss)", hint = "Boss: sek shora se zasekne do podlahy (štít ho neudrží), mávnutí, hák na řetězu, odhodí břichem. Zepředu poloviční poškození, záda a hlava slabá místa.", category = Category.Hra, previewSize = new Vector2(2f, 3.2f),
+                build = () => LevelKitFactory.Butcher(Vector3.zero) },
             new Entry { id = "RootCrawler", label = "Kořenolez", hint = "Visí ze stropu (polož ho pod převis) a seskočí. Kopí ho přišpendlí.", category = Category.Hra, previewSize = new Vector2(1f, 1f),
                 build = () => LevelKitFactory.RootCrawler(Vector3.zero) },
             new Entry { id = "HangedMan", label = "Oběšenec", hint = "Houpe se na laně (klikni, kde mu visí nohy). Přestřel lano – tělo zůstane jako závaží.", category = Category.Hra, previewSize = new Vector2(0.8f, 2f),

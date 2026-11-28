@@ -1,0 +1,749 @@
+using UnityEngine;
+
+namespace CrimsonVeil.Combat
+{
+    /// <summary>
+    /// The Butcher, the first boss (v0.117, the user: "Udělej to a hlavně to popiš" - the first version of the fight I
+    /// proposed). A giant of hell's shambles, slow and heavy, but every blow of his says itself before it comes and has
+    /// its answer in what the hero can do; he punishes greed, not ignorance.
+    /// <para><b>Attacks</b> (each with a wind-up and the crimson telegraph over the arm that strikes):</para>
+    /// <list type="bullet">
+    /// <item><b>Chop</b> (<see cref="State.ChopWindup"/>, <see cref="ChopWindupTime"/>): the cleaver raised high over his
+    /// head, brought down in front of him with a step. A <see cref="DamageKind.Crush"/> blow - no shield holds it, it
+    /// must be dodged - and its shock runs on along the floor a little. The cleaver bites into the floor and sticks
+    /// (<see cref="State.Stuck"/>, <see cref="StuckTime"/>): the fight's main opening.</item>
+    /// <item><b>Sweep</b> (<see cref="State.SweepWindup"/>, quicker): the cleaver drawn back and swung through at the
+    /// height of his belt - jumped over, or held on the shield (which throws the hero back).</item>
+    /// <item><b>Hook</b> (<see cref="State.HookWindup"/>, from afar): the meat hook thrown on its chain. Caught, the hero
+    /// is torn to him and a quick chop follows; turned by the shield, the hook flies back; missed, it bites into the
+    /// stone where it strikes and for a few seconds is a ring the whip can catch (<see cref="CrimsonVeil.World.GrapplePoint"/>)
+    /// - a way over him, to his back - while he tugs it free.</item>
+    /// <item><b>Belly</b> (<see cref="State.BellyWindup"/>): pressed close in front of him or behind him, or struck four
+    /// times in a breath, he draws a breath and throws the hero off with his belly - he cannot be cornered nor hacked
+    /// at without end.</item>
+    /// </list>
+    /// <para><b>Defence</b>:</para>
+    /// <list type="bullet">
+    /// <item><b>A heavy body</b>: blows do not stop him (no reel); they fill his <see cref="Poise"/> - spear thrusts and
+    /// heavy blows most, a parry a lot - and full, he staggers (<see cref="State.Staggered"/>, <see cref="StaggerTime"/>),
+    /// open to every blow.</item>
+    /// <item><b>The apron</b>: from the front blows do half (<see cref="FrontShare"/>); his back is bare
+    /// (<see cref="BackShare"/>); the sack on his head is the weak place - a blow or an arrow there does double
+    /// (<see cref="HeadShare"/>). Stuck or staggered, he is open from the front too.</item>
+    /// </list>
+    /// He turns slowly (<see cref="TurnTime"/>): that, the stuck cleaver and the hook in the wall are the ways to his back.
+    /// </summary>
+    [RequireComponent(typeof(CapsuleCollider))]
+    public sealed class Butcher : CreatureBase
+    {
+        public enum State { Walk, ChopWindup, Chop, Stuck, SweepWindup, Sweep, HookWindup, HookFly, HookPull, HookStuck, BellyWindup, Belly, Recover, Staggered }
+
+        // ---- the numbers of the fight, in one place
+        public const float MaxHealth = 24f;
+        public const float WalkSpeed = 1.15f, SightRange = 11f, TurnTime = 1.1f;
+        public const float ChopWindupTime = 0.95f, ChopTime = 0.22f, StuckTime = 1.3f, ChopReach = 3.0f, ChopDamage = 1.5f;
+        public const float SweepWindupTime = 0.6f, SweepTime = 0.32f, SweepReach = 2.6f, SweepDamage = 1f;
+        public const float HookWindupTime = 0.6f, HookSpeed = 15f, HookRange = 9.5f, HookDamage = 0.5f, HookStuckTime = 3.2f, HookCooldown = 4f;
+        public const float BellyWindupTime = 0.35f, BellyTime = 0.22f, BellyReach = 1.6f, BellyDamage = 0.5f;
+        public const float RecoverTime = 0.65f, StaggerTime = 2.2f, PoiseMax = 7f;
+        public const float FrontShare = 0.5f, BackShare = 1.25f, HeadShare = 2f, StaggeredShare = 1.25f;
+        /// <summary>Hits within <see cref="ShrugWindow"/> s that make him throw the hero off.</summary>
+        public const int ShrugHits = 4;
+        public const float ShrugWindow = 2.2f;
+
+        public int Facing { get; private set; } = 1;
+        public State Current { get; private set; }
+        /// <summary>How near he is to staggering (0..<see cref="PoiseMax"/>).</summary>
+        public float Poise { get; private set; }
+        /// <summary>Where the hook is now (its point), and whether it is out of his fist.</summary>
+        public Vector3 HookPosition => hookAt;
+        public bool HookOut => Current == State.HookFly || Current == State.HookPull || Current == State.HookStuck;
+        /// <summary>The ring the whip can catch on the hook stuck in the stone (null when there is none).</summary>
+        public CrimsonVeil.World.GrapplePoint HookRing => hookRing;
+
+        public override bool EngagedWithHero => !IsDead && HasTarget
+            && (Current != State.Walk || (Mathf.Abs(target.Position.x - transform.position.x) < SightRange
+                                          && Mathf.Abs(target.Position.y - transform.position.y) < 4f));
+
+        public override int CrimsonWorth => 30;
+
+        float stateTime, turnTimer, fall, hookTimer, lastX, moving, phase, stuckFor;
+        int nextHeavy;   // alternates chop / sweep at close range
+        readonly float[] recentHits = new float[ShrugHits];
+        int hitIndex;
+        Vector3 hookAt, hookVel, hookFrom;
+        CrimsonVeil.World.GrapplePoint hookRing;
+
+        Transform visual, cleaver, hook;
+        LineRenderer chainLine;
+        CrimsonVeil.Core.RigJoint spineJ, chestJ, headJ, armLJ, elbowLJ, armRJ, elbowRJ, thighLJ, kneeLJ, thighRJ, kneeRJ;
+        Transform handL, handR, lowerArmL, lowerArmR;
+        CrimsonVeil.Player.HeroHands hands;
+        CreaturePose posed;
+        float legL, legR, kneeL, kneeR;
+        Vector3 cleaverAxis, hookAxis;
+        CreatureTurn turn = new CreatureTurn(1);
+
+        protected override void Awake()
+        {
+            maxHealth = MaxHealth;
+            contactDamage = 0.5f;
+            base.Awake();
+            GetComponent<CapsuleCollider>().isTrigger = true;
+            visual = CreatureParts.Find(transform, "Visual");
+            cleaver = visual != null ? CreatureParts.Find(visual, "Cleaver") : null;
+            hook = visual != null ? CreatureParts.Find(visual, "MeatHook") : null;
+            if (cleaver != null) { cleaver.SetParent(visual, true); cleaverAxis = LongAxis(cleaver); }
+            if (hook != null) { hook.SetParent(visual, true); hookAxis = LongAxis(hook); }
+            SetupRig();
+            SetupChain();
+            lastX = transform.position.x;
+            for (int i = 0; i < recentHits.Length; i++) recentHits[i] = -99f;
+        }
+
+        static Vector3 LongAxis(Transform t)
+        {
+            var mf = t.GetComponent<MeshFilter>();
+            if (mf == null || mf.sharedMesh == null) return Vector3.up;
+            var b = mf.sharedMesh.bounds;
+            var e = b.extents;
+            int k = e.x >= e.y && e.x >= e.z ? 0 : (e.y >= e.z ? 1 : 2);
+            var axis = Vector3.zero; axis[k] = b.center[k] < 0f ? -1f : 1f;
+            return axis;
+        }
+
+        static Quaternion Lay(Vector3 axis, Vector3 dir, Vector3 edgeLocal, Vector3 edgeWorld)
+        {
+            var q = Quaternion.FromToRotation(axis, dir);
+            // turned round its length so its edge faces edgeWorld (as near as it can, square to the length)
+            Vector3 e = q * edgeLocal, want = Vector3.ProjectOnPlane(edgeWorld, dir);
+            if (want.sqrMagnitude > 1e-6f && e.sqrMagnitude > 1e-6f) q = Quaternion.FromToRotation(Vector3.ProjectOnPlane(e, dir), want) * q;
+            return q;
+        }
+
+        void SetupRig()
+        {
+            var model = visual != null ? CreatureParts.Find(visual, "Model") : null;
+            if (model == null) return;
+            Transform F(string n) => CrimsonVeil.Core.RigJoint.FindDeep(model, n);
+            Vector3 up = model.up, forward = model.forward;
+            Vector3 lateral = Vector3.Cross(up, forward).normalized;
+            CrimsonVeil.Core.RigJoint J(string bone, string child)
+            {
+                var b = F(bone); var c = F(child);
+                return b == null || c == null ? null : CrimsonVeil.Core.RigJoint.Create(b, lateral, () => c.position, forward);
+            }
+            spineJ = J("Spine", "Chest"); chestJ = J("Chest", "Head");
+            var h = F("Head");
+            headJ = h == null ? null : CrimsonVeil.Core.RigJoint.Create(h, lateral, () => h.position + h.up * 0.2f, forward);
+            armLJ = J("UpperArm.L", "LowerArm.L"); armRJ = J("UpperArm.R", "LowerArm.R");
+            elbowLJ = J("LowerArm.L", "Hand.L"); elbowRJ = J("LowerArm.R", "Hand.R");
+            thighLJ = J("UpperLeg.L", "LowerLeg.L"); thighRJ = J("UpperLeg.R", "LowerLeg.R");
+            kneeLJ = J("LowerLeg.L", "Foot.L"); kneeRJ = J("LowerLeg.R", "Foot.R");
+            handL = F("Hand.L"); handR = F("Hand.R"); lowerArmL = F("LowerArm.L"); lowerArmR = F("LowerArm.R");
+            var hips = F("Hips");
+            if (hips != null)
+            {
+                var hh = new CrimsonVeil.Player.HeroHands(model, hips);
+                if (hh.IsReady) hands = hh;
+            }
+        }
+
+        void SetupChain()
+        {
+            var go = new GameObject("HookChain");
+            go.transform.SetParent(transform, false);
+            chainLine = go.AddComponent<LineRenderer>();
+            chainLine.positionCount = 2;
+            chainLine.widthMultiplier = 0.05f;
+            chainLine.useWorldSpace = true;
+            chainLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            chainLine.receiveShadows = false;
+            var ink = visual != null ? visual.GetComponentInChildren<Renderer>() : null;
+            if (ink != null) chainLine.sharedMaterial = ink.sharedMaterial;
+            chainLine.enabled = false;
+        }
+
+        // ------------------------------------------------------------------ the fight
+
+        protected override void Tick(float dt)
+        {
+            if (IsDead) { if (chainLine != null) chainLine.enabled = false; DropRing(); return; }
+            stateTime += dt;
+            hookTimer = Mathf.Max(0f, hookTimer - dt);
+            var pos = transform.position;
+            float dx = HasTarget ? target.Position.x - pos.x : 0f;
+            bool sees = HasTarget && Mathf.Abs(dx) < SightRange && Mathf.Abs(target.Position.y - pos.y) < 4f;
+
+            // he turns slowly, and only while walking: the opening to get behind him
+            int want = sees ? (dx >= 0f ? 1 : -1) : Facing;
+            if (want != Facing && Current == State.Walk)
+            {
+                turnTimer += dt;
+                if (turnTimer >= TurnTime) { Facing = want; turnTimer = 0f; }
+            }
+            else turnTimer = 0f;
+
+            float vx = 0f;
+            switch (Current)
+            {
+                case State.Walk:
+                {
+                    bool behind = sees && want != Facing;
+                    var next = ButcherLogic.Choose(sees && want == Facing, behind, Mathf.Abs(dx), hookTimer <= 0f && hook != null, ref nextHeavy);
+                    if (next != State.Walk) Enter(next);
+                    else if (turnTimer <= 0f && sees && Mathf.Abs(dx) > 1.8f) vx = Facing * WalkSpeed;
+                    break;
+                }
+                case State.ChopWindup:
+                    if (stateTime >= ChopWindupTime * (pulled ? 0.6f : 1f)) Enter(State.Chop);
+                    break;
+                case State.Chop:
+                {
+                    float t = stateTime / ChopTime;
+                    vx = Facing * 3f * (1f - Mathf.Clamp01(t));
+                    // the cleaver comes down in front of him; its shock runs on along the floor
+                    if (t > 0.45f)
+                    {
+                        if (!TouchDamage(pos + new Vector3(Facing * ChopReach * 0.65f, 0.9f, 0f), 1.1f, ChopDamage, new Vector2(Facing * 8f, 6f), DamageKind.Crush))
+                            TouchDamage(pos + new Vector3(Facing * (ChopReach + 0.6f), 0.3f, 0f), 0.8f, ChopDamage * 0.4f, new Vector2(Facing * 6f, 7f), DamageKind.Crush);
+                    }
+                    if (stateTime >= ChopTime)
+                    {
+                        CombatFx.Shake(0.55f);
+                        CombatFx.Burst(pos + new Vector3(Facing * ChopReach * 0.75f, 0.05f, 0f), Vector2.up, CombatFx.Ink, 40, 6f);
+                        GameSound.Play(Cue.Dissolve);
+                        Enter(State.Stuck);
+                    }
+                    break;
+                }
+                case State.Stuck:
+                    // the cleaver bitten into the floor: he heaves at it - the opening
+                    if (stateTime >= StuckTime) Enter(State.Recover);
+                    break;
+                case State.SweepWindup:
+                    if (stateTime >= SweepWindupTime) Enter(State.Sweep);
+                    break;
+                case State.Sweep:
+                {
+                    float t = stateTime / SweepTime;
+                    vx = Facing * 2f * (1f - Mathf.Clamp01(t));
+                    if (t > 0.25f && t < 0.85f)
+                        TouchDamage(pos + new Vector3(Facing * SweepReach * 0.6f, 1.3f, 0f), 1.2f, SweepDamage, new Vector2(Facing * 9f, 3f), DamageKind.Slash);
+                    if (stateTime >= SweepTime) Enter(State.Recover);
+                    break;
+                }
+                case State.HookWindup:
+                    if (stateTime >= HookWindupTime) ThrowHook();
+                    break;
+                case State.HookFly:
+                    FlyHook(dt);
+                    break;
+                case State.HookPull:
+                {
+                    // the hero torn to him on the chain; the hook comes home and the chop follows at once
+                    hookAt = Vector3.MoveTowards(hookAt, HookHome(), HookSpeed * 1.3f * dt);
+                    if ((hookAt - HookHome()).sqrMagnitude < 0.05f || stateTime > 0.7f) { pulled = true; Enter(State.ChopWindup); }
+                    break;
+                }
+                case State.HookStuck:
+                    // the hook in the stone: a ring for the whip while he tugs it free, then it comes back
+                    if (stateTime >= HookStuckTime) { DropRing(); Enter(State.Recover); }
+                    break;
+                case State.BellyWindup:
+                    if (stateTime >= BellyWindupTime) Enter(State.Belly);
+                    break;
+                case State.Belly:
+                {
+                    // a heave of the whole body: whoever is pressed against him, in front or behind, is thrown off
+                    if (HasTarget && !shoved)
+                    {
+                        float away = Mathf.Sign(target.Position.x - pos.x);
+                        if (away == 0f) away = Facing;
+                        Vector3 d = TargetPos - (pos + new Vector3(away * 0.5f, 1.2f, 0f)); d.z = 0f;
+                        if (d.sqrMagnitude < BellyReach * BellyReach)
+                        {
+                            // thrown off whatever takes the blow (the scarf, a shield): the heave is the point of it
+                            TouchDamage(pos + new Vector3(away * 0.5f, 1.2f, 0f), BellyReach, BellyDamage, Vector2.zero, DamageKind.Bash);
+                            Shove(new Vector2(away * 14f, 6f));
+                            shoved = true;
+                        }
+                    }
+                    if (stateTime >= BellyTime) Enter(State.Recover);
+                    break;
+                }
+                case State.Recover:
+                    if (stateTime >= RecoverTime) Enter(State.Walk);
+                    break;
+                case State.Staggered:
+                    if (stateTime >= StaggerTime) { Poise = 0f; Enter(State.Walk); }
+                    break;
+            }
+            if (Current != State.HookPull && Current != State.ChopWindup && Current != State.Chop) pulled = false;
+
+            // he walks on the ground, never off a ledge or into a wall
+            if (vx != 0f)
+            {
+                int dir = vx > 0f ? 1 : -1;
+                bool wall = Physics.Raycast(pos + Vector3.up * 1.2f, new Vector3(dir, 0f, 0f), 0.9f, ~0, QueryTriggerInteraction.Ignore);
+                bool floor = !float.IsNaN(GroundBelow(pos + new Vector3(dir * 0.9f, 0.5f, 0f), 1.4f));
+                if (!wall && floor) pos.x += vx * dt;
+            }
+            float g = GroundBelow(pos + Vector3.up * 0.8f, 3f);
+            if (!float.IsNaN(g) && pos.y - g < 0.15f) { pos.y = Mathf.MoveTowards(pos.y, g, 8f * dt); fall = 0f; }
+            else { fall -= 25f * dt; pos.y += fall * dt; }
+            transform.position = pos;
+
+            Animate(dt);
+            // his bulk hurts to run into, except while he hangs on his stuck cleaver or reels
+            if (Current != State.Stuck && Current != State.Staggered)
+                TouchDamage(pos + Vector3.up * 1.2f, 0.75f, contactDamage, new Vector2(Mathf.Sign(dx == 0f ? Facing : dx) * 6f, 3f));
+        }
+
+        bool pulled, shoved;
+
+        /// <summary>Throws the hero along <paramref name="velocity"/> whatever took the blow.</summary>
+        void Shove(Vector2 velocity)
+        {
+            if (!target.IsValid) return;
+            var pc = target.Health.GetComponent<CrimsonVeil.Player.PlayerController>();
+            if (pc != null && pc.Motor != null) pc.Motor.ApplyKnockback(velocity, 0.3f);
+        }
+
+        void Enter(State s)
+        {
+            Current = s;
+            stateTime = 0f;
+            shoved = false;
+            // every blow says itself the same way the bestiary's do: the crimson telegraph over the arm that strikes
+            var p = transform.position;
+            switch (s)
+            {
+                case State.ChopWindup: CombatFx.Telegraph(p + new Vector3(Facing * 0.4f, 3.4f, 0f)); break;
+                case State.SweepWindup: CombatFx.Telegraph(p + new Vector3(-Facing * 0.9f, 1.6f, 0f)); break;
+                case State.HookWindup: CombatFx.Telegraph(p + new Vector3(-Facing * 0.5f, 2.9f, 0f)); break;
+                case State.BellyWindup: CombatFx.Telegraph(p + new Vector3(0f, 1.6f, 0f)); break;
+            }
+        }
+
+        Vector3 HookHome()
+        {
+            var hand = HookHand(out _);
+            return hand != null ? hand.position : transform.position + new Vector3(-Facing * 0.5f, 1.3f, 0f);
+        }
+
+        void ThrowHook()
+        {
+            hookFrom = HookHome();
+            hookAt = hookFrom;
+            Vector3 aim = HasTarget ? TargetPos : hookFrom + new Vector3(Facing * HookRange, 0f, 0f);
+            Vector3 d = aim - hookFrom; d.z = 0f;
+            if (d.sqrMagnitude < 0.01f) d = new Vector3(Facing, 0f, 0f);
+            hookVel = d.normalized * HookSpeed;
+            hookTimer = HookCooldown;
+            Enter(State.HookFly);
+        }
+
+        void FlyHook(float dt)
+        {
+            Vector3 next = hookAt + hookVel * dt;
+            // caught the hero: torn to him
+            if (HasTarget)
+            {
+                Vector3 c = TargetPos - next; c.z = 0f;
+                if (c.sqrMagnitude < 0.55f * 0.55f)
+                {
+                    Vector3 toMe = transform.position - target.Position; toMe.z = 0f;
+                    float pull = Mathf.Clamp(Mathf.Abs(toMe.x) * 2.4f, 6f, 20f);
+                    bool hit = target.Damageable.ReceiveHit(new DamageInfo
+                    {
+                        amount = HookDamage, knockback = new Vector2(Mathf.Sign(toMe.x) * pull, 4f), point = next,
+                        kind = DamageKind.Pierce, source = gameObject,
+                    });
+                    hookAt = next;
+                    // turned by the shield, Stagger has sent it back already; taken by the scarf (or on a hero just
+                    // risen), it has caught him all the same: he is torn in
+                    if (Current != State.HookFly) return;
+                    if (!hit) Shove(new Vector2(Mathf.Sign(toMe.x) * pull, 4f));
+                    Enter(State.HookPull);
+                    return;
+                }
+            }
+            // missed: it bites into whatever it strikes - or falls back at the chain's end
+            if (Physics.Linecast(hookAt, next, out var hitStone, ~0, QueryTriggerInteraction.Ignore))
+            {
+                hookAt = hitStone.point - hookVel.normalized * 0.05f;
+                MakeRing();
+                CombatFx.Burst(hookAt, -hookVel.normalized, CombatFx.Ink, 16, 4f);
+                CombatFx.Shake(0.2f);
+                Enter(State.HookStuck);
+                return;
+            }
+            hookAt = next;
+            if ((hookAt - hookFrom).sqrMagnitude > HookRange * HookRange) Enter(State.Recover);
+        }
+
+        void MakeRing()
+        {
+            DropRing();
+            var go = new GameObject("ButcherHookRing");
+            go.transform.position = hookAt;
+            hookRing = go.AddComponent<CrimsonVeil.World.GrapplePoint>();
+        }
+
+        void DropRing()
+        {
+            if (hookRing != null) Destroy(hookRing.gameObject);
+            hookRing = null;
+        }
+
+        void OnDestroy() => DropRing();
+
+        // ------------------------------------------------------------------ defence
+
+        /// <summary>No blow makes him reel: a heavy body (blows fill his poise instead).</summary>
+        protected override float HitReel => Current == State.Staggered ? HurtReel : 0f;
+
+        protected override float DamageMultiplier(in DamageInfo info)
+        {
+            float attackerX = info.source != null ? info.source.transform.position.x : info.point.x;
+            bool front = ShieldMonkLogic.FromFront(Facing, transform.position.x, attackerX);
+            bool head = info.point.y > transform.position.y + ButcherLogic.HeadHeight;
+            return ButcherLogic.Share(front, head, Current == State.Stuck, Current == State.Staggered);
+        }
+
+        protected override void OnHurt(in DamageInfo info)
+        {
+            if (Current == State.Staggered) return;
+            Poise += ButcherLogic.PoiseOf(info);
+            if (Poise >= PoiseMax) { StaggerNow(); return; }
+            // struck four times in a breath: he throws the hero off
+            recentHits[hitIndex] = Time.time;
+            hitIndex = (hitIndex + 1) % recentHits.Length;
+            if (ButcherLogic.Shrugs(recentHits, Time.time) && (Current == State.Walk || Current == State.Recover))
+            {
+                for (int i = 0; i < recentHits.Length; i++) recentHits[i] = -99f;
+                Enter(State.BellyWindup);
+            }
+        }
+
+        void StaggerNow()
+        {
+            Poise = PoiseMax;
+            if (HookOut) { DropRing(); }
+            Enter(State.Staggered);
+            CombatFx.HitStop(0.12f);
+            CombatFx.Shake(0.5f);
+            CombatFx.Burst(transform.position + Vector3.up * 2f, Vector2.up, CombatFx.Crimson, 40, 5f);
+        }
+
+        /// <summary>
+        /// The hero's shield turned his blow (block or parry): a boss does not reel from it. The hook thrown on its
+        /// chain flies back to his fist; any other blow fills his poise (a parry the more).
+        /// </summary>
+        public override void Stagger()
+        {
+            if (IsDead) return;
+            if (Current == State.HookFly) { Enter(State.Recover); return; }
+            if (Current == State.Staggered) return;
+            Poise += 1.5f;
+            if (Poise >= PoiseMax) StaggerNow();
+        }
+
+        // ------------------------------------------------------------------ the body
+
+        /// <summary>The cleaver is in the arm on the camera's side (in front of his body whichever way he faces).</summary>
+        Transform CleaverHand(out Transform forearm)
+        {
+            float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
+            forearm = side >= 0f ? lowerArmR : lowerArmL;
+            return side >= 0f ? handR : handL;
+        }
+
+        Transform HookHand(out Transform forearm)
+        {
+            float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
+            forearm = side >= 0f ? lowerArmL : lowerArmR;
+            return side >= 0f ? handL : handR;
+        }
+
+        float Progress()
+        {
+            switch (Current)
+            {
+                case State.ChopWindup: return Mathf.Clamp01(stateTime / (ChopWindupTime * (pulled ? 0.6f : 1f)));
+                case State.Chop: return Mathf.Clamp01(stateTime / ChopTime);
+                case State.Stuck: return Mathf.Clamp01(stateTime / StuckTime);
+                case State.SweepWindup: return Mathf.Clamp01(stateTime / SweepWindupTime);
+                case State.Sweep: return Mathf.Clamp01(stateTime / SweepTime);
+                case State.HookWindup: return Mathf.Clamp01(stateTime / HookWindupTime);
+                case State.HookPull: return Mathf.Clamp01(stateTime / 0.7f);
+                case State.HookStuck: return Mathf.Clamp01(stateTime / HookStuckTime);
+                case State.BellyWindup: return Mathf.Clamp01(stateTime / BellyWindupTime);
+                case State.Belly: return Mathf.Clamp01(stateTime / BellyTime);
+                case State.Recover: return Mathf.Clamp01(stateTime / RecoverTime);
+                case State.Staggered: return Mathf.Clamp01(stateTime / StaggerTime);
+                default: return 0f;
+            }
+        }
+
+        void Animate(float dt)
+        {
+            float x = transform.position.x, moved = Mathf.Abs(x - lastX);
+            lastX = x;
+            moving = Mathf.Lerp(moving, dt > 0f ? Mathf.Clamp01(moved / dt / WalkSpeed) : 0f, 1f - Mathf.Exp(-6f * dt));
+            phase = Mathf.Repeat(phase + moved / ButcherPose.Stride, 1f);
+            var pose = ButcherPose.Body(Current, Progress(), moving, phase, Time.time, out float thighL, out float thighR, out float knL, out float knR);
+            bool snap = Current == State.Chop || Current == State.Sweep || Current == State.Belly;
+            float k = 1f - Mathf.Exp(-(snap ? 30f : 11f) * dt);
+            posed.spine = Mathf.Lerp(posed.spine, pose.spine, k); posed.chest = Mathf.Lerp(posed.chest, pose.chest, k);
+            posed.head = Mathf.Lerp(posed.head, pose.head, k);
+            posed.armL = Mathf.Lerp(posed.armL, pose.armL, k); posed.elbowL = Mathf.Lerp(posed.elbowL, pose.elbowL, k);
+            posed.armR = Mathf.Lerp(posed.armR, pose.armR, k); posed.elbowR = Mathf.Lerp(posed.elbowR, pose.elbowR, k);
+            posed.lift = Mathf.Lerp(posed.lift, pose.lift, k); posed.lunge = Mathf.Lerp(posed.lunge, pose.lunge, k);
+            legL = Mathf.Lerp(legL, thighL, k); legR = Mathf.Lerp(legR, thighR, k);
+            kneeL = Mathf.Lerp(kneeL, knL, k); kneeR = Mathf.Lerp(kneeR, knR, k);
+            if (visual != null)
+            {
+                visual.localRotation = turn.Step(Facing, dt, 0.45f);
+                visual.localPosition = new Vector3(posed.lunge * Facing, posed.lift, 0f);
+            }
+            // armL/elbowL of the pose are the cleaver arm (on the camera's side), armR/elbowR the hook arm
+            float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
+            var cArm = side >= 0f ? armRJ : armLJ; var cElbow = side >= 0f ? elbowRJ : elbowLJ;
+            var hArm = side >= 0f ? armLJ : armRJ; var hElbow = side >= 0f ? elbowLJ : elbowRJ;
+            spineJ?.Set(posed.spine); chestJ?.Set(posed.chest); headJ?.Set(posed.head);
+            cArm?.Set(posed.armL); cElbow?.Set(posed.elbowL);
+            hArm?.Set(posed.armR); hElbow?.Set(posed.elbowR);
+            thighLJ?.Set(legL); thighRJ?.Set(legR); kneeLJ?.Set(-kneeL); kneeRJ?.Set(-kneeR);
+            hands?.Apply(1f, 1f, dt);
+            PlaceWeapons();
+        }
+
+        void PlaceWeapons()
+        {
+            Vector3 front = new Vector3(Facing, 0f, 0f);
+            if (cleaver != null)
+            {
+                var hand = CleaverHand(out var fore);
+                if (hand != null)
+                {
+                    Vector3 along = fore != null ? (hand.position - fore.position).normalized : Vector3.down;
+                    // the cleaver held as the forearm runs on, its edge towards where the blow goes (forward and down)
+                    Vector3 edge = Current == State.SweepWindup || Current == State.Sweep ? front : (front - Vector3.up * 0.6f).normalized;
+                    if (Current == State.Stuck) edge = Vector3.down;
+                    cleaver.SetPositionAndRotation(hand.position + along * 0.08f, Lay(cleaverAxis, along, Vector3.back, edge));
+                }
+            }
+            if (hook != null)
+            {
+                var hand = HookHand(out var fore);
+                if (hand == null) return;
+                Vector3 along = fore != null ? (hand.position - fore.position).normalized : Vector3.down;
+                if (HookOut)
+                {
+                    Vector3 run = hookAt - hand.position;
+                    hook.SetPositionAndRotation(hookAt, Lay(hookAxis, run.sqrMagnitude > 1e-4f ? -run.normalized : Vector3.up, Vector3.back, front));
+                    chainLine.enabled = true;
+                    chainLine.SetPosition(0, hand.position);
+                    chainLine.SetPosition(1, hookAt);
+                }
+                else
+                {
+                    hook.SetPositionAndRotation(hand.position + along * 0.05f, Lay(hookAxis, along, Vector3.back, front));
+                    hookAt = hand.position;
+                    chainLine.enabled = false;
+                }
+            }
+        }
+    }
+
+    /// <summary>The Butcher's rules, engine independent.</summary>
+    public static class ButcherLogic
+    {
+        /// <summary>Above this height over his feet a blow strikes the sack on his head.</summary>
+        public const float HeadHeight = 2.45f;
+
+        /// <summary>
+        /// What he starts while walking: hugged close (in front or behind) the belly; in the cleaver's reach the chop
+        /// and the sweep in turn; further off the hook (when it is back); else he walks on.
+        /// </summary>
+        public static Butcher.State Choose(bool facesHero, bool heroBehind, float distance, bool hookReady, ref int nextHeavy)
+        {
+            if ((facesHero || heroBehind) && distance < 1.3f) return Butcher.State.BellyWindup;
+            if (!facesHero) return Butcher.State.Walk;
+            if (distance < Butcher.ChopReach)
+            {
+                nextHeavy = 1 - nextHeavy;
+                return nextHeavy == 1 ? Butcher.State.ChopWindup : Butcher.State.SweepWindup;
+            }
+            if (distance < Butcher.HookRange * 0.85f && distance > 4f && hookReady) return Butcher.State.HookWindup;
+            return Butcher.State.Walk;
+        }
+
+        /// <summary>How much of a blow he takes: the apron halves it from the front, his bare back more, the sack on his
+        /// head double; stuck on his cleaver or staggering he is open from the front too.</summary>
+        public static float Share(bool fromFront, bool head, bool stuck, bool staggered)
+        {
+            float s = fromFront && !stuck && !staggered ? Butcher.FrontShare : Butcher.BackShare;
+            if (staggered) s = Mathf.Max(s, Butcher.StaggeredShare);
+            if (head) s *= Butcher.HeadShare;
+            return s;
+        }
+
+        /// <summary>How much a blow fills his poise: by its weight, a spear's thrust half again, a lash less.</summary>
+        public static float PoiseOf(in DamageInfo info)
+        {
+            float k = info.kind == DamageKind.Pierce ? 1.5f : info.kind == DamageKind.Lash ? 0.6f : 1f;
+            return Mathf.Max(0.25f, info.amount) * k;
+        }
+
+        /// <summary>Struck <see cref="Butcher.ShrugHits"/> times within <see cref="Butcher.ShrugWindow"/> s.</summary>
+        public static bool Shrugs(float[] hitTimes, float now)
+        {
+            foreach (var t in hitTimes) if (now - t > Butcher.ShrugWindow) return false;
+            return true;
+        }
+    }
+
+    /// <summary>The Butcher's poses (angles in degrees, + = forward/up), engine independent. armL/elbowL are the
+    /// cleaver arm, armR/elbowR the hook arm.</summary>
+    public static class ButcherPose
+    {
+        /// <summary>Distance (m) of one step cycle of his heavy walk.</summary>
+        public const float Stride = 1.7f;
+
+        static float Ease(float t) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t));
+        static float Snap(float t) { t = Mathf.Clamp01(t); return 1f - (1f - t) * (1f - t) * (1f - t); }
+
+        public static CreaturePose Body(Butcher.State s, float t, float moving, float phase, float time,
+                                        out float thighL, out float thighR, out float kneeL, out float kneeR)
+        {
+            float step = Mathf.Sin(phase * Mathf.PI * 2f);
+            float plant = Mathf.Abs(step);
+            float breathe = Mathf.Sin(time * 1.1f);
+            moving = Mathf.Clamp01(moving);
+            var p = new CreaturePose
+            {
+                spine = 5f + breathe * 1.5f, chest = 2f, head = -3f + plant * 2f * moving,
+                armL = 18f - step * 14f * moving, elbowL = 30f,
+                armR = 6f + step * 18f * moving, elbowR = 20f,
+                lift = (plant - 0.6f) * 0.09f * moving,
+            };
+            thighL = 22f * step * moving; thighR = -22f * step * moving;
+            kneeL = 25f * Mathf.Max(0f, -step) * moving + 6f; kneeR = 25f * Mathf.Max(0f, step) * moving + 6f;
+            switch (s)
+            {
+                case Butcher.State.ChopWindup:
+                {
+                    float w = Ease(t * 1.3f);
+                    float tremble = Mathf.Sin(time * 40f) * 2.5f * Ease((t - 0.6f) / 0.3f);
+                    p.spine = Mathf.Lerp(p.spine, -14f, w); p.chest = Mathf.Lerp(2f, -8f, w); p.head = Mathf.Lerp(-3f, 10f, w);
+                    p.armL = Mathf.Lerp(p.armL, 168f, w) + tremble; p.elbowL = Mathf.Lerp(30f, 50f, w);
+                    p.armR = Mathf.Lerp(p.armR, 40f, w); p.elbowR = Mathf.Lerp(20f, 50f, w);
+                    p.lift = 0.06f * w; p.lunge = -0.25f * w;
+                    thighL = Mathf.Lerp(thighL, 20f, w); thighR = Mathf.Lerp(thighR, -18f, w);
+                    break;
+                }
+                case Butcher.State.Chop:
+                {
+                    float b = Snap(t / 0.8f);
+                    p.spine = Mathf.Lerp(-14f, 34f, b); p.chest = Mathf.Lerp(-8f, 14f, b); p.head = Mathf.Lerp(10f, -12f, b);
+                    p.armL = Mathf.Lerp(168f, 20f, b); p.elbowL = Mathf.Lerp(50f, 4f, b);
+                    p.armR = Mathf.Lerp(40f, -20f, b); p.elbowR = 30f;
+                    p.lift = Mathf.Lerp(0.06f, -0.22f, b); p.lunge = Mathf.Lerp(-0.25f, 0.55f, b);
+                    thighL = Mathf.Lerp(20f, 38f, b); thighR = Mathf.Lerp(-18f, -24f, b); kneeL = Mathf.Lerp(6f, 40f, b); kneeR = 20f;
+                    break;
+                }
+                case Butcher.State.Stuck:
+                {
+                    // bent over the cleaver bitten into the floor, heaving at it in jerks
+                    float heave = Mathf.Max(0f, Mathf.Sin(t * Mathf.PI * 5f));
+                    p.spine = 34f - 8f * heave; p.chest = 14f; p.head = -6f;
+                    p.armL = 20f - 6f * heave; p.elbowL = 4f + 12f * heave;
+                    p.armR = -10f; p.elbowR = 35f;
+                    p.lift = -0.22f + 0.04f * heave; p.lunge = 0.55f;
+                    thighL = 38f; thighR = -24f; kneeL = 40f; kneeR = 20f;
+                    break;
+                }
+                case Butcher.State.SweepWindup:
+                {
+                    float w = Ease(t * 1.4f);
+                    p.spine = Mathf.Lerp(p.spine, -6f, w); p.chest = Mathf.Lerp(2f, -6f, w);
+                    p.armL = Mathf.Lerp(p.armL, -70f, w); p.elbowL = Mathf.Lerp(30f, 20f, w);
+                    p.armR = Mathf.Lerp(p.armR, 30f, w);
+                    p.lunge = -0.2f * w;
+                    break;
+                }
+                case Butcher.State.Sweep:
+                {
+                    float b = Snap(t / 0.85f);
+                    p.spine = Mathf.Lerp(-6f, 18f, b); p.chest = Mathf.Lerp(-6f, 8f, b);
+                    p.armL = Mathf.Lerp(-70f, 95f, b); p.elbowL = Mathf.Lerp(20f, 6f, b);
+                    p.armR = Mathf.Lerp(30f, -15f, b);
+                    p.lunge = Mathf.Lerp(-0.2f, 0.4f, b);
+                    thighL = Mathf.Lerp(thighL, 26f, b); kneeL = Mathf.Lerp(kneeL, 24f, b);
+                    break;
+                }
+                case Butcher.State.HookWindup:
+                {
+                    float w = Ease(t * 1.3f);
+                    p.spine = Mathf.Lerp(p.spine, -10f, w); p.chest = Mathf.Lerp(2f, -6f, w);
+                    p.armR = Mathf.Lerp(p.armR, 150f, w) + Mathf.Sin(t * Mathf.PI * 4f) * 10f * w; p.elbowR = Mathf.Lerp(20f, 60f, w);
+                    p.armL = Mathf.Lerp(p.armL, 25f, w);
+                    p.lunge = -0.2f * w;
+                    break;
+                }
+                case Butcher.State.HookFly:
+                case Butcher.State.HookStuck:
+                    p.spine = 14f; p.chest = 6f; p.armR = 80f; p.elbowR = 4f; p.armL = 20f; p.lunge = 0.2f;
+                    if (s == Butcher.State.HookStuck) { float tug = Mathf.Max(0f, Mathf.Sin(t * Mathf.PI * 6f)); p.spine = 8f - 10f * tug; p.armR = 70f - 20f * tug; p.elbowR = 10f + 30f * tug; p.lunge = 0.1f - 0.15f * tug; }
+                    break;
+                case Butcher.State.HookPull:
+                {
+                    float b = Snap(t);
+                    p.spine = Mathf.Lerp(14f, -10f, b); p.armR = Mathf.Lerp(80f, 10f, b); p.elbowR = Mathf.Lerp(4f, 90f, b);
+                    p.armL = Mathf.Lerp(20f, 60f, b); p.lunge = Mathf.Lerp(0.2f, -0.25f, b);
+                    break;
+                }
+                case Butcher.State.BellyWindup:
+                {
+                    float w = Ease(t);
+                    p.spine = Mathf.Lerp(p.spine, -16f, w); p.chest = Mathf.Lerp(2f, -10f, w); p.head = Mathf.Lerp(-3f, 12f, w);
+                    p.armL = Mathf.Lerp(p.armL, -30f, w); p.armR = Mathf.Lerp(p.armR, -30f, w);
+                    p.lift = 0.08f * w;
+                    break;
+                }
+                case Butcher.State.Belly:
+                {
+                    float b = Snap(t);
+                    p.spine = Mathf.Lerp(-16f, 14f, b); p.chest = Mathf.Lerp(-10f, 8f, b); p.head = Mathf.Lerp(12f, -6f, b);
+                    p.armL = Mathf.Lerp(-30f, 10f, b); p.armR = Mathf.Lerp(-30f, 10f, b);
+                    p.lift = Mathf.Lerp(0.08f, -0.1f, b); p.lunge = Mathf.Lerp(0f, 0.35f, b);
+                    break;
+                }
+                case Butcher.State.Recover:
+                {
+                    float back = Ease(t);
+                    p.spine = Mathf.Lerp(28f, p.spine, back); p.chest = Mathf.Lerp(10f, 2f, back);
+                    p.armL = Mathf.Lerp(30f, p.armL, back); p.elbowL = Mathf.Lerp(10f, 30f, back);
+                    p.lift = Mathf.Lerp(-0.12f, 0f, back); p.lunge = Mathf.Lerp(0.35f, 0f, back);
+                    break;
+                }
+                case Butcher.State.Staggered:
+                {
+                    // reeling: sagged forward on his knees, gasping, the arms hanging - then heaving himself up
+                    float up = Ease((t - 0.75f) / 0.25f);
+                    float gasp = Mathf.Sin(time * 5f) * 3f;
+                    p.spine = Mathf.Lerp(38f, 5f, up) + gasp; p.chest = Mathf.Lerp(16f, 2f, up); p.head = Mathf.Lerp(-18f, -3f, up);
+                    p.armL = Mathf.Lerp(-5f, 18f, up); p.elbowL = Mathf.Lerp(10f, 30f, up);
+                    p.armR = Mathf.Lerp(-5f, 6f, up); p.elbowR = 15f;
+                    p.lift = Mathf.Lerp(-0.55f, 0f, up);
+                    thighL = Mathf.Lerp(70f, 0f, up); thighR = Mathf.Lerp(-10f, 0f, up); kneeL = Mathf.Lerp(90f, 6f, up); kneeR = Mathf.Lerp(95f, 6f, up);
+                    break;
+                }
+            }
+            return p;
+        }
+    }
+}

@@ -39,6 +39,23 @@ Všichni jsou postavení znovu na úroveň detailu hrdiny (tvář, ruce s prsty,
 | ![Oběšenec](Docs/enemies/HangedMan.jpg)<br>**Oběšenec**: houpe se na laně. Přestřel lano a tělo zůstane jako závaží. | ![Stínový dvojník](Docs/enemies/ShadowDouble.jpg)<br>**Stínový dvojník**: opakuje hrdinovy pohyby se zpožděním, ale neskáče. Vlákej ho do propasti. | ![Havraní roj](Docs/enemies/CrowSwarm.jpg)<br>**Havraní roj**: krouží nad hrdinou a střemhlav jím prolétá. Bič jich srazí víc najednou, od štítu odletí. |
 | ![Popelavá můra](Docs/enemies/AshMoth.jpg)<br>**Popelavá můra**: létá vysoko (na luk) a sype popel, který ztlumí šálu. Držený štít ho zadrží. | ![Bludička](Docs/enemies/LanternWisp.jpg)<br>**Bludička**: neškodná, ale láká k propastem. Zásah ji chytí a zůstane svítit na místě. | ![Papírový drak](Docs/enemies/PaperKite.jpg)<br>**Papírový drak**: létá na niti. Přestřel ji a z jeho látky se dá plachtit (drž skok). |
 
+### Boss: Řezník
+![Řezník](Docs/enemies/Butcher.jpg)
+
+Tři metry masa v kožené zástěře, hlava v pytli, v jedné ruce sekáček, ve druhé hák na řetězu. Unese 24 zásahů a od běžných ran se nezapotácí. Otáčí se pomalu (1,1 s) a jen když jde. Dostat se mu za záda je hlavní cesta k vítězství.
+
+**Útoky** (každý ohlásí karmínový záblesk):
+- **Sek shora:** dlouhý nápřah nad hlavu, pak rána na 3 m. **Štít ani odražení ho nezastaví**, je potřeba z dosahu ustoupit. Sekáček se pak na 1,3 s zasekne do podlahy a to je nejlepší chvíle k útoku.
+- **Mávnutí v pase:** rychlejší rána na 2,6 m. Štít ji vykryje a každé vykrytí mu ubere stabilitu.
+- **Hák na řetězu:** když je hrdina 4–8 m daleko. Trefa ho přitáhne k řezníkovi a hned následuje rychlý sek. **Zdvižený štít hák odrazí.** Minutý hák se zasekne do kamene a 3 s slouží jako kruh pro bič, přes který se dá dostat přes řezníka nebo za něj.
+- **Náraz břichem:** když je hrdina blíž než 1,3 m, zepředu i zezadu, řezník ho břichem odhodí. Stejně zareaguje na 4 rychlé zásahy během 2,2 s, takže se nedá ubít jednou dlouhou sérií.
+
+**Obrana:**
+- **Zástěra:** zepředu bere jen polovinu poškození, záda 1,25×. Hlava v pytli dostane dvojnásobek.
+- **Stabilita:** rány ji plní (kopí nejvíc, bič nejméně, vykrytí štítem taky). Když se naplní, padne na 2,2 s na koleno a bere víc poškození.
+
+Aréna se postaví přes menu **Crimson Veil → Build Butcher Arena (Test Room)**. V testovací místnosti už je: doprava, pod zdí.
+
 ## Ovládání
 Hra startuje do hlavního menu (Hrát, Nastavení, Konec). **Hrát** ukáže kapitoly jako karty s náhledem: **Zkušební místnost** (všechny zbraně, hrany, tunel, kruhy pro bič) a **Kapitola 1: Ruiny pod rudým stromem**. V menu potvrzuje mezerník, Enter nebo A na ovladači, Esc vrací zpět. V **Nastavení** (záložky Ovládání, Zvuk, Obraz) jde každou klávesu i tlačítko ovladače přemapovat a nastavit hlasitost, rozlišení, režim okna, VSync a kvalitu; ve hře otevře **Esc** (Start) pauzu s nastavením. Výchozí rozložení je pro dvě ruce: levá se pohybuje, pravá bojuje.
 
@@ -106,7 +123,7 @@ Tools/         benchmark, hooky předávky mezi počítači, keep-awake
 ```
 
 ## Testy
-Unity → Window → General → Test Runner: **706 EditMode** a **178 PlayMode** testů. PlayMode testy ověřují každý pohyb a kombo na skutečném prefabu hrdiny (`HeroMoveSetPlayTests`).
+Unity → Window → General → Test Runner: **707 EditMode** a **185 PlayMode** testů. PlayMode testy ověřují každý pohyb a kombo na skutečném prefabu hrdiny (`HeroMoveSetPlayTests`).
 
 ## Verze a CHANGELOG
 Každý commit má vlastní verzi podle [SemVer](https://semver.org/lang/cs/): sekci `## [X.Y.Z] – RRRR-MM-DD` v [CHANGELOG.md](CHANGELOG.md) a tag `vX.Y.Z`. Hlídají to git hooky v `.githooks/`:

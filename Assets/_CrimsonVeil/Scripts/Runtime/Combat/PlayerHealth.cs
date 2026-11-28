@@ -163,8 +163,10 @@ namespace CrimsonVeil.Combat
             int facing = player.Motor != null ? player.Motor.Facing : 1;
             if (Model.IsInvulnerable) return false;
 
+            // (a crushing blow - the Butcher's chop - goes through any shield: it must be dodged)
+            bool shieldable = info.kind != DamageKind.Crush;
             // Parry: the shield raised just as the blow lands turns it back — the attacker reels, the scarf feeds.
-            if (veil != null && veil.InParryWindow && VeilCombatProfile.FromFront(facing, transform.position.x, attackerX))
+            if (shieldable && veil != null && veil.InParryWindow && VeilCombatProfile.FromFront(facing, transform.position.x, attackerX))
             {
                 ParryCount++;
                 if (info.source != null && info.source.TryGetComponent<IStaggerable>(out var ps)) ps.Stagger();
@@ -177,7 +179,7 @@ namespace CrimsonVeil.Combat
                 Parried?.Invoke();
                 return false;
             }
-            if (veil != null && VeilCombatProfile.ShieldBlocks(veil.Form, veil.Hardness, facing, transform.position.x, attackerX))
+            if (shieldable && veil != null && VeilCombatProfile.ShieldBlocks(veil.Form, veil.Hardness, facing, transform.position.x, attackerX))
             {
                 BlockCount++;
                 player.Motor.ApplyKnockback(new Vector2(-facing * 3.5f, 0f), 0.12f);

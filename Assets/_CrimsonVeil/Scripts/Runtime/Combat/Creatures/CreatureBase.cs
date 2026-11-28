@@ -27,8 +27,9 @@ namespace CrimsonVeil.Combat
         Transform recoilVisual;
         bool visualSearched;
 
-        /// <summary>The hero's shield turned its strike (block or parry): it reels back.</summary>
-        public void Stagger()
+        /// <summary>The hero's shield turned its strike (block or parry): it reels back. (A boss answers otherwise:
+        /// the Butcher only fills his poise, v0.117.)</summary>
+        public virtual void Stagger()
         {
             if (IsDead) return;
             reel = Mathf.Max(reel, StaggerReel);
@@ -141,9 +142,10 @@ namespace CrimsonVeil.Combat
             SinceHurt = 0f;
             // every blow that lands throws the body back along it, and it reels a moment (the finisher's push is
             // stronger, and throws it further)
-            reel = Mathf.Max(reel, HurtReel);
+            float hitReel = HitReel;
+            if (hitReel > 0f) reel = Mathf.Max(reel, hitReel);
             Kick(info.knockback, 1f);
-            OnReel(false);
+            if (hitReel > 0f) OnReel(false);
             OnHurt(info);
             Hurt?.Invoke(info);
             CombatFx.Burst(info.point, info.knockback.normalized, CombatFx.Ink, 20, 5f);
@@ -151,6 +153,9 @@ namespace CrimsonVeil.Combat
             if (Health.IsDead) Kill();
             return true;
         }
+
+        /// <summary>Seconds a blow that lands makes it reel (0: a heavy body that does not reel - the Butcher).</summary>
+        protected virtual float HitReel => HurtReel;
 
         /// <summary>Return false to shrug a hit off (blocked, invulnerable, wrong weapon).</summary>
         protected virtual bool AcceptHit(in DamageInfo info) => true;

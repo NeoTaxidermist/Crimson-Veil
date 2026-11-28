@@ -102,12 +102,60 @@ namespace CrimsonVeil.EditorTools
             // (DestroyImmediate while iterating skips some: sweep again)
             for (int i = level.transform.childCount - 1; i >= 0; i--)
                 if (level.transform.GetChild(i) != keep) Object.DestroyImmediate(level.transform.GetChild(i).gameObject);
+            BuildButcherArena(keep);
             var spawn = GameObject.Find("PlayerSpawn");
             if (spawn != null) spawn.transform.position = TestRoomSpawn;
             var player = GameObject.Find("Player");
             if (player != null) player.transform.position = TestRoomSpawn;
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
+        }
+
+        /// <summary>Where the Butcher stands in his arena, right of the test room.</summary>
+        public static readonly Vector3 ButcherAt = new Vector3(2f, 0f, 0f);
+
+        /// <summary>
+        /// The Butcher's arena (v0.117): the plug under the test room's right wall is taken out, and past it a floor of
+        /// 22 m, a wall at its end (where his missed hook bites) and a beam over it; the Butcher in the middle. Run on
+        /// the open test room from the menu, or by <see cref="Split"/>.
+        /// </summary>
+        [MenuItem("Crimson Veil/Build Butcher Arena (Test Room)")]
+        public static void BuildButcherArenaInTestRoom()
+        {
+            var scene = EditorSceneManager.OpenScene(TestRoomPath, OpenSceneMode.Single);
+            var keep = GameObject.Find("Level")?.transform.Find("TestRoomLevel");
+            if (keep == null) { Debug.LogWarning("[CrimsonVeil] No TestRoomLevel in the test room."); return; }
+            BuildButcherArena(keep);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        static void BuildButcherArena(Transform keep)
+        {
+            var old = keep.Find("ButcherArena");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var plug = keep.Find("Wall (plug)");
+            if (plug != null) Object.DestroyImmediate(plug.gameObject);   // (the way to him, under the wall)
+            var arena = new GameObject("ButcherArena").transform;
+            arena.SetParent(keep, false);
+            var floorMat = GameObject.Find("test floor")?.GetComponent<Renderer>()?.sharedMaterial;
+            void Block(string name, Vector3 centre, Vector3 size)
+            {
+                var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                b.name = name;
+                b.transform.SetParent(arena, false);
+                b.transform.position = centre;
+                b.transform.localScale = size;
+                if (floorMat != null) b.GetComponent<Renderer>().sharedMaterial = floorMat;
+            }
+            Block("arena floor", new Vector3(-2f, -3f, 0f), new Vector3(22f, 6f, 4f));
+            Block("arena end wall", new Vector3(9.5f, 8f, 0f), new Vector3(1f, 16f, 4f));
+            Block("arena beam", new Vector3(-1f, 8.6f, 0f), new Vector3(20f, 0.6f, 1.2f));
+            var entry = LevelKitCatalog.Entries.Find(e => e.id == "Butcher");
+            var prefab = entry != null ? AssetDatabase.LoadAssetAtPath<GameObject>(entry.PrefabPath) : null;
+            if (prefab == null) { Debug.LogWarning("[CrimsonVeil] No Butcher prefab: make it first."); return; }
+            var butcher = (GameObject)PrefabUtility.InstantiatePrefab(prefab, arena);
+            butcher.transform.position = ButcherAt;
         }
     }
 }

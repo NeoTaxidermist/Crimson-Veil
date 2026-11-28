@@ -5,6 +5,21 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.117.0] – 2026-11-28
+### Přidáno
+- **Řezník, první boss: souboj** (minimální verze z návrhu ve v0.116.1). Popis je v README a v `Docs/claude/butcher-boss.md`.
+  - Sek shora: dlouhý nápřah, rána na 3 m, kterou nezastaví štít ani odražení (nový druh poškození Crush), rázová vlna po podlaze. Sekáček se zasekne do podlahy na 1,3 s a to je okno k útoku.
+  - Mávnutí v pase: rychlejší, štít ho vykryje.
+  - Hák na řetězu (na 4–8 m): přitáhne hrdinu i přes šálu a hned následuje rychlý sek. Zdvižený štít hák odrazí. Minutý hák se zasekne do kamene a 3,2 s je kruhem pro bič.
+  - Náraz břichem proti hrdinovi těsně u něj (i za zády) a po 4 rychlých zásazích.
+  - Obrana: 24 životů, rány s ním nezacloumají. Stabilita 7 se plní ranami (kopí nejvíc) i vykrytím, plná znamená zapotácení na 2,2 s. Zástěra zepředu bere polovinu poškození, záda 1,25×, hlava v pytli dvojnásobek. Otáčí se 1,1 s a jen za chůze.
+  - Prefab, položka v katalogu a aréna v testovací místnosti (menu Crimson Veil → Build Butcher Arena).
+- Jádro boje: `DamageKind.Crush`, virtuální `CreatureBase.Stagger` a `HitReel`.
+
+### Testy
+- 7 PlayMode testů souboje (`ButcherPlayTests`). Celkem 707 EditMode a 185 PlayMode.
+- Test testovací místnosti počítá s arénou: jediný tvor je řezník, hrdina projde pod zdí do arény a od ruin ji odděluje její koncová zeď.
+
 ## [0.116.1] – 2026-11-28
 ### Dokumentace
 - Backlog: návrh útočných a obranných mechanik řezníka.

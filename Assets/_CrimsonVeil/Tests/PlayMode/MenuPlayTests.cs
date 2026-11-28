@@ -166,14 +166,20 @@ namespace CrimsonVeil.Tests
             var hero = Object.FindFirstObjectByType<PlayerController>();
             Assert.IsNotNull(hero);
             Assert.That(hero.transform.position.x, Is.InRange(-61f, -14f), "he starts in the room");
-            Assert.AreEqual(0, Object.FindObjectsByType<CrimsonVeil.Combat.CreatureBase>(FindObjectsSortMode.None).Length, "no creatures of the ruins in it");
+            // no creatures of the ruins: only the Butcher in his arena past the room (v0.117)
+            var creatures = Object.FindObjectsByType<CrimsonVeil.Combat.CreatureBase>(FindObjectsSortMode.None);
+            Assert.AreEqual(1, creatures.Length, "no creatures of the ruins in it, only the Butcher");
+            Assert.IsInstanceOf<CrimsonVeil.Combat.Butcher>(creatures[0]);
             Assert.AreEqual(0, CrimsonVeil.Combat.HeroProgress.ChapterCap, "the test room caps nothing");
-            // walking right he meets the wall that shut the room off
+            // walking right he goes under the room's wall into the arena - whose end wall shuts off the ruins
             var input = hero.gameObject.AddComponent<ScriptedInput>();
             hero.InputSource = input;
             input.moveX = 1f;
-            yield return new WaitForSeconds(3f);
-            Assert.Less(hero.transform.position.x, -13f, "the wall stops him: the ruins are another chapter");
+            yield return new WaitForSeconds(2f);
+            Assert.Greater(hero.transform.position.x, -13f, "under the wall, into the Butcher's arena");
+            var endWall = GameObject.Find("arena end wall");
+            Assert.IsNotNull(endWall, "the arena's end wall: the ruins are another chapter");
+            Assert.Less(hero.transform.position.x, endWall.transform.position.x);
         }
 
         [UnityTest]

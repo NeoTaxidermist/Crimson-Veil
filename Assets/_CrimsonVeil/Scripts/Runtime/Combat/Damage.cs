@@ -12,6 +12,8 @@ namespace CrimsonVeil.Combat
         Contact,
         /// <summary>The whip's lash: wraps around and pulls (e.g. tears a shield away).</summary>
         Lash,
+        /// <summary>A crushing blow (the Butcher's chop, v0.117): no shield holds it nor turns it - it must be dodged.</summary>
+        Crush,
     }
 
     public struct DamageInfo

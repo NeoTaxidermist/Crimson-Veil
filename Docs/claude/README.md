@@ -30,6 +30,7 @@ Poznámky, které si Claude vedl během vývoje: pravidla od uživatele, rozhodn
 - [Health and crimson](health-and-crimson.md) – v0.110: no autoheal, mend knot from hits (R), drops -> altar upgrades (F at checkpoints), heart shards, crimson left at death
 - [Combat feel](combat-feel.md) – v0.109 rules: startup 0.05, follow window 0.3 + held press, pin during the cut, sweep, recoil/reel, whiff, deflect, telegraph
 - [Kite cloth free glide](kite-cloth-free-glide.md) – gliding without scarf drain = the PaperKite's cloth (8 s), by design; user: leave as is
+- [Butcher boss](butcher-boss.md) – v0.117 first boss: chop (Crush, through shield, sticks), sweep, hook (shield bounces, miss = whip ring), belly, poise, apron; numbers, arena, open parts
 - [Sound judging](crimson-veil-sound-judging.md) – CLAP model + LUFS instead of ears; sine thumps and digital silence sounded fake; mix targets
 
 ## Prostředí (zjištěno na Lenovu, na jiném počítači ověř)

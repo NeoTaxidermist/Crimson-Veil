@@ -17,7 +17,7 @@
 - Vlastní verze: nová sekce `## [X.Y.Z] – RRRR-MM-DD` v `CHANGELOG.md` (česky, Keep a Changelog). Hook post-commit vytvoří tag `vX.Y.Z`, pre-push nepustí commit bez tagu. **Nikdy `--no-verify`.**
 - Po klonování je nutné: `git config core.hooksPath .githooks` a `git config push.followTags true`.
 - K tomu testy, aktualizovaný README (počty testů) a push větve i tagu.
-- Commit message končí řádkem `Co-Authored-By: Claude <noreply@anthropic.com>`.
+- Commit message **začíná verzí commitu** (`v0.118.1: ...`, stejná jako nejvyšší sekce CHANGELOGu a tag) a končí řádkem `Co-Authored-By: Claude <noreply@anthropic.com>`. Hlídá to hook `commit-msg` a `pre-push` (od v0.118.1).
 - `git add` jen vlastní soubory, nikdy `Assets/_Recovery`, `Assets/Resources.meta` ani dočasné `InitTestScene*.unity`.
 - Milníkové tagy se jmenují `alpha_N` (podtržítko, ne pomlčka).
 

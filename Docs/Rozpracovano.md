@@ -130,6 +130,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
       - **Testy:** 15 PlayMode a 9 EditMode.
       - Všechno jsem ověřil na snímcích ve Full HD s HUD a uživatel je dostal. Řev na snímku vypadal jako předklon, ale měření ukázalo, že je prohnutý dozadu.
       - **Zbývá:** umístění v kapitole a vyvážení podle hraní (backlog).
+    - **Přepsaná historie (v0.118.1):** commity v0.117.0 a v0.118.0 neměly verzi na začátku zprávy. Uživatel řekl „Přepsat. A tohle se nikdy nemělo stát“.
+      - Zprávy jsou přepsané se stejným obsahem, tagy jsou přesunuté, `newFeatures` je pushnutý vynuceně.
+      - Novou pojistkou je hook `commit-msg` a kontrola v `pre-push`.
+      - **Na DELLu:** pokud tam jsou staré commity 4a39468 / 267f566 (hook při pullu nahlásí „pull --ff-only FAILED“) a nic vlastního necommitovaného, stačí `git fetch --tags --force` a `git reset --hard origin/newFeatures`.
     - (7) Úrovně kvality jsem prošel ve Full HD a uživatel dostal srovnání. Fps v editoru (72–90) nic neříká, editor je omezený sám sebou. Platí měření z buildů na DELLu ve v0.106.0.
  Pozor: v okně Game o šířce 1399 px je HUD malý, protože se škáluje podle 1920×1080.
 - **Rozdělané:** nic.

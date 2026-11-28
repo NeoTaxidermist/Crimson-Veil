@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.118.1] – 2026-11-28
+### Opraveno
+- Commity v0.117.0 a v0.118.0 odešly bez čísla verze na začátku zprávy. Tagy a CHANGELOG u nich byly v pořádku, ale v logu vypadaly neverzované. Uživatel řekl: „Přepsat. A tohle se nikdy nemělo stát.“
+  - Obě zprávy jsou přepsané. Obsah, autor ani datum se nezměnily, tagy jsou přesunuté a větev je pushnutá vynuceně.
+- Pojistka:
+  - nový hook `.githooks/commit-msg` odmítne commit, jehož zpráva nezačíná `vX.Y.Z: ` podle nejvyšší sekce CHANGELOGu;
+  - `pre-push` totéž zkontroluje proti tagu každého odcházejícího commitu;
+  - pravidlo je i v `CLAUDE.md`.
+
 ## [0.118.0] – 2026-11-28
 ### Přidáno
 - **Řezník: celý návrh souboje.** Popis je v README a v `Docs/claude/butcher-boss.md`.

@@ -16,6 +16,12 @@ while read -r local_ref local_sha remote_ref remote_sha; do
         if ! git tag --points-at "$c" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
             echo "pre-push: commit $short nemá tag verze vX.Y.Z." >&2; bad=1
         fi
+        # (v0.118.1) zpráva začíná verzí, kterou nese tag commitu
+        tagv=$(git tag --points-at "$c" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)
+        subj=$(git log -1 --format=%s "$c")
+        if [ -n "$tagv" ]; then
+            case "$subj" in "$tagv: "*) ;; *) echo "pre-push: commit $short nemá ve zprávě svou verzi ('$tagv: ...'): '$subj'" >&2; bad=1 ;; esac
+        fi
         if [ "$(git rev-list --parents -n 1 "$c" | wc -w)" -le 2 ] &&
            ! git diff-tree --root --no-commit-id --name-only -r "$c" | grep -qx 'CHANGELOG.md'; then
             echo "pre-push: commit $short nemění CHANGELOG.md." >&2; bad=1

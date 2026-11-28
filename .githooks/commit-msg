@@ -1,0 +1,14 @@
+#!/bin/sh
+# Crimson Veil: zpráva commitu začíná jeho verzí - "vX.Y.Z: ..." podle nejvyšší sekce CHANGELOG.md v commitu.
+# (v0.118.1: dva commity odešly bez ní, tagy i CHANGELOG byly v pořádku, ale v logu vypadaly bez verze.
+# Uživatel: "tohle se nikdy nemělo stát".)
+msg_file="$1"
+subject=$(grep -v '^#' "$msg_file" | sed -n '/[^[:space:]]/{p;q;}')
+ver=$(git show :CHANGELOG.md 2>/dev/null | sed -nE 's/^## \[([0-9]+\.[0-9]+\.[0-9]+)\] .* [0-9]{4}-[0-9]{2}-[0-9]{2}[[:space:]]*$/\1/p' | head -n 1)
+[ -n "$ver" ] || exit 0   # (bez verze v CHANGELOGu commit zastaví už pre-commit)
+case "$subject" in
+    "v$ver: "*) exit 0 ;;
+esac
+echo "commit-msg: zpráva musí začínat verzí commitu: 'v$ver: ...'" >&2
+echo "  Teď začíná: '$subject'" >&2
+exit 1

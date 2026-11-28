@@ -48,6 +48,7 @@ namespace CrimsonVeil.UI
             HurtVignette.Create(go.transform); // struck: the edges of the picture run red
             PauseMenu.Create(go);           // Esc: the game stands still, the settings, back to the title
             ProgressHud.Create(go.transform); // the crimson carried, the mend knot, the shards (v0.110)
+            BossBar.Create(go.transform);     // a boss's life, at the top, while he fights (v0.118)
             return hud;
         }
 

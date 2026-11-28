@@ -114,6 +114,9 @@ namespace CrimsonVeil.EditorTools
         /// <summary>Where the Butcher stands in his arena, right of the test room.</summary>
         public static readonly Vector3 ButcherAt = new Vector3(2f, 0f, 0f);
 
+        /// <summary>Where the sides of meat hang in his arena (their hooks; the meat hangs some 1.8 m below).</summary>
+        public static readonly Vector3[] ArenaMeat = { new Vector3(-8f, 4.2f, 0f), new Vector3(7f, 4.2f, 0f) };
+
         /// <summary>
         /// The Butcher's arena (v0.117): the plug under the test room's right wall is taken out, and past it a floor of
         /// 22 m, a wall at its end (where his missed hook bites) and a beam over it; the Butcher in the middle. Run on
@@ -156,6 +159,14 @@ namespace CrimsonVeil.EditorTools
             if (prefab == null) { Debug.LogWarning("[CrimsonVeil] No Butcher prefab: make it first."); return; }
             var butcher = (GameObject)PrefabUtility.InstantiatePrefab(prefab, arena);
             butcher.transform.position = ButcherAt;
+            // v0.118: two sides of meat hanging from the beam - where he feeds (cut them down first)
+            foreach (var at in ArenaMeat)
+            {
+                var meat = new GameObject("arena meat");
+                meat.transform.SetParent(arena, false);
+                meat.transform.position = at;
+                meat.AddComponent<CrimsonVeil.Combat.ButcherCarcass>();
+            }
         }
     }
 }

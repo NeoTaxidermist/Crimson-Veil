@@ -42,17 +42,36 @@ Všichni jsou postavení znovu na úroveň detailu hrdiny (tvář, ruce s prsty,
 ### Boss: Řezník
 ![Řezník](Docs/enemies/Butcher.jpg)
 
-Tři metry masa v kožené zástěře, hlava v pytli, v jedné ruce sekáček, ve druhé hák na řetězu. Unese 24 zásahů a od běžných ran se nezapotácí. Otáčí se pomalu (1,1 s) a jen když jde. Dostat se mu za záda je hlavní cesta k vítězství.
+Přes tři metry masa v kožené zástěře, hlava v pytli se zašitými ústy, v jedné ruce sekáček, ve druhé hák na řetězu. Unese 30 zásahů a od běžných ran se nezapotácí. Otáčí se pomalu (1,1 s) a jen když jde. Dostat se mu za záda je hlavní cesta k vítězství. Během souboje je nahoře uprostřed obrazovky jeho jméno a pod ním tenký karmínový tah, který ukazuje jeho život. Dva háčky na něm označují, kde začíná zuřivost a kde běsnění.
 
 **Útoky** (každý ohlásí karmínový záblesk):
-- **Sek shora:** dlouhý nápřah nad hlavu, pak rána na 3 m. **Štít ani odražení ho nezastaví**, je potřeba z dosahu ustoupit. Sekáček se pak na 1,3 s zasekne do podlahy a to je nejlepší chvíle k útoku.
-- **Mávnutí v pase:** rychlejší rána na 2,6 m. Štít ji vykryje a každé vykrytí mu ubere stabilitu.
-- **Hák na řetězu:** když je hrdina 4–8 m daleko. Trefa ho přitáhne k řezníkovi a hned následuje rychlý sek. **Zdvižený štít hák odrazí.** Minutý hák se zasekne do kamene a 3 s slouží jako kruh pro bič, přes který se dá dostat přes řezníka nebo za něj.
-- **Náraz břichem:** když je hrdina blíž než 1,3 m, zepředu i zezadu, řezník ho břichem odhodí. Stejně zareaguje na 4 rychlé zásahy během 2,2 s, takže se nedá ubít jednou dlouhou sérií.
+- **Sek shora:** dlouhý nápřah nad hlavu, pak rána na 3,3 m. **Štít ani odražení ho nezastaví**, je potřeba z dosahu ustoupit. Sekáček se pak na 1,3 s zasekne do podlahy a to je nejlepší chvíle k útoku.
+- **Mávnutí v pase:** rychlejší rána. Štít ji vykryje a každé vykrytí mu ubere stabilitu.
+- **Úchop:** kdo stojí těsně před ním, toho chytí na hák a zvedne. **Štít nepomůže**, vyhnout se dá kotoulem nebo úskokem.
+  - Chycený hrdina se vymaní šesti stisky skoku nebo úskoku, nebo třemi ranami do řezníka.
+  - Jinak ho řezník za 2,6 s udeří o zem.
+- **Hák na řetězu:** když je hrdina 4–8,5 m daleko. Trefa ho přitáhne k řezníkovi a hned následuje rychlý sek.
+  - **Zdvižený štít hák odrazí.**
+  - Minutý hák se zasekne do kamene a 3 s slouží jako kruh pro bič. Přes něj se dá dostat nad řezníka nebo za něj.
+- **Hod masem:** na hrdinu, který se drží mimo dosah háku nebo stojí vysoko nad ním. Kus masa letí obloukem. Kde dopadne, zůstane na 7 s kluzká louže, na které se hrdina těžko rozbíhá, brzdí i otáčí.
+- **Náraz břichem:** když je hrdina blíž než 1,45 m, zepředu i zezadu, řezník ho břichem odhodí. Stejně zareaguje na 4 rychlé zásahy během 2,2 s, takže se nedá ubít jednou dlouhou sérií.
 
 **Obrana:**
 - **Zástěra:** zepředu bere jen polovinu poškození, záda 1,25×. Hlava v pytli dostane dvojnásobek.
 - **Stabilita:** rány ji plní (kopí nejvíc, bič nejméně, vykrytí štítem taky). Když se naplní, padne na 2,2 s na koleno a bere víc poškození.
+- **Kryt sekáčkem:** proti šípům a výpadům kopím zepředu zvedne sekáček před obličej a jde proti nim. Co přiletí zepředu, odrazí. Do zad se dá zasáhnout dál.
+- **Krmení:** pod 60 % života dojde k visícímu kusu masa v aréně a krmí se, čímž se léčí.
+  - **Rána do hlavy** ho od masa odtrhne a zapotácí se.
+  - Maso jde předem useknout třemi ranami do visícího kusu. Pak se z něj nenakrmí.
+
+**Fáze:**
+- **Pod polovinou života zařve a zuří:**
+  - všechny nápřahy jsou rychlejší a hák se vrací dřív;
+  - z trámu nad arénou padají háky přesně tam, kde hrdina stojí. Karmínová značka na podlaze ukáže místo s předstihem.
+- **Pod pětinou zařve znovu a běsní:**
+  - háky padají častěji;
+  - roztočí se se sekáčkem v napřažených rukou a jde za hrdinou;
+  - po otočkách se 1,6 s motá, což je poslední velká příležitost.
 
 Aréna se postaví přes menu **Crimson Veil → Build Butcher Arena (Test Room)**. V testovací místnosti už je: doprava, pod zdí.
 
@@ -123,7 +142,7 @@ Tools/         benchmark, hooky předávky mezi počítači, keep-awake
 ```
 
 ## Testy
-Unity → Window → General → Test Runner: **707 EditMode** a **185 PlayMode** testů. PlayMode testy ověřují každý pohyb a kombo na skutečném prefabu hrdiny (`HeroMoveSetPlayTests`).
+Unity → Window → General → Test Runner: **716 EditMode** a **193 PlayMode** testů. PlayMode testy ověřují každý pohyb a kombo na skutečném prefabu hrdiny (`HeroMoveSetPlayTests`).
 
 ## Verze a CHANGELOG
 Každý commit má vlastní verzi podle [SemVer](https://semver.org/lang/cs/): sekci `## [X.Y.Z] – RRRR-MM-DD` v [CHANGELOG.md](CHANGELOG.md) a tag `vX.Y.Z`. Hlídají to git hooky v `.githooks/`:

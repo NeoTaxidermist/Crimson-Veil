@@ -1,85 +1,109 @@
 ---
 name: butcher-boss
-description: The Butcher, first boss (v0.117.0) – attacks, defence, numbers, counterplay, arena, tests, open parts of the proposal
+description: The Butcher, first boss (v0.117 fight, v0.118 the whole proposal + bigger model) – every attack, defence, phases, numbers, counterplay, arena, HUD bar, sounds, tests, pitfalls
 metadata:
   type: project
 ---
 
-# The Butcher – first boss fight (v0.117.0)
+# The Butcher – first boss fight
 
-User asked: "Udělej to a hlavně to popiš" – build the minimal first version of the fight proposed in v0.116.1
-(Backlog "Řezník – souboj s bossem") and describe it well. The model is from v0.116.0 (`ArtSource/butcher_build.py`).
+- v0.117.0: the minimal fight (user: "Udělej to a hlavně to popiš").
+- v0.118.0: the user said "Udělej to všechno. A taky vylepši ten model, je trochu odfláknutý. A myslím, že by měl být
+  ještě o něco větší". Done:
+  - everything left of the proposal;
+  - the model reworked and scaled 1.35 → 1.5 (3.31 m);
+  - a boss life bar and his own sounds.
+- Open: a place in a chapter, and balance by a human player.
 
 ## Files
-- `Scripts/Runtime/Combat/Creatures/Butcher.cs` – `Butcher : CreatureBase` (state machine, poses, weapons) +
-  `ButcherLogic` (engine-free rules: `Choose`, `Share`, `PoiseOf`) + `ButcherPose` (pose table).
-- Core hooks added for him (usable by later bosses):
-  - `CreatureBase.Stagger()` is now `virtual` (the hook overrides it: a shield block bounces the hook).
-  - `CreatureBase.HitReel` (protected virtual, default `HurtReel`): 0 = the creature does not reel from blows.
-  - `DamageKind.Crush` (appended at the end of the enum): **the shield and the parry do not stop it**
-    (`PlayerHealth.ReceiveHit` gates both branches with `info.kind != DamageKind.Crush`).
-- Editor: `LevelKitFactory.Butcher` (capsule h 3, r 0.75; `RiggedCreature(go, "Butcher", 9, 3, 5)`: apron Tatter.0/1,
-  chains Tatter.2/3), catalog entry "Řezník (boss)", prefab `LevelKit/Prefabs/Butcher.prefab` (built alone with
-  `e.build()` + `SaveAsPrefabAsset`, NOT via `LevelKitCatalog.Prefab()`, which rebuilds every prefab).
-- Arena: menu **Crimson Veil → Build Butcher Arena (Test Room)** (`ChapterScenes.BuildButcherArenaInTestRoom`).
-  It removes the "Wall (plug)" and adds "ButcherArena": a floor at (−2, −3) 22×6, end wall at x 9.5, a beam at
-  y 8.6, and the Butcher at (2, 0). The test room is saved with it: in the test room go right, under the wall.
-- Tests: `Tests/PlayMode/ButcherPlayTests.cs` (7, real hero prefab + real Butcher prefab).
+- **Fight**
+  - `Scripts/Runtime/Combat/Creatures/Butcher.cs`:
+    - `Butcher : CreatureBase`: the state machine, poses and weapons;
+    - `ButcherLogic`: engine-free rules (`Choose(Situation)`, `PhaseAt`, `Share`, `PoiseOf`, `Shrugs`);
+    - `ButcherPose`: the pose table.
+  - `Scripts/Runtime/Combat/Creatures/ButcherProps.cs`:
+    - `ButcherMeat`: the thrown lump, a ballistic arc (`Aim`);
+    - `SlickPuddle`: the slick, `GripAt`;
+    - `FallingHook`: hooks raining from the rail, plus `HangDown`, which orients an imported part by its longest axis;
+    - `ButcherCarcass`: a hanging side of meat to feed on, cut down in 3 hits.
+- **Core hooks**
+  - v0.117:
+    - `CreatureBase.Stagger` is virtual;
+    - `CreatureBase.HitReel` was added;
+    - `DamageKind.Crush` passes the shield and the parry.
+  - v0.118:
+    - `MotorLogic.Grip`: ground acceleration and deceleration scale on the ground;
+    - `PlayerController.Holder` (`Func<Vector3>`) and `Struggles`: while held, the body sits where the Holder says, keys do not move him, weapons still work, and each jump or dash press counts as a struggle. `SlickPuddle.GripAt` feeds `Motor.Grip` every frame.
+- **UI**: `Scripts/Runtime/UI/BossBar.cs`, holding `BossBar` and `BossStroke`. `ScarfHud.Ensure` creates it.
+- **Sounds** (`GameSound`): new cues `BossChop`, `BossRoar`, `BossChain`, `MeatSplat` and `BossStep`, built from SoundSynth parts:
+  - `Mix` normalises;
+  - `Roar` is Hurt slowed 1.9×, with tanh saturation;
+  - every cue must stay under 2 s and peak at 0.8 (`HitFeelTests` / `MoveSoundTests`).
+- **Art**: `ArtSource/butcher_build.py` (SCALE 1.5). Extra parts in the FBX, hidden at runtime and cloned:
+  - `Carcass`: side of meat on an S-hook, origin at the hook, hanging −z;
+  - `MeatChunk`.
+- **Editor**:
+  - `LevelKitFactory.Butcher`: capsule h 3.3, r 0.82, centre 1.65.
+  - Arena: menu "Build Butcher Arena (Test Room)". It adds two "arena meat" (`ButcherCarcass`) at (−8, 4.2) and (7, 4.2), hanging from the beam.
+  - Prefab: rebuild ONLY the Butcher entry (`e.build()` + `SaveAsPrefabAsset`), never `LevelKitCatalog.Prefab()`.
+- **Tests**:
+  - `Tests/PlayMode/ButcherPlayTests.cs`: 15 tests;
+  - `Tests/EditMode/ButcherLogicTests.cs`: 9 tests;
+  - `MenuPlayTests` expects exactly one creature in the test room, the Butcher.
 
-## Numbers (all `public const` on `Butcher`)
+## Numbers (`public const` on `Butcher`)
 | | value |
 |---|---|
-| health | 24 (wraith ~3) |
-| walk / sight / turn | 1.15 m/s, 11 m, **1.1 s to turn round** (only while walking) |
-| chop | windup 0.95 s, blow 0.22 s, reach 3 m, 1.5 dmg Crush (+ floor shock 0.4× at reach+0.6 m), **stuck 1.3 s** |
-| sweep | windup 0.6 s, blow 0.32 s, reach 2.6 m, 1 dmg Slash |
-| hook | windup 0.6 s, 15 m/s, range 9.5 m (thrown at 4–8 m), 0.5 dmg Pierce, stuck in stone 3.2 s, cooldown 4 s |
-| belly | windup 0.35 s, 0.22 s, reach 1.6 m, 0.5 dmg + shove (14, 6) |
-| recover / stagger | 0.65 s / 2.2 s |
-| poise | 7; Pierce ×1.5, Lash ×0.6, min 0.25 per hit; shield block +1.5 |
-| damage share | front 0.5, back 1.25, head ×2, staggered 1.25 |
+| health | 30 |
+| walk / sight / turn | 1.2 m/s (×1.3 raging), 12 m, **1.1 s to turn** (only while walking) |
+| chop | windup 0.95, blow 0.22, reach 3.3, 1.5 **Crush** (+ floor shock), **stuck 1.3 s** |
+| sweep | windup 0.6, 0.32, reach 2.85 (touch centre 0.8×reach, r 1.25), 1 Slash |
+| hook | windup 0.6, 16 m/s, range 10 (thrown 4–8.5 m), 0.5 Pierce, stuck 3.2 s, cooldown 4 (2.5 raging) |
+| belly | below 1.45 m in front or behind; windup 0.35, reach 1.75, 0.5 + shove (14, 6) |
+| **grab** | below 2.1 m in front (hero not more than 1.2 m above him); windup 0.45, reach 0.3; **no shield**, dodged by roll/dash/invulnerability; hold 2.6 s; freed by **6 struggles** (jump/dash) or **3 hits**; else **slam 1.5 Crush**; cooldown 7 |
+| **meat** | beyond 8.5 m (out of the hook's reach), hero ≥ 2 m above him, or hook not back and over 4 m; up to 16 m; windup 0.7; 0.75 Bash; slick 7 s, half-width 1.15, grip 0.12; cooldown 5 |
+| **guard** | an arrow flying at him from in front, or an Arrow/Pierce hit from the front (in Walk/Recover); 1.4 s; front hits turned (`AcceptHit` false + `Deflection.Report`), back hits land; walks into the shots at 1.3; cooldown 3.5 |
+| **feed** | under 60 % life, a carcass within 14 m, cooldown 12; heals 1.6/s up to 3.5 s, each carcass holds 5; head blow (above 1.9 m while bent) → **Staggered**; carcass cut in 3 hits → falls, spoiled |
+| **phases** | ≤ 50 % rage: roar, wind-ups ×1/1.25, walk ×1.3, hook cooldown 2.5, **hooks fall** every 3.2 s on the hero's x (crimson mark 0.8 s ahead, 0.75 Pierce). ≤ 20 % frenzy: roar again, hooks every 2.4 s, **spin** (below 5 m, windup 0.55, 2.2 s, 1 Slash r 2.9, follows at 2.2 m/s, cooldown 6) then **dizzy 1.6 s** (open) |
+| roar | 1.3 s; at 0.3 s it shoves a hero within 3.2 m |
+| recover / stagger | 0.65 / 2.2 s |
+| poise | 7; Pierce ×1.5, Lash ×0.6, min 0.25; a shield block adds 1.5 |
+| damage share | front 0.5, back 1.25, head ×2 (above 2.7 m, or 1.9 m while feeding); **open** (stuck, dizzy, feeding) counts as the back; staggered 1.25 |
 | shrug | 4 hits within 2.2 s → belly |
-| crimson | 30 |
 
-## How each attack works and how to beat it
-1. **Chop (sek shora)** – in reach and facing the hero, alternating with the sweep. A long raise over the head
-   (crimson telegraph), then the cleaver comes down and **bites into the floor for 1.3 s**. Crush: the shield does not
-   hold it, nor the parry. Counter: step out of the 3 m reach (or behind him), then punish while it is stuck.
-2. **Sweep (mávnutí)** – waist-high swing, shorter windup. Slash: **the shield holds it** (once formed, Hardness ≥ 0.7);
-   the block fills his poise. Counter: shield, or jump/back off.
-3. **Hook (hák na řetězu)** – when the hero is 4–8 m away and the hook is back. Thrown straight at the hero.
-   - Caught: tears the hero to him (even when the scarf absorbs the hit – `Shove` uses `Motor.ApplyKnockback`
-     directly), then a **quick chop** (0.6× windup).
-   - **Shield up when it arrives: it bounces back** (`Stagger` override → Recover). The proposal said "a well-timed
-     blow bounces it"; it is the shield, because that already reaches Stagger.
-   - Missed: if it strikes stone it bites in and becomes a **whip ring** (`ButcherHookRing`, a runtime
-     `GrapplePoint`) for 3.2 s – a way over/behind him. Nothing hit: it falls back at the chain's end.
-4. **Belly (náraz břichem)** – hero closer than 1.3 m, **in front or behind**: short windup, then a heave that throws
-   the hero off (shove 14, 6), also through the scarf. Answers hugging him and cornering.
-5. **Shrug** – 4 hits within 2.2 s start the belly at once: he cannot be beaten in one long string.
+## Decision order (`ButcherLogic.Choose`, in Walk)
+Before `Choose`:
+1. A pending roar.
+2. Feed, when life is low and the hero is not hugging him.
+3. Guard, when an arrow is coming.
 
-## Defence
-- **Heavy body**: he never reels from blows (`HitReel` 0) except while staggered.
-- **Poise 7**: blows fill it (spear ×1.5, whip ×0.6, shield block +1.5). Full → **Staggered 2.2 s** (kneels on the
-  cleaver), takes 1.25× damage, poise resets to 0.
-- **Apron**: from the front half damage, his back 1.25×, the sack on the head (point higher than 2.45 m) ×2 on top.
-- **Slow turn**: 1.1 s, only while walking → getting behind him (whip ring, slide) is the main opening.
+Then `Choose` picks the first that applies:
+1. Belly (hugged).
+2. Spin (frenzy, ready, under 5 m).
+3. Grab (ready, under 2.1 m).
+4. Chop and sweep in turn (under 3.3 m).
+5. Hook (4–8.5 m).
+6. Meat (see the table).
+7. Otherwise walk.
 
-## Poses
-`ButcherPose.Body` table per state; the cleaver arm = slots armL/elbowL mapped to the camera-side arm (monk trick
-`visual.TransformDirection(Vector3.right).x`), the hook arm the other one; legs via thigh/knee joints (stride).
-`PlaceWeapons` lays the cleaver along the forearm with the edge toward the blow (down in Stuck); the hook in the other
-fist, in flight at `hookAt` with a LineRenderer chain. Verified on in-game shots (v0.117.0): windup, stuck, sweep,
-hook in flight, staggered kneel.
-
-## Not done yet (Backlog item stays open)
-Grab onto the hook, meat throw + slick puddle, cleaver guard vs arrows/spear, feeding/healing at hanging meat,
-phases (<50 % chain torn off + faster + hooks from the rail, <20 % spinning frenzy), a story/chapter placement,
-own sounds (uses Cue.Dissolve for the chop), a health bar for the boss. Balance is untested by a human player.
+## Counterplay (also in README, for players)
+- **Chop**: step out of the 3.3 m reach, then punish while it sticks.
+- **Sweep**: the shield holds it.
+- **Hook**: the shield bounces it. A missed hook is a whip ring, a way behind him.
+- **Grab**: do not stand before him; roll or dash through it. If caught, mash jump or strike him.
+- **Meat**: stay off the slick.
+- **Feeding**: cut the meat down early, or hit his head while he feeds.
+- **Rage**: watch the crimson marks on the floor.
+- **Frenzy**: keep away from the spin, then use the dizzy opening.
 
 ## Pitfalls found
-- The scarf absorbs the first hit (`ReceiveHit` returns false) – a pull or a shove riding on knockback silently did
-  nothing. Use `Shove` for effects that must happen.
-- The shield only blocks once formed (Hardness ≥ 0.7); raised during a 0.6 s windup it is too late in tests.
-- A shield ring held up near him strikes him → counts as hits → shrug. Tests raise it out of reach first.
-- In-game shots: catch the hook ≥ 0.3 s into flight; poise hits in one frame do not count (hit cooldown) – space them.
+- The scarf absorbs the first hit (`ReceiveHit` returns false), so the hook pull and the belly use `Shove` (`Motor.ApplyKnockback`).
+- The shield only blocks once formed (Hardness ≥ 0.7). A shield ring held near him counts as hits and makes him shrug.
+- His generic turning resets `turnTimer` outside Walk. FeedWalk counts its own turn; otherwise he never turned to the meat.
+- `GetComponent<T>() ?? Add…` does not work in Unity (fake null). Use `TryGetComponent`.
+- The FBX material is not called "ButcherCrimson" at runtime. Find the crimson material by colour (`IsCrimson`).
+- **Held hero placement**: the hand of the hook arm can be on the far side of his body, so the held hero was hidden behind him. He is held at a fixed point instead: Facing × 1.45, +1.15.
+- **Reading poses from shots**: the side view can mislead. Measure the head's x against the hips (the roar has the head 0.36 m behind the hips; it looked like a stoop).
+- **In-game shots with the HUD**: make the root HUD canvas `ScreenSpaceCamera` on the shot camera and render to 1920×1080.
+- **Poise in tests**: hits in one frame do not count (0.12 s invulnerability). Space them out.
+- **Phase in tests**: lower his life with `Health.TryDamage` (no poise). The phase is checked every frame.

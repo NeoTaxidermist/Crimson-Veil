@@ -122,6 +122,14 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
       - Snímky před a po dostal uživatel.
     - **Řezník, první boss (v0.116.0):** uživatel napsal „Teď jdeme vyrábět modely bossů. Udělej řezníka. Bude velký.“ Hotový je model, 2,99 m: nahý trup s břichem, hlava v pytli se zašitými ústy a karmínovýma očima, kožená zástěra s karmínovými skvrnami, opasek s noži a řetězy s háky, obří ruce, boty. Zbraně jsou samostatné díly (sekáček, hák). Snímky dostal uživatel.
     - **Řezník, souboj (v0.117.0):** uživatel řekl „Udělej to a hlavně to popiš“, tedy minimální verzi z návrhu mechanik (v0.116.1). Hotové: `Butcher.cs` (sek shora typu Crush, který projde štítem, se zaseknutím 1,3 s; mávnutí; hák na řetězu, který přitáhne a hned následuje sek, štít ho odrazí a minutý se zasekne do kamene jako kruh pro bič; náraz břichem; stabilita 7 a zapotácení; zástěra 0,5 / záda 1,25 / hlava ×2; setřesení po 4 zásazích). V jádru přibylo `DamageKind.Crush`, virtuální `Stagger` a `HitReel`. Dále prefab, aréna v testovací místnosti (menu Build Butcher Arena) a 7 PlayMode testů. Pózy jsem ověřil na snímcích ze hry, uživatel je dostal i s popisem. Podrobnosti jsou v `Docs/claude/butcher-boss.md`, zbytek návrhu v backlogu.
+    - **Řezník, všechno (v0.118.0):** uživatel řekl „Udělej to všechno. A taky vylepši ten model, je trochu odfláknutý. A myslím, že by měl být ještě o něco větší.“
+      - **Model:** 3,31 m (SCALE 1,5). Shrbená silueta, hrb a šíjové svaly, svalnaté paže, zmačkaný pytel se stehy a záplatou, popruhy přes záda, kůže zástěry. Nově i visící maso a kus masa na házení.
+      - **Mechaniky:** úchop na hák s vymaněním (6 stisků nebo 3 rány) nebo úderem o zem, hod masem s kluzkou louží, kryt sekáčkem proti šípům a kopí zepředu, krmení u visícího masa (rána do hlavy ho přeruší, maso jde useknout), fáze pod 50 % (řev, rychlejší, padající háky) a pod 20 % (roztočení a závrať).
+      - **Ukazatel a zvuky:** ukazatel zdraví bosse nahoře (`BossBar`), 5 vlastních zvuků.
+      - **Jádro:** `MotorLogic.Grip`, `PlayerController.Holder` a `Struggles`.
+      - **Testy:** 15 PlayMode a 9 EditMode.
+      - Všechno jsem ověřil na snímcích ve Full HD s HUD a uživatel je dostal. Řev na snímku vypadal jako předklon, ale měření ukázalo, že je prohnutý dozadu.
+      - **Zbývá:** umístění v kapitole a vyvážení podle hraní (backlog).
     - (7) Úrovně kvality jsem prošel ve Full HD a uživatel dostal srovnání. Fps v editoru (72–90) nic neříká, editor je omezený sám sebou. Platí měření z buildů na DELLu ve v0.106.0.
  Pozor: v okně Game o šířce 1399 px je HUD malý, protože se škáluje podle 1920×1080.
 - **Rozdělané:** nic.

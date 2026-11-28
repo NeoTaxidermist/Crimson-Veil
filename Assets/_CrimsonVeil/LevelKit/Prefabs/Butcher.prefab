@@ -86,10 +86,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.75
-  m_Height: 3
+  m_Radius: 0.82
+  m_Height: 3.3
   m_Direction: 1
-  m_Center: {x: 0, y: 1.5, z: 0}
+  m_Center: {x: 0, y: 1.65, z: 0}
 --- !u!114 &8800609436675739095
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -203,6 +203,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: Model
       objectReference: {fileID: 0}
+    - target: {fileID: 2659028402208236039, guid: 7ef7e5acfc01d29408bdc83f1a6bd46a, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2659028402208236039, guid: 7ef7e5acfc01d29408bdc83f1a6bd46a, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2659028402208236039, guid: 7ef7e5acfc01d29408bdc83f1a6bd46a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: acbfb3f17298b38408a7c2c2bd86e107, type: 2}
+    - target: {fileID: 2659028402208236039, guid: 7ef7e5acfc01d29408bdc83f1a6bd46a, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c1e73052eb5366b43aa22ce28857a641, type: 2}
     - target: {fileID: 3218799451462266062, guid: 7ef7e5acfc01d29408bdc83f1a6bd46a, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -239,6 +255,22 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
       objectReference: {fileID: 2100000, guid: c1e73052eb5366b43aa22ce28857a641, type: 2}
+    - target: {fileID: 6975247953202488849, guid: 7ef7e5acfc01d29408bdc83f1a6bd46a, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6975247953202488849, guid: 7ef7e5acfc01d29408bdc83f1a6bd46a, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6975247953202488849, guid: 7ef7e5acfc01d29408bdc83f1a6bd46a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c1e73052eb5366b43aa22ce28857a641, type: 2}
+    - target: {fileID: 6975247953202488849, guid: 7ef7e5acfc01d29408bdc83f1a6bd46a, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: acbfb3f17298b38408a7c2c2bd86e107, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

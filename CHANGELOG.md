@@ -5,6 +5,46 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.118.0] – 2026-11-28
+### Přidáno
+- **Řezník: celý návrh souboje.** Popis je v README a v `Docs/claude/butcher-boss.md`.
+  - **Úchop:**
+    - na hrdinu těsně před ním vymrští ruku s hákem, chytí ho a zvedne;
+    - štít nepomůže, vyhnout se dá kotoulem nebo úskokem;
+    - hrdina se vymaní 6 stisky skoku nebo úskoku, nebo 3 ranami;
+    - jinak ho řezník za 2,6 s udeří o zem.
+  - **Hod masem:**
+    - na hrdinu mimo dosah háku nebo vysoko nad ním;
+    - kus masa letí obloukem a kde dopadne, zůstane na 7 s kluzká louže;
+    - hrdina se na ní těžko rozbíhá, brzdí i otáčí.
+  - **Kryt sekáčkem:** proti šípům a výpadům kopím zepředu zvedne sekáček a jde proti nim. Zepředu všechno odrazí, do zad se dá zasáhnout dál.
+  - **Krmení:**
+    - pod 60 % života jde k visícímu masu a léčí se;
+    - rána do hlavy ho od masa odtrhne a zapotácí se;
+    - maso jde useknout třemi ranami.
+  - **Fáze:**
+    - pod 50 % zařve a zuří: rychlejší nápřahy, dřív se vracející hák a háky padající z trámu na místo, kde hrdina stojí, s karmínovou značkou předem;
+    - pod 20 % zařve znovu, roztočí se se sekáčkem a pak se 1,6 s motá.
+  - **Ukazatel zdraví bosse:** nahoře uprostřed je jméno a pod ním karmínový tah štětcem. Co právě ztratil, chvíli doutná. Háčky na něm označují začátek zuřivosti a běsnění. Nemá žádný podkladový rámeček.
+  - **Vlastní zvuky:** sekáček do podlahy, řev, řetěz, plesknutí masa a těžké kroky.
+  - V aréně visí dva kusy masa.
+- Jádro:
+  - přilnavost země (`MotorLogic.Grip`);
+  - držení hrdiny (`PlayerController.Holder`, zápas o uvolnění).
+
+### Změněno
+- **Model řezníka:**
+  - je větší (1,5× muže, 3,31 m);
+  - shrbená silueta s hlavou vystrčenou dopředu, těžší a níž převislé břicho, hrb a šíjové svaly;
+  - mohutné paže se svaly místo trubek a větší ruce;
+  - pytel na hlavě je zmačkaný, nahoře řasený provazem, s roztřepenými otvory pro oči, záplatou a výraznými stehy na ústech;
+  - popruhy zástěry se kříží přes záda, kůže zástěry má zrno, šev a zářezy;
+  - dosahy a výšky souboje jsou zvětšené s ním, život má 30 místo 24.
+- Model obsahuje i visící kus masa a kus masa na házení.
+
+### Testy
+- 15 PlayMode testů souboje (+8) a 9 EditMode testů pravidel (`ButcherLogicTests`). Celkem 716 EditMode a 193 PlayMode.
+
 ## [0.117.0] – 2026-11-28
 ### Přidáno
 - **Řezník, první boss: souboj** (minimální verze z návrhu ve v0.116.1). Popis je v README a v `Docs/claude/butcher-boss.md`.

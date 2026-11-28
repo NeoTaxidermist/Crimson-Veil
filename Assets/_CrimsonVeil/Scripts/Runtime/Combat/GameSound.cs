@@ -14,6 +14,8 @@ namespace CrimsonVeil.Combat
         ArrowHit, Absorb,
         // moving
         StepWalk, StepRun, Jump, AirJump, Land, LandHard, Dash, Roll, LedgeGrab, Mantle, WallJump, RopeLatch, RopeLetGo, RopeSwoosh, RopeCreak,
+        // the Butcher (v0.118): the cleaver into the floor, his roar, the chain, thrown meat bursting, his footfalls
+        BossChop, BossRoar, BossChain, MeatSplat, BossStep,
     }
 
     /// <summary>Sounds that run on while something lasts.</summary>
@@ -90,6 +92,11 @@ namespace CrimsonVeil.Combat
                 case Cue.RopeLetGo: return -36f;
                 case Cue.RopeSwoosh: return -35f;
                 case Cue.RopeCreak: return -42f;   // (under the rush: louder, the swing read less as swinging)
+                case Cue.BossChop: return -20f;    // (the heaviest blow of the game)
+                case Cue.BossRoar: return -22f;
+                case Cue.BossChain: return -29f;
+                case Cue.MeatSplat: return -28f;
+                case Cue.BossStep: return -33f;    // (a giant's tread: well over the hero's steps)
                 default: return -30f;
             }
         }
@@ -173,8 +180,48 @@ namespace CrimsonVeil.Combat
                 case Cue.RopeLetGo: return SoundSynth.Rush(700f, 0.3f, 113, v);
                 case Cue.RopeSwoosh: return SoundSynth.Rush(550f, 0.45f, 114, v);
                 case Cue.RopeCreak: return SoundSynth.Creak(115, v);
+                case Cue.BossChop: return Mix(SoundSynth.Land(3f, 131, v), SoundSynth.Clank(210f, 0.5f, 132, v), 0.35f);
+                case Cue.BossRoar: return Roar(v);
+                case Cue.BossChain: return Mix(SoundSynth.Latch(134, v), SoundSynth.Clank(330f, 0.6f, 135, v), 0.5f);
+                case Cue.MeatSplat: return Mix(SoundSynth.Thunk(136, v), SoundSynth.Land(0.7f, 137, v), 0.6f);
+                case Cue.BossStep: return SoundSynth.Step(2.6f, 138, v);
                 default: return SoundSynth.Hit(1f, 1, v);
             }
+        }
+
+        /// <summary><paramref name="a"/> with <paramref name="b"/> laid over it at <paramref name="gainB"/>.</summary>
+        static float[] Mix(float[] a, float[] b, float gainB)
+        {
+            var o = new float[Mathf.Max(a.Length, b.Length)];
+            for (int i = 0; i < a.Length; i++) o[i] = a[i];
+            for (int i = 0; i < b.Length; i++) o[i] += b[i] * gainB;
+            return SoundSynth.Normalise(o);
+        }
+
+        /// <summary>
+        /// The Butcher's roar: a hurt cry slowed to half its pitch and drawn out, so a man's grunt becomes a
+        /// giant's bellow muffled by the sack - swelling, then dying away.
+        /// </summary>
+        static float[] Roar(int v)
+        {
+            var src = SoundSynth.Hurt(133, v);
+            const float slow = 1.9f;   // (under the 2 s every cue keeps)
+            int n = (int)(src.Length * slow);
+            var o = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float f = i / slow;
+                int k = (int)f;
+                float u = f - k;
+                float x = k + 1 < src.Length ? src[k] * (1f - u) + src[k + 1] * u : 0f;
+                float t = i / (float)n;
+                o[i] = x * Mathf.SmoothStep(0f, 1f, t / 0.15f) * (1f - Mathf.SmoothStep(0.6f, 1f, t));
+            }
+            // a bellow is dense, not a spike: driven into a soft saturation, it holds its loudness under its peak
+            float peak = 1e-6f;
+            foreach (var x in o) peak = Mathf.Max(peak, Mathf.Abs(x));
+            for (int i = 0; i < n; i++) o[i] = (float)System.Math.Tanh(4f * o[i] / peak);
+            return SoundSynth.Normalise(o);
         }
 
         /// <summary>The samples of a loop (seamless).</summary>

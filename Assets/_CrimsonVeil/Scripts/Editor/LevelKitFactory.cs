@@ -419,7 +419,7 @@ namespace CrimsonVeil.EditorTools
         public static GameObject Butcher(Vector3 pos)
         {
             var go = Creature("Butcher", pos);
-            Capsule(go, new Vector3(0f, 1.5f, 0f), 3f, 0.75f);
+            Capsule(go, new Vector3(0f, 1.65f, 0f), 3.3f, 0.82f);
             if (RiggedCreature(go, "Butcher", 9f, 3f, 5f) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
             go.AddComponent<CrimsonVeil.Combat.Butcher>();

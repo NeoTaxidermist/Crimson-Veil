@@ -29,11 +29,21 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ---
 
-### Řezník – souboj s bossem · L  [rozhodnuto: model + první verze souboje; zbytek čeká]
-- **Co:** model je z v0.116.0. **První verze souboje je z v0.117.0** (`Butcher.cs`, prefab, aréna v testovací místnosti, 7 testů, popis v `Docs/claude/butcher-boss.md`). Obsahuje sek shora se zaseknutím (projde štítem), mávnutí, hák na řetězu (štít ho odrazí, minutý je kruh pro bič), náraz břichem, stabilitu, zástěru se slabými zády a hlavou a setřesení. **Zbývá:** úchop na hák, hod masem s louží, kryt sekáčkem, hojení masem, fáze (pod 50 % a pod 20 %), ukazatel zdraví bosse, vlastní zvuky, umístění v kapitole nebo kruhu a vyvážení po hraní. Mohl by být bossem ruin, nebo podle zásobníku příběhu vlastního kruhu.
+### Řezník – souboj s bossem · M  [rozhodnuto: celý návrh hotový; čeká umístění a hraní]
+- **Co:** model je z v0.116.0, ve v0.118.0 je vylepšený a větší (3,31 m). První verze souboje je z v0.117.0. **Ve v0.118.0 je hotový celý návrh:**
+  - úchop na hák, hod masem s louží, kryt sekáčkem a krmení u visícího masa, které jde useknout;
+  - fáze pod 50 % (zuřivost a padající háky) a pod 20 % (roztočení a závrať);
+  - ukazatel zdraví bosse a vlastní zvuky.
+
+  Popis je v `Docs/claude/butcher-boss.md` a v README.
+
+  **Zbývá:**
+  - umístění v kapitole nebo kruhu (zatím je jen aréna v testovací místnosti). Mohl by být bossem ruin, nebo podle zásobníku příběhu bossem vlastního kruhu;
+  - vyvážení podle hraní;
+  - nápad z návrhu „strhne řetěz z opasku“: řetězy jsou součást modelu, takže zuřivost je zatím vidět jen na řevu a padajících hácích.
 - **Proč:** uživatel: „Teď jdeme vyrábět modely bossů. Udělej řezníka. Bude velký.“
 - **Dopady:** nový `Creature` script podle ShieldMonka (zbraně vkládané do pěstí), pohyb nohou (má kosti nohou jako hrdina), testy souboje, výkon (72k vrcholů, ale jeden).
-- **Stav:** model uživatel přijal („Pro začátek dobrý“). Na návrh mechanik (níže) řekl „Udělej to a hlavně to popiš“. Hotová je minimální verze (v0.117.0), uživatel ji ještě nehrál. Odchylka od návrhu: hák neodrazí úder, ale zdvižený štít.
+- **Stav:** model uživatel přijal („Pro začátek dobrý“). Na návrh mechanik (níže) řekl „Udělej to a hlavně to popiš“. Hotová je minimální verze (v0.117.0), uživatel ji ještě nehrál. Odchylka od návrhu: hák neodrazí úder, ale zdvižený štít. Pak řekl „Udělej to všechno. A taky vylepši ten model, je trochu odfláknutý. A myslím, že by měl být ještě o něco větší“ (v0.118.0, hotovo). Uživatel souboj ještě nehrál.
 - **Návrh útoků a obrany (2026-11-28, můj, poslaný uživateli):**
   - *Útoky:*
     1. **Sek shora:** dlouhý nápřah, nedá se vykrýt štítem. Sekáček se zasekne do podlahy asi na 1,2 s a to je hlavní okno pro útok.

@@ -73,6 +73,9 @@ namespace CrimsonVeil.Tests
             if (butcherGo != null) Object.Destroy(butcherGo);
             if (root != null) Object.Destroy(root);
             foreach (var g in Object.FindObjectsByType<CrimsonVeil.World.GrapplePoint>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
+            foreach (var g in Object.FindObjectsByType<SlickPuddle>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
+            foreach (var g in Object.FindObjectsByType<FallingHook>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
+            foreach (var g in Object.FindObjectsByType<ButcherMeat>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
         }
 
         static IEnumerator Until(Func<bool> done, float seconds)
@@ -188,6 +191,136 @@ namespace CrimsonVeil.Tests
             Assert.Less(Mathf.Abs(butcher.HookRing.transform.position.x - 3.75f), 0.4f, "where it struck");
             yield return Wait(Butcher.HookStuckTime + 0.3f);
             Assert.IsNull(butcher.HookRing, "torn free again, no ring");
+        }
+
+        // ---------------------------------------------------------------- v0.118
+
+        /// <summary>Takes his life down to <paramref name="share"/> without a blow (no poise, no shrug).</summary>
+        void LifeTo(float share)
+        {
+            float want = Butcher.MaxHealth * share;
+            butcher.Health.TryDamage(new DamageInfo { amount = butcher.Health.Current - want });
+        }
+
+        [UnityTest]
+        public IEnumerator StandingBeforeHim_HeHangsTheHeroOnHisHook_AndStrugglingFreesHim()
+        {
+            yield return Arena(1.85f);
+            yield return Until(() => butcher.Current == Butcher.State.Hold, 3f);
+            Assert.AreEqual(Butcher.State.Hold, butcher.Current, "the hook arm shot out and caught him");
+            Assert.IsNotNull(controller.Holder, "held");
+            yield return Wait(0.2f);
+            Assert.Greater(player.transform.position.y, 0.6f, "hanging off the ground before him");
+            for (int i = 0; i < Butcher.BreakStruggles + 1 && controller.Holder != null; i++) { input.jump = true; yield return Wait(0.08f); }
+            yield return null;
+            Assert.IsNull(controller.Holder, "struggled free");
+            Assert.AreNotEqual(Butcher.State.Hold, butcher.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator HeldTooLong_HeIsSlammedDown()
+        {
+            yield return Arena(1.85f);
+            yield return Until(() => butcher.Current == Butcher.State.Hold, 3f);
+            Assert.AreEqual(Butcher.State.Hold, butcher.Current);
+            float before = health.Model.Current;
+            yield return Until(() => butcher.Current == Butcher.State.Recover, Butcher.HoldTime + 1f);
+            Assert.IsNull(controller.Holder, "let go of");
+            Assert.Less(health.Model.Current, before, "dashed against the floor");
+        }
+
+        [UnityTest]
+        public IEnumerator BeyondTheHook_HeThrowsMeat_AndItLeavesASlick()
+        {
+            yield return Arena(10.5f);
+            yield return Until(() => butcher.Current == Butcher.State.MeatWindup, 3f);
+            Assert.AreEqual(Butcher.State.MeatWindup, butcher.Current, "out of the hook's reach: the meat");
+            yield return Until(() => SlickPuddle.All.Count > 0, 3f);
+            Assert.Greater(SlickPuddle.All.Count, 0, "it burst into a slick");
+            var slick = SlickPuddle.All[0].transform.position;
+            Assert.Less(SlickPuddle.GripAt(slick), 0.5f, "where the feet hardly hold");
+            Assert.AreEqual(1f, SlickPuddle.GripAt(slick + new Vector3(SlickPuddle.HalfWidth + 0.5f, 0f, 0f)), 1e-4f, "and only there");
+        }
+
+        [UnityTest]
+        public IEnumerator ShotAtFromTheFront_HeRaisesTheCleaver_AndItTurnsTheArrows()
+        {
+            yield return Arena(12f);
+            var src = new GameObject("Bow"); src.transform.position = new Vector3(6f, 1.5f, 0f);
+            bool Shoot(float x) => butcher.ReceiveHit(new DamageInfo { amount = 1f, point = new Vector3(x, 1.6f, 0f), kind = DamageKind.Arrow, source = src });
+            yield return Wait(0.2f);
+            Assert.IsTrue(Shoot(0.8f), "the first arrow lands");
+            Assert.AreEqual(Butcher.State.Guard, butcher.Current, "and up goes the cleaver");
+            yield return Wait(0.25f);
+            float h = butcher.Health.Current;
+            Assert.IsFalse(Shoot(0.8f), "the next is turned");
+            Assert.AreEqual(h, butcher.Health.Current, 1e-4f);
+            src.transform.position = new Vector3(-6f, 1.5f, 0f);
+            Assert.IsTrue(Shoot(-0.8f), "from behind it lands still");
+            Object.Destroy(src);
+        }
+
+        GameObject Meat(float x) { var m = new GameObject("arena meat"); m.transform.SetParent(root.transform); m.transform.position = new Vector3(x, 4.2f, 0f); m.AddComponent<ButcherCarcass>(); return m; }
+
+        [UnityTest]
+        public IEnumerator LowOnLife_HeGoesToFeed_AndABlowToHisHeadTearsHimAway()
+        {
+            yield return Arena(12f, () => Meat(-4f));
+            LifeTo(0.55f);
+            yield return Until(() => butcher.Current == Butcher.State.Feed, 8f);
+            Assert.AreEqual(Butcher.State.Feed, butcher.Current, "he went to the meat and feeds");
+            float h = butcher.Health.Current;
+            yield return Wait(0.8f);
+            Assert.Greater(butcher.Health.Current, h, "it heals him");
+            var src = new GameObject("Blow"); src.transform.position = butcher.transform.position + new Vector3(butcher.Facing * 1.2f, 2.2f, 0f);
+            butcher.ReceiveHit(new DamageInfo { amount = 1f, point = src.transform.position, kind = DamageKind.Slash, source = src });
+            Object.Destroy(src);
+            Assert.AreEqual(Butcher.State.Staggered, butcher.Current, "a blow to his head tears him from it");
+        }
+
+        [UnityTest]
+        public IEnumerator MeatCutDown_CannotFeedHim()
+        {
+            GameObject m = null;
+            yield return Arena(12f, () => m = Meat(-4f));
+            var carcass = m.GetComponent<ButcherCarcass>();
+            for (int i = 0; i < ButcherCarcass.CutHits; i++) carcass.ReceiveHit(new DamageInfo { amount = 1f, point = m.transform.position });
+            Assert.IsTrue(carcass.IsCut, "the chain parted");
+            Assert.IsFalse(carcass.CanFeed);
+            LifeTo(0.55f);
+            float end = Time.time + 3f;
+            bool went = false;
+            while (Time.time < end) { went |= butcher.Current == Butcher.State.FeedWalk || butcher.Current == Butcher.State.Feed; yield return null; }
+            Assert.IsFalse(went, "nothing to feed on");
+        }
+
+        [UnityTest]
+        public IEnumerator UnderHalfHisLife_HeRoars_AndHooksFallFromTheRail()
+        {
+            yield return Arena(6f, () => Box("roof", new Vector3(0f, 9.5f, 0f), new Vector3(60f, 1f, 4f)));
+            health.Model.GrantInvulnerability(30f);
+            LifeTo(0.45f);
+            yield return Until(() => butcher.Current == Butcher.State.Roar, 5f);   // (at once, or once his blow under way is done)
+            Assert.AreEqual(Butcher.State.Roar, butcher.Current, "he roars");
+            Assert.AreEqual(2, butcher.Phase, "and rages");
+            yield return Until(() => Object.FindFirstObjectByType<FallingHook>() != null, 5f);
+            var hook = Object.FindFirstObjectByType<FallingHook>();
+            Assert.IsNotNull(hook, "a hook let fall from above");
+            Assert.Less(Mathf.Abs(hook.transform.position.x - player.transform.position.x), 2f, "over the hero");
+        }
+
+        [UnityTest]
+        public IEnumerator UnderAFifth_HeSpinsWithTheCleaver_ThenReelsDizzy()
+        {
+            yield return Arena(4.2f);
+            health.Model.GrantInvulnerability(30f);
+            LifeTo(0.15f);
+            yield return Until(() => butcher.Phase == 3, 1f);
+            Assert.AreEqual(3, butcher.Phase, "in a frenzy");
+            yield return Until(() => butcher.Current == Butcher.State.Spin, 8f);
+            Assert.AreEqual(Butcher.State.Spin, butcher.Current, "he spins");
+            yield return Until(() => butcher.Current == Butcher.State.Dizzy, Butcher.SpinTime + 1f);
+            Assert.AreEqual(Butcher.State.Dizzy, butcher.Current, "and reels dizzy after: open");
         }
 
         [UnityTest]

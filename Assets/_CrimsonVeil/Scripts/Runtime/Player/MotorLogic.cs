@@ -429,6 +429,10 @@ namespace CrimsonVeil.Player
         /// <summary>Binding a wound with the scarf (set by PlayerHealth): he stands still for it, as pinned by a blow.</summary>
         public bool Mending { get; set; }
 
+        /// <summary>How well the ground holds his feet (1 firm; less on a slick - the Butcher's thrown meat, v0.118): his
+        /// running starts and stops, and his turns, are that much slower.</summary>
+        public float Grip { get; set; } = 1f;
+
         /// <summary>Share of the jump's take-off speed a rising strike out of the crouch leaps with.</summary>
         public const float RiseFactor = 0.85f;
 
@@ -726,6 +730,7 @@ namespace CrimsonVeil.Player
                     target = Mathf.Sign(Velocity.x) * s.maxRunSpeed;
                 }
                 if (IsStunned) rate = s.airDeceleration;
+                if (IsGrounded) rate *= Mathf.Clamp01(Grip);   // (on a slick of meat he can hardly start or stop)
 
                 Velocity.x = Mathf.MoveTowards(Velocity.x, target, rate * dt);
             }

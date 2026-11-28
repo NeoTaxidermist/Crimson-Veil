@@ -12,7 +12,7 @@
 # Finger.<side>.<i>.<k>, Thumb.<side>.<k>, UpperLeg/LowerLeg/Foot.<side>), the swinging apron and chains Tatter.<n>.<k>.
 exec(open(r"C:\Dev\CrimsonVeil\ArtSource\sculpt_kit.py", encoding="utf-8").read())
 
-SCALE = globals().get("SCALE", 1.35)
+SCALE = globals().get("SCALE", 1.5)   # v0.118: a head bigger (the user: "ještě o něco větší")
 
 # ---------------------------------------------------------------- the skeleton
 BONES = []
@@ -24,18 +24,18 @@ def bone(name, head, tail, parent):
 
 bone("Hips", (0, 0.02, 1.0), (0, 0.0, 1.25), None)
 bone("Spine", (0, 0.0, 1.25), (0, -0.02, 1.5), "Hips")
-bone("Chest", (0, -0.02, 1.5), (0, -0.04, 1.78), "Spine")
-bone("Neck", (0, -0.05, 1.78), (0, -0.08, 1.9), "Chest")
-bone("Head", (0, -0.08, 1.9), (0, -0.1, 2.14), "Neck")
+bone("Chest", (0, -0.02, 1.5), (0, -0.07, 1.78), "Spine")
+bone("Neck", (0, -0.08, 1.78), (0, -0.15, 1.88), "Chest")
+bone("Head", (0, -0.15, 1.88), (0, -0.18, 2.12), "Neck")
 for side, sx in (("L", 1.0), ("R", -1.0)):
-    bone("Shoulder." + side, (0.1 * sx, -0.04, 1.72), (0.37 * sx, -0.02, 1.71), "Chest")
+    bone("Shoulder." + side, (0.1 * sx, -0.04, 1.72), (0.4 * sx, -0.02, 1.7), "Chest")
 # the left arm forward, the cleaver's fist before him; the right hanging, the hook in its fist
-bone("UpperArm.L", (0.37, -0.02, 1.71), (0.46, -0.08, 1.38), "Shoulder.L")
-bone("LowerArm.L", (0.46, -0.08, 1.38), (0.44, -0.36, 1.2), "UpperArm.L")
-bone("Hand.L", (0.44, -0.36, 1.2), (0.43, -0.5, 1.17), "LowerArm.L")
-bone("UpperArm.R", (-0.37, -0.02, 1.71), (-0.47, -0.03, 1.36), "Shoulder.R")
-bone("LowerArm.R", (-0.47, -0.03, 1.36), (-0.48, -0.1, 1.04), "UpperArm.R")
-bone("Hand.R", (-0.48, -0.1, 1.04), (-0.48, -0.13, 0.9), "LowerArm.R")
+bone("UpperArm.L", (0.4, -0.02, 1.7), (0.5, -0.08, 1.36), "Shoulder.L")
+bone("LowerArm.L", (0.5, -0.08, 1.36), (0.48, -0.37, 1.18), "UpperArm.L")
+bone("Hand.L", (0.48, -0.37, 1.18), (0.47, -0.51, 1.15), "LowerArm.L")
+bone("UpperArm.R", (-0.4, -0.02, 1.7), (-0.51, -0.03, 1.34), "Shoulder.R")
+bone("LowerArm.R", (-0.51, -0.03, 1.34), (-0.52, -0.1, 1.02), "UpperArm.R")
+bone("Hand.R", (-0.52, -0.1, 1.02), (-0.52, -0.13, 0.88), "LowerArm.R")
 for side, sx in (("L", 1.0), ("R", -1.0)):
     bone("UpperLeg." + side, (0.19 * sx, 0.02, 0.98), (0.22 * sx, 0.0, 0.55), "Hips")
     bone("LowerLeg." + side, (0.22 * sx, 0.0, 0.55), (0.22 * sx, 0.04, 0.13), "UpperLeg." + side)
@@ -69,9 +69,9 @@ def body_w(p, s):
 
 
 # ---------------------------------------------------------------- the trunk: bare, huge, the belly hanging
-TORSO_KEYS = [(1.9, 0.1, 0.1, -0.06), (1.86, 0.2, 0.16, -0.05), (1.8, 0.33, 0.21, -0.04), (1.72, 0.41, 0.25, -0.035),
-              (1.6, 0.41, 0.29, -0.06), (1.48, 0.41, 0.33, -0.09), (1.36, 0.44, 0.4, -0.13), (1.24, 0.45, 0.45, -0.16),
-              (1.13, 0.42, 0.41, -0.14), (1.05, 0.38, 0.31, -0.07), (0.95, 0.37, 0.27, -0.015), (0.86, 0.35, 0.25, 0.0)]
+TORSO_KEYS = [(1.88, 0.11, 0.1, -0.11), (1.85, 0.24, 0.18, -0.06), (1.8, 0.36, 0.25, -0.02), (1.72, 0.44, 0.29, -0.0),
+              (1.6, 0.44, 0.32, -0.03), (1.48, 0.43, 0.35, -0.08), (1.36, 0.45, 0.43, -0.14), (1.24, 0.46, 0.5, -0.19),
+              (1.13, 0.43, 0.46, -0.17), (1.05, 0.39, 0.33, -0.08), (0.95, 0.37, 0.27, -0.015), (0.86, 0.35, 0.25, 0.0)]
 
 
 def torso_disp(z, th, p, out):
@@ -94,15 +94,24 @@ def torso_disp(z, th, p, out):
     d = d + out * 0.006 * g2(z - (1.45 + 0.4 * side), 0.012) * max(0.0, -fy)
     d = d + out * 0.005 * g2(z - (1.3 - 0.3 * side), 0.01) * max(0.0, -fy)
     d = d + out * 0.004 * noise.noise(Vector((side * 4.0, fy * 4.0, z * 8.0)))
+    # v0.118: sagging breasts, the rolls of fat stacked at his flanks, the hump's knotted muscle, the welts of cuts
+    for sx in (1, -1):
+        d = d + out * 0.03 * g2(z - 1.5, 0.05) * max(0.0, fy) * g2(side - 0.42 * sx, 0.18)
+    for zr in (1.3, 1.42):
+        d = d + out * 0.014 * g2(z - zr, 0.022) * g2(abs(side) - 0.9, 0.25)
+    d = d + out * 0.03 * g2(z - 1.74, 0.08) * max(0.0, -fy) * g2(abs(side) - 0.35, 0.3)
+    d = d - out * 0.012 * g2(side, 0.05) * max(0.0, -fy) * g2(z - 1.55, 0.25)
+    d = d + out * 0.007 * g2(z - (1.2 + 0.25 * side), 0.009) * max(0.0, fy) * g2(side + 0.2, 0.35)
+    d = d + out * 0.006 * noise.noise(Vector((side * 9.0, fy * 9.0, z * 14.0)))
     return d
 
 
 ring_loft(dense(TORSO_KEYS, 4), body_w, n=64, disp=torso_disp, cap_end=True, closed_top=True)
 
 # ---------------------------------------------------------------- the apron: heavy leather, bib to the shins
-APRON_KEYS = [(1.66, 0.43, 0.32, -0.07), (1.5, 0.43, 0.355, -0.095), (1.38, 0.46, 0.43, -0.135), (1.26, 0.47, 0.48, -0.165),
-              (1.14, 0.445, 0.45, -0.15), (1.0, 0.42, 0.42, -0.13), (0.8, 0.42, 0.41, -0.12), (0.55, 0.43, 0.4, -0.11),
-              (0.33, 0.44, 0.4, -0.11)]
+APRON_KEYS = [(1.66, 0.45, 0.36, -0.06), (1.5, 0.45, 0.38, -0.09), (1.38, 0.47, 0.46, -0.145), (1.26, 0.48, 0.535, -0.195),
+              (1.14, 0.455, 0.5, -0.18), (1.0, 0.43, 0.46, -0.15), (0.8, 0.43, 0.44, -0.13), (0.55, 0.44, 0.42, -0.115),
+              (0.33, 0.45, 0.42, -0.11)]
 _af = folds(7, 0.025, 0.95, 0.35, 4.0)
 
 
@@ -117,6 +126,10 @@ def apron_w(p, s):
 
 def apron_disp(z, th, p, out):
     d = _af(z, th, p, out) + out * 0.004 * noise.noise(Vector((th * 6.0, z * 5.0, 1.7)))
+    d = d + out * 0.003 * noise.noise(Vector((th * 18.0, z * 16.0, 4.1)))                    # the leather's grain
+    d = d - out * 0.006 * g2(th - math.radians(118), 0.012) * (1.0 if z < 1.2 else 0.0)       # a seam
+    for zc, tc in ((0.9, 1.3), (0.62, 1.85), (1.18, 2.0)):                                     # old cuts in it
+        d = d - out * 0.008 * g2(z - zc - 0.15 * (th - tc), 0.008) * g2(th - tc, 0.12)
     if z < 0.331:   # its hem worn ragged
         d = d + V(0, 0, -0.03 * (0.5 + 0.5 * noise.noise(Vector((th * 7.0, 2.3, 0.0)))))
     return d
@@ -144,8 +157,25 @@ def on_apron(x, z, lift=0.012):
 
 # the strap round the neck from the bib's corners, and the ties round the back
 _bl, _br = on_apron(0.2, 1.66, 0.0), on_apron(-0.2, 1.66, 0.0)
-_neckstrap = [_bl, V(0.17, -0.2, 1.75), V(0.15, -0.09, 1.86), V(0.09, 0.03, 1.9), V(0.0, 0.08, 1.9), V(-0.09, 0.03, 1.9), V(-0.15, -0.09, 1.86),
-              V(-0.17, -0.2, 1.75), _br]
+_neckstrap = [_bl, V(0.19, -0.24, 1.75), V(0.18, -0.12, 1.86), V(0.11, 0.02, 1.9), V(0.0, 0.07, 1.9), V(-0.11, 0.02, 1.9), V(-0.18, -0.12, 1.86),
+              V(-0.19, -0.24, 1.75), _br]
+
+
+def on_back(x, z, lift=0.012):
+    """A point on his bare back at x, height z (for the straps crossing it)."""
+    rows = TORSO_KEYS
+    for a, b in zip(rows, rows[1:]):
+        if b[0] <= z <= a[0]:
+            t = (a[0] - z) / (a[0] - b[0])
+            rx, ry, cy = (a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t)
+            c = max(-1.0, min(1.0, x / rx))
+            return V(x, cy + ry * math.sqrt(1 - c * c) + 0.02 + lift, z)
+    return V(x, 0.3, z)
+
+
+# v0.118: two straps crossed over his back, from the neck strap down to the belt
+for sx in (1, -1):
+    loft([(on_back(-0.08 * sx + (0.3 * sx) * u, 1.86 - 0.74 * u), 0.03, 0.008) for u in [i / 10.0 for i in range(11)]], body_w, n=8)
 loft([(q, 0.018, 0.009) for q in _neckstrap], lambda p, s: {"Chest": 1.0}, n=8)
 tube_loop([V(0.415 * math.cos(2 * math.pi * k / 48), -0.075 - 0.335 * math.sin(2 * math.pi * k / 48), 1.12) for k in range(48)], 0.014,
           lambda p, s: {"Spine": 0.5, "Hips": 0.5}, n=8)
@@ -217,10 +247,13 @@ for n in (2, 3):
          W("Tatter.%d.3" % n), n=8)
 
 # ---------------------------------------------------------------- the neck and the head in its sack
-loft([(V(0, -0.05, 1.8), 0.13, 0.12), (V(0, -0.07, 1.87), 0.1, 0.1), (V(0, -0.08, 1.93), 0.085, 0.085)],
+for sx in (1, -1):
+    blob(V(0.17 * sx, -0.02, 1.8), 0.14, lambda p, s: {"Chest": 0.75, "Neck": 0.25}, seg=24, rings=14, scale=(1.25, 0.95, 0.62),
+         disp=lambda d: 0.03 * noise.noise(Vector((d.x * 3, d.y * 3, d.z * 3 + 5))))
+loft([(V(0, -0.07, 1.78), 0.15, 0.14), (V(0, -0.12, 1.86), 0.12, 0.115), (V(0, -0.15, 1.92), 0.095, 0.095)],
      lambda p, s: {"Chest": 0.4, "Neck": 0.6} if s < 0.3 else ({"Neck": 0.5, "Head": 0.5} if s > 0.8 else {"Neck": 1.0}), n=28, cap0=False, cap1=False)
-HC = V(0, -0.1, 2.05)
-HR = (0.13, 0.14, 0.15)
+HC = V(0, -0.17, 2.04)
+HR = (0.14, 0.15, 0.155)
 EYE_UP, EYE_LAT = 0.2, 0.38
 
 
@@ -233,6 +266,13 @@ def sack(d):
     for sx in (1, -1):
         f -= 0.2 * g2(d.x - EYE_LAT * sx, 0.13) * g2(d.z - EYE_UP, 0.11) * fwd          # the cut eye holes, sunk in
     f -= 0.05 * g2(d.z + 0.3, 0.035) * fwd * g2(d.x, 0.35)                             # the sewn mouth, pulled in
+    f += 0.08 * max(0.0, -d.z) ** 2                                                    # slack, heavier below
+    pleat = math.sin(13 * math.atan2(d.y, d.x) + 2.0 * noise.noise(Vector((d.x * 2, d.y * 2, 1.0))))
+    f += 0.07 * pleat * g2(d.z + 0.6, 0.25) * (1.0 - 0.6 * fwd)                       # pleats gathered by the rope
+    f += 0.05 * g2(noise.noise(Vector((d.x * 3, d.y * 3, d.z * 3 + 9))), 0.08) * g2(d.z - 0.6, 0.4)   # creases over the crown
+    for sx in (1, -1):
+        f += 0.03 * g2(math.hypot((d.x - EYE_LAT * sx) / 1.2, d.z - EYE_UP) - 0.15 - 0.03 * noise.noise(Vector((d.x * 20, d.z * 20, sx))), 0.025) * fwd   # the cut edge, frayed and turned out
+    f += 0.012 * g2(d.x + 0.9, 0.15) * g2(d.z - 0.15, 0.25)                             # a patch on his right temple
     f += 0.06 * g2(d.x, 0.1) * g2(d.z, 0.16) * fwd ** 2                                # a nose under the cloth
     return f
 
@@ -240,55 +280,66 @@ def sack(d):
 blob(HC, 1.0, W("Head"), seg=48, rings=36, scale=HR, disp=sack)
 for sx in (1, -1):
     d = V(EYE_LAT * sx, -0.92, EYE_UP).normalized()
-    e = HC + V(HR[0] * d.x, HR[1] * d.y, HR[2] * d.z) * 0.86
+    e = HC + V(HR[0] * d.x, HR[1] * d.y, HR[2] * d.z) * 0.84
     blob(e, 0.017, W("Head"), mat=EYES, seg=14, rings=10, scale=(1.25, 0.6, 0.75))
 # the stitches across the mouth, crude, and the seam over the crown
 for k in range(7):
-    x = (k - 3) * 0.018
+    x = (k - 3) * 0.022
     d0 = V(x / HR[0], -0.95, -0.3).normalized()
     c = HC + V(HR[0] * d0.x, HR[1] * d0.y, HR[2] * d0.z) * 0.98
-    loft([(c + V(0.004, -0.004, 0.018), 0.0035, 0.0035), (c + V(-0.004, -0.008, -0.018), 0.0035, 0.0035)], W("Head"), n=6)
+    loft([(c + V(0.005, -0.006, 0.028), 0.006, 0.006), (c + V(0.0, -0.012, 0.0), 0.0065, 0.0065), (c + V(-0.005, -0.006, -0.028), 0.006, 0.006)], W("Head"), n=6)
 for k in range(10):
     a = math.radians(-70 + 14 * k)
     d0 = V(0.0, math.sin(a), math.cos(a))
     c = HC + V(HR[0] * d0.x, HR[1] * d0.y, HR[2] * d0.z) * 1.01
     loft([(c + V(0.012, 0, 0), 0.003, 0.003), (c + V(-0.012, 0, 0), 0.003, 0.003)], W("Head"), n=6)
+for k in range(8):
+    a = 2 * math.pi * k / 8
+    d0 = V(-0.9, -0.1 + 0.25 * math.cos(a), 0.15 + 0.25 * math.sin(a)).normalized()
+    c = HC + V(HR[0] * d0.x, HR[1] * d0.y, HR[2] * d0.z) * 1.02
+    loft([(c + V(0, 0.006, 0.01), 0.003, 0.003), (c + V(0, -0.006, -0.01), 0.003, 0.003)], W("Head"), n=6)
 tube_loop([HC + V(0.105 * math.cos(2 * math.pi * k / 36), 0.105 * math.sin(2 * math.pi * k / 36) * 1.05, -0.13) for k in range(36)],
           0.014, lambda p, s: {"Neck": 0.5, "Head": 0.5}, n=8)
 blob(HC + V(0.06, -0.08, -0.135), 0.025, lambda p, s: {"Neck": 0.5, "Head": 0.5}, seg=12, rings=8)     # the rope's knot
 for sx in (0.05, 0.08):   # its ends hanging
-    loft([(HC + V(sx, -0.09, -0.14), 0.01, 0.01), (HC + V(sx + 0.01, -0.1, -0.24), 0.009, 0.009), (HC + V(sx + 0.015, -0.1, -0.3), 0.007, 0.007)],
+    loft([(HC + V(sx, -0.09, -0.14), 0.01, 0.01), (HC + V(sx + 0.03 + (sx - 0.05), -0.12, -0.19), 0.009, 0.009), (HC + V(sx + 0.06 + 2 * (sx - 0.05), -0.13, -0.22), 0.007, 0.007)],
          lambda p, s: {"Neck": 0.5, "Head": 0.5}, n=8)
 
 # ---------------------------------------------------------------- arms: huge, bare, leather bracers, big hands
-HS = 1.35   # the hands a third bigger than a man's
+HS = 1.45   # the hands half again a man's
 for side, sx in (("L", 1.0), ("R", -1.0)):
     sh, ua, la, ha = "Shoulder." + side, "UpperArm." + side, "LowerArm." + side, "Hand." + side
-    blob(head_of(ua) + V(-0.01 * sx, -0.005, -0.03), 0.135, lambda p, s, sh=sh, ua=ua: {sh: 0.5, ua: 0.5}, seg=24, rings=16, scale=(0.95, 0.9, 1.0),
+    blob(head_of(ua) + V(-0.035 * sx, -0.005, -0.06), 0.15, lambda p, s, sh=sh, ua=ua: {sh: 0.5, ua: 0.5}, seg=24, rings=16, scale=(0.85, 0.88, 1.05),
          disp=lambda d: 0.04 * noise.noise(Vector((d.x * 3, d.y * 3, d.z * 3))))      # the deltoid's mass, under the skin
     a, b = head_of(ua), tail_of(ua)
 
     def arm_disp(i, k, p, c, a=a, b=b):
         th = 2 * math.pi * k / 28
-        return (p - c).normalized() * (0.02 * g2(i / 6.0 - 0.45, 0.25) * max(0.0, -math.sin(th))      # the biceps
-                                       + 0.004 * noise.noise(Vector((p.x * 9, p.y * 9, p.z * 9))))
-    loft([(a.lerp(b, u), r, r * 0.95) for u, r in ((0.0, 0.135), (0.2, 0.13), (0.4, 0.128), (0.6, 0.12), (0.8, 0.108), (1.0, 0.1), (1.08, 0.098))],
+        return (p - c).normalized() * (0.034 * g2(i / 6.0 - 0.5, 0.22) * max(0.0, -math.sin(th)) ** 1.5   # the biceps
+                                       + 0.026 * g2(i / 6.0 - 0.3, 0.25) * max(0.0, math.sin(th)) ** 1.5    # the triceps
+                                       + 0.012 * g2(i / 6.0 - 0.1, 0.15) * max(0.0, math.cos(th) * sx)      # the deltoid's tail
+                                       + 0.005 * noise.noise(Vector((p.x * 9, p.y * 9, p.z * 9))))
+    loft([(a.lerp(b, u), r, r * 0.95) for u, r in ((0.0, 0.16), (0.2, 0.152), (0.4, 0.146), (0.6, 0.138), (0.8, 0.124), (1.0, 0.115), (1.08, 0.112))],
          along(a, b, ua, la, 0.85), n=28, disp=arm_disp, cap0=False)
-    blob(b, 0.1, lambda p, s, ua=ua, la=la: {ua: 0.5, la: 0.5}, seg=20, rings=14)
+    blob(b, 0.116, lambda p, s, ua=ua, la=la: {ua: 0.5, la: 0.5}, seg=20, rings=14, disp=lambda d: 0.06 * noise.noise(Vector((d.x * 2, d.y * 2, d.z * 2))))
     a, b = head_of(la), tail_of(la)
-    loft([(a.lerp(b, u), r, r * 0.9) for u, r in ((0.0, 0.1), (0.25, 0.108), (0.45, 0.1), (0.7, 0.085), (0.9, 0.074), (1.04, 0.07))],
-         along(a, b, la, ha, 0.9), n=24, cap0=False)
+    def forearm(i, k, p, c):
+        th = 2 * math.pi * k / 24
+        return (p - c).normalized() * (0.022 * g2(i / 5.0 - 0.25, 0.2) * max(0.0, math.cos(th)) ** 1.5    # the swell below the elbow
+                                       + 0.004 * noise.noise(Vector((p.x * 11, p.y * 11, p.z * 11))))
+    loft([(a.lerp(b, u), r, r * 0.9) for u, r in ((0.0, 0.115), (0.25, 0.126), (0.45, 0.116), (0.7, 0.098), (0.9, 0.084), (1.04, 0.08))],
+         along(a, b, la, ha, 0.9), n=24, cap0=False, disp=forearm)
 
     def bracer(i, k, p, c):
         th = 2 * math.pi * k / 24
         return (p - c).normalized() * (0.005 * g2(math.sin(math.pi * (i / 1.6)), 0.3) + 0.0015 * noise.noise(Vector((th * 3, i, 1.0))))
-    loft([(a.lerp(b, u), r, r * 0.92) for u, r in ((0.42, 0.112), (0.55, 0.104), (0.7, 0.096), (0.85, 0.088), (0.98, 0.085))],
+    loft([(a.lerp(b, u), r, r * 0.92) for u, r in ((0.42, 0.126), (0.55, 0.117), (0.7, 0.107), (0.85, 0.097), (0.98, 0.093))],
          along(a, b, la, ha, 0.9), n=24, disp=bracer)
     for u in (0.5, 0.78):     # buckled straps round it
         c = a.lerp(b, u)
         dd = (b - a).normalized()
         uu, vv = frame(dd)
-        rr = 0.112 - 0.03 * u
+        rr = 0.126 - 0.034 * u
         tube_loop([c + (uu * math.cos(2 * math.pi * q / 24) + vv * math.sin(2 * math.pi * q / 24)) * rr for q in range(24)], 0.008, W(la), n=6, normal=dd)
     # the hand: a broad palm, four thick jointed fingers, a thumb (the monk's, a third bigger)
     a, b = head_of(ha), tail_of(ha)
@@ -334,12 +385,13 @@ for side, sx in (("L", 1.0), ("R", -1.0)):
     def trouser(i, k, p, c, sx=sx):
         th = 2 * math.pi * k / 28
         return (p - c).normalized() * (0.01 * math.sin(5 * th + i * 1.7) * (i / 6.0) + 0.003 * noise.noise(Vector((p.x * 7, p.y * 7, p.z * 7))))
-    loft([(a.lerp(b, u), r, r * 0.95) for u, r in ((-0.05, 0.19), (0.2, 0.18), (0.45, 0.165), (0.7, 0.145), (0.9, 0.13), (1.05, 0.125))],
+    loft([(a.lerp(b, u), r, r * 0.95) for u, r in ((-0.05, 0.21), (0.2, 0.2), (0.45, 0.182), (0.7, 0.158), (0.9, 0.14), (1.05, 0.135))],
          along(a, b, ul, ll, 0.85), n=28, disp=trouser, cap0=False)
     a, b = head_of(ll), tail_of(ll)
-    loft([(a.lerp(b, u), r, r * 0.95) for u, r in ((0.0, 0.125), (0.2, 0.12), (0.4, 0.112), (0.55, 0.108))], along(a, b, ll, ft, 0.95), n=24, disp=trouser)
+    blob(a + V(0, -0.06, 0.0), 0.08, lambda p, s, ul=ul, ll=ll: {ul: 0.5, ll: 0.5}, seg=16, rings=10, scale=(1.0, 0.8, 1.0))   # the knee
+    loft([(a.lerp(b, u), r, r * 0.95) for u, r in ((0.0, 0.135), (0.2, 0.13), (0.4, 0.12), (0.55, 0.115))], along(a, b, ll, ft, 0.95), n=24, disp=trouser)
     # the boot: from below the knee down, a thick cuff, laced up the front
-    loft([(a.lerp(b, u), r, r * 0.95) for u, r in ((0.5, 0.13), (0.56, 0.132), (0.62, 0.12), (0.8, 0.105), (0.95, 0.1), (1.05, 0.102))],
+    loft([(a.lerp(b, u), r, r * 0.95) for u, r in ((0.5, 0.138), (0.56, 0.14), (0.62, 0.127), (0.8, 0.112), (0.95, 0.107), (1.05, 0.108))],
          along(a, b, ll, ft, 0.92), n=24)
     for u in (0.66, 0.74, 0.82, 0.9):
         c = a.lerp(b, u) + V(0, -0.108 + 0.01 * u, 0)
@@ -487,13 +539,74 @@ blob(_hk[-1], 0.006, NOW, mat=EYES, seg=8, rings=6, scale=(1, 1, 2.2))     # cri
 hook = make_mesh("MeatHook")
 apply_mods(hook, smooth=1)
 
+# ---------------------------------------------------------------- v0.118: a side of meat on its S-hook (his arena's, he feeds on it)
+# origin at the top of the hook, hanging down -z; raw flesh on both faces (seen from either side), the skin's rind round
+# its rim, ribs across it, the backbone down one edge
+reset()
+_s = [V(0, 0.05 + 0.05 * math.cos(a), 0.05 * math.sin(a)) for a in [math.radians(d) for d in (200, 240, 290, 340)]] + \
+     [V(0, 0, -0.06 * k) for k in range(0, 4)] + [V(0, -0.045 + 0.045 * math.cos(a), -0.2 - 0.045 * math.sin(a)) for a in [math.radians(d) for d in (20, 60, 100, 140, 180)]]
+loft([(q, 0.012, 0.012) for q in _s], NOW, n=8)
+CZ = -0.72
+
+
+def carcass_d(d):
+    # a side hung by its hind leg: drawn narrow at the top, broad and heavy at the shoulder below, a little bent
+    return 0.08 * noise.noise(Vector((d.x * 2.5, d.y * 2.5, d.z * 2.5 + 3))) - 0.3 * max(0.0, d.z) ** 2 + 0.16 * max(0.0, -d.z) ** 1.5
+
+
+FX, FY, FZ = 0.215, 0.105, 0.47
+
+
+def flesh_y(x, z):
+    """The flesh's face (its +y side) over x, height z - the ribs lie on it."""
+    dz = (z - CZ) / FZ
+    rad = 1.0 - 0.3 * max(0.0, dz) ** 2 + 0.16 * max(0.0, -dz) ** 1.5
+    q = 1.0 - (x / (FX * rad)) ** 2 - (dz / rad) ** 2
+    return FY * rad * math.sqrt(max(0.0, q))
+
+
+blob(V(0, 0, CZ), 1.0, NOW, seg=40, rings=30, scale=(0.24, 0.12, 0.5), disp=carcass_d)                     # the rind
+for sy in (-1, 1):
+    blob(V(0, 0.022 * sy, CZ - 0.01), 1.0, NOW, mat=EYES, seg=40, rings=30, scale=(FX, FY, FZ),
+         disp=lambda d: 0.05 * noise.noise(Vector((d.x * 4, d.y * 4, d.z * 4 + 7))) - 0.3 * max(0.0, d.z) ** 2 + 0.16 * max(0.0, -d.z) ** 1.5)   # the raw flesh
+    for k in range(5):                                                                                       # the ribs, curved on it
+        z = CZ - 0.32 + 0.11 * k
+        pts = []
+        for i in range(11):
+            u = i / 10.0
+            x = -0.15 + 0.3 * u
+            zz = z - 0.05 * math.sin(math.pi * u)
+            y = flesh_y(x, zz)
+            if y <= 0.01:
+                continue
+            pts.append((V(x, sy * (0.022 + y - 0.004), zz), 0.011, 0.008))
+        if len(pts) > 3:
+            loft(pts, NOW, n=8)
+loft([(V(0.19 - 0.02 * math.sin(k * 0.5), 0, CZ + 0.3 - 0.11 * k), 0.026, 0.02) for k in range(7)], NOW, n=12,
+     disp=lambda i, k, p, c: (p - c).normalized() * 0.006 * math.sin(i * 3.1))                              # the backbone, in its edge
+loft([(V(0, 0, -0.2), 0.02, 0.02), (V(0, 0, CZ + 0.3), 0.055, 0.04), (V(0, 0, CZ + 0.2), 0.07, 0.05)], NOW, n=10)                             # the shank on the hook
+carcass = make_mesh("Carcass")
+apply_mods(carcass, smooth=1)
+
+# ---------------------------------------------------------------- a lump of meat he throws: raw, a bone through it
+reset()
+blob(V(0, 0, 0), 0.16, NOW, mat=EYES, seg=24, rings=16, scale=(1.2, 0.9, 0.85),
+     disp=lambda d: 0.18 * noise.noise(Vector((d.x * 2.2, d.y * 2.2, d.z * 2.2 + 1))))
+blob(V(0, 0, 0.02), 0.15, NOW, seg=20, rings=14, scale=(1.15, 0.92, 0.7),
+     disp=lambda d: 0.2 * noise.noise(Vector((d.x * 2.2 + 4, d.y * 2.2, d.z * 2.2))) - 0.25)                 # patches of rind
+loft([(V(-0.27, 0, 0.0), 0.035, 0.03), (V(-0.24, 0, 0.0), 0.022, 0.02), (V(0.22, 0, 0.01), 0.02, 0.02), (V(0.27, 0, 0.01), 0.034, 0.03)], NOW, n=10)
+meat = make_mesh("MeatChunk")
+apply_mods(meat, smooth=1)
+carcass.location = (1.6 * SCALE, 0, 2.2 * SCALE)
+meat.location = (1.6 * SCALE, 0, 0.6 * SCALE)
+
 # rest: the cleaver upright in the left fist before him, the hook hanging from the right fist
 cleaver.location = (tail_of("Hand.L") + V(0.0, -0.02, 0.0)) * SCALE
 hook.location = (tail_of("Hand.R") + V(0.0, -0.01, 0.0)) * SCALE
 hook.rotation_euler = (math.pi, 0, 0)
 
 bpy.ops.wm.save_as_mainfile(filepath=ROOT + r"\ArtSource\Butcher.blend")
-_parts = [cleaver, hook]
+_parts = [cleaver, hook, carcass, meat]
 result = {"verts": len(body.data.vertices), "faces": len(body.data.polygons), "bones": len(BONES),
           "dims": [round(x, 3) for x in body.dimensions], "parts": {o.name: len(o.data.vertices) for o in _parts}}
 

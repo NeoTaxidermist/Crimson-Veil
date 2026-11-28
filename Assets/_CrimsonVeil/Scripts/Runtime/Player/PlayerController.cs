@@ -39,6 +39,15 @@ namespace CrimsonVeil.Player
         public event System.Action Fell;
 
         public MotorLogic Motor { get; private set; }
+
+        /// <summary>
+        /// Held (the Butcher's hook, v0.118): while set, the body hangs where it says - the keys do not move him, the
+        /// weapons still strike - and each press of jump or dash is a struggle (<see cref="Struggles"/>). Null: free.
+        /// </summary>
+        public System.Func<Vector3> Holder { get => holder; set { holder = value; Struggles = 0; } }
+        System.Func<Vector3> holder;
+        /// <summary>Presses of jump or dash since he was taken hold of.</summary>
+        public int Struggles { get; private set; }
         public IPlayerInput InputSource { get; set; }
         public Vector3 Velocity => new Vector3(Motor.Velocity.x, Motor.Velocity.y, 0f);
         public bool IsGrounded => Motor.IsGrounded;
@@ -113,8 +122,21 @@ namespace CrimsonVeil.Player
                 input.stand = InputSource.StandHeld;
             }
 
+            if (holder != null)
+            {
+                if (input.jumpPressed || input.dashPressed) Struggles++;
+                Motor.Velocity = Vector2.zero;
+                var held = holder();
+                held.z = planeZ;
+                SetPosition(held);
+                UpdateFlip(dt);
+                UpdateVisual(dt);
+                return;
+            }
+            Motor.Grip = CrimsonVeil.Combat.SlickPuddle.GripAt(transform.position);
+
             var state = Motor.State;
-            bool attached = state == MotorState.LedgeHang || state == MotorState.Climbing || state == MotorState.Swinging;
+            bool attached =state == MotorState.LedgeHang || state == MotorState.Climbing || state == MotorState.Swinging;
             int wall = attached ? 0 : ProbeWall(input.moveX);
             int ledge = 0;
             if (!attached && !controller.isGrounded && Motor.Velocity.y <= 2f)

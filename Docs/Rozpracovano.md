@@ -120,6 +120,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
       - Prstenec štítu byl hranatý, protože se vedlejší pruhy kreslily jen v každém druhém bodě. Opraveno.
       - Šála po saltu a vzhled zbraní byly v pořádku, ověřeno na snímcích.
       - Snímky před a po dostal uživatel.
+    - **Řezník, první boss (v0.116.0):** uživatel napsal „Teď jdeme vyrábět modely bossů. Udělej řezníka. Bude velký.“ Hotový je model, 2,99 m: nahý trup s břichem, hlava v pytli se zašitými ústy a karmínovýma očima, kožená zástěra s karmínovými skvrnami, opasek s noži a řetězy s háky, obří ruce, boty. Zbraně jsou samostatné díly (sekáček, hák). Chování, souboj a prefab zatím nejsou. Snímky dostal uživatel.
     - (7) Úrovně kvality jsem prošel ve Full HD a uživatel dostal srovnání. Fps v editoru (72–90) nic neříká, editor je omezený sám sebou. Platí měření z buildů na DELLu ve v0.106.0.
  Pozor: v okně Game o šířce 1399 px je HUD malý, protože se škáluje podle 1920×1080.
 - **Rozdělané:** nic.

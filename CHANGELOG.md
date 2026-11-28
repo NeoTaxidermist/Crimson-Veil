@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.116.0] – 2026-11-28
+### Přidáno
+- **Model řezníka, prvního bosse.** Uživatel: „Teď jdeme vyrábět modely bossů. Udělej řezníka. Bude velký.“
+  - Obr z pekelných jatek, 2,99 m vysoký (hrdina má 1,9 m). Nahý trup s visícím břichem, záhyby tuku a jizvami.
+  - Malá hlava v jutovém pytli se zašitými ústy a karmínovýma očima v dírách, u krku stažená provazem s uzlem.
+  - Kožená zástěra od prsou po holeně, nasáklá karmínem: rozstříknuté skvrny se stékajícími kapkami.
+  - Opasek s noži v pochvách a dvěma řetězy zakončenými háky. Obří holé paže s koženými chrániči a přezkami, ruce o třetinu větší než mnichovy. Kalhoty do šněrovaných bot.
+  - Zbraně jsou samostatné díly, které hra vloží do pěstí (jako mnichův řemdih): obří sekáček s karmínovou šmouhou a hák na maso.
+  - Postaveno skriptem `ArtSource/butcher_build.py`, 72 tisíc vrcholů a 63 kostí se jmény hrdiny (včetně nohou) a houpavou zástěrou a řetězy (`Tatter`). Náhledy z Blenderu dělá nový skript `ArtSource/model_turn.py`.
+  - Zatím jen model: chování, souboj a prefab nejsou.
+
 ## [0.115.3] – 2026-11-28
 ### Dokumentace
 - Backlog: nápady na příběh a svět jsou zásobník, ne plán. Uživatel: „Tím ale nemyslím, že je nakonec uděláme všechny.“ Přibylo moje doporučené pořadí pro případ, že se do nich půjde.

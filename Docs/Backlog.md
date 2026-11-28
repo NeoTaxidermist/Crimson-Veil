@@ -29,6 +29,12 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ---
 
+### Řezník – souboj s bossem · L  [rozhodnuto: model; souboj čeká]
+- **Co:** model je hotový ve v0.116.0 (`Art/Enemy/Butcher.fbx`, `ArtSource/butcher_build.py`). Chybí prefab, chování (útoky sekáčkem a hákem, telegrafy, fáze), aréna a souboj v kapitole. Mohl by být bossem ruin, nebo podle zásobníku příběhu vlastního kruhu.
+- **Proč:** uživatel: „Teď jdeme vyrábět modely bossů. Udělej řezníka. Bude velký.“
+- **Dopady:** nový `Creature` script podle ShieldMonka (zbraně vkládané do pěstí), pohyb nohou (má kosti nohou jako hrdina), testy souboje, výkon (72k vrcholů, ale jeden).
+- **Stav:** čeká na uživatele: posouzení modelu, pak pořadí (další bossové nebo souboj s řezníkem).
+
 ## Čeká na rozhodnutí uživatele
 
 ### Výkon na slabé grafice (Intel UHD: 58 fps v 1080p) – vyřešeno ve v0.106.0, čeká na vyzkoušení uživatelem  [rozhodnuto] · M
@@ -107,6 +113,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 ---
 
 ## Hotovo (posledních pár, pak smazat)
+- v0.116.0 – model řezníka (první boss), 2,99 m, se sekáčkem a hákem.
 - v0.115.1 – body šály a zbraní z playtestů: při vylézání na hranu se hrdina ničeho nedrží nejvýš 1–2 snímky (dřív 0,06 s), prstenec štítu bez zubů. Šála po saltu se už nemuchlá a zbraně jsou ve stylu šály, ověřeno na snímcích.
 - v0.115.0 – ukládání hry u checkpointů, „Pokračovat“ v menu, zabití nepřátelé a sebrané úlomky zůstávají pryč.
 - v0.114.9 – šála se silou dole ve stylu bojové šály: široké průsvitné pruhy v obloucích, ostré cípy, vlákna stočená do spirál.

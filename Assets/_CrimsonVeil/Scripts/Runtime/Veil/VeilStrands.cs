@@ -155,8 +155,8 @@ namespace CrimsonVeil.Veil
         public void Step(float dt, VeilSimulation sim)
         {
             if (dt <= 0f || float.IsNaN(dt)) return;
-            dt = Mathf.Min(dt, 0.1f);
-            int steps = Mathf.Max(1, Mathf.CeilToInt(dt / Mathf.Max(0.001f, sim.Settings.maxSubstep)));
+            dt = Mathf.Min(dt, VeilSimulation.MaxStepTime);
+            int steps = VeilSimulation.Substeps(dt, sim.Settings.maxSubstep);
             float h = dt / steps;
             for (int k = 0; k < steps; k++) SubStep(h, sim);
         }

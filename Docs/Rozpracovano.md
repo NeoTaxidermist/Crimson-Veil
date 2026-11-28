@@ -108,6 +108,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
       - dál se dělí do ostrých cípů v obloucích,
       - na konci tenká vlákna stočená do spirál.
       `EnergyScarf` to teď kreslí stejně: 6 pruhů (`Ribbons`, každý s tmavým okrajem a vlastní délkou, rozkmitem a odstínem) a 4 vlákna se spirálou (`Tendril`). Délka šály je síla. Widget má 640 × 120 px, aby se oblouky vešly. Snímky (plná síla, 55 % a 18 %) dostal uživatel.
+    - **25 fps v editoru a hrdina po spuštění neposlouchá (v0.114.10):** uživatel napsal „Teď v editoru ta hra jede na 25 fps… a při prvním načtení vůbec nejde pohybovat postavou ani útočit.“ Obě chyby mají stejný kořen: editor spouští Play bez znovunačtení kódu (`EnterPlayModeOptions` = vypnutý Domain Reload).
+      - (1) `InputBindings.unblockedFrame` zůstal z minulého běhu (290, 929…), kdežto `Time.frameCount` začíná znovu od 1. `JustUnblocked` tak platil prvních N snímků a hrdina ignoroval klávesy. Oprava: `InputBindings.ResetForPlay` (SubsystemRegistration). `GameClock` navíc vrací `Time.timeScale` na 1.
+      - (2) Šála neměla strop dílčích kroků (1/120 s). Pomalý snímek si vyžádal víc kroků a další snímek byl ještě pomalejší, šála rostla z 1 ms na 12,6 ms. Oprava: nejvíc 5 kroků (`VeilSimulation.MaxSubsteps`) a nejvíc 50 ms na snímek. Po opravě je hlavní vlákno 9,8 ms (asi 100 fps) a šála 1,7 ms.
+      - Pozor při měření přes MCP: každé `execute_code` se kompiluje asi 1 s na hlavním vlákně, a když okno Unity nemá fokus, editor zpomaluje. Fps počítané z `frameCount` je proto zkreslené. Spolehlivé je `ProfilerRecorder` (Main Thread, CV.Veil) s mediánem.
     - (7) Úrovně kvality jsem prošel ve Full HD a uživatel dostal srovnání. Fps v editoru (72–90) nic neříká, editor je omezený sám sebou. Platí měření z buildů na DELLu ve v0.106.0.
  Pozor: v okně Game o šířce 1399 px je HUD malý, protože se škáluje podle 1920×1080.
 - **Rozdělané:** nic.

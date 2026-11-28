@@ -82,6 +82,14 @@ namespace CrimsonVeil.Player
         static bool blocked;
         static int unblockedFrame = -10;
 
+        /// <summary>
+        /// Each Play starts unblocked (v0.114.10). The editor enters Play without reloading the code, so these stayed
+        /// from the last run - and Time.frameCount starts again at 1: a menu closed at frame 290 last time kept
+        /// <see cref="JustUnblocked"/> true for the first 290 frames, and the hero would not move or strike at first.
+        /// </summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        public static void ResetForPlay() { blocked = false; unblockedFrame = -10; }
+
         /// <summary>A menu was closed this frame or the last: the press that closed it (Space, Enter) is not also the
         /// hero's jump or blow (v0.112, when Space came to confirm in menus).</summary>
         public static bool JustUnblocked => Time.frameCount <= unblockedFrame + 1;

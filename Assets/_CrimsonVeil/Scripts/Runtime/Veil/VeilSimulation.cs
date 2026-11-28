@@ -1028,15 +1028,28 @@ namespace CrimsonVeil.Veil
                 TargetRest[i] = Vector3.Distance(Targets[i], Targets[i + 1]);
         }
 
+        /// <summary>
+        /// At most this many substeps a frame, and at most this much time a frame (v0.114.10). Uncapped, a slow frame
+        /// (a hitch, a busy editor) asked for more substeps, which made the next frame slower still: in the editor the
+        /// scarf grew from 1 ms to 12.6 ms a frame and the game sank to 19-25 fps. Capped, a slow frame takes
+        /// longer substeps (no longer than 10 ms) and below 20 fps the scarf runs a little slow rather than all else.
+        /// </summary>
+        public const int MaxSubsteps = 5;
+        public const float MaxStepTime = 0.05f;
+
+        /// <summary>How many substeps a frame of <paramref name="dt"/> takes (dt already capped).</summary>
+        public static int Substeps(float dt, float maxSubstep) =>
+            Mathf.Clamp(Mathf.CeilToInt(dt / Mathf.Max(0.001f, maxSubstep)), 1, MaxSubsteps);
+
         public void Step(float dt, Vector3 anchor)
         {
             if (dt <= 0f || float.IsNaN(dt) || float.IsInfinity(dt)) return;
-            dt = Mathf.Min(dt, 0.1f);
+            dt = Mathf.Min(dt, MaxStepTime);
 
             if ((anchor - lastAnchor).magnitude > Settings.teleportDistance)
                 Reset(anchor);
 
-            int steps = Mathf.Max(1, Mathf.CeilToInt(dt / Mathf.Max(0.001f, Settings.maxSubstep)));
+            int steps = Substeps(dt, Settings.maxSubstep);
             float h = dt / steps;
             Vector3 from = lastAnchor;
             Vector3 anchorVel = (anchor - from) / dt;

@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.114.10] – 2026-11-28
+### Opraveno
+- **Hrdina po spuštění neposlouchal.** Uživatel: „Při prvním načtení vůbec nejde pohybovat postavou ani útočit.“ Editor spouští hru bez znovunačtení kódu, takže si ochrana „menu se právě zavřelo, ignoruj stisk“ pamatovala číslo snímku z minulého běhu (například 929). Počítadlo snímků ale začíná znovu od 1, takže hrdina prvních 929 snímků ignoroval klávesy. Každé spuštění teď začíná s čistým stavem (`InputBindings.ResetForPlay`) a čas hry začíná na plné rychlosti.
+- **Editor jel na 19–25 fps.** Simulace šály počítá v krocích po 1/120 s a jejich počet neměl strop. Pomalý snímek si tak vyžádal víc kroků a další snímek byl ještě pomalejší, šála rostla z 1 ms až na 12,6 ms na snímek. Teď má nejvíc 5 kroků a 50 ms na snímek, pod 20 fps se šála jen trochu zpomalí. V editoru je to 9,8 ms na snímek (asi 100 fps), šála 1,7 ms.
+
+### Testy
+- EditMode: `PlayEntryTests` (nové spuštění hned poslouchá, pomalý snímek nedostane víc kroků). EditMode 703/703.
+
 ## [0.114.9] – 2026-11-28
 ### Změněno
 - **Šála se silou dole má eleganci bojové šály.** Uživatel: „Ta šála s energií vypadá nějak amatérsky, je prostě jen jak křivá čára… No já chci, aby to mělo eleganci naší bojové šály.“

@@ -28,6 +28,6 @@ namespace CrimsonVeil.Core
         static void Apply() => Time.timeScale = Paused ? 0f : hitStop;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void OnStart() { Paused = false; hitStop = 1f; }
+        static void OnStart() { Paused = false; hitStop = 1f; Time.timeScale = 1f; }   // (a run stopped while paused must not start the next one stopped)
     }
 }

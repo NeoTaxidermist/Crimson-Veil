@@ -112,6 +112,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
       - (1) `InputBindings.unblockedFrame` zůstal z minulého běhu (290, 929…), kdežto `Time.frameCount` začíná znovu od 1. `JustUnblocked` tak platil prvních N snímků a hrdina ignoroval klávesy. Oprava: `InputBindings.ResetForPlay` (SubsystemRegistration). `GameClock` navíc vrací `Time.timeScale` na 1.
       - (2) Šála neměla strop dílčích kroků (1/120 s). Pomalý snímek si vyžádal víc kroků a další snímek byl ještě pomalejší, šála rostla z 1 ms na 12,6 ms. Oprava: nejvíc 5 kroků (`VeilSimulation.MaxSubsteps`) a nejvíc 50 ms na snímek. Po opravě je hlavní vlákno 9,8 ms (asi 100 fps) a šála 1,7 ms.
       - Pozor při měření přes MCP: každé `execute_code` se kompiluje asi 1 s na hlavním vlákně, a když okno Unity nemá fokus, editor zpomaluje. Fps počítané z `frameCount` je proto zkreslené. Spolehlivé je `ProfilerRecorder` (Main Thread, CV.Veil) s mediánem.
+    - **Výkon buildu na Lenovu (v0.114.11):** uživatel se ptal, jestli fps nebývaly vyšší, a chtěl nový build. Release IL2CPP ve Full HD (Vysoká): start 332 fps, u nepřátel (x72, x112) 367 a 375 fps. Proti v0.107 je to o 0,2 ms horší. Build je v `C:\_ClaudeAI\unity\build_rel`, podrobnosti jsou v `Docs/claude/crimson-veil-performance.md`.
     - (7) Úrovně kvality jsem prošel ve Full HD a uživatel dostal srovnání. Fps v editoru (72–90) nic neříká, editor je omezený sám sebou. Platí měření z buildů na DELLu ve v0.106.0.
  Pozor: v okně Game o šířce 1399 px je HUD malý, protože se škáluje podle 1920×1080.
 - **Rozdělané:** nic.

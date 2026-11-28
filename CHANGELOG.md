@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.114.11] – 2026-11-28
+### Dokumentace
+- **Výkon buildu na Lenovu (i7-9750H, RTX 2060).** Release build IL2CPP, Full HD v okně, kvalita Vysoká:
+  - start 3,01 ms (332 fps),
+  - u nepřátel na x72 2,72 ms (367 fps),
+  - na x112 2,67 ms (375 fps).
+- Proti v0.107 (2,81 ms na startu) je to po předělání HUD, boje a nepřátel jen o 0,2 ms víc. Editor ukazuje pro totéž asi 9,8 ms, protože běží v Mono a kreslí i vlastní okna.
+
 ## [0.114.10] – 2026-11-28
 ### Opraveno
 - **Hrdina po spuštění neposlouchal.** Uživatel: „Při prvním načtení vůbec nejde pohybovat postavou ani útočit.“ Editor spouští hru bez znovunačtení kódu, takže si ochrana „menu se právě zavřelo, ignoruj stisk“ pamatovala číslo snímku z minulého běhu (například 929). Počítadlo snímků ale začíná znovu od 1, takže hrdina prvních 929 snímků ignoroval klávesy. Každé spuštění teď začíná s čistým stavem (`InputBindings.ResetForPlay`) a čas hry začíná na plné rychlosti.

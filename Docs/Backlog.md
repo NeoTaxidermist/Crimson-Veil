@@ -33,7 +33,23 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Co:** model je hotový ve v0.116.0 (`Art/Enemy/Butcher.fbx`, `ArtSource/butcher_build.py`). Chybí prefab, chování (útoky sekáčkem a hákem, telegrafy, fáze), aréna a souboj v kapitole. Mohl by být bossem ruin, nebo podle zásobníku příběhu vlastního kruhu.
 - **Proč:** uživatel: „Teď jdeme vyrábět modely bossů. Udělej řezníka. Bude velký.“
 - **Dopady:** nový `Creature` script podle ShieldMonka (zbraně vkládané do pěstí), pohyb nohou (má kosti nohou jako hrdina), testy souboje, výkon (72k vrcholů, ale jeden).
-- **Stav:** čeká na uživatele: posouzení modelu, pak pořadí (další bossové nebo souboj s řezníkem).
+- **Stav:** model uživatel přijal („Pro začátek dobrý“). Návrh mechanik (níže) čeká na výběr.
+- **Návrh útoků a obrany (2026-11-28, můj, poslaný uživateli):**
+  - *Útoky:*
+    1. **Sek shora:** dlouhý nápřah, nedá se vykrýt štítem. Sekáček se zasekne do podlahy asi na 1,2 s a to je hlavní okno pro útok.
+    2. **Mávnutí v pase:** rychlejší. Přeskočit nebo podklouznout, štít ho vykryje, ale odhodí hrdinu a vezme šálu.
+    3. **Hod hákem na řetězu:** trefí a přitáhne hrdinu k seku. Úder ve správnou chvíli hák odrazí. Minutý hák se zasekne do zdi a řetěz jde použít jako kruh pro bič, přes něj se hrdina dostane za řezníka.
+    4. **Úchop zblízka:** proti stání před ním. Krátké varování, nedá se vykrýt, zavěsí hrdinu na hák, kde se musí vymlátit.
+    5. **Náraz břichem:** odhodí hrdinu, který stojí těsně u něj nebo za ním. Proti zatlačení do kouta.
+    6. **Hod masem na dálku:** proti střílení lukem z bezpečí. Na zemi zůstane kluzká louže.
+  - *Obrana:*
+    1. **Odolnost těla:** běžné údery ho nezastaví. Ukazatel odolnosti se plní hlavně dokončujícími údery kombo a kopím, plný = dlouhé zapotácení.
+    2. **Zástěra zepředu:** polovina poškození. Záda nekrytá, hlava v pytli je slabé místo (úder shora a šíp do hlavy dvojnásob).
+    3. **Kryt sekáčkem:** zvedne ho proti šípům a výpadům kopím zepředu, střelba tedy není bezpečná.
+    4. **Hojení masem:** u visícího kusu masa se krmí a léčí. Maso jde předem usekat, krmení přeruší úder do hlavy (obžerství, Dantův 3. kruh).
+    5. **Setřesení:** po 4 rychlých zásazích odhodí hrdinu břichem, aby se nedal ubít v kuse.
+  - *Fáze:* pod 50 % strhne řetěz z opasku a útočí rychleji, z kolejnice nad arénou padají háky. Pod 20 % se v zuřivosti točí se sekáčkem.
+  - *Minimální první verze:* sek shora se zaseknutím, mávnutí, hod hákem, odolnost těla a slabá záda, náraz břichem. Zbytek až po hraní.
 
 ## Čeká na rozhodnutí uživatele
 

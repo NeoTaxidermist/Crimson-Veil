@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.116.1] – 2026-11-28
+### Dokumentace
+- Backlog: návrh útočných a obranných mechanik řezníka.
+  - Útoky: sek shora se zaseknutím, mávnutí, hák na řetězu, úchop, náraz břichem, hod masem.
+  - Obrana: odolnost těla, zástěra zepředu se slabými zády a hlavou, kryt sekáčkem, hojení masem, setřesení.
+  - K tomu fáze a minimální první verze.
+
 ## [0.116.0] – 2026-11-28
 ### Přidáno
 - **Model řezníka, prvního bosse.** Uživatel: „Teď jdeme vyrábět modely bossů. Udělej řezníka. Bude velký.“

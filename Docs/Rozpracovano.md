@@ -29,6 +29,13 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
       - Omráčený hrdina se chytal hran, takže občas uvízl při přitažení řezníkovým hákem. Teď se v letu hran nechytá.
     - Snímky ve Full HD s HUD uživatel dostal. Podrobnosti jsou v `Docs/claude/plague-doctor-boss.md`.
     - **Zbývá:** havrani a fáze (backlog).
+  - **Šašek (v0.121.0):** uživatel řekl „Další boss“. Ze seznamu jsem vybral šaška jako nejodlišnějšího. Hotový je jen model (`ArtSource/jester_build.py`), asi 2,5 m.
+    - Návrh mechanik je v backlogu a čeká, co si uživatel vybere.
+    - **Úskalí v Blenderu:**
+      - Kosočtverce poskládané z plošek sítě měly schodovité okraje, proto jsou to samostatné hladké plošky položené na tunice.
+      - Oboustranné plošky (plocha a její obrácená kopie) `mesh.validate()` vyhodí a materiály za nimi se posunou o jednu. Proto nikdy oboustranně, tloušťku dodá zesílení.
+      - Body se nezjednodušuje, zubatilo by to hrany kosočtverců.
+      - Kapuce kryje jen zadní polovinu hlavy, aby byla maska z profilu vidět.
 
 ## Poslední session
 

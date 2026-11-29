@@ -95,6 +95,33 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - aréna ve zkušebně? (řezník tam je, uživatel to chce tak).
 - **Stav:** první verze souboje je hotová (v0.120.0) a uživatel ji ještě nehrál.
 
+### Šašek – třetí boss · L  [rozhodnuto: model; souboj čeká na výběr mechanik]
+- **Co:** model je hotový ve v0.121.0 (`ArtSource/jester_build.py`, `Art/Enemy/Jester.fbx`), asi 2,5 m i se špičkami čepice.
+  - Vytáhlý, dlouhonohý akrobat v podřepu, připravený ke skoku.
+  - Přiléhavá tunika s harlekýnskými kosočtverci (inkoust a karmín) a cípatým lemem, na každém cípu rolnička. Vzadu visí cíp, který se houpe.
+  - Velký skládaný okruží ve dvou barvách.
+  - Dvoubarevné punčochy a rukávy (každý rukáv v barvě opačné nohy).
+  - Dlouhé špičaté boty stočené do rolničky.
+  - Čepice se třemi plandavými cípy s rolničkami, které se houpou na kostech Tatter.
+  - Hladká černá maska s vyřezaným karmínovým šklebem plným zubů, šikmými štěrbinami očí s karmínovým leskem a karmínovými kosočtverečnými slzami.
+  - Samostatné díly: marota (hůlka se šklebící se hlavičkou ve vlastní čepičce, `Marotte`) a vrhací nůž s karmínovým ostřím (`Knife`).
+- **Proč:** uživatel: „Další boss“ (2026-11-29). Ze seznamu (řezník, morový doktor, šašek, popravčí, ent) jsem vybral šaška jako nejodlišnějšího od prvních dvou. Řezník je hrubá síla, doktor prostor a mlha, šašek hbitost a klam.
+- **Návrh útoků a obrany (2026-11-29, můj, poslaný uživateli):**
+  - *Útoky:*
+    1. **Vějíř nožů:** ze skoku hodí tři nože do vějíře. Zdvižený štít je **odrazí zpátky**, a když letí na něj, zasáhnou ho.
+    2. **Salto přes hrdinu:** přeskočí ho a bodne zezadu. Napřed zacinkají rolničky, to je varování.
+    3. **Smích maroty:** hlavička na marotě se rozchechtá a vyšle kruh zvuku po zemi, který omráčí. Musí se přeskočit.
+    4. **Dvojníci:** rozdělí se na tři. Jen pravý cinká rolničkami a vrhá stín. Zásah do falešného ho rozplyne a šašek se zasměje (ztracený čas).
+    5. **Krabička s pérem:** položí na zem past, která vyskočí, když přes ni hrdina přejde. Jde rozbít ranou.
+  - *Obrana:*
+    1. **Hbitost:** první ránu z komba často odvrátí přemetem stranou. Trefit se dá v doskoku a po vlastních útocích.
+    2. **Posměch:** když hrdina mine, šašek se směje a na chvíli zrychlí. Trestá zbytečné máchání.
+    3. **Maska:** zásah do masky ji nalomí. Pod 50 % praskne a šklebem z ní kape karmín.
+  - *Fáze:* pod 50 % útočí ve dvojicích s dvojníkem. Pod 20 % zhasne světlo, je slyšet jen cinkání rolniček a vidět jen jeho karmínový škleb.
+  - *Minimální první verze:* vějíř nožů (štít je odrazí), salto přes hrdinu, kruh smíchu, dvojníci, hbitost. Krabička, posměch a fáze přijdou potom.
+- **Dopady:** nový skript podle doktora (akrobacie: skoky a salto mění výšku, potřeba pózy ve vzduchu), odrážení projektilů štítem (dosud se nic neodráží), iluze (kopie modelu s vlastním pohybem), vlastní zkušební místnost a karta v menu jako u doktora.
+- **Stav:** model hotový, čeká na posouzení a výběr mechanik.
+
 ## Čeká na rozhodnutí uživatele
 
 ### Výkon na slabé grafice (Intel UHD: 58 fps v 1080p) – vyřešeno ve v0.106.0, čeká na vyzkoušení uživatelem  [rozhodnuto] · M

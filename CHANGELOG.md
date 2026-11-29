@@ -5,6 +5,18 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.121.0] – 2026-11-29
+### Přidáno
+- **Model šaška**, třetího bosse: `ArtSource/jester_build.py` → `Art/Enemy/Jester.fbx`, asi 2,5 m i s čepicí.
+  - Vytáhlý akrobat v podřepu.
+  - Tunika s harlekýnskými kosočtverci a cípatým lemem s rolničkami, vzadu houpající se cíp.
+  - Velký dvoubarevný okruží.
+  - Dvoubarevné punčochy a rukávy, dlouhé stočené boty s rolničkou.
+  - Čepice se třemi plandavými cípy a rolničkami.
+  - Hladká černá maska s karmínovým šklebem plným zubů a karmínovými slzami.
+  - Samostatné díly: marota se šklebící se hlavičkou a vrhací nůž.
+- Backlog: návrh útoků a obrany šaška. Souboj zatím není.
+
 ## [0.120.0] – 2026-11-29
 ### Přidáno
 - **Morový doktor: první verze souboje ve vlastní zkušební místnosti.** Popis je v README a v `Docs/claude/plague-doctor-boss.md`.

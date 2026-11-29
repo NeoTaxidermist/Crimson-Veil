@@ -398,13 +398,6 @@ HS = 1.1
 for side, sx in (("L", 1.0), ("R", -1.0)):
     sh, ua, la, ha = "Shoulder." + side, "UpperArm." + side, "LowerArm." + side, "Hand." + side
     a, b = head_of(ua), tail_of(ua)
-    PUFF = a + V(0.035 * sx, 0, -0.02)
-    blob(PUFF, 0.088, lambda p, s, sh=sh, ua=ua: {sh: 0.5, ua: 0.5}, seg=32, rings=16, scale=(1, 1, 1.05),
-         disp=lambda d: 0.12 * max(0.0, math.sin(8 * math.atan2(d.y, d.x))) * (1 - abs(d.z)) ** 1.5)   # the puffed shoulder, its slashes
-    for q in range(8):    # crimson showing through each slash of the puff
-        ang = (q + 0.5) * math.pi / 4 - math.pi / 16
-        dd = V(math.cos(ang), math.sin(ang), 0.0)
-        blob(PUFF + dd * 0.082, 0.02, lambda p, s, sh=sh, ua=ua: {sh: 0.5, ua: 0.5}, mat=EYES, seg=8, rings=6, scale=(0.5, 0.5, 1.8))
     a2, b2 = head_of(la), tail_of(la)
     _fa = len(faces)
     ARM_PATH = chain([a + V(0, 0, 0.02), a.lerp(b, 0.5), b, a2.lerp(b2, 0.5), b2 + (b2 - a2).normalized() * 0.015], 10)
@@ -438,6 +431,21 @@ for side, sx in (("L", 1.0), ("R", -1.0)):
             return {la: 0.6, ha: 0.4}
         return {la: 1.0}
     limb(ARM_PATH, arm_r, arm_w, sx, n=28, mat=EYES if side == "R" else INK, wrinkle=arm_wr)
+    # (v0.129) the puffed sleeve-head: gathered out of the shoulder seam, swelling and drawn in again round the upper arm
+    # in pleats, crimson showing deep in the slashes between them (a ball stuck on the shoulder read as just that)
+    PUFF_PATH = chain([a + V(-0.05 * sx, 0, 0.035), a + V(0.0, 0, 0.0), a.lerp(b, 0.22), a.lerp(b, 0.42)], 8)
+
+    def puff_r(t, th, outer):
+        swell = math.sin(min(1.0, t * 1.15) * math.pi) ** 0.7
+        base = arm_r(t * 0.21, th)
+        pleat = 0.5 + 0.5 * math.cos(8 * th + 0.4 * math.sin(t * 6.0))
+        return base + 0.004 + 0.042 * swell * ((0.55 + 0.45 * pleat) if outer else 0.6) + 0.006 * swell * (1.0 if th > math.pi else 0.0) * 0
+
+    def puff_w(t, sh=sh, ua=ua):
+        k = min(1.0, t * 1.6)
+        return {sh: 1.0 - 0.7 * k, ua: 0.3 + 0.7 * k}
+    limb(PUFF_PATH, lambda t, th: puff_r(t, th, True), puff_w, sx, n=48, mat=INK)
+    limb(PUFF_PATH, lambda t, th: puff_r(t, th, False), puff_w, sx, n=48, mat=EYES)
     # the glove's flared, dagged cuff over the wrist
     cu = b2 - (b2 - a2).normalized() * 0.02
     dcu = (b2 - a2).normalized()

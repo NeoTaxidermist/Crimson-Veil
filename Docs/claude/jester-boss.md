@@ -63,6 +63,7 @@ Decision order (`JesterLogic.Choose`): flip (close) → stab → split → laugh
 - **Arms alike at rest.** The script poses "the arm on the camera's side" with one set of angles; with the left arm bent forward at rest and the right one hanging, he looked different facing each way (the marotte through his head facing left). Both arms now hang alike.
 - **Props in the fist:** placed at the middle of the curled fingers (`Finger.X.0.1`–`Finger.X.3.1`), pointing where the action wants. Aligning them with the fist's own axis failed: the posed fist's axis rarely points where the knife should.
 - **Faces:** `limb` winds its quads by the side (a mirrored ring flips them); `bell` faces were inward at first.
+- **Shoulder puff (v0.129):** a ball on the shoulder read as stuck on. Now two `limb`s along a short path from the shoulder seam down the upper arm (`PUFF_PATH`): an ink one pleated (cos 8θ) swelling and drawn in again, a crimson one inside showing in the slashes.
 - **Diamonds on a displaced tunic:** lay them with the same displacement (`dia_pt` uses `tunic_disp`), else the chest and shoulder-blade swellings push through them.
 
 ## Pitfalls found

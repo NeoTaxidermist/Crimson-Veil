@@ -70,7 +70,8 @@ def body_w(p, s):
 
 
 # ---------------------------------------------------------------- the trunk: bare, huge, the belly hanging
-TORSO_KEYS = [(1.88, 0.11, 0.1, -0.11), (1.85, 0.24, 0.18, -0.06), (1.8, 0.36, 0.25, -0.02), (1.72, 0.44, 0.29, -0.0),
+TORSO_KEYS = [(1.9, 0.1, 0.09, -0.11), (1.885, 0.18, 0.14, -0.08), (1.86, 0.27, 0.2, -0.05), (1.81, 0.36, 0.25, -0.02),   # (v0.129: a rounded dome, not a shelf)
+              (1.72, 0.44, 0.29, -0.0),
               (1.6, 0.44, 0.32, -0.03), (1.48, 0.43, 0.35, -0.08), (1.36, 0.45, 0.43, -0.14), (1.24, 0.46, 0.5, -0.19),
               (1.13, 0.43, 0.46, -0.17), (1.05, 0.39, 0.33, -0.08), (0.95, 0.37, 0.27, -0.015), (0.86, 0.35, 0.25, 0.0)]
 
@@ -78,6 +79,7 @@ TORSO_KEYS = [(1.88, 0.11, 0.1, -0.11), (1.85, 0.24, 0.18, -0.06), (1.8, 0.36, 0
 def torso_disp(z, th, p, out):
     fy, side = math.sin(th), math.cos(th)
     d = V(0, 0, 0)
+    bk = max(0.0, -fy) ** 2   # (v0.129: the back's share, fading in without a kink at the flanks - the kink showed as an edge)
     # the chest's slabs and the fold of fat under them
     d = d + out * (0.03 * g2(z - 1.58, 0.07) * max(0.0, fy) * g2(abs(side) - 0.4, 0.3))
     d = d - out * (0.025 * g2(z - 1.48, 0.025) * max(0.0, fy) * g2(side, 0.8))
@@ -88,17 +90,21 @@ def torso_disp(z, th, p, out):
     d = d - out * 0.03 * g2(z - 1.07, 0.03) * max(0.0, fy)       # tucked under, where it hangs over the belt
     # the shoulders' muscle and the back's breadth, the spine's groove, rolls of fat over the hips
     d = d + out * 0.035 * g2(z - 1.72, 0.06) * g2(abs(side) - 0.92, 0.2)
-    d = d + out * 0.05 * g2(z - 1.83, 0.05) * g2(abs(side) - 0.55, 0.25) * (1.0 - 0.5 * max(0.0, fy))   # the trapezius, a slope of muscle up to the neck
-    d = d + out * 0.02 * g2(z - 1.6, 0.12) * max(0.0, -fy) * g2(abs(side) - 0.5, 0.35)
-    d = d - out * 0.018 * g2(side, 0.07) * max(0.0, -fy) * (1.0 if z > 1.1 else 0.0)
+    d = d + out * 0.03 * g2(z - 1.8, 0.08) * g2(abs(side) - 0.55, 0.4) * (1.0 - 0.5 * max(0.0, fy))
+    # (v0.129) the latissimus and the back of the shoulder swelling out from the back's sides into the arms: without them the
+    # trunk's outline stood as a plate between the arms
+    d = d + out * 0.07 * g2(z - 1.62, 0.16) * g2(abs(side) - 0.88, 0.22) * (0.5 + 0.5 * max(0.0, -fy) ** 0.5)
+    d = d + out * 0.05 * g2(z - 1.76, 0.07) * g2(abs(side) - 0.8, 0.25) * (0.4 + 0.6 * max(0.0, -fy) ** 0.5)   # the trapezius, a slope of muscle up to the neck
+    d = d + out * 0.02 * g2(z - 1.6, 0.12) * bk * g2(abs(side) - 0.5, 0.35)
+    d = d - out * 0.018 * g2(side, 0.07) * bk * (1.0 if z > 1.1 else 0.0)
     d = d + out * 0.018 * g2(z - 1.12, 0.03) * g2(abs(side) - 0.8, 0.3)
     # old scars: raised welts across the back and the flank, and the skin's unevenness
     d = d + out * 0.004 * noise.noise(Vector((side * 4.0, fy * 4.0, z * 8.0)))
     # v0.118: sagging breasts, the rolls of fat stacked at his flanks, the hump's knotted muscle, the welts of cuts
     for sx in (1, -1):
         d = d + out * 0.03 * g2(z - 1.5, 0.05) * max(0.0, fy) * g2(side - 0.42 * sx, 0.18)
-    d = d + out * 0.03 * g2(z - 1.74, 0.08) * max(0.0, -fy) * g2(abs(side) - 0.35, 0.3)
-    d = d - out * 0.012 * g2(side, 0.05) * max(0.0, -fy) * g2(z - 1.55, 0.25)
+    d = d + out * 0.03 * g2(z - 1.74, 0.08) * bk * g2(abs(side) - 0.35, 0.3)
+    d = d - out * 0.012 * g2(side, 0.05) * bk * g2(z - 1.55, 0.25)
     d = d + out * 0.007 * g2(z - (1.2 + 0.25 * side), 0.009) * max(0.0, fy) * g2(side + 0.2, 0.35)
     d = d + out * 0.006 * noise.noise(Vector((side * 9.0, fy * 9.0, z * 14.0)))
     return d
@@ -280,9 +286,7 @@ for n in (2, 3):
          W("Tatter.%d.3" % n), n=8)
 
 # ---------------------------------------------------------------- the neck and the head in its sack
-for sx in (1, -1):
-    blob(V(0.17 * sx, -0.02, 1.8), 0.14, lambda p, s: {"Chest": 0.75, "Neck": 0.25}, seg=24, rings=14, scale=(1.25, 0.95, 0.62),
-         disp=lambda d: 0.03 * noise.noise(Vector((d.x * 3, d.y * 3, d.z * 3 + 5))))
+# (v0.129: the fat lumps beside the neck are gone - with the rounded shoulder dome they stood out of it as dark discs)
 loft([(V(0, -0.07, 1.78), 0.15, 0.14), (V(0, -0.12, 1.86), 0.12, 0.115), (V(0, -0.15, 1.92), 0.095, 0.095)],
      lambda p, s: {"Chest": 0.4, "Neck": 0.6} if s < 0.3 else ({"Neck": 0.5, "Head": 0.5} if s > 0.8 else {"Neck": 1.0}), n=28, cap0=False, cap1=False)
 HC = V(0, -0.17, 2.04)
@@ -344,7 +348,7 @@ for side, sx in (("L", 1.0), ("R", -1.0)):
     sh, ua, la, ha = "Shoulder." + side, "UpperArm." + side, "LowerArm." + side, "Hand." + side
     a, b = head_of(ua), tail_of(ua)
     a2, b2 = head_of(la), tail_of(la)
-    ARM = chain([a + V(-0.13 * sx, 0.0, -0.01), a + V(-0.02 * sx, 0.0, -0.04), a.lerp(b, 0.5), b, a2.lerp(b2, 0.5), b2 + (b2 - a2).normalized() * 0.02], 12)
+    ARM = chain([a + V(-0.16 * sx, 0.01, -0.1), a + V(-0.02 * sx, 0.0, -0.06), a.lerp(b, 0.5), b, a2.lerp(b2, 0.5), b2 + (b2 - a2).normalized() * 0.02], 12)
 
     # (the profile reads t = 0.5 as the elbow: map the path's own arc onto that)
     _te = min(ARM, key=lambda e: (e[0] - b).length)[1]
@@ -367,7 +371,8 @@ for side, sx in (("L", 1.0), ("R", -1.0)):
         r += bump(t, th, 0.5, 0.035, 3 * math.pi / 2, 0.5, 0.014)            # the point of the elbow
         r += bump(t, th, 0.35, 0.25, math.pi / 2 - 0.4, 0.05, 0.004)          # a vein over the biceps
         r += 0.004 * noise.noise(Vector((t * 12.0, th * 3.0, sx)))           # the skin's unevenness
-        return r
+        # (v0.129: the root inside the trunk slimmer - full-size it stood above the shoulder line like a pad, an edge across his back)
+        return r * (0.8 + 0.2 * min(1.0, t / 0.2) ** 2 * (3 - 2 * min(1.0, t / 0.2)))
 
     def arm_w(t, ua=ua, la=la, ha=ha, sh=sh):
         if t < 0.08:

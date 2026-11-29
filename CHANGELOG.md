@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.129.0] – 2026-11-29
+### Opraveno
+- **Šaškův puf na ramenou** (působil jako nalepená koule): teď je to nabraná hlavice rukávu. Vyroste ze švu u ramene, nafoukne se v záhybech a plynule se stáhne do paže, v prořezech mezi záhyby prosvítá karmín.
+- **Řezníkova záda** (měla patrný okraj, jako by mezi pažemi stála deska):
+  - kořeny paží jsou tenčí a zasunuté v trupu (vyčuhovaly nad ramena jako vycpávky);
+  - ramena tvoří kulatou klenbu, ne plochou polici;
+  - široký zádový sval plynule navazuje na paže;
+  - tukové boule u krku, které po zakulacení ramen vyčuhovaly jako tmavé skvrny, jsou pryč.
+
 ## [0.128.0] – 2026-11-29
 ### Opraveno
 - **Řezníkova zástěra** (uživatel: „vypadá jak další nohy“): pod břichem visela svisle a stála asi 30 cm před nohama, takže z boku vypadala jako druhý pár nohou. Teď ji pod břichem stahuje opasek, dál splývá těsně přes stehna a břicho visí přes ni.

@@ -16,7 +16,7 @@ namespace CrimsonVeil.UI
     public sealed class MainMenu : MonoBehaviour
     {
         /// <summary>The first chapter's scene, and the menu's own (both in the build's scene list).</summary>
-        public const string GameScene = "Prototype_Ruins", MenuScene = "MainMenu", TestRoomScene = "TestRoom", PlagueRoomScene = "PlagueRoom", JesterRoomScene = "JesterRoom";
+        public const string GameScene = "Prototype_Ruins", MenuScene = "MainMenu", TestRoomScene = "TestRoom", PlagueRoomScene = "PlagueRoom", JesterRoomScene = "JesterRoom", ExecutionerRoomScene = "ExecutionerRoom";
 
         /// <summary>A chapter on the chapter screen.</summary>
         public struct Chapter
@@ -32,6 +32,8 @@ namespace CrimsonVeil.UI
             new Chapter { scene = PlagueRoomScene, number = "ZKUŠEBNA", title = "Morový doktor", line = "Hala, mlha a druhý boss" },
             // (v0.122: the Jester's own room)
             new Chapter { scene = JesterRoomScene, number = "ZKUŠEBNA", title = "Šašek", line = "Nože, salta a dvojníci" },
+            // (v0.138: the Executioner's own room)
+            new Chapter { scene = ExecutionerRoomScene, number = "ZKUŠEBNA", title = "Popravčí", line = "Rozsudek, sekera a hněv" },
             new Chapter { scene = GameScene, number = "KAPITOLA 1", title = "Ruiny pod rudým stromem", line = "Hradby, propast a mnich se štítem" },
         };
 
@@ -181,7 +183,7 @@ namespace CrimsonVeil.UI
             row.anchoredPosition = new Vector2(0f, -10f);
             row.sizeDelta = new Vector2(1800f, 480f);
             var h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            h.spacing = Chapters.Length > 3 ? 40f : 70f; h.childAlignment = TextAnchor.MiddleCenter;
+            h.spacing = Chapters.Length > 4 ? 26f : Chapters.Length > 3 ? 40f : 70f; h.childAlignment = TextAnchor.MiddleCenter;
             h.childControlWidth = false; h.childControlHeight = false;
             foreach (var ch in Chapters) ChapterCards.Add(Card(row, ch));
             Hint(chapters, "Mezerník / Enter · hrát      Esc · zpět      A D · výběr");
@@ -192,8 +194,9 @@ namespace CrimsonVeil.UI
         {
             // (three cards side by side fit the 1920 of the picture: a little narrower than the two once were)
             // (four: narrower still, the names a size smaller - all within the 1920 of the picture)
-            float w = Chapters.Length > 3 ? 410f : Chapters.Length > 2 ? 520f : 620f;
-            float hgt = Chapters.Length > 3 ? 360f : Chapters.Length > 2 ? 400f : 440f;
+            // (five: narrower again - 5 x 330 and the gaps still within the 1800 of the row)
+            float w = Chapters.Length > 4 ? 330f : Chapters.Length > 3 ? 410f : Chapters.Length > 2 ? 520f : 620f;
+            float hgt = Chapters.Length > 4 ? 330f : Chapters.Length > 3 ? 360f : Chapters.Length > 2 ? 400f : 440f;
             var rt = MenuKit.Rect("Card " + ch.scene, row);
             rt.sizeDelta = new Vector2(w, hgt);
             var le = rt.gameObject.AddComponent<LayoutElement>();
@@ -230,10 +233,10 @@ namespace CrimsonVeil.UI
             si.color = new Color(0.02f, 0.02f, 0.025f, 0.82f); si.raycastTarget = false;
             var number = MenuKit.Label(picRt, ch.number, 22, new Color(0.9f, 0.18f, 0.18f, 1f), TextAnchor.MiddleLeft, "Number");
             Place(number.rectTransform, new Vector2(28f, 150f), new Vector2(w - 60f, 30f));
-            var title = MenuKit.Label(picRt, ch.title, Chapters.Length > 3 ? 28 : 38, MenuKit.Paper, TextAnchor.MiddleLeft, "Name");
+            var title = MenuKit.Label(picRt, ch.title, Chapters.Length > 4 ? 24 : Chapters.Length > 3 ? 28 : 38, MenuKit.Paper, TextAnchor.MiddleLeft, "Name");
             title.fontStyle = FontStyle.Bold;
             Place(title.rectTransform, new Vector2(28f, 106f), new Vector2(w - 60f, 48f));
-            var line = MenuKit.Label(picRt, ch.line, Chapters.Length > 3 ? 19 : 22, MenuKit.Dim, TextAnchor.MiddleLeft, "Line");
+            var line = MenuKit.Label(picRt, ch.line, Chapters.Length > 4 ? 16 : Chapters.Length > 3 ? 19 : 22, MenuKit.Dim, TextAnchor.MiddleLeft, "Line");
             cardLines[ch.scene] = line;
             Place(line.rectTransform, new Vector2(28f, 62f), new Vector2(w - 60f, 30f));
             rt.gameObject.AddComponent<CardLift>();

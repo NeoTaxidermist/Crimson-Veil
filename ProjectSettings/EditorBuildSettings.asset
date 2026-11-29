@@ -20,6 +20,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_CrimsonVeil/Scenes/JesterRoom.unity
     guid: 0f82b8b46b5650d409d9d31edfd910d3
+  - enabled: 1
+    path: Assets/_CrimsonVeil/Scenes/ExecutionerRoom.unity
+    guid: d1397e3e7a0083d409e12a5aeead8fbc
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

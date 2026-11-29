@@ -5,6 +5,20 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.138.0] – 2026-11-29
+### Přidáno
+- **Popravčí: souboj** (`Executioner.cs`, `ExecutionerProps.cs`), vlastní místnost `ExecutionerRoom` a pátá karta v menu „Popravčí“. Je pomalý a rozvážný, má obrovský dosah a trestá zbrklého hrdinu.
+  - **Útoky:**
+    - **Sek shora:** dlouhý nápřah sekerou oběma rukama. Štít ho neudrží a sekera pak uvízne v podlaze, což je okno k útoku.
+    - **Mávnutí:** nízko v plném dosahu sekery. Dá se přeskočit, štít ho udrží.
+    - **Rozsudek:** namíří sekerou a hrdinu sleduje karmínová značka. Po 1,5 s se zamkne a za chvíli na ni spadne přízračná čepel, takže je potřeba po zamčení uhnout.
+    - **Výpad:** zdálky se rozběhne s vlečenou sekerou. Když narazí do zdi, je omráčený.
+  - **Hněv:** každá rána ho plní. Když je plný, popravčí zuří: je rychlejší a sekne dvakrát po sobě, a každá další rána zuřivost prodlužuje. Když ho hrdina nechá být, zuřivost vyhoří, popravčí poklekne a bere dvojnásobek.
+  - **Obrana:** hlava v kápi bere 1,5× tolik, záda o čtvrtinu víc. Otáčí se pomalu.
+  - **Fáze:** pod 50 % zařve a na hrdinu začnou občas padat čepele. Pod 20 % jeho hněv nevychladne pod polovinu a každý rozsudek padne dvakrát.
+- Karty v menu jsou pro pět kapitol užší, aby se vešly do obrazu.
+- Testy: 8 PlayMode a 5 EditMode u popravčího, test menu s jeho kartou. Celé sady prošly (739 EditMode, 230 PlayMode).
+
 ## [0.137.0] – 2026-11-29
 ### Přidáno
 - **Popravčí, čtvrtý boss: model** (uživatel: „pak hned začni vytvářet ty další“; ze seznamu nepřátel „popravčí se sekerou“). Měří asi 2,9 m. Je silný, ne tlustý:

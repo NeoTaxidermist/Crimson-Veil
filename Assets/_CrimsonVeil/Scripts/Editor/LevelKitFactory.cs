@@ -434,6 +434,18 @@ namespace CrimsonVeil.EditorTools
             return go;
         }
 
+        /// <summary>The Executioner, the fourth boss (v0.138): his rigged model, his kilt's strips on SpringBones, his axe
+        /// as a part the script puts in his fist.</summary>
+        public static GameObject Executioner(Vector3 pos)
+        {
+            var go = Creature("Executioner", pos);
+            Capsule(go, new Vector3(0f, 1.4f, 0f), 2.8f, 0.5f);
+            if (RiggedCreature(go, "Executioner", 10f, 4f, 6f, boss: true) == null)
+                CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
+            go.AddComponent<CrimsonVeil.Combat.Executioner>();
+            return go;
+        }
+
         public static GameObject ShieldMonk(Vector3 pos)
         {
             var go = Creature("ShieldMonk", pos);

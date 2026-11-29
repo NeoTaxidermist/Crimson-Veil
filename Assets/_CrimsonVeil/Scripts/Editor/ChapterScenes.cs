@@ -190,6 +190,12 @@ namespace CrimsonVeil.EditorTools
         [MenuItem("Crimson Veil/Build Jester Room")]
         public static void BuildJesterRoom() => BuildBossRoom(JesterRoomPath, "JesterRoomLevel", "Jester", PlagueRoomSpawn, PlagueDoctorAt);
 
+        public const string ExecutionerRoomPath = "Assets/_CrimsonVeil/Scenes/ExecutionerRoom.unity";
+
+        /// <summary>The Executioner's test room (v0.138): the same hall, he in it.</summary>
+        [MenuItem("Crimson Veil/Build Executioner Room")]
+        public static void BuildExecutionerRoom() => BuildBossRoom(ExecutionerRoomPath, "ExecutionerRoomLevel", "Executioner", PlagueRoomSpawn, PlagueDoctorAt);
+
         /// <summary>A boss's own test room: the hall (see <see cref="BuildPlagueRoom"/>) with the catalog's
         /// <paramref name="bossId"/> in it, added to the build's scenes.</summary>
         static void BuildBossRoom(string path, string levelName, string bossId, Vector3 spawnAt, Vector3 bossAt)

@@ -122,8 +122,29 @@ Vytáhlý akrobat v harlekýnské tunice s rolničkami, s hladkou černou maskou
 
 Místnost se postaví přes menu **Crimson Veil → Build Jester Room**.
 
+### Boss: Popravčí
+Obrovský svalnatý muž v karmínové kápi se dvěma štěrbinami, ve kterých září oči, s pelerínou přes ramena a s popravčí sekerou. Je pomalý a rozvážný, má obrovský dosah a trestá zbrklost: každá rána, kterou dostane, živí jeho hněv. Má vlastní zkušební místnost, v menu je to karta **Popravčí**.
+
+**Útoky** (každý ohlásí karmínový záblesk):
+- **Sek shora:** zvedne sekeru oběma rukama nad hlavu a sekne před sebe. **Štít ho neudrží**, je potřeba uhnout. Sekera pak uvízne v podlaze a to je příležitost.
+- **Mávnutí:** nízko v plném dosahu sekery. **Přeskočit**, štít ho udrží.
+- **Rozsudek:** zdálky namíří sekerou a pod hrdinou se objeví karmínová značka, která ho sleduje. Když se zamkne, **je potřeba z ní uhnout**, protože za chvíli na ni shora spadne přízračná čepel.
+- **Výpad:** zdálky se s vlečenou sekerou rozběhne. **Když narazí do zdi**, je chvíli omráčený a otevřený.
+
+**Hněv:**
+- Každá rána ho plní. Když je plný, popravčí zuří: všechno dělá rychleji a sek shora zopakuje.
+- Každá další rána zuřivost prodlužuje. Když ho hrdina nechá být a jen uhýbá, zuřivost vyhoří, popravčí **poklekne vyčerpaný a bere dvojnásobek**.
+
+**Obrana:** hlava v kápi bere 1,5×, záda o čtvrtinu víc. Otáčí se pomalu.
+
+**Fáze:**
+- **Pod polovinou života zařve** a na hrdinu začnou občas padat čepele.
+- **Pod pětinou** jeho hněv nevychladne pod polovinu a každý rozsudek padne dvakrát.
+
+Místnost se postaví přes menu **Crimson Veil → Build Executioner Room**.
+
 ## Ovládání
-Hra startuje do hlavního menu (Hrát, Nastavení, Konec). **Hrát** ukáže kapitoly jako karty s náhledem: **Zkušební místnost** (všechny zbraně, hrany, tunel, kruhy pro bič a řezník), zkušebny bossů **Morový doktor** a **Šašek** a **Kapitola 1: Ruiny pod rudým stromem**. V menu potvrzuje mezerník, Enter nebo A na ovladači, Esc vrací zpět. V **Nastavení** (záložky Ovládání, Zvuk, Obraz) jde každou klávesu i tlačítko ovladače přemapovat a nastavit hlasitost, rozlišení, režim okna, VSync a kvalitu; ve hře otevře **Esc** (Start) pauzu s nastavením. Výchozí rozložení je pro dvě ruce: levá se pohybuje, pravá bojuje.
+Hra startuje do hlavního menu (Hrát, Nastavení, Konec). **Hrát** ukáže kapitoly jako karty s náhledem: **Zkušební místnost** (všechny zbraně, hrany, tunel, kruhy pro bič a řezník), zkušebny bossů **Morový doktor**, **Šašek** a **Popravčí** a **Kapitola 1: Ruiny pod rudým stromem**. V menu potvrzuje mezerník, Enter nebo A na ovladači, Esc vrací zpět. V **Nastavení** (záložky Ovládání, Zvuk, Obraz) jde každou klávesu i tlačítko ovladače přemapovat a nastavit hlasitost, rozlišení, režim okna, VSync a kvalitu; ve hře otevře **Esc** (Start) pauzu s nastavením. Výchozí rozložení je pro dvě ruce: levá se pohybuje, pravá bojuje.
 
 | Akce | Klávesnice | Gamepad |
 |---|---|---|
@@ -189,7 +210,7 @@ Tools/         benchmark, hooky předávky mezi počítači, keep-awake
 ```
 
 ## Testy
-Unity → Window → General → Test Runner: **733 EditMode** a **221 PlayMode** testů. PlayMode testy ověřují každý pohyb a kombo na skutečném prefabu hrdiny (`HeroMoveSetPlayTests`).
+Unity → Window → General → Test Runner: **739 EditMode** a **230 PlayMode** testů. PlayMode testy ověřují každý pohyb a kombo na skutečném prefabu hrdiny (`HeroMoveSetPlayTests`).
 
 ## Verze a CHANGELOG
 Každý commit má vlastní verzi podle [SemVer](https://semver.org/lang/cs/): sekci `## [X.Y.Z] – RRRR-MM-DD` v [CHANGELOG.md](CHANGELOG.md) a tag `vX.Y.Z`. Hlídají to git hooky v `.githooks/`:

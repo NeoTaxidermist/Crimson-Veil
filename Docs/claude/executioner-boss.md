@@ -43,5 +43,21 @@ The Executioner is **wrath and judgement**: slow, deliberate, huge reach, and he
 - **Phases:** under 50 % phantom blades fall in the arena now and then; under 20 % his wrath never cools below half
   and he passes two sentences at once.
 
+## The fight (v0.138)
+- Files: `Combat/Creatures/Executioner.cs` (states, `ExecutionerLogic`, `ExecutionerPose`), `ExecutionerProps.cs`
+  (`SentenceMark`); `LevelKitFactory.Executioner` (capsule 2.8 x 0.5, SpringBones 10/4/6), catalog id `Executioner`;
+  `ChapterScenes.BuildExecutionerRoom` (the Plague hall); `MainMenu.ExecutionerRoomScene`, card picture
+  `Resources/Chapters/ExecutionerRoom.jpg`. Menu cards for five: 330 x 330, gaps 26, fonts 24/16.
+- Numbers are `public const` on `Executioner` (verdict 1.05 s wind-up, stuck 1.2 s, reach 3.6; sweep 0.65 s, reach
+  3.3; sentence 1.5 s follow + 0.6 s lock, cooldown 7; charge 7.5 m/s up to 1.8 s, stun 1.8, cooldown 8; wrath 6, rage
+  5 s +0.6 per blow up to 9, tempo 1.4, spent 2.4 s at x2; head x1.5 above 2.35 m, back x1.25, stuck/stunned x1.25).
+- The axe at rest is held upright before him (its blade by his shoulder), not along the forearm: hanging it would
+  put the blade in the floor. In blows it runs on from the forearm; dragged behind him in the charge.
+- A shield's block does not stagger him: it angers him (+0.5 wrath).
+- Tests: `ExecutionerPlayTests` (8) - verdict through the shield and stuck; sweep held; sentence on a still hero; sentence
+  dodged after the lock; charge into a wall stuns (and opens him); wrath -> rage -> spent x2; phase 2 blades; head x1.5.
+  `ExecutionerLogicTests` (5). Pitfalls: a creature shrugs blows a moment after one (space test strikes ~0.35 s); a hit
+  on the hero may be taken by the scarf's charge (check life *or* charge).
+
 ## Not done yet
-- `Executioner.cs`, prefab (LevelKitFactory/Catalog), his room and menu card, tests, sounds, in-game shots.
+- His own sounds (now BossChop / BossRoar / BossChain / BossStep stand in); balance by play.

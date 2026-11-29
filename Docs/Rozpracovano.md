@@ -40,6 +40,9 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - **Opraveno podle snímků:** salto a přemet se točily kolem chodidel (tělo zajíždělo pod podlahu), teď kolem středu těla. Odražený nůž letěl zpět po své dráze a přeletěl ho, teď míří na hruď. Kruh smíchu byl z plných elips, teď jsou to jiskry.
     - Testy: 7 + 5 šaška, 3 + 2 doktora, karta v menu. Celé sady prošly (731 EditMode, 213 PlayMode). Snímky ve Full HD uživatel dostal. Podrobnosti: `Docs/claude/jester-boss.md`, `plague-doctor-boss.md`.
     - **v0.122.1:** uživatel se zeptal, jestli by v místnostech bossů neměl mít všechny zbraně. Měl, jenže při stavbě se smazal objekt s komponentou `TestRoom`, která je odemyká. Hala ji teď má, obě místnosti jsou přestavěné a test menu to ověřuje.
+    - **v0.123.0 – uživatel: „Teď u bossů brutálně vylepšíš jejich modely a animace. A kolize s prostředím. Aby odpovídali kvalitativně naší herní postavě. A taky ta červená nebude tak jednolitě zářivá, ale bude mít podobné odstíny jako má šála.“**
+      - Hotovo: materiál `BossCrimson` (tahy jako hrdinův límec) na všech třech prefabech, továrna prefabů (`RiggedCreature(..., boss: true)`) ho dává slotům „Crimson“ a záři jen slotům „Eyes“. Kolize celým tělem (`CreatureMotion.BodyStep/Headroom/Fits`) a dva testy.
+      - **Rozdělané:** přestavba modelů a animací boss po bossovi (šašek, doktor, řezník), každý s vlastním slotem `<Jméno>Eyes` pro oči. Do té doby oči nesvítí (jsou v BossCrimson).
     - **Další krok:** uživatel si oba souboje zahraje. Zbývá (backlog): u šaška krabička s pérem, posměch a fáze; u obou vlastní zvuky a vyvážení.
 
 ## Poslední session

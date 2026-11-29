@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.123.0] – 2026-11-29
+### Změněno
+- **Karmín bossů v odstínech šály:** řezník, morový doktor a šašek mají místo jedné ploché zářivé červeně nový materiál `BossCrimson`. Jsou to tahy štětce v tmavém a světlém karmínu jako na hrdinově límci, stínované měsícem. Zářit budou jen oči (vlastní slot `…Eyes` přibude při přestavbě modelů; do té doby jsou oči ve stejném karmínu).
+### Opraveno
+- **Kolize bossů s prostředím:** místo jednoho paprsku v pase teď celé tělo (kapsle) naráží do zdí, říms a stropu (`CreatureMotion.BodyStep`, `Headroom`, `Fits`).
+  - Morový doktor už neprojde hlavou skrz římsu nižší než jeho klobouk.
+  - Šaškovo salto, výskok s noži a přemet se zastaví pod stropem a nepropadnou římsou.
+  - Doktor se vynoří a šašek dopadne nebo pošle dvojníka jen tam, kam se celý vejde.
+  - Testy: nízká římsa u doktora, nízký strop u šaškova salta.
+
 ## [0.122.1] – 2026-11-29
 ### Opraveno
 - **Místnosti bossů (morový doktor, šašek) dávají hrdinovi všechny zbraně**, stejně jako zkušební místnost. Při stavbě se z kopie zkušebny smazal i objekt, který zbraně odemyká; teď ho dostane hala. Test menu to u obou karet ověřuje.

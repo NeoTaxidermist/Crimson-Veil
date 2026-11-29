@@ -457,13 +457,12 @@ namespace CrimsonVeil.Combat
             }
             if (Current != State.HookPull && Current != State.ChopWindup && Current != State.Chop) pulled = false;
 
-            // he walks on the ground, never off a ledge or into a wall
+            // he walks on the ground, never off a ledge, and his whole body stops at a wall, a ledge or a low ceiling
             if (vx != 0f)
             {
                 int dir = vx > 0f ? 1 : -1;
-                bool wall = Physics.Raycast(pos + Vector3.up * 1.2f, new Vector3(dir, 0f, 0f), 0.9f, ~0, QueryTriggerInteraction.Ignore);
                 bool floor = !float.IsNaN(GroundBelow(pos + new Vector3(dir * 0.9f, 0.5f, 0f), 1.4f));
-                if (!wall && floor) pos.x += vx * dt;
+                if (floor) pos.x += BodyStep(pos, vx * dt);
             }
             float g = GroundBelow(pos + Vector3.up * 0.8f, 3f);
             if (!float.IsNaN(g) && pos.y - g < 0.15f) { pos.y = Mathf.MoveTowards(pos.y, g, 8f * dt); fall = 0f; }

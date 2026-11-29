@@ -138,6 +138,18 @@ namespace CrimsonVeil.Tests
             Assert.IsTrue(doc.HallMist == null || doc.HallMist.Scattered, "it lifts when he falls");
         }
 
+        [UnityTest]
+        public IEnumerator ALedgeLowerThanHisHat_StopsHim_NotHisHeadPassingThroughIt()
+        {
+            yield return Arena(11f);   // (within his sight)
+            Box("low ledge", new Vector3(3f, 2.55f, 0f), new Vector3(2f, 0.5f, 4f));   // (its underside at 2.3 m: he stands 2.85)
+            Physics.SyncTransforms();
+            Set("caneTimer", 99f); Set("miasmaTimer", 99f); Set("vialTimer", 99f); Set("vanishTimer", 99f);
+            yield return Wait(3f);
+            Assert.Less(docGo.transform.position.x, 2f - 0.42f + 0.05f, "he walked up to the ledge and no further");
+            Assert.Greater(docGo.transform.position.x, 1f, "but he did come on");
+        }
+
         static IEnumerator Until(Func<bool> done, float seconds)
         {
             float end = Time.time + seconds;

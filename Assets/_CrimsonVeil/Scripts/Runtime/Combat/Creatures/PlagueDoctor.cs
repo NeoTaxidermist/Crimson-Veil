@@ -285,13 +285,13 @@ namespace CrimsonVeil.Combat
                 if (trailTimer <= 0f && EngagedWithHero) { trailTimer = TrailEvery; MiasmaCloud.Spawn(pos, 1.3f, 3f); }
             }
 
-            // he walks on the ground, never off a ledge or into a wall
+            // he walks on the ground, never off a ledge, and his whole body (hat and all) stops at a wall, a ledge or a
+            // low ceiling
             if (vx != 0f)
             {
                 int dir = vx > 0f ? 1 : -1;
-                bool wall = Physics.Raycast(pos + Vector3.up * 1.2f, new Vector3(dir, 0f, 0f), 0.6f, ~0, QueryTriggerInteraction.Ignore);
                 bool floor = !float.IsNaN(GroundBelow(pos + new Vector3(dir * 0.6f, 0.5f, 0f), 1.4f));
-                if (!wall && floor) pos.x += vx * dt;
+                if (floor) pos.x += BodyStep(pos, vx * dt);
             }
             float g = GroundBelow(pos + Vector3.up * 0.8f, 3f);
             if (!float.IsNaN(g) && pos.y - g < 0.15f) { pos.y = Mathf.MoveTowards(pos.y, g, 8f * dt); fall = 0f; }
@@ -347,7 +347,9 @@ namespace CrimsonVeil.Combat
             {
                 float x = h.x + side * Behind;
                 bool wall = Physics.Raycast(new Vector3(h.x, h.y + 1.2f, h.z), new Vector3(side, 0f, 0f), Behind + 0.5f, ~0, QueryTriggerInteraction.Ignore);
-                if (!wall && !float.IsNaN(GroundBelow(new Vector3(x, h.y + 1f, h.z), 3f))) return x;
+                float g = GroundBelow(new Vector3(x, h.y + 1f, h.z), 3f);
+                // (and room for all of him there: not rising with his hat through a ledge)
+                if (!wall && !float.IsNaN(g) && Fits(new Vector3(x, g, h.z))) return x;
             }
             return transform.position.x;
         }

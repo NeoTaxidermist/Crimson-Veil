@@ -18,6 +18,8 @@ namespace CrimsonVeil.EditorTools
         public Material crimson;
         /// <summary>The hero's collar and trim: the scarf's crimson (the ruins' brighter one didn't match the scarf at the neck).</summary>
         public Material heroCrimson;
+        /// <summary>The bosses' crimson (cloth, blood, paint): painted in the scarf's shades, shaded by the moon.</summary>
+        public Material bossCrimson;
         /// <summary>Pure ink for the hero's shadow double (the creatures themselves are shaded grey: <see cref="wraith"/>).</summary>
         public Material shadowInk;
         /// <summary>The whites of the hero's eyes and his teeth: ink in the game (the silhouette stays whole), lit pale by
@@ -87,6 +89,9 @@ namespace CrimsonVeil.EditorTools
                 wraith = Creature(Sil("WraithInk", sil, new Color(0.075f, 0.075f, 0.082f), 0.15f, 0.3f), 0.8f, 0.55f, 3f, 0.6f),
                 shadowInk = Creature(Sil("ShadowInk", sil, new Color(0.006f, 0.006f, 0.008f), 0.15f, 0.25f), 0f, 0.22f, 4f, 0f),
                 wraithEyes = Sil("WraithEyes", sil, new Color(1f, 0.02f, 0.04f), 0f, 0f),
+                // The bosses' crimson cloth, blood and paint: the scarf's deep-to-light strokes, modelled by the moon like
+                // their ink - not one flat glowing red (that stays for their eyes)
+                bossCrimson = BossCrimson(InkStreaks(Sil("BossCrimson", sil, HeroCrimson, 0.05f, 0.6f))),
 
                 mistBand = MistMat("MistBand", mist, "_MODE_MIST", 0, new Color(0.8f, 0.8f, 0.8f), 0.55f, new Vector2(3f, 1.2f), new Vector2(0.025f, 0f), new Vector2(0.15f, 0.45f)),
                 mistLow = MistMat("MistLow", mist, "_MODE_MIST", 0, new Color(0.78f, 0.78f, 0.78f), 0.4f, new Vector2(18f, 1.5f), new Vector2(0.01f, 0f), new Vector2(0.05f, 0.5f)),
@@ -153,6 +158,17 @@ namespace CrimsonVeil.EditorTools
         /// <summary>The scarf's painted strokes on the hero's collar (Silhouette _InkStreaks), in the scarf's own deep and
         /// light crimson as they come out in the game.</summary>
         public static readonly Color HeroStreakDeep = new Color(0.27f, 0.003f, 0.003f), HeroStreakLight = new Color(0.8f, 0.025f, 0.02f);
+
+        static Material BossCrimson(Material m)
+        {
+            m.SetFloat("_FormShade", 0.55f);
+            m.SetFloat("_RimLight", 0.12f);
+            m.SetFloat("_RimWidth", 4f);
+            m.SetColor("_RimColor", new Color(0.9f, 0.3f, 0.3f));
+            m.SetFloat("_FootShade", 0.4f);
+            m.SetFloat("_FootHeight", 2f);
+            return m;
+        }
 
         static Material InkStreaks(Material m)
         {

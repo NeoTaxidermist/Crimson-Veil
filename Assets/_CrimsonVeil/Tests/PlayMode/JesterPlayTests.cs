@@ -154,6 +154,20 @@ namespace CrimsonVeil.Tests
         }
 
         [UnityTest]
+        public IEnumerator UnderALowCeiling_HisFlip_DoesNotGoThroughTheStone()
+        {
+            const float ceilingBottom = 3.3f;
+            yield return Arena(1.3f, 0.05f, () => Box("ceiling", new Vector3(0f, ceilingBottom + 0.25f, 0f), new Vector3(20f, 0.5f, 4f)));
+            float top = 0f;
+            Set("flipTimer", 0f); Set("stabTimer", 0f);
+            yield return Until(() => jester.Current == Jester.State.Flip, 2f);
+            Assert.AreEqual(Jester.State.Flip, jester.Current);
+            while (jester.Current == Jester.State.Flip) { top = Mathf.Max(top, jester.transform.position.y + 2.4f); yield return null; }
+            Assert.LessOrEqual(top, ceilingBottom + 0.05f, "his head stayed under the ceiling");
+            Assert.Greater(jester.transform.position.x, player.transform.position.x, "and he still got over to the far side");
+        }
+
+        [UnityTest]
         public IEnumerator TwoShadowsStepOutOfHim_AndABlowScattersOne()
         {
             yield return Arena(7f);

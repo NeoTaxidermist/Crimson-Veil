@@ -370,7 +370,7 @@ namespace CrimsonVeil.EditorTools
         /// creature's script turns and moves: the model sits in it turned to face +x, as the bestiary is authored.
         /// Its Tatter.N.k chains (cloth ends, loose limbs) swing on SpringBones.
         /// </summary>
-        public static Transform RiggedCreature(GameObject go, string fbx, float stiffness, float tipStiffness, float gravity)
+        public static Transform RiggedCreature(GameObject go, string fbx, float stiffness, float tipStiffness, float gravity, bool boss = false)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(CreatureArt + fbx + ".fbx");
             if (asset == null) return null;
@@ -384,7 +384,11 @@ namespace CrimsonVeil.EditorTools
             {
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)
-                    mats[i] = mats[i] != null && mats[i].name.Contains("Crimson") ? M.wraithEyes : M.wraith;
+                {
+                    string n = mats[i] != null ? mats[i].name : "";
+                    // a boss's crimson is painted like the scarf (v0.123); only his "Eyes" slot glows
+                    mats[i] = n.Contains("Eyes") ? M.wraithEyes : n.Contains("Crimson") ? (boss ? M.bossCrimson : M.wraithEyes) : M.wraith;
+                }
                 r.sharedMaterials = mats;
                 r.shadowCastingMode = ShadowCastingMode.Off;
                 r.receiveShadows = false;
@@ -409,7 +413,7 @@ namespace CrimsonVeil.EditorTools
         {
             var go = Creature("PlagueDoctor", pos);
             Capsule(go, new Vector3(0f, 1.35f, 0f), 2.7f, 0.42f);
-            if (RiggedCreature(go, "PlagueDoctor", 8f, 2.5f, 5f) == null)
+            if (RiggedCreature(go, "PlagueDoctor", 8f, 2.5f, 5f, boss: true) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
             var doc = go.AddComponent<CrimsonVeil.Combat.PlagueDoctor>();
             // (v0.122) the crow swarm he lets out of his coat: the level kit's own prefab
@@ -424,7 +428,7 @@ namespace CrimsonVeil.EditorTools
         {
             var go = Creature("Jester", pos);
             Capsule(go, new Vector3(0f, 1.2f, 0f), 2.4f, 0.38f);
-            if (RiggedCreature(go, "Jester", 6f, 2f, 5f) == null)
+            if (RiggedCreature(go, "Jester", 6f, 2f, 5f, boss: true) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
             go.AddComponent<CrimsonVeil.Combat.Jester>();
             return go;
@@ -447,7 +451,7 @@ namespace CrimsonVeil.EditorTools
         {
             var go = Creature("Butcher", pos);
             Capsule(go, new Vector3(0f, 1.65f, 0f), 3.3f, 0.82f);
-            if (RiggedCreature(go, "Butcher", 9f, 3f, 5f) == null)
+            if (RiggedCreature(go, "Butcher", 9f, 3f, 5f, boss: true) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
             go.AddComponent<CrimsonVeil.Combat.Butcher>();
             return go;

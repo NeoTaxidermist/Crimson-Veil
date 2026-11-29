@@ -61,7 +61,7 @@ namespace CrimsonVeil.Combat
 
         float stateTime, turnTimer, fall, lastX, moving, phase, air, baseY, sinceHit = 99f, age;
         float knivesTimer, flipTimer, stabTimer, laughTimer, splitTimer, dodgeTimer;
-        float flipFrom, flipTo, flickerTimer;
+        float flipFrom, flipTo, flickerTimer, ceiling = 99f;
         bool quickStab, thrown;
         int lastStepSign;
 
@@ -207,8 +207,9 @@ namespace CrimsonVeil.Combat
                 {
                     // a somersault over the hero, to land behind him
                     float t = Mathf.Clamp01(stateTime / FlipTime);
-                    pos.x = Mathf.Lerp(flipFrom, flipTo, Mathf.SmoothStep(0f, 1f, t));
-                    air = Mathf.Sin(t * Mathf.PI) * FlipHeight;
+                    air = Mathf.Min(Mathf.Sin(t * Mathf.PI) * FlipHeight, ceiling);
+                    float flipStep = Mathf.Lerp(flipFrom, flipTo, Mathf.SmoothStep(0f, 1f, t)) - pos.x;
+                    pos.x += BodyStep(new Vector3(pos.x, baseY + air, pos.z), flipStep);
                     flying = true;
                     if (stateTime >= FlipTime)
                     {
@@ -258,12 +259,13 @@ namespace CrimsonVeil.Combat
                     break;
             }
 
+            // in the air or on his feet his whole body stops at stone: no flipping through a ledge or a ceiling
+            if (flying) air = Mathf.Min(air, ceiling);
             if (vx != 0f)
             {
                 int dir = vx > 0f ? 1 : -1;
-                bool wall = Physics.Raycast(pos + Vector3.up * 1.0f, new Vector3(dir, 0f, 0f), 0.5f, ~0, QueryTriggerInteraction.Ignore);
                 bool floor = flying || !float.IsNaN(GroundBelow(pos + new Vector3(dir * 0.5f, 0.5f, 0f), 1.4f));
-                if (!wall && floor) pos.x += vx * dt;
+                if (floor) pos.x += BodyStep(flying ? new Vector3(pos.x, baseY + air, pos.z) : pos, vx * dt);
             }
             if (flying) pos.y = baseY + air;
             else
@@ -293,6 +295,8 @@ namespace CrimsonVeil.Combat
             stateTime = 0f;
             thrown = false;
             var p = transform.position;
+            // (how high he may spring or flip from here before his head meets a ledge or the ceiling)
+            if (s == State.Knives || s == State.Flip || s == State.Dodge) ceiling = Headroom(p, FlipHeight + 0.5f);
             bool warn = s == State.KnivesWindup || s == State.FlipWindup || s == State.StabWindup || s == State.LaughWindup || s == State.Split;
             if (warn)
             {
@@ -318,7 +322,8 @@ namespace CrimsonVeil.Combat
             {
                 float x = h.x + side * Behind;
                 bool wall = Physics.Raycast(new Vector3(h.x, h.y + 1f, h.z), new Vector3(side, 0f, 0f), Behind + 0.4f, ~0, QueryTriggerInteraction.Ignore);
-                if (!wall && !float.IsNaN(GroundBelow(new Vector3(x, h.y + 1f, h.z), 3f))) return x;
+                float g = GroundBelow(new Vector3(x, h.y + 1f, h.z), 3f);
+                if (!wall && !float.IsNaN(g) && Fits(new Vector3(x, g, h.z))) return x;
             }
             return transform.position.x;
         }
@@ -354,8 +359,9 @@ namespace CrimsonVeil.Combat
             {
                 float side = i == 0 ? -1f : 1f;
                 Vector3 at = transform.position + new Vector3(side * 2.8f, 0f, 0f);
-                if (Physics.Raycast(transform.position + Vector3.up, new Vector3(side, 0f, 0f), 3.2f, ~0, QueryTriggerInteraction.Ignore))
+                if (Physics.Raycast(transform.position + Vector3.up, new Vector3(side, 0f, 0f), 3.2f, ~0, QueryTriggerInteraction.Ignore) || !Fits(at))
                     at = transform.position + new Vector3(-side * 1.4f * (i + 1), 0f, 0f);
+                if (!Fits(at)) at = transform.position;   // (nowhere else: it steps out where he stands)
                 makingDecoy = true;
                 var go = Instantiate(gameObject, at, transform.rotation);
                 makingDecoy = false;

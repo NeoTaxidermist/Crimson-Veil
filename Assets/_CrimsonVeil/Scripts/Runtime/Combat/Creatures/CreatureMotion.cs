@@ -41,6 +41,58 @@ namespace CrimsonVeil.Combat
             return pos;
         }
 
+        /// <summary>A walker's body steps over a lip this high (the ground following lifts it on).</summary>
+        public const float StepUp = 0.35f;
+
+        /// <summary>
+        /// How far a standing body (a capsule of <paramref name="radius"/>, <paramref name="height"/> tall, its feet at
+        /// <paramref name="feet"/>) gets moving <paramref name="dx"/> along x: up to the first wall, ledge or low ceiling
+        /// its whole height would run into - not a single ray at its waist, which let a tall boss walk his head through
+        /// a ledge. Lips lower than <see cref="StepUp"/> are no obstacle.
+        /// </summary>
+        public static float BodyStep(Vector3 feet, float dx, float radius, float height, Transform self = null)
+        {
+            if (dx == 0f) return 0f;
+            float dist = Mathf.Abs(dx);
+            var dir = new Vector3(Mathf.Sign(dx), 0f, 0f);
+            Vector3 p1 = feet + Vector3.up * (radius + StepUp), p2 = feet + Vector3.up * Mathf.Max(radius + StepUp, height - radius);
+            int n = Physics.CapsuleCastNonAlloc(p1, p2, radius, dir, hits, dist + Skin, ~0, QueryTriggerInteraction.Ignore);
+            float best = dist;
+            for (int i = 0; i < n; i++)
+            {
+                var h = hits[i];
+                if (h.distance <= 0f || !IsObstacle(h.collider, self)) continue;
+                if (Vector3.Dot(h.normal, dir) >= 0f) continue;
+                best = Mathf.Min(best, Mathf.Max(0f, h.distance - Skin));
+            }
+            return best * Mathf.Sign(dx);
+        }
+
+        /// <summary>How high a standing body (feet at <paramref name="feet"/>) can rise before its head meets a ledge or
+        /// ceiling above it (<paramref name="max"/> if nothing).</summary>
+        public static float Headroom(Vector3 feet, float radius, float height, float max, Transform self = null)
+        {
+            Vector3 top = feet + Vector3.up * (height - radius);
+            int n = Physics.SphereCastNonAlloc(top, radius * 0.9f, Vector3.up, hits, max + Skin, ~0, QueryTriggerInteraction.Ignore);
+            float best = max;
+            for (int i = 0; i < n; i++)
+            {
+                var h = hits[i];
+                if (h.distance <= 0f || !IsObstacle(h.collider, self)) continue;
+                best = Mathf.Min(best, Mathf.Max(0f, h.distance - Skin));
+            }
+            return best;
+        }
+
+        /// <summary>Does a standing body fit at <paramref name="feet"/> (nothing of the level in its way)?</summary>
+        public static bool Fits(Vector3 feet, float radius, float height, Transform self = null)
+        {
+            Vector3 p1 = feet + Vector3.up * (radius + StepUp), p2 = feet + Vector3.up * Mathf.Max(radius + StepUp, height - radius);
+            foreach (var c in Physics.OverlapCapsule(p1, p2, radius * 0.95f, ~0, QueryTriggerInteraction.Ignore))
+                if (IsObstacle(c, self)) return false;
+            return true;
+        }
+
         /// <summary>Is a sphere of <paramref name="radius"/> at <paramref name="p"/> stuck in the level?</summary>
         public static bool Blocked(Vector3 p, float radius, Transform self = null)
         {

@@ -207,6 +207,39 @@ namespace CrimsonVeil.Combat
             gameObject.AddComponent<CrimsonVeil.World.ShrinkAndDestroy>().Begin(1.2f);
         }
 
+        CapsuleCollider body;
+
+        /// <summary>His standing body for moving through the level: radius and height of his capsule (world).</summary>
+        protected void BodySize(out float radius, out float height)
+        {
+            if (body == null) body = GetComponent<CapsuleCollider>();
+            float s = transform.lossyScale.y;
+            radius = body != null ? body.radius * s : 0.4f;
+            height = body != null ? (body.center.y + body.height * 0.5f) * s : 2f;
+        }
+
+        /// <summary>How far his body gets moving <paramref name="dx"/> from <paramref name="feet"/> (walls, ledges and low
+        /// ceilings stop his whole height, see <see cref="CreatureMotion.BodyStep"/>).</summary>
+        protected float BodyStep(Vector3 feet, float dx)
+        {
+            BodySize(out float r, out float h);
+            return CreatureMotion.BodyStep(feet, dx, r, h, transform);
+        }
+
+        /// <summary>How high he can rise from <paramref name="feet"/> before his head meets stone.</summary>
+        protected float Headroom(Vector3 feet, float max)
+        {
+            BodySize(out float r, out float h);
+            return CreatureMotion.Headroom(feet, r, h, max, transform);
+        }
+
+        /// <summary>Does his body fit standing at <paramref name="feet"/>?</summary>
+        protected bool Fits(Vector3 feet)
+        {
+            BodySize(out float r, out float h);
+            return CreatureMotion.Fits(feet, r, h, transform);
+        }
+
         /// <summary>Ground height under x (or NaN): first solid surface below <paramref name="from"/>.</summary>
         protected static float GroundBelow(Vector3 from, float maxDistance = 30f)
         {

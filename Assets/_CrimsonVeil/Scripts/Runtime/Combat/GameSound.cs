@@ -21,6 +21,9 @@ namespace CrimsonVeil.Combat
         // (v0.134) the Jester's cackle and his jack-in-the-box; the Plague Doctor's own: cane, censer, vial, cough,
         // crows, vanishing
         JesterLaugh, JackInBox, DoctorCane, CenserSwing, VialBreak, Cough, CrowCaw, DoctorVanish,
+        // (v0.140) the Executioner's own: the axe's swing and its bite into the floor, the sentence's toll, the phantom
+        // blade's fall, his wrath, his spent breath
+        AxeSwing, AxeBite, SentenceToll, PhantomBlade, ExecutionerRage, SpentGasp,
     }
 
     /// <summary>Sounds that run on while something lasts.</summary>
@@ -111,6 +114,12 @@ namespace CrimsonVeil.Combat
                 case Cue.Cough: return -24f;
                 case Cue.CrowCaw: return -29f;
                 case Cue.DoctorVanish: return -30f;
+                case Cue.AxeSwing: return -25f;
+                case Cue.AxeBite: return -20f;
+                case Cue.SentenceToll: return -23f;
+                case Cue.PhantomBlade: return -22f;
+                case Cue.ExecutionerRage: return -21f;
+                case Cue.SpentGasp: return -27f;
                 default: return -30f;
             }
         }
@@ -208,6 +217,12 @@ namespace CrimsonVeil.Combat
                 case Cue.Cough: return Cough(v);
                 case Cue.CrowCaw: return Caw(v);
                 case Cue.DoctorVanish: return Mix(SoundSynth.Rush(260f, 0.6f, 158, v), SoundSynth.Dissolve(159, v), 0.4f);   // (a low hiss into nothing)
+                case Cue.AxeSwing: return Mix(SoundSynth.Swing(300f + 20f * v, 0.55f, 163, v), SoundSynth.Rush(170f, 0.5f, 164, v), 0.55f);   // (a heavy blade through the air, low)
+                case Cue.AxeBite: return Mix(Mix(SoundSynth.Land(2.8f, 165, v), SoundSynth.Clank(150f, 0.7f, 166, v), 0.45f), SoundSynth.Crack(167, v), 0.35f);   // (iron into stone, the stone cracking)
+                case Cue.SentenceToll: return Toll(v);
+                case Cue.PhantomBlade: return Mix(Pitched(SoundSynth.Rush(1100f, 0.4f, 168, v), 0.8f, 0.4f), SoundSynth.Clank(230f, 0.65f, 169, v), 0.6f);   // (a falling hiss, then the blade)
+                case Cue.ExecutionerRage: return Faded(Pitched(Roar(v), 0.78f, 1.7f), 0.2f);   // (deeper than the Butcher's)
+                case Cue.SpentGasp: return Gasp(v);
                 default: return SoundSynth.Hit(1f, 1, v);
             }
         }
@@ -281,6 +296,51 @@ namespace CrimsonVeil.Combat
                 foreach (var x in b) peak = Mathf.Max(peak, Mathf.Abs(x));
                 for (int k = 0; k < b.Length; k++) b[k] = (float)System.Math.Tanh(5f * b[k] / peak) * Mathf.Exp(-k / (0.07f * SoundSynth.Rate));
                 Lay(o, b, 0.02f + i * 0.27f, 1f - 0.22f * i);
+            }
+            return SoundSynth.Normalise(o);
+        }
+
+        /// <summary><paramref name="a"/> eased out over its last <paramref name="seconds"/> (no click where it is cut).</summary>
+        static float[] Faded(float[] a, float seconds)
+        {
+            int n = Mathf.Max(1, (int)(seconds * SoundSynth.Rate));
+            for (int i = 0; i < n && i < a.Length; i++) a[a.Length - 1 - i] *= i / (float)n;
+            return a;
+        }
+
+        /// <summary>The sentence's toll: one deep bell - inharmonic partials over a low hum, ringing out.</summary>
+        static float[] Toll(int v)
+        {
+            int n = (int)(1.6f * SoundSynth.Rate);   // (all sounds under 2 s with the room's tail)
+            var o = new float[n];
+            float f0 = 98f + 4f * v;
+            float[] ratio = { 0.5f, 1f, 1.19f, 1.5f, 2f, 2.52f, 3.01f };
+            float[] gain = { 0.5f, 1f, 0.6f, 0.45f, 0.4f, 0.25f, 0.18f };
+            float[] decay = { 2.2f, 2.6f, 3.2f, 3.6f, 4.2f, 5.5f, 6.5f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SoundSynth.Rate, x = 0f;
+                for (int k = 0; k < ratio.Length; k++)
+                    x += gain[k] * Mathf.Sin(2f * Mathf.PI * f0 * ratio[k] * t + k) * Mathf.Exp(-decay[k] * t);
+                o[i] = x * Mathf.Min(1f, t / 0.003f) * Mathf.Min(1f, (n - i) / (0.25f * SoundSynth.Rate));   // (faded out at its end)
+            }
+            return SoundSynth.Normalise(o);
+        }
+
+        /// <summary>Spent: two heavy breaths drawn through the hood, low and ragged.</summary>
+        static float[] Gasp(int v)
+        {
+            var voice = SoundSynth.Hurt(170, v);
+            var o = new float[(int)(1.4f * SoundSynth.Rate)];
+            for (int i = 0; i < 2; i++)
+            {
+                var b = Pitched(voice, 0.55f - 0.04f * i, 0.45f);
+                for (int k = 0; k < b.Length; k++)
+                {
+                    float t = k / (float)b.Length;
+                    b[k] *= Mathf.Sin(Mathf.PI * t);   // (swelling and fading, a breath)
+                }
+                Lay(o, b, 0.05f + i * 0.62f, 1f - 0.25f * i);
             }
             return SoundSynth.Normalise(o);
         }

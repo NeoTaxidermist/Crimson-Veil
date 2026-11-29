@@ -104,7 +104,8 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **v0.137.0:** model (`ArtSource/executioner_build.py`, 2,9 m): karmínová kápě se štěrbinami, popruhy, sukně z pruhů, oprátka, sekera.
 - **Návrh souboje (můj):** hněv. Rozsudek (značka na hrdinovi, pak padá přízračná čepel), sek shora (nedá se vykrýt, sekera uvízne), mávnutí (přeskočit), výpad (o zeď se omráčí). Zuřivost se plní ranami; když hrdina přestane útočit a uhýbá, vyčerpá se a popravčí poklekne. Fáze: pod 50 % padají čepele, pod 20 % dva rozsudky naráz. Podrobně v `Docs/claude/executioner-boss.md`.
 - **v0.138.0:** souboj hotový podle návrhu, vlastní místnost `ExecutionerRoom`, pátá karta v menu.
-- **Zbývá:** vlastní zvuky (teď půjčené od řezníka), vyvážení podle hraní.
+- **v0.140.0:** vlastní zvuky.
+- **Zbývá:** vyvážení podle hraní.
 
 ### Šašek – třetí boss · L  [rozhodnuto: celý návrh hotový (v0.134.0); zbývá vyvážení]
 - **v0.134.0:** uživatel: „dodělej ty rozpracované věci u bossů“.

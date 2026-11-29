@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.140.0] – 2026-11-29
+### Přidáno
+- **Vlastní zvuky popravčího** (uživatel: „dodělej zvuky“):
+  - těžký švih sekery a dunivé zaseknutí do podlahy (ocel a praskající kámen);
+  - hluboký úder zvonu, když se zamkne rozsudek, a hvizd s úderem padající přízračné čepele;
+  - řev hněvu, hlubší než řezníkův;
+  - těžký dech, když poklekne vyčerpaný.
+
+  Dřív si půjčoval zvuky od řezníka.
+
 ## [0.139.0] – 2026-11-29
 ### Změněno
 - **Výběr kapitol je galerie** (uživatel: „mezi kapitolami se to bude trochu přetáčet jako v galerii … jich bude víc, než se vejde na obrazovku“):

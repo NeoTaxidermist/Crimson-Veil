@@ -60,4 +60,10 @@ The Executioner is **wrath and judgement**: slow, deliberate, huge reach, and he
   on the hero may be taken by the scarf's charge (check life *or* charge).
 
 ## Not done yet
-- His own sounds (now BossChop / BossRoar / BossChain / BossStep stand in); balance by play.
+- Balance by play.
+
+## Sounds (v0.140)
+`AxeSwing` (verdict, sweep; softer for the sentence), `AxeBite` (the verdict into the floor, the charge into a wall),
+`SentenceToll` (the mark locks: a deep bell of inharmonic partials, 1.6 s, faded - every cue must end under 2 s with the
+room's tail), `PhantomBlade` (the blade lands), `ExecutionerRage` (the Butcher's roar pitched to 0.78 and faded out: cut
+short it clicked), `SpentGasp` (two low breaths). Steps stay `BossStep`.

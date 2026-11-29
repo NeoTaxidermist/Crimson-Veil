@@ -219,7 +219,7 @@ namespace CrimsonVeil.Combat
                     {
                         CombatFx.Shake(0.6f);
                         CombatFx.Burst(pos + new Vector3(Facing * VerdictReach * 0.8f, 0.05f, 0f), Vector2.up, CombatFx.Ink, 44, 6f);
-                        GameSound.Play(Cue.BossChop);
+                        GameSound.Play(Cue.AxeBite);
                         // raging, he tears it free at once and strikes again
                         if (Raging && !secondVerdict) { secondVerdict = true; Enter(State.VerdictWindup); }
                         else { secondVerdict = false; Enter(State.Stuck); }
@@ -246,7 +246,6 @@ namespace CrimsonVeil.Combat
                     {
                         SentenceMark.Pass(SentenceFollow, SentenceLock, SentenceDamage, gameObject, CrimsonMaterial);
                         if (Phase >= 3) SentenceMark.Pass(SentenceFollow * 0.6f, SentenceLock, SentenceDamage, gameObject, CrimsonMaterial, Facing * -2.6f);
-                        GameSound.Play(Cue.BossRoar, 0.55f);
                         Enter(State.Sentence);
                     }
                     break;
@@ -269,7 +268,7 @@ namespace CrimsonVeil.Combat
                     {
                         CombatFx.Shake(0.7f);
                         CombatFx.Burst(pos + new Vector3(Facing * 0.9f, 1.6f, 0f), new Vector2(-Facing, 0.5f), CombatFx.Spark, 30, 6f);
-                        GameSound.Play(Cue.BossChop, 0.8f);
+                        GameSound.Play(Cue.AxeBite, 0.8f);
                         Enter(State.Stunned);
                         vx = 0f;
                         break;
@@ -328,7 +327,11 @@ namespace CrimsonVeil.Combat
         {
             if (s == State.SentenceWindup) sentenceTimer = SentenceCooldown;
             if (s == State.ChargeWindup) chargeTimer = ChargeCooldown;
-            if (s == State.Roar) GameSound.Play(Cue.BossRoar);
+            if (s == State.Roar) GameSound.Play(Cue.ExecutionerRage);
+            if (s == State.Verdict || s == State.Sweep) GameSound.Play(Cue.AxeSwing);
+            if (s == State.SentenceWindup) GameSound.Play(Cue.AxeSwing, 0.5f);
+            if (s == State.ChargeWindup) GameSound.Play(Cue.ExecutionerRage, 0.55f);
+            if (s == State.Spent) GameSound.Play(Cue.SpentGasp);
             if (s == State.Spent) { CombatFx.Burst(transform.position + Vector3.up * 1.6f, Vector2.up, CombatFx.Ink, 24, 3f); }
             if (s == State.Stunned) Wrath = Mathf.Max(0f, Wrath - 1f);
             Current = s;
@@ -371,7 +374,7 @@ namespace CrimsonVeil.Combat
             rageLeft = RageTime;
             CombatFx.Shake(0.5f);
             CombatFx.Burst(transform.position + Vector3.up * 2.4f, Vector2.up, CombatFx.Crimson, 40, 6f);
-            GameSound.Play(Cue.BossRoar, 0.8f);
+            GameSound.Play(Cue.ExecutionerRage, 0.85f);
         }
 
         bool CheckPhase()

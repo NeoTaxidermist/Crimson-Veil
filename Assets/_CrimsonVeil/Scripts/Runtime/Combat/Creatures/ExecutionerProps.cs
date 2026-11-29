@@ -95,7 +95,7 @@ namespace CrimsonVeil.Combat
                 if (age >= follow)
                 {
                     Locked = true; lockedAt = age;
-                    GameSound.Play(Cue.BossChain, 0.8f);
+                    GameSound.Play(Cue.SentenceToll);
                     CombatFx.Burst(new Vector3(x, floorY + 0.1f, 0f), Vector2.up, CombatFx.Crimson, 16, 3f);
                 }
             }
@@ -114,7 +114,7 @@ namespace CrimsonVeil.Combat
             Fallen = true; fellAt = age;
             CombatFx.Shake(0.45f);
             CombatFx.Burst(new Vector3(x, floorY + 0.05f, 0f), Vector2.up, CombatFx.Ink, 30, 5f);
-            GameSound.Play(Cue.BossChop, 0.9f);
+            GameSound.Play(Cue.PhantomBlade);
             var t = CombatTarget.Find();
             if (t.IsValid && t.IsAlive && Mathf.Abs(t.Position.x - x) < HitHalfWidth && t.Position.y < floorY + HitHeight && t.Position.y > floorY - 0.5f)
             {

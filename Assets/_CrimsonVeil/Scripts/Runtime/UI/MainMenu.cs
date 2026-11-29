@@ -16,7 +16,7 @@ namespace CrimsonVeil.UI
     public sealed class MainMenu : MonoBehaviour
     {
         /// <summary>The first chapter's scene, and the menu's own (both in the build's scene list).</summary>
-        public const string GameScene = "Prototype_Ruins", MenuScene = "MainMenu", TestRoomScene = "TestRoom", PlagueRoomScene = "PlagueRoom", JesterRoomScene = "JesterRoom", ExecutionerRoomScene = "ExecutionerRoom", EntRoomScene = "EntRoom";
+        public const string GameScene = "Prototype_Ruins", MenuScene = "MainMenu", TestRoomScene = "TestRoom", PlagueRoomScene = "PlagueRoom", JesterRoomScene = "JesterRoom", ExecutionerRoomScene = "ExecutionerRoom", EntRoomScene = "EntRoom", ButcherRoomScene = "ButcherRoom";
 
         /// <summary>A chapter on the chapter screen.</summary>
         public struct Chapter
@@ -28,6 +28,8 @@ namespace CrimsonVeil.UI
         public static readonly Chapter[] Chapters =
         {
             new Chapter { scene = TestRoomScene, number = "ZKUŠEBNA", title = "Zkušební místnost", line = "Zbraně, hrany, kruhy pro bič a řezník" },
+            // (v0.145: the Butcher's own room, the user: "kde je testovací místnost pro řezníka" - he was only in the test room's arena)
+            new Chapter { scene = ButcherRoomScene, number = "ZKUŠEBNA", title = "Řezník", line = "Hák, sekáček a maso na hácích" },
             // (v0.120: the Plague Doctor's own room, the user: "postav ho ve vlastní testovací místnosti")
             new Chapter { scene = PlagueRoomScene, number = "ZKUŠEBNA", title = "Morový doktor", line = "Hala, mlha a druhý boss" },
             // (v0.122: the Jester's own room)

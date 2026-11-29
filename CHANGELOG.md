@@ -5,6 +5,32 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.145.0] – 2026-11-29
+### Přidáno
+- **Kamera u velkého bosse ustoupí** (uživatel: „ano, tu kameru oprav“):
+  - U enta se oddálí a posune, aby byl v záběru celý i s hrdinou.
+  - Přechod je plynulý.
+  - Funguje obecně pro jakéhokoli velkého tvora (`CameraFraming`).
+- **Řezník má vlastní zkušební místnost** (uživatel: „kde je testovací místnost pro řezníka“):
+  - Druhá karta v menu, „Řezník“.
+  - Hala jako u ostatních bossů a v ní dva kusy masa na hácích.
+  - Jeho aréna ve zkušební místnosti zůstává.
+
+### Změněno
+- **Ent chodí** (uživatel: „čekal bych, že i ent bude schopný chůze“):
+  - Od začátku se těžce šourá za hrdinou (1 m/s).
+  - Po vytržení z kořenů jde rychleji (1,8 m/s).
+- **Na enta se nedá útočit beztrestně z dálky** (uživatel: „můžu útočit z dálky a on mě nezraní“):
+  - Zásah z dálky prozradí, kde hrdina je: ent ho pak 10 s vidí až na 45 m.
+  - Na vzdáleného hrdinu pouští kořeny častěji, každých 2,4 s.
+
+### Opraveno
+- **Kat se neotáčel** a útočil zády k hrdinovi (uživatel: „útočí otočený na blbou stranu“):
+  - Jeho otočení bylo uložené v poli `readonly` typu struct, takže každé otočení proběhlo jen na kopii.
+  - Stejná chyba byla u enta.
+- Oběšenci na entovi občas usnuli (úspora výkonu) dřív, než se ze sledování vyřadili. Pak stáli na zemi, kde vznikli.
+- Když se ent naklonil nebo otočil, oběšenci klečeli na zemi. Provaz se teď zkrátí, aby nohy zůstaly nad zemí.
+
 ## [0.144.0] – 2026-11-29
 ### Změněno
 - **Ent má propracovanější a děsivější tvář** (uživatel: „chci propracovanější a děsivější obličej“):

@@ -45,6 +45,11 @@ metadata:
 - **Editor**:
   - `LevelKitFactory.Butcher`: capsule h 3.3, r 0.82, centre 1.65.
   - Arena: menu "Build Butcher Arena (Test Room)". It adds two "arena meat" (`ButcherCarcass`) at (−8, 4.2) and (7, 4.2), hanging from the beam.
+  - Own room (v0.145, the user: "kde je testovací místnost pro řezníka"):
+    - menu "Build Butcher Room" (`ChapterScenes.BuildButcherRoom`) builds scene `ButcherRoom`, the bosses' hall with him at x 5;
+    - two "hall meat" at (−8, 4.2) and (13, 4.2), clear of the hall's ledge at −4;
+    - the second card in the menu, "Řezník", picture `Resources/Chapters/ButcherRoom.jpg`;
+    - `BuildBossRoom(..., extra:)` adds a boss's own props.
   - Prefab: rebuild ONLY the Butcher entry (`e.build()` + `SaveAsPrefabAsset`), never `LevelKitCatalog.Prefab()`.
 - **Tests**:
   - `Tests/PlayMode/ButcherPlayTests.cs`: 15 tests;

@@ -78,7 +78,8 @@ namespace CrimsonVeil.Combat
         CrimsonVeil.Player.HeroHands hands;
         CreaturePose posed;
         float legL, legR, kneeL, kneeR;
-        readonly CreatureTurn turn = new CreatureTurn(1);
+        // (v0.145: not readonly - a struct: Step ran on a copy, his body never turned and he struck facing away)
+        CreatureTurn turn = new CreatureTurn(1);
 
         protected override void Awake()
         {

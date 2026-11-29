@@ -30,19 +30,18 @@ namespace CrimsonVeil.Combat
         /// to tam jen tak vlají?") A body on a tree is a dead weight: it sways heavily, a little only, and now and then
         /// jerks on the rope; the rope a thin cord, not a hawser.
         /// </summary>
-        public void Hang(Transform from, float length)
+        public void Hang(Transform from, float length, float floor = float.NaN)
         {
-            anchor = from; ropeLength = length;
+            anchor = from; ropeLength = length; floorY = floor;
             // (never asleep on their own: one asleep stood where it was made, off its bough - they are the tree's, 4 of them)
-            var nap = GetComponent<Dormancy>();
-            if (nap != null) { nap.Wake(); Destroy(nap); }
+            Dormancy.Release(gameObject);
             pump = 0.3f; damping = 0.7f; maxAngle = 0.5f;
             angle = 0.08f;
             twitchIn = Random.Range(1.5f, 4f);
             var line = GetComponentInChildren<LineRenderer>();
             if (line != null) { line.startWidth = 0.035f; line.endWidth = 0.03f; }
         }
-        float maxAngle = 1.2f, twitchIn, twitch;
+        float maxAngle = 1.2f, twitchIn, twitch, floorY = float.NaN;
         public Transform Anchor => anchor;
 
         /// <summary>(v0.141) His rope parted from above (the Ent shakes them off): he drops as if it were cut.</summary>
@@ -103,7 +102,11 @@ namespace CrimsonVeil.Combat
             angle = Mathf.Clamp(angle, -maxAngle, maxAngle);
             if (Mathf.Abs(angle) >= maxAngle) omega *= 0.5f;
 
-            Vector3 neck = pivot + new Vector3(Mathf.Sin(angle), -Mathf.Cos(angle), 0f) * ropeLength;
+            // (v0.145) On a moving bough the rope draws up as the bough bows (the Ent leans, turns, walks): his feet never
+            // touch the floor - he knelt on it.
+            float len = ropeLength;
+            if (!float.IsNaN(floorY)) len = Mathf.Clamp(pivot.y - floorY - 2f, 0.3f, ropeLength);
+            Vector3 neck = pivot + new Vector3(Mathf.Sin(angle), -Mathf.Cos(angle), 0f) * len;
             transform.position = neck; // the root is at his neck, so he swings from the noose
             transform.rotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg);
             if (rope != null) rope.Set(pivot, neck);

@@ -26,6 +26,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_CrimsonVeil/Scenes/EntRoom.unity
     guid: 96ad914f46080b542987795288bc4a9a
+  - enabled: 1
+    path: Assets/_CrimsonVeil/Scenes/ButcherRoom.unity
+    guid: 2ce273bedc417c34ebb5411630664dc4
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

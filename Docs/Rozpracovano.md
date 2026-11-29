@@ -72,6 +72,13 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - **Oběšenci:** těžké, malé houpání se škubnutím, tenký provaz. Nově neusínají zvlášť, dřív jeden „usnul“ mimo větev.
     - **Ověření:** zblízka v Blenderu i ve hře, snímky uživatel dostal. Čeká se na jeho názor.
     - **Otevřená otázka:** má se herní kamera kvůli entovi oddálit? Uživatel zatím neodpověděl.
+  - **v0.145.0 – uživatel: „ano, tu kameru oprav. Taky bych čekal, že i ent bude schopný chůze. A když jsem daleko, můžu útočit z dálky a on mě nezraní… kat se nějak neobrací a útočí otočený na blbou stranu… kde je testovací místnost pro řezníka“**
+    - **Kamera:** u velkého bosse ustoupí, aby byl v záběru celý i s hrdinou (`CameraFraming`).
+    - **Ent:** chodí od začátku. Zásah z dálky ho upozorní a kořeny pak dosáhnou na hrdinu i daleko.
+    - **Kat (a ent):** neotáčeli se kvůli poli `readonly` typu struct. Opraveno.
+    - **Řezník:** má vlastní kartu a halu.
+    - **Oběšenci:** už neusínají a neklečí na zemi.
+    - **Ověření:** testy a snímky ze hry.
   - **v0.139.0 – uživatel: „mezi kapitolami se to bude trochu přetáčet jako v galerii, normálně pohyb doleva doprava, dá se počítat, že jich bude víc, než se vejde na obrazovku“.** Výběr kapitol je galerie (`ChapterGallery` v `MainMenu.cs`): vybraná uprostřed, plynulý posun, boční menší/ztmavené/natočené, tečky a šipky. Test menu ověřuje, že řada dojede na vybranou kartu. Snímky uživatel dostal.
 
 ## Poslední session

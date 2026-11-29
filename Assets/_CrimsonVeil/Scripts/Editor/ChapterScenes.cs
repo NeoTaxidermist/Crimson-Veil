@@ -196,6 +196,24 @@ namespace CrimsonVeil.EditorTools
         [MenuItem("Crimson Veil/Build Executioner Room")]
         public static void BuildExecutionerRoom() => BuildBossRoom(ExecutionerRoomPath, "ExecutionerRoomLevel", "Executioner", PlagueRoomSpawn, PlagueDoctorAt);
 
+        public const string ButcherRoomPath = "Assets/_CrimsonVeil/Scenes/ButcherRoom.unity";
+
+        /// <summary>
+        /// The Butcher's own test room (v0.145, the user: "kde je testovací místnost pro řezníka"): the same hall as the
+        /// others', he in it, two sides of meat hanging where he feeds. (His arena in the test room stays.)
+        /// </summary>
+        [MenuItem("Crimson Veil/Build Butcher Room")]
+        public static void BuildButcherRoom() => BuildBossRoom(ButcherRoomPath, "ButcherRoomLevel", "Butcher", PlagueRoomSpawn, PlagueDoctorAt, extra: hall =>
+        {
+            foreach (var x in new[] { PlagueDoctorAt.x - 13f, PlagueDoctorAt.x + 8f })   // (clear of the hall's ledge at -4)
+            {
+                var meat = new GameObject("hall meat");
+                meat.transform.SetParent(hall, false);
+                meat.transform.position = new Vector3(x, 4.2f, 0f);
+                meat.AddComponent<CrimsonVeil.Combat.ButcherCarcass>();
+            }
+        });
+
         public const string EntRoomPath = "Assets/_CrimsonVeil/Scenes/EntRoom.unity";
 
         /// <summary>The Ent's test room (v0.141): the same hall, it in it.</summary>
@@ -204,7 +222,7 @@ namespace CrimsonVeil.EditorTools
 
         /// <summary>A boss's own test room: the hall (see <see cref="BuildPlagueRoom"/>) with the catalog's
         /// <paramref name="bossId"/> in it, added to the build's scenes.</summary>
-        static void BuildBossRoom(string path, string levelName, string bossId, Vector3 spawnAt, Vector3 bossAt, bool tall = false)
+        static void BuildBossRoom(string path, string levelName, string bossId, Vector3 spawnAt, Vector3 bossAt, bool tall = false, System.Action<Transform> extra = null)
         {
             // (rebuilt over the old file, not deleted and copied anew: that would give the scene a new GUID, out of
             // step with the build's list of scenes)
@@ -266,6 +284,7 @@ namespace CrimsonVeil.EditorTools
                 boss.transform.position = bossAt;
             }
             else Debug.LogWarning("[CrimsonVeil] No " + bossId + " prefab: make it first.");
+            extra?.Invoke(hall);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);

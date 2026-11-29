@@ -19,6 +19,7 @@ namespace CrimsonVeil.CameraSystem
     {
         [SerializeField] PlayerController target;
         CrimsonVeil.Veil.VeilController veil;
+        Camera cam;
         [SerializeField] Vector3 offset = new Vector3(0f, 2f, -15f);
         [SerializeField] float leadDistance = 2.2f;
         [SerializeField] float followSmoothX = 0.18f;
@@ -138,8 +139,12 @@ namespace CrimsonVeil.CameraSystem
             bool snapped = (focus - before).sqrMagnitude > Focus.snapDistance * Focus.snapDistance;
 
             // Walking into a camera zone eases into its framing; arriving in one (respawn, teleport) takes it at once.
-            currentOffset = snapped ? DesiredOffset(tp.x)
-                : Vector3.Lerp(currentOffset, DesiredOffset(tp.x), 1f - Mathf.Exp(-2.5f * dt));
+            // (v0.145) Near something too big for the picture (the Ent) it draws back to show it whole.
+            if (cam == null) cam = GetComponent<Camera>();
+            Vector3 wanted = DesiredOffset(tp.x);
+            if (cam != null) wanted = CameraFraming.Apply(wanted, focus, cam.fieldOfView, cam.aspect);
+            currentOffset = snapped ? wanted
+                : Vector3.Lerp(currentOffset, wanted, 1f - Mathf.Exp(-2.5f * dt));
 
             // Deliberate look up/down: the right stick (PgUp/PgDn) at any time, or holding W/S while standing still
             // with the scarf loose. With a weapon out W/S aim: aiming never moves the camera.

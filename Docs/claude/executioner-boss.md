@@ -59,6 +59,11 @@ The Executioner is **wrath and judgement**: slow, deliberate, huge reach, and he
   `ExecutionerLogicTests` (5). Pitfalls: a creature shrugs blows a moment after one (space test strikes ~0.35 s); a hit
   on the hero may be taken by the scarf's charge (check life *or* charge).
 
+## Turning (v0.145, the user: "kat se nějak neobrací a vlastně útočí otočený na blbou stranu")
+- `CreatureTurn` is a struct. Declared `readonly`, every `turn.Step` ran on a copy, so his body stayed facing +x whatever his `Facing` was. His blows went to the side he faced, his body the other way.
+- Fixed by dropping `readonly` (the Ent had the same bug).
+- Test `HeTurnsToTheHero_HisBodyWithHim`.
+
 ## Not done yet
 - Balance by play.
 

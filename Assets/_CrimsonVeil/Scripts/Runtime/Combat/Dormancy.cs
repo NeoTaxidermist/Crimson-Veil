@@ -31,6 +31,21 @@ namespace CrimsonVeil.Combat
             return d;
         }
 
+        /// <summary>
+        /// (v0.145) Never asleep again: woken and out of the watch at once. (Destroy alone waits for the frame's end, and
+        /// the watch could still put it to sleep before that - for good: the Ent's hanged stood off their boughs.)
+        /// </summary>
+        public static void Release(GameObject go)
+        {
+            var d = go.GetComponent<Dormancy>();
+            if (d == null) return;
+            d.Wake();
+            all.Remove(d);
+            d.released = true;
+            Destroy(d);
+        }
+        bool released;
+
         /// <summary>How far (m) a creature's pose may reach past its body at rest: its bounds are that much larger.</summary>
         public const float PoseReach = 0.8f;
 
@@ -59,7 +74,7 @@ namespace CrimsonVeil.Combat
         /// <summary>Puts it to sleep: every behaviour on it that runs is stopped (and remembered).</summary>
         public void Sleep()
         {
-            if (Asleep) return;
+            if (Asleep || released) return;
             Asleep = true;
             slept.Clear();
             foreach (var b in GetComponentsInChildren<Behaviour>(false))

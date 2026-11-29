@@ -22,10 +22,15 @@ namespace CrimsonVeil.Combat
     /// <para><b>Defence</b>: its bark turns much of a blow from the front (<see cref="BarkShare"/>); but cut, it bleeds
     /// for a while (<see cref="BleedTime"/>), and a bleeding wound takes more (<see cref="BleedShare"/>).</para>
     /// <para><b>Phases</b>: under half its life it shakes all the hanged off its boughs (no more healing) and its roots
-    /// burst out quicker; under a fifth it tears itself out of the earth and walks after the hero.</para>
+    /// burst out quicker; under a fifth it tears itself out of the earth and strides after the hero.</para>
+    /// <para>(v0.145, the user: "čekal bych, že i ent bude schopný chůze. A když jsem daleko, můžu útočit z dálky a on
+    /// mě nezraní") It lumbers after the hero from the start (<see cref="WalkSpeed"/>; striding when uprooted,
+    /// <see cref="StrideSpeed"/>). Struck from beyond its sight it knows where the blow came from and stays after him
+    /// (<see cref="AlertTime"/>, as far as <see cref="AlertRange"/>); a hero far off gets its roots quicker
+    /// (<see cref="FarRootsCooldown"/>) - there is no standing off to shoot it.</para>
     /// </summary>
     [RequireComponent(typeof(CapsuleCollider))]
-    public sealed class Ent : CreatureBase, IBoss
+    public sealed class Ent : CreatureBase, IBoss, CrimsonVeil.CameraSystem.ICameraSubject
     {
         public string BossName => "Ent";
         public float[] PhaseMarks => Marks;
@@ -34,7 +39,8 @@ namespace CrimsonVeil.Combat
 
         // ---- the numbers of the fight, in one place
         public const float MaxHealth = 40f;
-        public const float SightRange = 18f, TurnTime = 1.4f, WalkSpeed = 1.3f;
+        public const float SightRange = 18f, TurnTime = 1.4f, WalkSpeed = 1.0f, StrideSpeed = 1.8f, KeepDistance = 4.5f;
+        public const float AlertTime = 10f, AlertRange = 45f, FarAt = 10f, FarRootsCooldown = 2.4f;
         public const float RootsWindupTime = 0.6f, RootsTime = 0.5f, RootsCooldown = 5f, RagingRootsCooldown = 2.8f, RootDamage = 1f;
         public const float SweepWindupTime = 0.85f, SweepTime = 0.5f, SweepReach = 6.6f, SweepDamage = 1f, SweepCooldown = 2.4f;
         public const float ThrowWindupTime = 0.6f, ThrowTime = 0.3f, ThrowCooldown = 6f;
@@ -64,10 +70,13 @@ namespace CrimsonVeil.Combat
         public GameObject HangedPrefab;
 
         public override bool EngagedWithHero => !IsDead && HasTarget
-            && Mathf.Abs(target.Position.x - transform.position.x) < SightRange && Mathf.Abs(target.Position.y - transform.position.y) < 6f;
+            && Mathf.Abs(target.Position.x - transform.position.x) < (alertLeft > 0f ? AlertRange : SightRange)
+            && Mathf.Abs(target.Position.y - transform.position.y) < (alertLeft > 0f ? 12f : 6f);
+        /// <summary>Struck from where it did not see the hero: it knows where he is for a while.</summary>
+        public bool Alerted => alertLeft > 0f;
         public override int CrimsonWorth => 40;
 
-        float stateTime, turnTimer, fall, lastX, moving, phase, bleedLeft;
+        float stateTime, turnTimer, fall, lastX, moving, phase, bleedLeft, alertLeft;
         float rootsTimer = 1.5f, sweepTimer, throwTimer = 3f, nooseTimer = 5f;
         bool pendingGroan, struckThisMove, acted;
         int lastStepSign;
@@ -79,7 +88,8 @@ namespace CrimsonVeil.Combat
         Transform handL, handR;
         CreaturePose posed;
         float legL, legR, kneeL, kneeR;
-        readonly CreatureTurn turn = new CreatureTurn(-1);
+        // (v0.145: not readonly - a struct: Step ran on a copy and its body never turned round)
+        CreatureTurn turn = new CreatureTurn(-1);
 
         protected override void Awake()
         {
@@ -116,7 +126,7 @@ namespace CrimsonVeil.Combat
                 go.name = "Hanged " + i;
                 var h = go.GetComponent<HangedMan>();
                 if (h == null) { Destroy(go); continue; }
-                h.Hang(a, len);
+                h.Hang(a, len, transform.position.y);
                 hanged.Add(h);
             }
         }
@@ -142,8 +152,14 @@ namespace CrimsonVeil.Combat
             for (int i = 0; i < 8; i++) { var a = F("Hang." + i); if (a != null) anchors.Add(a); }
         }
 
-        protected override void OnEnable() { base.OnEnable(); Active = this; }
-        protected override void OnDisable() { base.OnDisable(); if (Active == this) Active = null; }
+        protected override void OnEnable() { base.OnEnable(); Active = this; CrimsonVeil.CameraSystem.CameraFraming.Join(this); }
+        protected override void OnDisable() { base.OnDisable(); if (Active == this) Active = null; CrimsonVeil.CameraSystem.CameraFraming.Leave(this); }
+
+        // (v0.145) the camera draws back near it to show it whole: its crown some 10 m up
+        public bool WantsFrame => !IsDead;
+        public Vector3 FrameBase => transform.position;
+        public float FrameHeight => 10.2f;
+        public float FrameRange => 22f;
 
         // ------------------------------------------------------------------ the fight
 
@@ -151,7 +167,7 @@ namespace CrimsonVeil.Combat
         {
             if (IsDead) return;
             stateTime += dt;
-            rootsTimer -= dt; sweepTimer -= dt; throwTimer -= dt; nooseTimer -= dt;
+            rootsTimer -= dt; sweepTimer -= dt; throwTimer -= dt; nooseTimer -= dt; alertLeft -= dt;
             if (bleedLeft > 0f)
             {
                 bleedLeft -= dt;
@@ -186,7 +202,7 @@ namespace CrimsonVeil.Combat
                     };
                     var next = EntLogic.Choose(sit);
                     if (next != State.Walk) Enter(next);
-                    else if (Uprooted && turnTimer <= 0f && sees && Mathf.Abs(dx) > 4.5f) vx = Facing * WalkSpeed;
+                    else if (turnTimer <= 0f && sees && Mathf.Abs(dx) > KeepDistance) vx = Facing * (Uprooted ? StrideSpeed : WalkSpeed);
                     break;
                 }
                 case State.RootsWindup:
@@ -262,7 +278,11 @@ namespace CrimsonVeil.Combat
 
         void Enter(State s)
         {
-            if (s == State.RootsWindup) rootsTimer = Phase >= 2 ? RagingRootsCooldown : RootsCooldown;
+            if (s == State.RootsWindup)
+            {
+                bool far = HasTarget && Mathf.Abs(target.Position.x - transform.position.x) > FarAt;
+                rootsTimer = far ? Mathf.Min(FarRootsCooldown, Phase >= 2 ? RagingRootsCooldown : RootsCooldown) : (Phase >= 2 ? RagingRootsCooldown : RootsCooldown);
+            }
             if (s == State.SweepWindup) sweepTimer = SweepCooldown;
             if (s == State.ThrowWindup) throwTimer = ThrowCooldown;
             if (s == State.NooseWindup) nooseTimer = NooseCooldown;
@@ -317,6 +337,8 @@ namespace CrimsonVeil.Combat
 
         protected override void OnHurt(in DamageInfo info)
         {
+            // struck from beyond its sight (an arrow, a thrown blade): it knows where he is now
+            if (HasTarget && Mathf.Abs(target.Position.x - transform.position.x) >= SightRange * 0.6f) alertLeft = AlertTime;
             if (CheckPhase()) return;
             // cut, it bleeds - and the open wound takes more for a while
             bleedLeft = BleedTime;
@@ -368,6 +390,8 @@ namespace CrimsonVeil.Combat
             float x = transform.position.x, moved = Mathf.Abs(x - lastX);
             lastX = x;
             moving = Mathf.Lerp(moving, dt > 0f ? Mathf.Clamp01(moved / dt / WalkSpeed) : 0f, 1f - Mathf.Exp(-6f * dt));
+            if (moving > 0.3f && Random.value < dt * 3f)      // (its roots dragging through the earth)
+                CombatFx.Burst(transform.position + new Vector3(-Facing * 1.2f, 0.1f, Random.Range(-0.6f, 0.6f)), Vector2.up, CombatFx.Ink, 4, 2f);
             phase = Mathf.Repeat(phase + moved / EntPose.Stride, 1f);
             int stepSign = Mathf.Sin(phase * Mathf.PI * 2f) >= 0f ? 1 : -1;
             if (stepSign != lastStepSign && moving > 0.4f) { GameSound.Play(Cue.BossStep, 1f); CombatFx.Shake(0.05f); }
@@ -447,8 +471,10 @@ namespace CrimsonVeil.Combat
                 spine = 2f + sway * 2f, chest = sway * 1.5f, head = sway * 3f,
                 armL = 10f + Mathf.Sin(time * 0.8f) * 4f, elbowL = 15f, armR = 8f + Mathf.Sin(time * 0.7f + 1f) * 4f, elbowR = 12f,
             };
-            thighL = uprooted ? 18f * step * moving : 0f; thighR = uprooted ? -18f * step * moving : 0f;
-            kneeL = uprooted ? 20f * Mathf.Max(0f, -step) * moving : 0f; kneeR = uprooted ? 20f * Mathf.Max(0f, step) * moving : 0f;
+            float stride = uprooted ? 1f : 0.6f;
+            thighL = 18f * stride * step * moving; thighR = -18f * stride * step * moving;
+            kneeL = 20f * stride * Mathf.Max(0f, -step) * moving; kneeR = 20f * stride * Mathf.Max(0f, step) * moving;
+            p.spine += 3f * Mathf.Abs(step) * moving; p.lift = 0.06f * Mathf.Abs(step) * moving;   // (its whole bulk heaved at each step)
             switch (s)
             {
                 case Ent.State.RootsWindup:

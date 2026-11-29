@@ -198,6 +198,62 @@ namespace CrimsonVeil.Tests
         }
 
         [UnityTest]
+        public IEnumerator ItsHanged_NeverFallAsleep_OffTheirBoughs()
+        {
+            // (v0.145: the dormancy watch put two to sleep before their dormancy was gone - they stood where they were made)
+            yield return Arena(-9f);
+            DormancyWatch.Enabled = true;
+            foreach (var h in ent.Hanged) Assert.IsNull(h.GetComponent<Dormancy>(), "out of the watch");
+            yield return Wait(1f);
+            foreach (var h in ent.Hanged)
+            {
+                Assert.IsTrue(h.enabled, h.name + " awake");
+                Assert.Less(Mathf.Abs(h.transform.position.x - h.Anchor.position.x), 3f, h.name + " under its bough");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ItWalksAfterTheHero_FromTheStart()
+        {
+            // (v0.145, the user: "čekal bych, že i ent bude schopný chůze")
+            yield return Arena(-12f);
+            health.Model.GrantInvulnerability(30f);
+            float x = ent.transform.position.x;
+            yield return Wait(3f);
+            Assert.AreEqual(1, ent.Phase, "whole, still rooted");
+            Assert.Less(ent.transform.position.x, x - 1.5f, "it lumbers towards him");
+        }
+
+        [UnityTest]
+        public IEnumerator ItTurnsRound_WhenTheHeroGoesBehindIt()
+        {
+            yield return Arena(8f);
+            health.Model.GrantInvulnerability(30f);
+            yield return Until(() => ent.Facing == 1, 4f);
+            Assert.AreEqual(1, ent.Facing, "it turns to him");
+            yield return Wait(1.2f);
+            var visual = entGo.transform.Find("Visual");
+            Assert.Greater(visual.TransformDirection(Vector3.right).x, 0.9f, "and its body turns with it (it stood facing away)");
+        }
+
+        [UnityTest]
+        public IEnumerator StruckFromAfar_ItSeesTheHero_AndItsRootsReachHim()
+        {
+            // (v0.145, the user: "když jsem daleko, můžu útočit z dálky a on mě nezraní")
+            yield return Arena(-16f);
+            entGo.transform.position = new Vector3(10f, 0f, 0f);
+            health.Model.GrantInvulnerability(30f);
+            yield return Wait(0.3f);
+            Assert.IsFalse(ent.EngagedWithHero, "26 m off: beyond its sight");
+            ent.ReceiveHit(new DamageInfo { amount = 0.5f, point = ent.transform.position + new Vector3(-0.7f, 2f, 0f), kind = DamageKind.Pierce, source = player });
+            Assert.IsTrue(ent.Alerted && ent.EngagedWithHero, "the arrow told it where he is");
+            Set("rootsTimer", 0f);
+            yield return Until(() => RootSpike.All.Count > 0, 3f);
+            Assert.Greater(RootSpike.All.Count, 0, "its roots come for him");
+            Assert.Less(Mathf.Abs(RootSpike.All[0].X - player.transform.position.x), 1f, "under him, however far");
+        }
+
+        [UnityTest]
         public IEnumerator UnderHalf_ItShakesOffTheHanged_UnderAFifth_ItTearsItselfOutAndWalks()
         {
             yield return Arena(-10f);

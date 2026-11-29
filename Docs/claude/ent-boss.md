@@ -71,6 +71,20 @@ The v0.141 model was a smooth pillar with hoses for boughs. Rebuilt in `ent_buil
   - Their `Dormancy` is taken off: one asleep stood where it was made, off its bough (4 of them, cheap).
 - Shots in game: put `DormancyWatch.Enabled = false` (the hero is far off, everything round the Ent sleeps and freezes in its rest pose - the hanged "sat" in the air).
 
+## Walking, far blows, camera (v0.145)
+- The user: "čekal bych, že i ent bude schopný chůze. A když jsem daleko, můžu útočit z dálky a on mě nezraní".
+- **It walks from the start:** `WalkSpeed` 1.0 when the hero is more than `KeepDistance` 4.5 m away; uprooted `StrideSpeed` 1.8. The legs swing whenever it moves (smaller while rooted), and ink spurts where its roots drag.
+- **Struck from far** (≥ 0.6 × `SightRange`): `alertLeft = AlertTime` (10 s).
+  - Meanwhile `EngagedWithHero` reaches to `AlertRange` (45 m, |dy| < 12).
+  - A hero more than `FarAt` (10 m) away gets roots every `FarRootsCooldown` (2.4 s).
+- **`CreatureTurn` is a struct:** a `readonly` field of it made `turn.Step` run on a copy. Its body never turned (nor did the Executioner's). Never mark it readonly.
+- **Camera:**
+  - It implements `CameraSystem.ICameraSubject` (height 10.2, range 22).
+  - `CameraFollow25D` asks `CameraFraming.Apply`, which draws back until the hero and the whole Ent fit, centred between them, eased in over the last 6 m of the range.
+- **The hanged on it:**
+  - `Dormancy.Release` (not just `Destroy`, which waits for the frame's end, during which the watch put two to sleep for good).
+  - `Hang(anchor, len, floorY)`: the rope draws up when the bough bows (neck ≥ 2 m over the floor).
+
 ## The fight (`Combat/Creatures/Ent.cs`, `EntProps.cs`)
 - **The hanged** are the level kit's own `HangedMan` prefab (set on `Ent.HangedPrefab` by `LevelKitFactory.Ent`),
   spawned in `Start` at each `Hang.<n>` and hung there: `HangedMan.Hang(anchor, length)` makes the rope's top follow the

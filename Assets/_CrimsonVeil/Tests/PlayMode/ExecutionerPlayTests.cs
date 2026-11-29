@@ -104,6 +104,20 @@ namespace CrimsonVeil.Tests
         bool Struck(float life, float charge) => health.Model.Current < life - 1e-4f || player.GetComponent<VeilController>().Charge.Value < charge - 1e-4f;
 
         [UnityTest]
+        public IEnumerator HeTurnsToTheHero_HisBodyWithHim()
+        {
+            // (v0.145, the user: "kat se nějak neobrací a vlastně útočí otočený na blbou stranu")
+            yield return Arena(-6f);
+            Set("sentenceTimer", 99f); Set("chargeTimer", 99f);
+            health.Model.GrantInvulnerability(30f);
+            yield return Until(() => exec.Facing == -1, 3f);
+            Assert.AreEqual(-1, exec.Facing, "he turns to the hero");
+            yield return Wait(0.6f);
+            var visual = execGo.transform.Find("Visual");
+            Assert.Less(visual.TransformDirection(Vector3.right).x, -0.9f, "his body faces him too (it stayed facing away)");
+        }
+
+        [UnityTest]
         public IEnumerator TheVerdict_GoesThroughTheShield_AndTheAxeSticks()
         {
             yield return Arena(2.6f);

@@ -5,6 +5,28 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.144.0] – 2026-11-29
+### Změněno
+- **Ent má propracovanější a děsivější tvář** (uživatel: „chci propracovanější a děsivější obličej“):
+  - Vyřezaná do kmene: zlostně stažené obočí, hluboké důlky s karmínovým uhlíkem, ostré lícní kosti nad propadlými tvářemi, zahnutý nos.
+  - Dlouhá rozšklebená ústa s roztrhanými rty a zuby z třísek.
+  - Praskliny a stružky karmínové mízy z očí a koutků.
+  - Pramení kmene se tváři vyhýbají, takže je kmen kolem ní plný a tvář nepůsobí jako maska.
+- Paže vyrůstají z kmene a mají rozšířený kořen (uživatel: „ramena vypadají divně“).
+- Na kmeni a větvích jsou nové detaily:
+  - trny na větvích;
+  - suky, ze kterých vytéká míza;
+  - choroše;
+  - prázdné roztřepené smyčky na menších větvích.
+- **Oběšenci na entovi už nevlají** (uživatel: „to tam jen tak vlají?“):
+  - Houpou se těžce a jen trochu (nejvýš asi 30°).
+  - Občas sebou škubnou.
+  - Provaz je tenčí.
+- Obrázek karty enta v menu je nový.
+
+### Opraveno
+- Oběšenec na entovi mohl usnout (úspora výkonu mimo záběr) zvlášť a pak stál, kde vznikl, mimo svou větev. Oběšenci na entovi teď neusínají vůbec (jsou jen čtyři).
+
 ## [0.143.0] – 2026-11-29
 ### Změněno
 - **Ent je daleko větší než hrdina** (uživatel: „měl by být daleko větší než postava“): asi 10 m do koruny, dřív 6 m.

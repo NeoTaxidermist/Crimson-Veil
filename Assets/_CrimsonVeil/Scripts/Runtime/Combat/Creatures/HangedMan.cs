@@ -25,8 +25,24 @@ namespace CrimsonVeil.Combat
         float angle, omega, fallVelocity;
         Transform anchor;
 
-        /// <summary>(v0.141) Hung from a moving point - the Ent's bough: the rope's top follows it.</summary>
-        public void Hang(Transform from, float length) { anchor = from; ropeLength = length; }
+        /// <summary>
+        /// (v0.141) Hung from a moving point - the Ent's bough: the rope's top follows it. (v0.144, the user: "a oběšenci?
+        /// to tam jen tak vlají?") A body on a tree is a dead weight: it sways heavily, a little only, and now and then
+        /// jerks on the rope; the rope a thin cord, not a hawser.
+        /// </summary>
+        public void Hang(Transform from, float length)
+        {
+            anchor = from; ropeLength = length;
+            // (never asleep on their own: one asleep stood where it was made, off its bough - they are the tree's, 4 of them)
+            var nap = GetComponent<Dormancy>();
+            if (nap != null) { nap.Wake(); Destroy(nap); }
+            pump = 0.3f; damping = 0.7f; maxAngle = 0.5f;
+            angle = 0.08f;
+            twitchIn = Random.Range(1.5f, 4f);
+            var line = GetComponentInChildren<LineRenderer>();
+            if (line != null) { line.startWidth = 0.035f; line.endWidth = 0.03f; }
+        }
+        float maxAngle = 1.2f, twitchIn, twitch;
         public Transform Anchor => anchor;
 
         /// <summary>(v0.141) His rope parted from above (the Ent shakes them off): he drops as if it were cut.</summary>
@@ -73,7 +89,19 @@ namespace CrimsonVeil.Combat
             }
             omega += alpha * dt;
             angle += omega * dt;
-            angle = Mathf.Clamp(angle, -1.2f, 1.2f);
+            if (anchor != null)
+            {
+                twitchIn -= dt;
+                if (twitchIn <= 0f)      // a jerk on the rope: the legs kick, the swing is shoved
+                {
+                    twitchIn = Random.Range(2.5f, 6f);
+                    twitch = 1f;
+                    omega += Random.Range(-0.5f, 0.5f);
+                }
+                twitch = Mathf.MoveTowards(twitch, 0f, dt * 2.5f);
+            }
+            angle = Mathf.Clamp(angle, -maxAngle, maxAngle);
+            if (Mathf.Abs(angle) >= maxAngle) omega *= 0.5f;
 
             Vector3 neck = pivot + new Vector3(Mathf.Sin(angle), -Mathf.Cos(angle), 0f) * ropeLength;
             transform.position = neck; // the root is at his neck, so he swings from the noose
@@ -82,7 +110,11 @@ namespace CrimsonVeil.Combat
 
             TouchDamage(neck + Vector3.down * 0.7f, 0.7f, contactDamage, new Vector2(Mathf.Sign(omega + 1e-4f) * 6f, 3f));
             // (the body turns a little on the rope)
-            if (visual != null) visual.localRotation = Quaternion.Euler(0f, Mathf.Sin(Time.time * 0.5f) * 25f, 0f);
+            if (visual != null)
+            {
+                float jerk = twitch * twitch * Mathf.Sin(twitch * 40f);
+                visual.localRotation = Quaternion.Euler(jerk * 10f, Mathf.Sin(Time.time * 0.5f) * 25f, jerk * 6f);
+            }
         }
 
         /// <summary>Blows to the body don't hurt a dead man; they shove the swing.</summary>

@@ -47,11 +47,35 @@ The v0.141 model was a smooth pillar with hoses for boughs. Rebuilt in `ent_buil
 - `BuildBossRoom(..., tall: true)` for its hall: no beam (8.8 m) and no high ledge - its crown stood through them.
 - The game's own camera does not draw back for it: near it, only its lower half and the hanged are in the picture.
 
+## Face, shoulders, details (v0.144, the user: "chci propracovanější a děsivější obličej, ramena vypadají divně, a co ty lana? a oběšenci? to tam jen tak vlají?")
+- **The face is a patch of its own** (146 x 154 points) wrapped round the trunk's front, its height `face_h(x, y)`:
+  - a brow drawn down to the middle, its furrow;
+  - deep sockets (-0.22) with a crimson coal and a glowing core in each;
+  - cheekbones over hollow cheeks, a hooked nose;
+  - the mouth an ellipse cut -0.36 deep with torn lips, 14 splinter teeth lying in the lips' plane (sunk into the mouth's floor they could not be seen);
+  - cracks (polylines), bark grain away from the features.
+- Round the sides the patch *is* the trunk (sunk only 0.1 there, 0.4 above and below). Sunk deep at its edges, it stood on the trunk as a plate - a mask.
+- **The strands part round the face:** in its height their angle is squeezed out of the front ±1.6 rad, and they and the core are thinner there. One ran across an eye, deeper than the socket, and filled it - a flat oval where the eye should be.
+- **Sap:** separate smooth strips laid 0.02 over the face. Faces of the grid recoloured stepped like a staircase. Their winding counter-clockwise from the front: Blender showed them the wrong way round, Unity culled them.
+- **Arms:** rooted deep in the trunk (from (0.02, 0.06, 2.45)), their radius x1.75 where they leave it (a branch collar), weighted to the Chest there.
+- **Details:**
+  - thorns along every bough (in `branch`);
+  - knotholes: a lip, sap welling within (EYES), a run down;
+  - bracket fungi: half shelves (the inner half drawn into the trunk);
+  - four empty frayed nooses on small boughs (`SMALL_ENDS`).
+  - All of them are kept off the face.
+- **The hanged on the tree** (`HangedMan.Hang`):
+  - pump 0.3, damping 0.7, at most ±0.5 rad (the swing halves at the stop);
+  - a jerk every 2.5-6 s (a shove and a kick of the body);
+  - the rope 0.035 wide.
+  - Their `Dormancy` is taken off: one asleep stood where it was made, off its bough (4 of them, cheap).
+- Shots in game: put `DormancyWatch.Enabled = false` (the hero is far off, everything round the Ent sleeps and freezes in its rest pose - the hanged "sat" in the air).
+
 ## The fight (`Combat/Creatures/Ent.cs`, `EntProps.cs`)
 - **The hanged** are the level kit's own `HangedMan` prefab (set on `Ent.HangedPrefab` by `LevelKitFactory.Ent`),
   spawned in `Start` at each `Hang.<n>` and hung there: `HangedMan.Hang(anchor, length)` makes the rope's top follow the
-  bough (kept in the play's plane, z of the body); `HangedMan.CutDown()` drops one as if its rope were cut. Ropes 0.55 /
-  0.85 m (longer set the feet of those on the lower boughs on the floor). While they hang it heals 0.12/s each.
+  bough (kept in the play's plane, z of the body); `HangedMan.CutDown()` drops one as if its rope were cut. Rope lengths
+  are worked out from the bough's height (see Size). While they hang it heals 0.12/s each.
 - **Roots** (`RootSpike.Raise`): the floor cracks (ink spurting, 0.75 s), then the spike bursts up (scaled 1.5x, risen
   out of the floor, `FallingHook.HangDown` + turned over to stand it up); a hero on it is thrown up. Phase 2: a second
   one 2.2 m on.

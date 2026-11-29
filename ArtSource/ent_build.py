@@ -124,6 +124,7 @@ def leaf(p, d, bone_name, seed):
 
 
 HANGS = []
+SMALL_ENDS = []
 
 
 def branch(p0, d0, length, r0, depth, bone_name, seed, hang=False, up=0.2, droop=0.0, leaves=0.5):
@@ -136,6 +137,15 @@ def branch(p0, d0, length, r0, depth, bone_name, seed, hang=False, up=0.2, droop
               knots=[(0.35 + 0.3 * noise.noise(Vector((seed, 0.5, 0.0))) , seed * 2.0, 0.12)] if depth >= 1 else ())
     end = pts[-1]
     dend = (pts[-1] - pts[-2]).normalized()
+    for j in range(2, m - 2, 3):     # thorns along it, crooked
+        dd = (pts[j + 1] - pts[j - 1]).normalized()
+        a = seed * 5.3 + j * 2.4
+        outd = dd.cross(V(math.cos(a), math.sin(a), 0.3)).normalized()
+        b0 = pts[j] + outd * radii[j] * 0.8
+        loft([(b0, radii[j] * 0.22 + 0.004, radii[j] * 0.22 + 0.004), (b0 + (outd + dd * 0.5).normalized() * (radii[j] * 0.9 + 0.03), 0.002, 0.002)],
+             W(bone_name), n=5)
+    if depth == 1:
+        SMALL_ENDS.append((end, bone_name))
     if hang:
         HANGS.append((end, bone_name))
     if depth <= 0:
@@ -179,12 +189,16 @@ for si, (a0, leg, rho) in enumerate(STRANDS):
     for k in range(46):
         z = -0.07 + (TOP + 0.07) * (k / 45.0) ** 1.15
         th = a0 + 0.62 * z + 0.15 * math.sin(z * 2.3 + si)
+        fz = min(1.0, max(0.0, (z - 1.8) / 0.35)) * min(1.0, max(0.0, (3.75 - z) / 0.3))     # (v0.144) where the face is
+        d = (th + math.pi * 0.5 + math.pi) % (2 * math.pi) - math.pi          # its angle from the front (-y)
+        d = math.copysign(1.6 * fz + abs(d) * (math.pi - 1.6 * fz) / math.pi, d if d != 0 else 1.0)
+        th = d - math.pi * 0.5
         r = 0.17 + 1.05 * math.exp(-max(0.0, z) / 0.17) + 0.2 * max(0.0, (z - 2.9) / 0.65) ** 2
         if si == 4:
             r *= 0.6
         pts.append(V(math.cos(th) * r, math.sin(th) * r, max(z, -0.02)))
         tipk = min(1.0, k / 5.0)    # (the root's end: tapering into the earth)
-        rads.append(rho * (1.0 + 0.45 * math.exp(-max(0.0, z) / 0.25)) * (1.0 - 0.25 * max(0.0, (z - 2.9) / 0.65)) * (0.25 + 0.75 * tipk * tipk * (3 - 2 * tipk)))
+        rads.append(rho * (1.0 - 0.3 * fz) * (1.0 + 0.45 * math.exp(-max(0.0, z) / 0.25)) * (1.0 - 0.25 * max(0.0, (z - 2.9) / 0.65)) * (0.25 + 0.75 * tipk * tipk * (3 - 2 * tipk)))
         zs.append(z)
     zmap = zs
 
@@ -204,7 +218,7 @@ for si, (a0, leg, rho) in enumerate(STRANDS):
               knots=[(0.45 + 0.1 * si % 0.3, a0 + 1.0, 0.18), (0.7, a0 + 2.6, 0.14)])
 # the heartwood between them (no light through the trunk)
 core = [V(0.02 * math.sin(z * 2.0), 0.02 * math.cos(z * 1.7), z) for z in [0.25 + (TOP - 0.4) * k / 30.0 for k in range(31)]]
-bark_tube(core, [0.26 - 0.05 * (k / 30.0) for k in range(31)], lambda t: trunk_w(0.25 + (TOP - 0.4) * t), n=20, ridges=8, depth=0.2, seed=3.0, cap0=True)
+bark_tube(core, [(0.26 - 0.05 * (k / 30.0)) * (1.0 - 0.4 * min(1.0, max(0.0, (0.25 + (TOP - 0.4) * k / 30.0 - 1.8) / 0.4))) for k in range(31)], lambda t: trunk_w(0.25 + (TOP - 0.4) * t), n=20, ridges=8, depth=0.2, seed=3.0, cap0=True)
 # more roots gripping the floor, crooked, sunk at their ends
 for k in range(6):
     a = 0.5 + k * 1.05
@@ -214,48 +228,176 @@ for k in range(6):
     rr = smooth(raw, 3)
     bark_tube(rr, [0.2 * (1 - 0.85 * j / (len(rr) - 1)) + 0.015 for j in range(len(rr))], lambda t: {"Hips": 1.0}, n=14, ridges=7, depth=0.25, seed=40 + k)
 
-# ---------------------------------------------------------------- the face, grown into the wood as a burl
-FC = V(0.0, -0.22, 2.68)   # (deep in the trunk: its rim meets the wood all round, no gap behind it)
-FS = (0.44, 0.32, 0.62)
+# ---------------------------------------------------------------- the face, carved in the wood (v0.144)
+# (the user: "chci propracovanější a děsivější obličej") A patch of its own, 90 x 120 points, wrapped round the trunk's
+# front and sunk into it at its edges: a long gaunt face screaming - a knotted brow drawn down in anger, deep hollow
+# sockets with a pinpoint of ember far in each, sharp cheekbones over hollow cheeks, a hooked nose of a knot, a long
+# mouth gaping, its lips torn bark, splinters for teeth round it; cracks run from its eyes and its mouth, and crimson sap
+# weeps from both down the wood (Dante's trees bleed).
+F_R0, F_PHI, F_Z0, F_Z1 = 0.38, 1.15, 2.0, 3.55
+F_ZC, F_ZH = 2.78, 0.75
+CRACKS = [[(0.42, 0.1), (0.55, -0.1), (0.62, -0.35), (0.72, -0.6)], [(-0.42, 0.12), (-0.56, -0.05), (-0.66, -0.3), (-0.7, -0.62)],
+          [(0.25, -0.75), (0.3, -0.95)], [(-0.22, -0.78), (-0.3, -0.98)], [(0.05, 0.5), (0.12, 0.72), (0.08, 0.95)],
+          [(-0.18, 0.55), (-0.3, 0.8)], [(0.6, 0.35), (0.78, 0.55)]]
+SAPS = [(0.33, 0.04, -0.95, 1.3), (-0.33, 0.05, -0.92, 2.1), (0.2, -0.82, -1.0, 3.7), (-0.17, -0.84, -1.0, 4.4)]
 
 
-def face(d):
-    fwd = max(0.0, -d.y)
-    ax = abs(d.x)
-    f = 0.04 * noise.noise(Vector((d.x * 5, d.y * 5, d.z * 5))) * fwd + 0.06 * abs(math.sin(d.x * 16 + 2.0 * noise.noise(Vector((d.x * 2, d.z * 3, 1.0))))) * fwd
-    f -= 1.1 * max(0.0, 0.62 - fwd) ** 1.2                                           # (its rim sunk into the trunk: grown from it, not stuck on)
-    f += 0.24 * g2(d.z - 0.4, 0.11) * fwd * g2(d.x, 0.7) * (1.0 + 0.4 * ax)        # the heavy brow, rising to its ends
-    f -= 0.12 * g2(d.z - 0.42, 0.04) * g2(d.x, 0.08) * fwd                           # (a furrow between its brows)
-    f -= 0.24 * g2(d.z - 0.2, 0.13) * g2(ax - 0.4, 0.14) * fwd                       # the eyes' deep hollows
-    f += 0.4 * g2(d.x, 0.12) * g2(d.z + 0.02, 0.22) * fwd ** 2 * (1.0 + 0.6 * max(0.0, -d.z))   # a long nose of a knot, hooked down
-    f += 0.2 * g2(ax - 0.58, 0.16) * g2(d.z + 0.12, 0.16) * fwd                      # cheeks, burled
-    f -= 0.3 * g2(d.z + 0.42, 0.2 + 0.06 * ax) * g2(d.x - 0.04, 0.36) * fwd ** 1.5   # the mouth: a hollow, a little askew (as deep as the burl: deeper showed the trunk's strands through it)
-    f += 0.12 * g2(d.z + 0.62, 0.08) * g2(d.x, 0.5) * fwd                            # its lower lip of bark
-    return f
+def _seg_dist(px, py, a, b):
+    ax, ay = a; bx, by = b
+    dx, dy = bx - ax, by - ay
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / max(dx * dx + dy * dy, 1e-9)))
+    return math.hypot(px - ax - dx * t, py - ay - dy * t)
 
 
-blob(FC, 1.0, W("Chest"), seg=56, rings=44, scale=FS, disp=face)
-for s in (1, -1):    # the eyes: embers deep in their hollows
-    blob(FC + V(0.4 * FS[0] * s, -0.74 * FS[1], 0.2 * FS[2]), 0.05, W("Chest"), mat=GLOW, seg=14, rings=10, scale=(1.2, 0.6, 0.8))
-MZ = FC.z - 0.42 * FS[2]
-for k, (x, ln, w) in enumerate(((-0.14, 0.07, 0.02), (-0.07, 0.11, 0.026), (0.0, 0.05, 0.016), (0.06, 0.12, 0.028), (0.13, 0.06, 0.018))):
-    yy = FC.y - 0.78 * FS[1]
-    top = V(x, yy, MZ + 0.09)      # splinters for teeth hanging from the upper lip, of differing length, crooked
-    loft([(top, w, w * 0.7), (top + V(0.01 * math.sin(k * 2.0), -0.012, -ln * 0.6), w * 0.55, w * 0.45), (top + V(0.015 * math.sin(k * 2.0), -0.016, -ln), 0.003, 0.003)], W("Chest"), n=6)
-for k, (x, ln, w) in enumerate(((-0.1, 0.06, 0.018), (0.03, 0.08, 0.022), (0.11, 0.05, 0.016))):
-    bot = V(x, FC.y - 0.76 * FS[1], MZ - 0.1)
-    loft([(bot, w, w * 0.7), (bot + V(0.008, -0.012, ln), 0.003, 0.003)], W("Chest"), n=6)
+def mouth_m(x, y):
+    """Where (x, y) is in the mouth's ellipse: < 1 inside, its edge torn."""
+    a = math.atan2(y + 0.52, x - 0.02)
+    m = ((x - 0.02) / 0.23) ** 2 + ((y + 0.52) / 0.33) ** 2
+    return m * (1.0 + 0.16 * noise.noise(Vector((math.cos(a) * 3.0, math.sin(a) * 3.0, 7.7))))
+
+
+def sap(x, y):
+    """How much a point is on a run of crimson sap (0..1): from the lower lids and the mouth's corners, down."""
+    best = 0.0
+    for (x0, y0, y1, sd) in SAPS:
+        if y1 <= y <= y0:
+            u = (y0 - y) / (y0 - y1)
+            cx = x0 + 0.035 * math.sin(u * 9.0 + sd) + 0.02 * u
+            w = 0.03 * (1.0 - 0.6 * u) + 0.008
+            best = max(best, g2((x - cx) / w, 0.9) if abs(x - cx) < w * 2 else 0.0)
+    return best
+
+
+def face_h(x, y):
+    """The face's height over the trunk's round (m) at x (-1..1 across), y (-1..1 up)."""
+    ax = abs(x)
+    h = 0.07 * (1.0 - min(1.0, x * x)) * (1.0 - 0.5 * min(1.0, y * y))
+    brow_y = 0.36 + 0.12 * min(1.0, ax / 0.42)                       # drawn down to the middle: anger
+    h += 0.12 * g2(y - brow_y, 0.075) * g2(ax - 0.3, 0.32)
+    h -= 0.05 * g2(x, 0.045) * g2(y - 0.36, 0.12)                     # the furrow between the brows
+    h += 0.03 * g2(y - 0.52, 0.05) * g2(ax - 0.25, 0.3) * (1 + math.sin(x * 40.0))   # (knotted above them)
+    h -= 0.22 * g2(ax - 0.33, 0.12) * g2(y - 0.17, 0.11)               # the eyes' deep sockets
+    h += 0.07 * g2(ax - 0.47, 0.1) * g2(y + 0.02, 0.06)                # sharp cheekbones
+    h -= 0.08 * g2(ax - 0.42, 0.13) * g2(y + 0.28, 0.13)               # the cheeks hollow under them
+    h += 0.14 * g2(x, 0.075) * g2(y - 0.03, 0.17)                      # the nose, a long knot
+    h += 0.07 * g2(x, 0.06) * g2(y + 0.13, 0.05)                       # its hooked tip
+    h -= 0.04 * g2(ax - 0.06, 0.028) * g2(y + 0.17, 0.03)              # nostrils
+    m = mouth_m(x, y)
+    if m < 1.0:
+        h -= 0.36 * (1.0 - m) ** 0.35                                  # the mouth gaping, deep
+    h += 0.045 * g2(m - 1.06, 0.07)                                    # its lips, torn bark turned out
+    h -= 0.03 * g2(y + 0.95, 0.12) * g2(x, 0.35)                       # under the chin
+    for c in CRACKS:                                                   # cracks split in the wood
+        d = min(_seg_dist(x, y, c[i], c[i + 1]) for i in range(len(c) - 1))
+        h -= 0.035 * g2(d, 0.016)
+    far = g2(ax - 0.33, 0.2) * g2(y - 0.17, 0.2) + g2(m - 1.0, 0.4)
+    h += (1.0 - min(1.0, far)) * 0.016 * abs(math.sin(x * 34.0 + 3.0 * noise.noise(Vector((x * 2, y * 4, 3.3)))))   # bark grain
+    h += 0.008 * noise.noise(Vector((x * 9, y * 9, 1.1)))
+    h -= 0.012 * sap(x, y)          # (the grain worn smooth where the sap runs)
+    return h
+
+
+def face_pt(x, y, lift=0.0):
+    phi = x * F_PHI
+    z = F_ZC + y * F_ZH
+    # sunk into the trunk at its edges: grown from it
+    ex = max(0.0, min(1.0, (1.62 - abs(x)) / 0.5))
+    ey = max(0.0, min(1.0, (y + 1.32) / 0.38)) * max(0.0, min(1.0, (1.28 - y) / 0.36))
+    edge = ex * ey
+    edge = edge * edge * (3 - 2 * edge)
+    dv = 0.1 + 0.3 * (1.0 - ey)      # (above and below sunk deeper: under the crown's fork, into the strands)
+    r = F_R0 - dv + (dv + face_h(x, y) + lift) * edge     # (round the sides it is the trunk, the strands parted behind)
+    return V(math.sin(phi) * r, -math.cos(phi) * r - 0.02, z)
+
+
+NU, NV = 146, 154
+_fg = []
+for j in range(NV + 1):
+    y = -1.32 + 2.6 * j / NV
+    row = []
+    for i in range(NU + 1):
+        x = -1.62 + 3.24 * i / NU
+        q = face_pt(x, y)
+        row.append(add_vert(q, trunk_w(q.z)))
+    _fg.append(row)
+for j in range(NV):
+    for i in range(NU):
+        faces.append((_fg[j][i], _fg[j][i + 1], _fg[j + 1][i + 1], _fg[j + 1][i]))
+        fmat.append(INK)
+for (x0, y0, y1, sd) in SAPS:     # the sap: smooth strips laid on the wood, narrowing as they run, a drop at their end
+    L_, R_ = [], []
+    steps = 30
+    for k in range(steps + 1):
+        u = k / float(steps)
+        y = y0 + (y1 - y0) * u
+        cx = x0 + 0.035 * math.sin(u * 9.0 + sd) + 0.02 * u
+        w = (0.045 * (1.0 - 0.55 * u) + 0.012) * (0.6 + 0.4 * min(1.0, u * 6.0))
+        w += 0.02 * g2(u - 1.0, 0.06)
+        L_.append(add_vert(face_pt(cx - w, y, 0.02), trunk_w(F_ZC + y * F_ZH)))
+        R_.append(add_vert(face_pt(cx + w, y, 0.02), trunk_w(F_ZC + y * F_ZH)))
+    for k in range(steps):
+        faces.append((L_[k], L_[k + 1], R_[k + 1], R_[k])); fmat.append(EYES)     # (counter-clockwise from before: Unity culls the back)
+for s in (1, -1):    # the embers, far in the sockets: pinpoints
+    e = face_pt(0.33 * s, 0.17, 0.02)
+    blob(e, 0.055, W("Chest"), mat=EYES, seg=14, rings=10, scale=(1.25, 0.6, 1.0))
+    blob(e + V(0, -0.025, 0), 0.026, W("Chest"), mat=GLOW, seg=10, rings=8, scale=(1.3, 0.6, 1.0))
+# splinters for teeth round the mouth's rim, long and crooked, pointing in - most above and below (v0.144: bigger)
+for k in range(16):
+    a = 2 * math.pi * k / 16 + 0.18 * math.sin(k * 2.7)
+    if abs(math.cos(a)) > 0.88:
+        continue     # (not at the corners)
+    rx, ry = 0.02 + 0.225 * math.cos(a), -0.52 + 0.32 * math.sin(a)
+    ln = 0.3 + 0.35 * (0.5 + 0.5 * math.sin(k * 3.9))
+    tx, ty = rx + (0.02 - rx) * ln + 0.03 * math.sin(k * 5.1), ry + (-0.52 - ry) * ln
+    base = face_pt(rx, ry, -0.035)
+    tp = face_pt(tx, ty)
+    nb = V(base.x, base.y, 0).normalized()
+    tip = tp - nb * (tp - base).dot(nb) - nb * 0.02
+    mid = base.lerp(tip, 0.5) + V(0.012 * math.cos(k * 1.9), 0, 0)
+    w = 0.03 + 0.016 * ((k * 7) % 3) / 2.0
+    loft([(base, w, w * 0.6), (mid, w * 0.55, w * 0.4), (tip, 0.003, 0.003)], W("Chest"), n=6)
 
 # ---------------------------------------------------------------- the crown: boughs parting from the strands' tops
 # (the four long ones reach before (-y) and behind (+y): only there do the hanged swing in the play's plane)
 branch(V(0.0, -0.12, 3.45), (0.05, -0.9, 0.4), 2.0, 0.19, 2, "Head", 1.3, hang=True, up=0.1, droop=0.3, leaves=0.15)
 branch(V(0.0, 0.12, 3.48), (-0.05, 0.9, 0.4), 2.05, 0.19, 2, "Head", 2.9, hang=True, up=0.1, droop=0.3, leaves=0.15)
-branch(V(0.18, -0.15, 3.22), (0.15, -1.0, 0.16), 1.7, 0.17, 2, "Chest", 4.1, hang=True, up=0.08, droop=0.25, leaves=0.15)
+branch(V(0.18, -0.15, 3.5), (0.3, -1.0, 0.3), 1.7, 0.17, 2, "Chest", 4.1, hang=True, up=0.12, droop=0.12, leaves=0.15)
 branch(V(-0.18, 0.15, 3.22), (-0.15, 1.0, 0.14), 1.75, 0.17, 2, "Chest", 5.7, hang=True, up=0.08, droop=0.25, leaves=0.15)
 branch(V(0.0, 0.0, TOP), (0.08, 0.05, 1.0), 1.25, 0.2, 2, "Head", 6.2, up=0.2, leaves=0.15)
 branch(V(0.12, 0.0, 3.35), (0.85, -0.1, 0.6), 1.3, 0.15, 2, "Head", 7.4, up=0.15, leaves=0.15)
 branch(V(-0.12, 0.0, 3.38), (-0.85, 0.12, 0.55), 1.3, 0.15, 2, "Head", 8.6, up=0.15, leaves=0.15)
 branch(V(0.05, 0.1, 3.5), (0.3, 0.6, 0.9), 1.1, 0.13, 2, "Head", 9.8, up=0.2, leaves=0.15)
+
+# ---------------------------------------------------------------- (v0.144) details: knotholes weeping sap, bracket fungi, empty nooses
+def trunk_pt(a, z, lift=0.0):
+    r = 0.47 + lift
+    return V(math.cos(a) * r, math.sin(a) * r, z)
+
+
+for (a, z, rr) in ((2.5, 1.55, 0.09), (2.2, 2.25, 0.07), (0.5, 1.15, 0.08), (3.4, 3.0, 0.06), (5.6, 1.9, 0.07)):
+    c = trunk_pt(a, z, 0.02)
+    nrm = V(math.cos(a), math.sin(a), 0)
+    tube_loop([c + (V(-math.sin(a), math.cos(a), 0) * math.cos(2 * math.pi * k / 18) * rr + V(0, 0, 1) * math.sin(2 * math.pi * k / 18) * rr * 1.8)
+               for k in range(18)], rr * 0.5, lambda p, s_, z=z: trunk_w(z), n=8, normal=nrm)   # its swollen lip
+    blob(c - nrm * 0.02, rr * 0.75, lambda p, s_, z=z: trunk_w(z), mat=EYES, seg=12, rings=8, scale=(0.9, 0.9, 1.3))   # (sap welling within)
+    run = [c + V(0, 0, -rr * 1.2) - nrm * 0.0 + V(0, 0, -0.08 * k) + V(-math.sin(a), math.cos(a), 0) * 0.012 * math.sin(k * 1.7) for k in range(7)]
+    loft([(q + nrm * 0.012, 0.016 * (1.0 - 0.08 * k) + 0.004, 0.006) for k, q in enumerate(run)], lambda p, s_, z=z: trunk_w(z), mat=EYES, n=6)   # sap weeping down
+for (a, z, w) in ((3.0, 1.35, 0.24), (3.15, 1.62, 0.17), (1.9, 2.5, 0.2), (2.05, 2.72, 0.14), (1.0, 0.85, 0.16), (6.1, 1.2, 0.18)):     # bracket fungi, shelves on the bark
+    nrm = V(math.cos(a), math.sin(a), 0)
+    c = trunk_pt(a, z, -0.06)
+    # a half shelf: the half towards the trunk drawn into it, a domed cap over a flat underside, its rim wavy
+    blob(c, w, lambda p, s_, z=z: trunk_w(z), seg=20, rings=10, scale=(1.0, 1.0, 0.45),
+         disp=lambda d, a=a: (0.12 * noise.noise(Vector((d.x * 4, d.y * 4, 2.0))) - 0.7 * max(0.0, -(d.x * math.cos(a) + d.y * math.sin(a)))
+                              - 0.55 * max(0.0, -d.z)))
+    blob(c + V(0, 0, w * 0.2), w * 0.6, lambda p, s_, z=z: trunk_w(z), seg=16, rings=8, scale=(1.0, 1.0, 0.4),
+         disp=lambda d, a=a: -0.7 * max(0.0, -(d.x * math.cos(a) + d.y * math.sin(a))))      # a smaller one grown on it
+for k, (end, bn) in enumerate(SMALL_ENDS[1::5][:4]):   # old empty nooses, frayed, hanging from small boughs
+    top = end - V(0, 0, 0.02)
+    low = top + V(0.03 * math.sin(k), 0.02, -0.45 - 0.15 * (k % 2))
+    loft([(top, 0.012, 0.012), (top.lerp(low, 0.5) + V(0.01, 0, 0), 0.012, 0.012), (low, 0.012, 0.012)], W(bn), n=6)
+    tube_loop([low + V(0.09 * math.sin(2 * math.pi * q / 14), 0.0, -0.12 - 0.12 * math.cos(2 * math.pi * q / 14)) for q in range(14)], 0.012, W(bn), n=6, normal=V(0, 1, 0))
+    loft([(low + V(0, 0, 0.02), 0.022, 0.022), (low + V(0, 0, -0.06), 0.022, 0.022)], W(bn), n=8)    # its knot
+
 for n, (end, bn) in enumerate(HANGS):     # where the hanged hang: a bone at each long bough's end, the rope's knot round it
     bone("Hang.%d" % n, tuple(end), tuple(end + V(0, 0, -0.1)), bn)
     tube_loop([end + V(0.045 * math.cos(2 * math.pi * k / 10), 0.045 * math.sin(2 * math.pi * k / 10), -0.02) for k in range(10)], 0.013, W(bn), mat=EYES, n=6)
@@ -263,13 +405,15 @@ for n, (end, bn) in enumerate(HANGS):     # where the hanged hang: a bone at eac
 # ---------------------------------------------------------------- the bough arms, knotted, ending in claws of twigs
 for side, sx in (("L", 1.0), ("R", -1.0)):
     sh, ua, la, ha = "Shoulder." + side, "UpperArm." + side, "LowerArm." + side, "Hand." + side
-    raw = [V(0.1 * sx, -0.05, 2.85), head_of(ua), head_of(ua).lerp(tail_of(ua), 0.5) + V(0, 0.02, 0.06), tail_of(ua),
+    raw = [V(0.02 * sx, 0.06, 2.45), V(0.3 * sx, 0.02, 2.78), head_of(ua) + V(0.05 * sx, 0, 0.04), head_of(ua).lerp(tail_of(ua), 0.5) + V(0, 0.02, 0.06), tail_of(ua),
            head_of(la).lerp(tail_of(la), 0.5) + V(0.03 * sx, 0, 0), tail_of(la), tail_of(ha)]
     pts = smooth(raw, 5)
     m = len(pts)
 
     def arm_w(t, sh=sh, ua=ua, la=la, ha=ha):
-        if t < 0.12:
+        if t < 0.08:
+            return {"Chest": 1.0}
+        if t < 0.18:
             return {"Chest": 0.5, sh: 0.5}
         if t < 0.45:
             return {ua: 1.0}
@@ -279,7 +423,8 @@ for side, sx in (("L", 1.0), ("R", -1.0)):
         if t > 0.86:
             return {ha: 1.0}
         return {la: 1.0}
-    radii = [0.21 - 0.12 * (j / (m - 1)) + 0.05 * g2(j / (m - 1) - 0.48, 0.05) for j in range(m)]
+    # (v0.144: the collar where it grows from the trunk, widening into it - "ramena vypadají divně": it stood stuck on)
+    radii = [(0.21 - 0.12 * (j / (m - 1)) + 0.05 * g2(j / (m - 1) - 0.52, 0.05)) * (1.0 + 0.75 * math.exp(-(j / (m - 1)) / 0.07)) for j in range(m)]
     bark_tube(pts, radii, arm_w, n=22, ridges=9, depth=0.3, seed=60 + sx, knots=[(0.48, 0.0, 0.22), (0.3, 2.5, 0.12), (0.7, 4.0, 0.12)])
     end = tail_of(ha)
     d = (tail_of(ha) - head_of(ha)).normalized()

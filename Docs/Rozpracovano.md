@@ -65,6 +65,13 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - **v0.141.0 – ent:** uživatel: „co kdyby z jeho větví viseli oběšenci?“ a „udělej pak i toho enta“. Hotový celý: model, souboj, místnost, karta, zvuky a testy. Snímky uživatel dostal. **Zbývá:** kontrola enta zblízka a vyvážení všech bossů podle hraní. Ze seznamu nepřátel uživatele už nezbývá žádný boss.
   - **v0.142.0 – uživatel: „no ten model, to je snad vtip“.** Ent přestavěný od základu: spletený kmen, větvená koruna, hluboká kůra, tvář vyrůstající z kmene, sukovité paže s drápy. Ověřený zblízka v Blenderu i ve hře, snímky uživatel dostal. Čeká se, jestli se mu líbí.
   - **v0.143.0 – uživatel: „měl by být daleko větší než postava“.** Ent je 1,6× větší (asi 10 m), souboj a provazy oběšenců jsou přizpůsobené, jeho hala je nahoře otevřená. Herní kamera se kvůli němu neoddálí (nápad do backlogu).
+  - **v0.144.0 – uživatel: „ten model je furt nedostatečně propracovaný… chci propracovanější a děsivější obličej, ramena vypadají divně, a co ty lana? a oběšenci? to tam jen tak vlají?“**
+    - **Tvář:** nová, vyřezaná do kmene: zlostné obočí, hluboké důlky s uhlíky, propadlé tváře, zahnutý nos, rozšklebená ústa se zuby z třísek, praskliny a karmínová míza.
+    - **Paže:** vyrůstají z kmene.
+    - **Detaily:** trny, suky s mízou, choroše, prázdné smyčky.
+    - **Oběšenci:** těžké, malé houpání se škubnutím, tenký provaz. Nově neusínají zvlášť, dřív jeden „usnul“ mimo větev.
+    - **Ověření:** zblízka v Blenderu i ve hře, snímky uživatel dostal. Čeká se na jeho názor.
+    - **Otevřená otázka:** má se herní kamera kvůli entovi oddálit? Uživatel zatím neodpověděl.
   - **v0.139.0 – uživatel: „mezi kapitolami se to bude trochu přetáčet jako v galerii, normálně pohyb doleva doprava, dá se počítat, že jich bude víc, než se vejde na obrazovku“.** Výběr kapitol je galerie (`ChapterGallery` v `MainMenu.cs`): vybraná uprostřed, plynulý posun, boční menší/ztmavené/natočené, tečky a šipky. Test menu ověřuje, že řada dojede na vybranou kartu. Snímky uživatel dostal.
 
 ## Poslední session

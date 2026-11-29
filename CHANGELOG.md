@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.118.3] – 2026-11-29
+### Dokumentace
+- Předávka: práci znovu převzalo Lenovo (uživatel: „pokračujem“).
+
 ## [0.118.2] – 2026-11-28
 ### Dokumentace
 - Předávka: Lenovo předalo práci, nikdo teď nepracuje. Otevřená otázka (kam umístit řezníka) a pravidlo verze ve zprávě commitu jsou v `Docs/Rozpracovano.md`.

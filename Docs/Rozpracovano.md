@@ -10,7 +10,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 - Nepracuj, pokud tu stojí, že druhý počítač má rozdělanou necommitnutou práci. Zeptej se uživatele.
 
 ## Teď pracuje
-**Nikdo.** Lenovo práci předalo 2026-11-28 (uživatel řekl „Předej práci“, v0.118.2). Všechno je commitnuté a pushnuté, nic není rozdělané. Kterýkoli počítač může rovnou navázat.
+**Lenovo** (session „Crimson Veil – Lenovo“) od 2026-11-29. Uživatel po předávce napsal „pokračujem“. DELL je volný.
 
 ## Poslední session
 

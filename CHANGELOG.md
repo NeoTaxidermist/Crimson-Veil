@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.127.0] – 2026-11-29
+### Změněno
+- **Řezník přestavěný** (třetí z bossů, tím je přestavba všech tří hotová):
+  - **Paže** jsou jedna souvislá svalnatá končetina místo koule ramene, válce, koule lokte a válce předloktí („pneumatiky“): deltový sval, biceps, obě hlavy trojhlavého svalu, sval nad loktem, loket, flexory a extenzory předloktí, žíly. Kořen paže je zasunutý v rameni a uzavřený (dřív z něj trčela špička).
+  - **Trapézy** stoupají od ramen k šíji. Trup a zástěra mají plynulé přechody (dřív vodorovné pruhy jako péřová bunda), okraje náprsenky jsou obšité (byly schodovité).
+  - **Oči** ve vlastním slotu `ButcherEyes`: jako jediné září, krev je v odstínech šály.
+  - Obě paže v klidu stejně, bez decimace (57 tisíc vrcholů).
+- **Řezníkovy zbraně:** sekáček i hák drží v sevřené pěsti mezi prsty, ne u zápěstí.
+- Pomocné funkce anatomie (`limb`, `chain`, `ell`, `bump`, `bell`) jsou ve společném `ArtSource/sculpt_kit.py`.
+
 ## [0.126.0] – 2026-11-29
 ### Opraveno
 - **Morový doktor podle připomínek uživatele** (s referenčním obrázkem):

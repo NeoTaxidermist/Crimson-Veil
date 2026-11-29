@@ -96,6 +96,12 @@ Then `Choose` picks the first that applies:
 - **Rage**: watch the crimson marks on the floor.
 - **Frenzy**: keep away from the spin, then use the dizzy opening.
 
+## Model rebuild (v0.127, the user: "brutálně vylepši modely a animace … aby odpovídali kvalitativně naší herní postavě")
+- Arms: `limb` (now in sculpt_kit) along `chain([shoulder sunk in the trunk, shoulder, mid, elbow, mid, wrist])`, the path's arc remapped so the elbow sits at t 0.5 (`_te`); `arm_r` muscles: deltoid cap, biceps, triceps long and outer heads, brachialis, elbow point, flexors/extensors, veins. `cap0=True`: the arm's open root stood out of the shoulder as a spike.
+- Trapezius in `torso_disp`; the trunk and apron rows from `smooth_rows` (Catmull-Rom): sculpt_kit's `dense` eases into every key and left a ridge at each (bands like a puffer jacket). Bib edges hemmed (`_he`).
+- `ButcherEyes` slot (GLOW) for the eyes only; arms alike at rest; no DECIMATE, no SUBSURF (57k verts).
+- `Butcher.Grip(hand)`: cleaver and hook at the fist's grip.
+
 ## Pitfalls found
 - The scarf absorbs the first hit (`ReceiveHit` returns false), so the hook pull and the belly use `Shove` (`Motor.ApplyKnockback`).
 - The shield only blocks once formed (Hardness ≥ 0.7). A shield ring held near him counts as hits and makes him shrug.

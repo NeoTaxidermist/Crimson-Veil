@@ -13,6 +13,7 @@
 exec(open(r"C:\Dev\CrimsonVeil\ArtSource\sculpt_kit.py", encoding="utf-8").read())
 
 SCALE = globals().get("SCALE", 1.5)   # v0.118: a head bigger (the user: "ještě o něco větší")
+GLOW = 2   # (v0.126: his eyes alone glow; the blood is painted in the scarf's crimson)
 
 # ---------------------------------------------------------------- the skeleton
 BONES = []
@@ -29,10 +30,10 @@ bone("Neck", (0, -0.08, 1.78), (0, -0.15, 1.88), "Chest")
 bone("Head", (0, -0.15, 1.88), (0, -0.18, 2.12), "Neck")
 for side, sx in (("L", 1.0), ("R", -1.0)):
     bone("Shoulder." + side, (0.1 * sx, -0.04, 1.72), (0.4 * sx, -0.02, 1.7), "Chest")
-# the left arm forward, the cleaver's fist before him; the right hanging, the hook in its fist
-bone("UpperArm.L", (0.4, -0.02, 1.7), (0.5, -0.08, 1.36), "Shoulder.L")
-bone("LowerArm.L", (0.5, -0.08, 1.36), (0.48, -0.37, 1.18), "UpperArm.L")
-bone("Hand.L", (0.48, -0.37, 1.18), (0.47, -0.51, 1.15), "LowerArm.L")
+# (v0.126: both arms hang alike at rest - the game poses the arm on the camera's side with one set of angles)
+bone("UpperArm.L", (0.4, -0.02, 1.7), (0.51, -0.03, 1.34), "Shoulder.L")
+bone("LowerArm.L", (0.51, -0.03, 1.34), (0.52, -0.1, 1.02), "UpperArm.L")
+bone("Hand.L", (0.52, -0.1, 1.02), (0.52, -0.13, 0.88), "LowerArm.L")
 bone("UpperArm.R", (-0.4, -0.02, 1.7), (-0.51, -0.03, 1.34), "Shoulder.R")
 bone("LowerArm.R", (-0.51, -0.03, 1.34), (-0.52, -0.1, 1.02), "UpperArm.R")
 bone("Hand.R", (-0.52, -0.1, 1.02), (-0.52, -0.13, 0.88), "LowerArm.R")
@@ -87,18 +88,15 @@ def torso_disp(z, th, p, out):
     d = d - out * 0.03 * g2(z - 1.07, 0.03) * max(0.0, fy)       # tucked under, where it hangs over the belt
     # the shoulders' muscle and the back's breadth, the spine's groove, rolls of fat over the hips
     d = d + out * 0.035 * g2(z - 1.72, 0.06) * g2(abs(side) - 0.92, 0.2)
+    d = d + out * 0.05 * g2(z - 1.83, 0.05) * g2(abs(side) - 0.55, 0.25) * (1.0 - 0.5 * max(0.0, fy))   # the trapezius, a slope of muscle up to the neck
     d = d + out * 0.02 * g2(z - 1.6, 0.12) * max(0.0, -fy) * g2(abs(side) - 0.5, 0.35)
     d = d - out * 0.018 * g2(side, 0.07) * max(0.0, -fy) * (1.0 if z > 1.1 else 0.0)
     d = d + out * 0.018 * g2(z - 1.12, 0.03) * g2(abs(side) - 0.8, 0.3)
     # old scars: raised welts across the back and the flank, and the skin's unevenness
-    d = d + out * 0.006 * g2(z - (1.45 + 0.4 * side), 0.012) * max(0.0, -fy)
-    d = d + out * 0.005 * g2(z - (1.3 - 0.3 * side), 0.01) * max(0.0, -fy)
     d = d + out * 0.004 * noise.noise(Vector((side * 4.0, fy * 4.0, z * 8.0)))
     # v0.118: sagging breasts, the rolls of fat stacked at his flanks, the hump's knotted muscle, the welts of cuts
     for sx in (1, -1):
         d = d + out * 0.03 * g2(z - 1.5, 0.05) * max(0.0, fy) * g2(side - 0.42 * sx, 0.18)
-    for zr in (1.3, 1.42):
-        d = d + out * 0.014 * g2(z - zr, 0.022) * g2(abs(side) - 0.9, 0.25)
     d = d + out * 0.03 * g2(z - 1.74, 0.08) * max(0.0, -fy) * g2(abs(side) - 0.35, 0.3)
     d = d - out * 0.012 * g2(side, 0.05) * max(0.0, -fy) * g2(z - 1.55, 0.25)
     d = d + out * 0.007 * g2(z - (1.2 + 0.25 * side), 0.009) * max(0.0, fy) * g2(side + 0.2, 0.35)
@@ -106,7 +104,21 @@ def torso_disp(z, th, p, out):
     return d
 
 
-ring_loft(dense(TORSO_KEYS, 4), body_w, n=64, disp=torso_disp, cap_end=True, closed_top=True)
+def smooth_rows(keys, steps):
+    """Rows between the keys on a Catmull-Rom curve (sculpt_kit's dense eases into every key and leaves a ridge there)."""
+    out = []
+    m = len(keys)
+    for i in range(m - 1):
+        k0, k1, k2, k3 = keys[max(i - 1, 0)], keys[i], keys[i + 1], keys[min(i + 2, m - 1)]
+        for st in range(steps):
+            u = st / steps
+            out.append(tuple(0.5 * ((2 * k1[q]) + (-k0[q] + k2[q]) * u + (2 * k0[q] - 5 * k1[q] + 4 * k2[q] - k3[q]) * u * u
+                                    + (-k0[q] + 3 * k1[q] - 3 * k2[q] + k3[q]) * u ** 3) for q in range(4)))
+    out.append(keys[-1])
+    return out
+
+
+ring_loft(smooth_rows(TORSO_KEYS, 5), body_w, n=72, disp=torso_disp, cap_end=True, closed_top=True)
 
 # ---------------------------------------------------------------- the apron: heavy leather, bib to the shins
 APRON_KEYS = [(1.66, 0.45, 0.36, -0.06), (1.5, 0.45, 0.38, -0.09), (1.38, 0.47, 0.46, -0.145), (1.26, 0.48, 0.535, -0.195),
@@ -140,7 +152,15 @@ def apron_keep(z, th):
     return not (z > 1.3 and abs(side) > 0.5 - 0.25 * max(0.0, (z - 1.3) / 0.36))   # the bib narrows to the chest
 
 
-ring_loft(dense(APRON_KEYS, 4), apron_w, n=64, disp=apron_disp, arc=(math.radians(14), math.radians(166)), keep=apron_keep)
+ring_loft(smooth_rows(APRON_KEYS, 5), apron_w, n=96, disp=apron_disp, arc=(math.radians(14), math.radians(166)), keep=apron_keep)
+
+
+def _rx_at(z):
+    for a, b in zip(APRON_KEYS, APRON_KEYS[1:]):
+        if b[0] <= z <= a[0]:
+            t = (a[0] - z) / (a[0] - b[0])
+            return a[1] + (b[1] - a[1]) * t
+    return APRON_KEYS[0][1]
 
 
 def on_apron(x, z, lift=0.012):
@@ -153,6 +173,16 @@ def on_apron(x, z, lift=0.012):
             c = max(-1.0, min(1.0, x / rx))
             return V(x, cy - ry * math.sqrt(1 - c * c) - lift, z)
     return V(x, -0.45, z)
+
+
+# the bib's cut edges, hemmed (they were stepped where the faces were dropped)
+for sgn in (1, -1):
+    _he = []
+    for k in range(13):
+        z = 1.3 + 0.36 * k / 12
+        lim = 0.5 - 0.25 * max(0.0, (z - 1.3) / 0.36)
+        _he.append((on_apron(sgn * lim * 0.47 * (1.0 if z < 1.3 else 1.0) / 0.47 * _rx_at(z), z, 0.004), 0.013, 0.013))
+    loft(_he, body_w, n=8)
 
 
 # the strap round the neck from the bib's corners, and the ties round the back
@@ -281,7 +311,7 @@ blob(HC, 1.0, W("Head"), seg=48, rings=36, scale=HR, disp=sack)
 for sx in (1, -1):
     d = V(EYE_LAT * sx, -0.92, EYE_UP).normalized()
     e = HC + V(HR[0] * d.x, HR[1] * d.y, HR[2] * d.z) * 0.84
-    blob(e, 0.017, W("Head"), mat=EYES, seg=14, rings=10, scale=(1.25, 0.6, 0.75))
+    blob(e, 0.017, W("Head"), mat=GLOW, seg=14, rings=10, scale=(1.25, 0.6, 0.75))
 # the stitches across the mouth, crude, and the seam over the crown
 for k in range(7):
     x = (k - 3) * 0.022
@@ -309,26 +339,46 @@ for sx in (0.05, 0.08):   # its ends hanging
 HS = 1.45   # the hands half again a man's
 for side, sx in (("L", 1.0), ("R", -1.0)):
     sh, ua, la, ha = "Shoulder." + side, "UpperArm." + side, "LowerArm." + side, "Hand." + side
-    blob(head_of(ua) + V(-0.035 * sx, -0.005, -0.06), 0.15, lambda p, s, sh=sh, ua=ua: {sh: 0.5, ua: 0.5}, seg=24, rings=16, scale=(0.85, 0.88, 1.05),
-         disp=lambda d: 0.04 * noise.noise(Vector((d.x * 3, d.y * 3, d.z * 3))))      # the deltoid's mass, under the skin
     a, b = head_of(ua), tail_of(ua)
+    a2, b2 = head_of(la), tail_of(la)
+    ARM = chain([a + V(-0.13 * sx, 0.0, -0.01), a + V(-0.02 * sx, 0.0, -0.04), a.lerp(b, 0.5), b, a2.lerp(b2, 0.5), b2 + (b2 - a2).normalized() * 0.02], 12)
 
-    def arm_disp(i, k, p, c, a=a, b=b):
-        th = 2 * math.pi * k / 28
-        return (p - c).normalized() * (0.034 * g2(i / 6.0 - 0.5, 0.22) * max(0.0, -math.sin(th)) ** 1.5   # the biceps
-                                       + 0.026 * g2(i / 6.0 - 0.3, 0.25) * max(0.0, math.sin(th)) ** 1.5    # the triceps
-                                       + 0.012 * g2(i / 6.0 - 0.1, 0.15) * max(0.0, math.cos(th) * sx)      # the deltoid's tail
-                                       + 0.005 * noise.noise(Vector((p.x * 9, p.y * 9, p.z * 9))))
-    loft([(a.lerp(b, u), r, r * 0.95) for u, r in ((0.0, 0.16), (0.2, 0.152), (0.4, 0.146), (0.6, 0.138), (0.8, 0.124), (1.0, 0.115), (1.08, 0.112))],
-         along(a, b, ua, la, 0.85), n=28, disp=arm_disp, cap0=False)
-    blob(b, 0.116, lambda p, s, ua=ua, la=la: {ua: 0.5, la: 0.5}, seg=20, rings=14, disp=lambda d: 0.06 * noise.noise(Vector((d.x * 2, d.y * 2, d.z * 2))))
+    # (the profile reads t = 0.5 as the elbow: map the path's own arc onto that)
+    _te = min(ARM, key=lambda e: (e[0] - b).length)[1]
+    ARM = [(q, 0.5 * t / _te if t <= _te else 0.5 + 0.5 * (t - _te) / (1 - _te)) for q, t in ARM]
+    def arm_r(t, th, sx=sx):
+        if t < 0.5:
+            u = t * 2
+            r = ell(0.15 - 0.045 * u, 0.145 - 0.04 * u, th)
+            r += bump(t, th, 0.06, 0.1, 0.0, 1.5, 0.04)                     # the deltoid's cap
+            r += bump(t, th, 0.3, 0.12, math.pi / 2, 0.75, 0.038)            # the biceps
+            r += bump(t, th, 0.24, 0.14, 3 * math.pi / 2, 0.9, 0.032)        # the triceps' long head
+            r += bump(t, th, 0.14, 0.08, 3 * math.pi / 2 - 0.7, 0.5, 0.02)   # its outer head
+            r += bump(t, th, 0.42, 0.06, 0.6, 0.5, 0.014)                    # the brachialis showing outside
+        else:
+            u = (t - 0.5) * 2
+            r = ell(0.11 + 0.016 * math.sin(min(1.0, u * 2.5) * math.pi / 2) - 0.05 * u, 0.1 + 0.01 * math.sin(min(1.0, u * 2.5) * math.pi / 2) - 0.042 * u, th)
+            r += bump(t, th, 0.62, 0.1, 3 * math.pi / 4, 0.7, 0.024)         # the flexors' mass
+            r += bump(t, th, 0.6, 0.09, math.pi / 4, 0.6, 0.022)             # the extensors
+            r += sum(bump(t, th, 0.75, 0.2, math.pi / 2 + o, 0.05, 0.005) for o in (0.25, 0.9))   # veins down the forearm
+        r += bump(t, th, 0.5, 0.035, 3 * math.pi / 2, 0.5, 0.014)            # the point of the elbow
+        r += bump(t, th, 0.35, 0.25, math.pi / 2 - 0.4, 0.05, 0.004)          # a vein over the biceps
+        r += 0.004 * noise.noise(Vector((t * 12.0, th * 3.0, sx)))           # the skin's unevenness
+        return r
+
+    def arm_w(t, ua=ua, la=la, ha=ha, sh=sh):
+        if t < 0.08:
+            return {sh: 0.5, ua: 0.5}
+        if t < 0.45:
+            return {ua: 1.0}
+        if t < 0.55:
+            k = (t - 0.45) / 0.1
+            return {ua: 1 - k, la: k}
+        if t > 0.97:
+            return {la: 0.6, ha: 0.4}
+        return {la: 1.0}
+    limb(ARM, arm_r, arm_w, sx, n=32, cap0=True)   # (its root sunk in the shoulder and closed: an open end stood up as a spike)
     a, b = head_of(la), tail_of(la)
-    def forearm(i, k, p, c):
-        th = 2 * math.pi * k / 24
-        return (p - c).normalized() * (0.022 * g2(i / 5.0 - 0.25, 0.2) * max(0.0, math.cos(th)) ** 1.5    # the swell below the elbow
-                                       + 0.004 * noise.noise(Vector((p.x * 11, p.y * 11, p.z * 11))))
-    loft([(a.lerp(b, u), r, r * 0.9) for u, r in ((0.0, 0.115), (0.25, 0.126), (0.45, 0.116), (0.7, 0.098), (0.9, 0.084), (1.04, 0.08))],
-         along(a, b, la, ha, 0.9), n=24, cap0=False, disp=forearm)
 
     def bracer(i, k, p, c):
         th = 2 * math.pi * k / 24
@@ -426,7 +476,7 @@ for name, h, t, parent in BONES:
 with bpy.context.temp_override(**_ctx):
     bpy.ops.object.mode_set(mode='OBJECT')
 
-MATS = (("ButcherInk", (0.07, 0.07, 0.08, 1)), ("ButcherCrimson", (0.9, 0.02, 0.04, 1)))
+MATS = (("ButcherInk", (0.07, 0.07, 0.08, 1)), ("ButcherCrimson", (0.6, 0.03, 0.04, 1)), ("ButcherEyes", (1.0, 0.05, 0.05, 1)))
 for name, col in MATS:
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.diffuse_color = col
@@ -470,7 +520,7 @@ for vi, w in enumerate(vweights):
         g = groups.get(bn) or body.vertex_groups.new(name=bn)
         groups[bn] = g
         g.add([vi], x / tot, 'REPLACE')
-apply_mods(body, thick=0.012, smooth=1, ratio=DECIMATE_RATIO)
+apply_mods(body, thick=0.012, smooth=globals().get("BODY_SMOOTH", 0), ratio=None)
 mod = body.modifiers.new("Armature", 'ARMATURE')
 mod.object = rig
 

@@ -123,7 +123,7 @@ namespace CrimsonVeil.Combat
         Transform visual, cleaver, hook;
         LineRenderer chainLine;
         CrimsonVeil.Core.RigJoint spineJ, chestJ, headJ, armLJ, elbowLJ, armRJ, elbowRJ, thighLJ, kneeLJ, thighRJ, kneeRJ;
-        Transform handL, handR, lowerArmL, lowerArmR;
+        Transform handL, handR, lowerArmL, lowerArmR, gripL0, gripL3, gripR0, gripR3;
         CrimsonVeil.Player.HeroHands hands;
         CreaturePose posed;
         float legL, legR, kneeL, kneeR;
@@ -203,6 +203,8 @@ namespace CrimsonVeil.Combat
             thighLJ = J("UpperLeg.L", "LowerLeg.L"); thighRJ = J("UpperLeg.R", "LowerLeg.R");
             kneeLJ = J("LowerLeg.L", "Foot.L"); kneeRJ = J("LowerLeg.R", "Foot.R");
             handL = F("Hand.L"); handR = F("Hand.R"); lowerArmL = F("LowerArm.L"); lowerArmR = F("LowerArm.R");
+            // (the fist's grip: between the first and the last finger's middle joints)
+            gripL0 = F("Finger.L.0.1"); gripL3 = F("Finger.L.3.1"); gripR0 = F("Finger.R.0.1"); gripR3 = F("Finger.R.3.1");
             var hips = F("Hips");
             if (hips != null)
             {
@@ -858,6 +860,13 @@ namespace CrimsonVeil.Combat
             PlaceWeapons();
         }
 
+        /// <summary>Where a fist holds the cleaver's or the hook's grip: in the curled fingers, not at the wrist (v0.127).</summary>
+        Vector3 Grip(Transform hand)
+        {
+            Transform f0 = hand == handL ? gripL0 : gripR0, f3 = hand == handL ? gripL3 : gripR3;
+            return f0 != null && f3 != null ? Vector3.Lerp(f0.position, f3.position, 0.5f) : hand.position;
+        }
+
         void PlaceWeapons()
         {
             Vector3 front = new Vector3(Facing, 0f, 0f);
@@ -872,7 +881,7 @@ namespace CrimsonVeil.Combat
                     if (Current == State.Stuck) edge = Vector3.down;
                     if (Current == State.Guard) edge = Vector3.up;
                     if (Current == State.Spin || Current == State.SpinWindup) edge = front;
-                    cleaver.SetPositionAndRotation(hand.position + along * 0.08f, Lay(cleaverAxis, along, Vector3.back, edge));
+                    cleaver.SetPositionAndRotation(Grip(hand), Lay(cleaverAxis, along, Vector3.back, edge));
                 }
             }
             if (hook != null)
@@ -890,8 +899,8 @@ namespace CrimsonVeil.Combat
                 }
                 else
                 {
-                    hook.SetPositionAndRotation(hand.position + along * 0.05f, Lay(hookAxis, along, Vector3.back, front));
-                    hookAt = hand.position;
+                    hook.SetPositionAndRotation(Grip(hand), Lay(hookAxis, along, Vector3.back, front));
+                    hookAt = Grip(hand);
                     chainLine.enabled = false;
                 }
             }

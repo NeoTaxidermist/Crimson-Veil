@@ -187,3 +187,91 @@ def piecewise(sw):
     return lambda p, s, sw=sw: sw[min(len(sw) - 1, int(round(s * (len(sw) - 1))))]
 
 
+# ---------------------------------------------------------------- anatomy helpers (v0.124, first in jester_build.py)
+def ell(rx, ry, th):
+    """The radius of an ellipse (rx across, ry front-back) at angle th."""
+    return rx * ry / math.sqrt((ry * math.cos(th)) ** 2 + (rx * math.sin(th)) ** 2)
+
+
+def adiff(a, b):
+    return (a - b + math.pi) % (2 * math.pi) - math.pi
+
+
+def bump(t, th, t0, tw, th0, aw, amp):
+    return amp * g2(t - t0, tw) * g2(adiff(th, th0), aw)
+
+
+def chain(points, steps):
+    """A smooth path through the points (Catmull-Rom), steps samples per span, with its 0..1 arc parameter."""
+    pts = [Vector(q) for q in points]
+    out = []
+    for i in range(len(pts) - 1):
+        p0, p1, p2, p3 = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, len(pts) - 1)]
+        for k in range(steps):
+            u = k / steps
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u))
+    out.append(pts[-1])
+    acc = [0.0]
+    for a, b in zip(out, out[1:]):
+        acc.append(acc[-1] + (b - a).length)
+    return [(q, d / acc[-1]) for q, d in zip(out, acc)]
+
+
+def limb(path, prof, weight, side, n=28, mat=INK, cap0=False, cap1=False, wrinkle=None):
+    """A limb lofted along a path with an anatomical cross-section: prof(t, th) -> radius at angle th, where th 0 is
+    the outer side, pi/2 the front (-y), pi the inner side, 3pi/2 the back. weight(t) -> {bone: w}."""
+    rings = []
+    m = len(path)
+    for i, (c, t) in enumerate(path):
+        a, b = path[max(i - 1, 0)][0], path[min(i + 1, m - 1)][0]
+        tan = (b - a).normalized()
+        out = V(side, 0, 0)
+        out = (out - tan * out.dot(tan)).normalized()
+        fr = V(0, -1, 0)
+        fr = (fr - tan * fr.dot(tan) - out * fr.dot(out))
+        fr = fr.normalized() if fr.length > 1e-4 else tan.cross(out).normalized()
+        ring = []
+        w = weight(t)
+        for k in range(n):
+            th = 2 * math.pi * k / n
+            r = prof(t, th)
+            if wrinkle is not None:
+                r += wrinkle(t, th)
+            ring.append(add_vert(c + out * (r * math.cos(th)) + fr * (r * math.sin(th)), w))
+        rings.append(ring)
+    # (the winding that faces out: it depends on the side, the ring's turn and the path's direction)
+    mid = m // 2
+    tan = (path[min(mid + 1, m - 1)][0] - path[max(mid - 1, 0)][0]).normalized()
+    p0, p1, pq = verts[rings[mid][0]], verts[rings[mid][1]], verts[rings[mid][n // 2]]
+    outward = (tan.cross(p1 - p0)).dot(p0 - pq) > 0
+    for i in range(m - 1):
+        for k in range(n):
+            q = (rings[i][k], rings[i + 1][k], rings[i + 1][(k + 1) % n], rings[i][(k + 1) % n])
+            faces.append(q if outward else q[::-1]); fmat.append(mat)
+    for ring, flip, cap in ((rings[0], not outward, cap0), (rings[-1], outward, cap1)):
+        if not cap:
+            continue
+        cen = sum((verts[j] for j in ring), Vector()) / n
+        ci = add_vert(cen, vweights[ring[0]])
+        for k in range(n):
+            faces.append((ci, ring[k], ring[(k + 1) % n]) if flip else (ci, ring[(k + 1) % n], ring[k])); fmat.append(mat)
+    return rings
+
+
+def bell(c, r, weight, mat=INK, up=V(0, 0, 1)):
+    """A little bell: a rounded cup with a flared lip and a slit, a knob on top."""
+    c = Vector(c)
+    rows = [(0.95, 0.0), (0.9, 0.45), (0.6, 0.85), (0.1, 1.0), (-0.45, 0.95), (-0.7, 1.08), (-0.78, 1.12), (-0.7, 0.9)]
+    u, v = frame(up)
+    rings = []
+    for z, rr in rows:
+        ring = []
+        for k in range(14):
+            th = 2 * math.pi * k / 14
+            slit = 1.0 - 0.35 * g2(adiff(th, math.pi / 2), 0.18) * (1.0 if z < -0.2 else 0.0)
+            ring.append(add_vert(c + up * (z * r) + (u * math.cos(th) + v * math.sin(th)) * (rr * r * slit), weight(c, 0)))
+        rings.append(ring)
+    for i in range(len(rings) - 1):
+        for k in range(14):
+            faces.append((rings[i + 1][k], rings[i + 1][(k + 1) % 14], rings[i][(k + 1) % 14], rings[i][k])); fmat.append(mat)
+    blob(c + up * (1.05 * r), 0.25 * r, weight, mat=mat, seg=8, rings=6)

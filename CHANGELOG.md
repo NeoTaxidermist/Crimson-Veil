@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.131.0] – 2026-11-29
+### Opraveno
+- **Šaškovy cípy čepice nejsou přerušené** (uživatel: „proč má přerušené ty cancoury na klobouku“): kroužky cípů se natáčejí plynule podél celé délky. Dřív se v místě, kde cíp míří skoro do strany, přetočily a cíp vypadal zlomený, stejně tak šev. Váhy kostí cípu se navíc plynule prolínají, takže se při houpání nelámou.
+
 ## [0.130.0] – 2026-11-29
 ### Opraveno
 - **Šašek má krk** (uživatel: „vůbec nemá krk, jen mu levituje hlava“): štíhlý krk se šlachami vyrůstá z tuniky pod okružím až pod masku. Dřív mezi okružím a hlavou zela mezera.

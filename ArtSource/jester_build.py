@@ -10,6 +10,7 @@
 # Built at a man's size and scaled by SCALE. Blender space: Z up, he faces -Y, his left is +X. Bones: the hero's names,
 # the cap's three points on Tatter.0/1/2.<k>, the tunic's back tail on Tatter.3.<k>.
 exec(open(r"C:\Dev\CrimsonVeil\ArtSource\sculpt_kit.py", encoding="utf-8").read())
+from mathutils import Quaternion
 
 SCALE = globals().get("SCALE", 1.3)
 GLOW = 2   # (v0.123: the eyes alone glow; the crimson cloth is painted in the scarf's shades)
@@ -369,17 +370,73 @@ for n, (sx, sy, tilt) in enumerate(((1.0, 0.0, 1.0), (-1.0, 0.0, 1.0), (0.0, 1.0
         _rr.append(rr[k] + (rr[k + 1] - rr[k]) * (f - k))
     pts_f, rr_f = [q for q, t in _dense], _rr
     _f1 = len(faces)
-    cw = lambda p, s, n=n: {"Head": 1.0} if s < 0.15 else {"Tatter.%d.%d" % (n, min(3, int(s * 4))): 1.0}
-    loft([(q, r, r) for q, r in zip(pts_f, rr_f)], cw, n=24,
-         disp=lambda i, k, p, c: (p - c).normalized() * (0.003 * math.sin(k * math.pi * 2 / 24 * 3 + i * 0.25)))   # soft cloth ridges
-    for sk in (5, 15):   # the two seams down each point
-        _seam = []
-        for j, (q, r) in enumerate(zip(pts_f, rr_f)):
-            nxt = pts_f[min(j + 1, len(pts_f) - 1)] - pts_f[max(j - 1, 0)]
-            u0, v0 = frame(nxt.normalized())
-            th = 2 * math.pi * sk / 20
-            _seam.append(q + (u0 * math.cos(th) + v0 * math.sin(th)) * (r + 0.002))
-        loft([(q, 0.0035, 0.0035) for q in _seam[:-1]], cw, mat=INK if n != 2 else EYES, n=6)
+    # (v0.131) rings turned smoothly along the point (rotation-minimising frames): sculpt_kit's frame() swaps its
+    # reference axis when a point runs nearly sideways, the rings twisted there and the point looked broken in two;
+    # its bones blended into each other (a hard switch from one to the next creased it as it swung)
+    BOUNDS = [0.0, 0.2, 0.4, 0.8, 1.0]          # where the four bones of the point begin and end along it
+
+    def cw(t, n=n):
+        if t < 0.12:
+            k = t / 0.12
+            return {"Head": 1.0 - 0.5 * k, "Tatter.%d.0" % n: 0.5 * k}
+        for b in range(4):
+            if t <= BOUNDS[b + 1]:
+                u = (t - BOUNDS[b]) / (BOUNDS[b + 1] - BOUNDS[b])
+                w = {"Tatter.%d.%d" % (n, b): 1.0}
+                if u > 0.7 and b < 3:                       # easing into the next bone
+                    k = (u - 0.7) / 0.3 * 0.5
+                    w = {"Tatter.%d.%d" % (n, b): 1.0 - k, "Tatter.%d.%d" % (n, b + 1): k}
+                if u < 0.3 and b > 0:                       # and out of the last one
+                    k = (0.3 - u) / 0.3 * 0.5
+                    w = {"Tatter.%d.%d" % (n, b): 1.0 - k, "Tatter.%d.%d" % (n, b - 1): k}
+                return w
+        return {"Tatter.%d.3" % n: 1.0}
+
+    ts = [t for q, t in _dense]
+    tans = []
+    for jj in range(len(pts_f)):
+        tans.append((pts_f[min(jj + 1, len(pts_f) - 1)] - pts_f[max(jj - 1, 0)]).normalized())
+    u0 = V(0, 0, 1)
+    u0 = (u0 - tans[0] * u0.dot(tans[0])).normalized()
+    us = [u0]
+    for jj in range(1, len(pts_f)):
+        a, b2_ = tans[jj - 1], tans[jj]
+        ax = a.cross(b2_)
+        uu = us[-1]
+        if ax.length > 1e-6:
+            ang = math.acos(max(-1.0, min(1.0, a.dot(b2_))))
+            uu = uu.copy(); uu.rotate(Quaternion(ax.normalized(), ang))
+        uu = (uu - b2_ * uu.dot(b2_)).normalized()
+        us.append(uu)
+    NR = 24
+    rings_c = []
+    for jj, (q, r) in enumerate(zip(pts_f, rr_f)):
+        uu = us[jj]; vv = tans[jj].cross(uu).normalized()
+        w = cw(ts[jj])
+        ring = []
+        for k in range(NR):
+            th = 2 * math.pi * k / NR
+            rr2 = r + 0.003 * math.sin(th * 3 + ts[jj] * 2.0) * min(1.0, ts[jj] * 6)      # soft cloth ridges
+            ring.append(add_vert(q + (uu * math.cos(th) + vv * math.sin(th)) * rr2, w))
+        rings_c.append(ring)
+    for jj in range(len(rings_c) - 1):
+        for k in range(NR):
+            faces.append((rings_c[jj][k], rings_c[jj][(k + 1) % NR], rings_c[jj + 1][(k + 1) % NR], rings_c[jj + 1][k])); fmat.append(EYES)
+    tip = add_vert(pts_f[-1] + tans[-1] * 0.004, cw(1.0))
+    for k in range(NR):
+        faces.append((rings_c[-1][k], rings_c[-1][(k + 1) % NR], tip)); fmat.append(EYES)
+    for sk in (5, 17):   # the two seams down each point, riding the same frames
+        th = 2 * math.pi * sk / NR
+        seam = [pts_f[jj] + (us[jj] * math.cos(th) + tans[jj].cross(us[jj]).normalized() * math.sin(th)) * (rr_f[jj] + 0.0015) for jj in range(2, len(pts_f) - 2)]
+        sw = [cw(ts[jj]) for jj in range(2, len(pts_f) - 2)]
+        srings = []
+        for jj, q in enumerate(seam):
+            t2 = (seam[min(jj + 1, len(seam) - 1)] - seam[max(jj - 1, 0)]).normalized()
+            a2 = (us[jj + 2] - t2 * us[jj + 2].dot(t2)).normalized(); b3 = t2.cross(a2)
+            srings.append([add_vert(q + (a2 * math.cos(2 * math.pi * k / 6) + b3 * math.sin(2 * math.pi * k / 6)) * 0.003, sw[jj]) for k in range(6)])
+        for jj in range(len(srings) - 1):
+            for k in range(6):
+                faces.append((srings[jj][k], srings[jj][(k + 1) % 6], srings[jj + 1][(k + 1) % 6], srings[jj + 1][k])); fmat.append(INK if n != 2 else EYES)
     for fi in range(_f1, len(faces)):
         fmat[fi] = EYES if n != 2 else INK
     bell(pts[-1] + V(0, 0, -0.024), 0.024, lambda p, s, n=n: {"Tatter.%d.3" % n: 1.0})   # the bell

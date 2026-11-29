@@ -49,7 +49,8 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
       - **Řezníkova zástěra (v0.128.0):** uživatel: „zástěra jak visí přes to velké břicho, vypadá jak další nohy“. Teď je pod břichem stažená opaskem a splývá přes stehna.
       - **v0.129.0:** na můj návrh uživatel řekl „rozhodně to oprav“: šaškův puf je nabraná hlavice rukávu, řezníkova záda bez okraje (kořeny paží, klenba ramen, zádový sval, pryč boule u krku).
       - **v0.130.0:** uživatel: „proč má to břicho takové špičaté“ a „šašek vůbec nemá krk, jen mu levituje hlava“. Břicho i náprsenka jsou oblé, šašek má krk.
-      - **v0.131.0:** uživatel: „proč má šašek přerušené ty cancoury na klobouku“: cípy plynulé (rámce kroužků, prolnuté váhy). Zeptal se taky, jestli by bossové neměli mít vlasy; čeká na odpověď na můj návrh. Do té doby mu oči nesvítí (jsou v BossCrimson).
+      - **v0.131.0:** uživatel: „proč má šašek přerušené ty cancoury na klobouku“: cípy plynulé (rámce kroužků, prolnuté váhy). Zeptal se taky, jestli by bossové neměli mít vlasy.
+      - **v0.132.0:** uživatel: „zkus to oběma“. Šašek má prameny zpod kápě, řezník chomáč z roztrženého pytle a prameny pod jeho okrajem, doktor bez vlasů (kápě). Čeká se, jak se mu líbí. Do té doby mu oči nesvítí (jsou v BossCrimson).
     - **Další krok:** uživatel si oba souboje zahraje. Zbývá (backlog): u šaška krabička s pérem, posměch a fáze; u obou vlastní zvuky a vyvážení.
 
 ## Poslední session

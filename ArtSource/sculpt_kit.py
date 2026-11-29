@@ -275,3 +275,52 @@ def bell(c, r, weight, mat=INK, up=V(0, 0, 1)):
         for k in range(14):
             faces.append((rings[i + 1][k], rings[i + 1][(k + 1) % 14], rings[i][(k + 1) % 14], rings[i][k])); fmat.append(mat)
     blob(c + up * (1.05 * r), 0.25 * r, weight, mat=mat, seg=8, rings=6)
+
+# ---------------------------------------------------------------- tubes on rotation-minimising frames, and hair (v0.132)
+def rmf_tube(pts, radii, weight, mat=INK, n=8, flat=1.0, cap=True):
+    """A tube along pts whose rings turn smoothly with the path (parallel transport: no twist where the path runs
+    along an axis, unlike loft's frame()). radii per point; weight(t) -> {bone: w}; flat squashes one side (a lock)."""
+    from mathutils import Quaternion
+    m = len(pts)
+    tans = [(pts[min(j + 1, m - 1)] - pts[max(j - 1, 0)]).normalized() for j in range(m)]
+    u = V(0, 0, 1) if abs(tans[0].z) < 0.9 else V(1, 0, 0)
+    us = [(u - tans[0] * u.dot(tans[0])).normalized()]
+    for j in range(1, m):
+        a, b = tans[j - 1], tans[j]
+        ax = a.cross(b)
+        uu = us[-1].copy()
+        if ax.length > 1e-6:
+            uu.rotate(Quaternion(ax.normalized(), math.acos(max(-1.0, min(1.0, a.dot(b))))))
+        us.append((uu - b * uu.dot(b)).normalized())
+    rings = []
+    for j in range(m):
+        vv = tans[j].cross(us[j]).normalized()
+        w = weight(j / max(1, m - 1))
+        rings.append([add_vert(pts[j] + (us[j] * math.cos(2 * math.pi * k / n) * flat + vv * math.sin(2 * math.pi * k / n)) * radii[j], w)
+                      for k in range(n)])
+    for j in range(m - 1):
+        for k in range(n):
+            faces.append((rings[j][k], rings[j][(k + 1) % n], rings[j + 1][(k + 1) % n], rings[j + 1][k])); fmat.append(mat)
+    if cap:
+        tip = add_vert(pts[-1] + tans[-1] * radii[-1], weight(1.0))
+        for k in range(n):
+            faces.append((rings[-1][k], rings[-1][(k + 1) % n], tip)); fmat.append(mat)
+    return rings
+
+
+def hair_lock(start, direction, length, r0, weight, seed, gravity=0.35, curl=0.6, segs=10, mat=INK, flat=0.6):
+    """A lock of hair from start: setting off along direction, bending down under its weight and curling a little,
+    tapering to a point."""
+    d = Vector(direction).normalized()
+    p = Vector(start)
+    pts = [p.copy()]
+    side = d.cross(V(0, 0, 1))
+    side = side.normalized() if side.length > 1e-4 else V(1, 0, 0)
+    for k in range(segs):
+        u = (k + 1) / segs
+        bend = V(0, 0, -gravity) + side * (curl * math.sin(u * 3.0 + seed) * 0.5) + V(0, 0, 0.0)
+        d = (d + bend * (1.0 / segs) * 2.0 + V(noise.noise(Vector((seed, u * 3, 0.0))), noise.noise(Vector((u * 3, seed, 1.0))), 0) * 0.15).normalized()
+        p = p + d * (length / segs)
+        pts.append(p.copy())
+    radii = [r0 * (1.0 - 0.85 * (j / segs) ** 1.3) for j in range(segs + 1)]
+    return rmf_tube(pts, radii, weight, mat=mat, n=6, flat=flat)

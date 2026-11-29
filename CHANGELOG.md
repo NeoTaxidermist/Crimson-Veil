@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.132.0] – 2026-11-29
+### Přidáno
+- **Vlasy šaškovi a řezníkovi** (uživatel: „neměli by mít nějací bossové vlasy?“, pak „zkus to oběma“):
+  - **Šašek:** široké mastné prameny vycházejí zpod kápě za maskou, splývají podél čelisti a na zátylku na okruží.
+  - **Řezník:** chomáč slepených vlasů se dere roztrženým pytlem vzadu na temeni a pod okrajem pytle visí zplihlé prameny. Na zátylku by je schoval hrb trupu.
+  - Morový doktor zůstal bez vlasů, kápě s maskou mu zakrývá celou hlavu.
+- `sculpt_kit.py`: `rmf_tube` (trubice s plynule natáčenými kroužky) a `hair_lock` (pramen, který se prohne vlastní vahou, stočí a zúží).
+
 ## [0.131.0] – 2026-11-29
 ### Opraveno
 - **Šaškovy cípy čepice nejsou přerušené** (uživatel: „proč má přerušené ty cancoury na klobouku“): kroužky cípů se natáčejí plynule podél celé délky. Dřív se v místě, kde cíp míří skoro do strany, přetočily a cíp vypadal zlomený, stejně tak šev. Váhy kostí cípu se navíc plynule prolínají, takže se při houpání nelámou.

@@ -329,7 +329,19 @@ loft([(V(0, -0.045, 1.53), 0.07, 0.065), (V(0, -0.06, 1.6), 0.056, 0.052), (V(0,
      lambda p, s: {"Chest": 1.0} if s < 0.2 else ({"Chest": 0.5, "Neck": 0.5} if s < 0.4 else ({"Neck": 1.0} if s < 0.8 else {"Neck": 0.4, "Head": 0.6})),
      n=24, cap0=False, cap1=False,
      disp=lambda i, k, p, c: (p - c).normalized() * (0.004 * g2(math.cos(2 * math.pi * k / 24 - 0.6), 0.2) + 0.004 * g2(math.cos(2 * math.pi * k / 24 + 0.6), 0.2)) * (1 if 1 <= i <= 3 else 0))   # (the cords of the neck)
-# the grin's crimson, the teeth, the tear-diamonds
+# (v0.132) hair: unruly locks escaping from under the hood at the temples, curling forward round the mask, and a few
+# at the nape over the ruff (the user: "neměli by mít nějací bossové vlasy?")
+HAIR_W = lambda t: {"Head": 1.0}
+for sx in (1, -1):
+    # broad flat locks from under the hood's edge behind the mask, falling down along the jaw, clumped and overlapping,
+    # their ends flicking out (thin even strands from the face read as whiskers)
+    for k, (dy, dz, ln, out) in enumerate(((-0.055, 0.03, 0.2, 0.3), (-0.035, 0.0, 0.23, 0.15), (-0.015, -0.02, 0.21, 0.35),
+                                           (0.005, 0.01, 0.18, 0.2), (-0.045, -0.04, 0.15, 0.45), (-0.025, 0.045, 0.19, 0.25), (0.015, -0.03, 0.16, 0.3))):
+        st = HC + V(sx * 0.098, dy, dz)
+        hair_lock(st, V(sx * out, -0.2, -1.0), ln, 0.027, HAIR_W, seed=k * 1.7 + (3.1 if sx > 0 else 0.0),
+                  gravity=0.15, curl=0.35, flat=0.3)
+for k, x in enumerate((-0.06, -0.035, -0.01, 0.015, 0.04, 0.065)):
+    hair_lock(HC + V(x, 0.085, -0.09), V(x * 2.0, 0.35, -1.0), 0.11 + 0.025 * (k % 3), 0.018, HAIR_W, seed=k * 2.3 + 9.0, gravity=0.2, curl=0.3, flat=0.35)# the grin's crimson, the teeth, the tear-diamonds
 for k in range(13):
     x = (k - 6) * 0.011
     zz = -0.3 + 0.35 * (x / HR[0]) ** 2

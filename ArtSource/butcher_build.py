@@ -339,6 +339,25 @@ for k in range(8):
     loft([(c + V(0, 0.006, 0.01), 0.003, 0.003), (c + V(0, -0.006, -0.01), 0.003, 0.003)], W("Head"), n=6)
 tube_loop([HC + V(0.105 * math.cos(2 * math.pi * k / 36), 0.105 * math.sin(2 * math.pi * k / 36) * 1.05, -0.13) for k in range(36)],
           0.014, lambda p, s: {"Neck": 0.5, "Head": 0.5}, n=8)
+# (v0.132) hair: greasy matted locks escaping from under the sack below the rope, at the nape and behind the ears,
+# hanging onto his neck and shoulders (the user: "neměli by mít nějací bossové vlasy?")
+_HW = lambda t: {"Head": 1.0}
+# a rip in the sack at the back of his crown, its edge frayed, a tuft of matted hair forced out through it (his neck is
+# too short and his hump too high for hair at the nape to show)
+_rd = V(0.35, 0.8, 0.5).normalized()
+_rc = HC + V(HR[0] * _rd.x, HR[1] * _rd.y, HR[2] * _rd.z) * 1.02
+_ru, _rv = frame(_rd)
+tube_loop([_rc + (_ru * math.cos(2 * math.pi * q / 16) * 0.04 + _rv * math.sin(2 * math.pi * q / 16) * 0.03) * (1.0 + 0.15 * math.sin(q * 2.7))
+           for q in range(16)], 0.006, W("Head"), n=6, normal=_rd)
+for k in range(13):
+    a_ = 2 * math.pi * k / 13
+    st = _rc - _rd * 0.015 + (_ru * math.cos(a_) * 0.025 + _rv * math.sin(a_) * 0.018)
+    hair_lock(st, _rd * 0.6 + (_ru * math.cos(a_) + _rv * math.sin(a_)) * 0.6, 0.08 + 0.025 * (k % 3), 0.017, _HW,
+              seed=k * 1.9 + 4.0, gravity=1.1, curl=0.8, flat=0.4)   # (spilling out and over, matted)
+# and a few locks from under the sack's lower edge at his sides, lying down over the slope of the trapezius
+for sx in (1, -1):
+    for k, (dy, ln) in enumerate(((-0.03, 0.1), (0.0, 0.12), (0.03, 0.1), (0.06, 0.11), (0.09, 0.09))):
+        hair_lock(HC + V(sx * 0.125, dy, -0.1), V(sx * 0.3, 0.1, -1.0), ln, 0.016, _HW, seed=k * 2.7 + (1.0 if sx > 0 else 6.0), gravity=0.9, curl=0.7, flat=0.35)   # (hanging limp against the neck)
 blob(HC + V(0.06, -0.08, -0.135), 0.025, lambda p, s: {"Neck": 0.5, "Head": 0.5}, seg=12, rings=8)     # the rope's knot
 for sx in (0.05, 0.08):   # its ends hanging
     loft([(HC + V(sx, -0.09, -0.14), 0.01, 0.01), (HC + V(sx + 0.03 + (sx - 0.05), -0.12, -0.19), 0.009, 0.009), (HC + V(sx + 0.06 + 2 * (sx - 0.05), -0.13, -0.22), 0.007, 0.007)],

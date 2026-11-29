@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.134.0] – 2026-11-29
+### Přidáno
+- **Rozpracované věci u bossů dodělané** (uživatel: „dodělej ty rozpracované věci u bossů“):
+  - **Šašek – krabička s pérem:** hodí krabičku hrdinovi k nohám. Ta chrastí a natahuje se, pak z ní vyskočí hlava na péru, udeří a vyhodí hrdinu do vzduchu. Jedna rána ji rozbije dřív, než vyskočí.
+  - **Šašek – posměch:** když hrdina blízko něj mávne naprázdno, šašek se mu vysměje a pak je chvíli rychlejší a útočí častěji.
+  - **Šašek – fáze:** pod 50 % jeho stíny útočí spolu s ním. Pod 20 % zhasne světlo: vidět je jen kruh kolem hrdiny a rudé oči šašků. Světlo se vrátí, až padne.
+  - **Řezník strhne řetěz z opasku:** v prvním řevu zuřivosti sáhne k boku, strhne řetěz s hákem a mrští ho po hrdinovi. Na opasku pak zůstane jen jeden řetěz.
+  - **Vlastní zvuky:** šaškův smích a krabička; doktorova hůl, kadidelnice, tříštění lahvičky, kašel, krákání havranů a zmizení.
+- Testy: 5 nových PlayMode a 2 EditMode u šaška, 1 PlayMode u řezníka.
 ## [0.133.0] – 2026-11-29
 ### Změněno
 - **Šaškovy vlasy jsou plnější** (uživatel: „ty šaškovi vylepši“): pod okrajem kápě je hustá masa vlasů a prameny z ní rostou ve dvou vrstvách. Dlouhé splývají podél čelisti, krátké padají přes okraj masky. Jsou zvlněné, u kořínků silnější a konce mají stočené ven. Dřív to byly jednotlivé tenké provázky.

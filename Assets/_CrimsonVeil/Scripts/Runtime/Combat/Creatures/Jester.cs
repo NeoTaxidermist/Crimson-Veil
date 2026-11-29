@@ -24,7 +24,8 @@ namespace CrimsonVeil.Combat
     [RequireComponent(typeof(CapsuleCollider))]
     public sealed class Jester : CreatureBase, IBoss
     {
-        public enum State { Walk, KnivesWindup, Knives, FlipWindup, Flip, StabWindup, Stab, LaughWindup, Laugh, Split, Dodge, Recover }
+        public enum State { Walk, KnivesWindup, Knives, FlipWindup, Flip, StabWindup, Stab, LaughWindup, Laugh, Split, Dodge, Recover,
+                            BoxWindup, Box, Mock }
 
         // ---- the numbers of the fight, in one place
         public const float MaxHealth = 16f;
@@ -37,11 +38,19 @@ namespace CrimsonVeil.Combat
         public const int Decoys = 2;
         public const float DodgeTime = 0.4f, DodgeSpeed = 8f, DodgeCooldown = 2.5f, DodgeIdle = 1.2f, RecoverTime = 0.4f;
         public const float HeadHeight = 1.9f, HeadShare = 1.5f, BackShare = 1.25f, SpinCentre = 1.15f;
+        // (v0.134) the jack-in-the-box; the mockery of a missed blow; the phases
+        public const float BoxWindupTime = 0.45f, BoxTime = 0.4f, BoxCooldown = 9f;
+        public const int MaxBoxes = 2;
+        public const float MockTime = 0.6f, TauntTime = 3f, TauntSpeed = 1.4f, TauntCooldowns = 1.5f, MockCooldown = 4f, MockReach = 4f;
+        public const float RageAt = 0.5f, FrenzyAt = 0.2f, RageSplitCooldown = 8f;
 
         public string BossName => IsDecoy ? null : "Šašek";
-        public float[] PhaseMarks => NoMarks;
-        public int Phase => 1;
-        static readonly float[] NoMarks = new float[0];
+        public float[] PhaseMarks => Marks;
+        /// <summary>1, then 2 under half his life (his shadows attack with him), 3 under a fifth (the light goes out).</summary>
+        public int Phase { get; private set; } = 1;
+        static readonly float[] Marks = { RageAt, FrenzyAt };
+        /// <summary>Laughing at a missed blow, quicker for a while (<see cref="TauntTime"/>).</summary>
+        public bool Taunted => tauntTimer > 0f;
 
         static readonly List<Jester> all = new List<Jester>();
         /// <summary>Every Jester in the scene - he and his shadows.</summary>
@@ -60,7 +69,11 @@ namespace CrimsonVeil.Combat
         public override int CrimsonWorth => IsDecoy ? 0 : 25;
 
         float stateTime, turnTimer, fall, lastX, moving, phase, air, baseY, sinceHit = 99f, age;
-        float knivesTimer, flipTimer, stabTimer, laughTimer, splitTimer, dodgeTimer;
+        float knivesTimer, flipTimer, stabTimer, laughTimer, splitTimer, dodgeTimer, boxTimer = 2f, mockTimer, tauntTimer;
+        int hitsTaken, swingStartHits;
+        bool heroWasAttacking, swingNear, pendingMock;
+        CrimsonVeil.Veil.VeilController heroVeil;
+        Material ink;
         float flipFrom, flipTo, flickerTimer, ceiling = 99f;
         bool quickStab, thrown;
         int lastStepSign;
@@ -95,11 +108,14 @@ namespace CrimsonVeil.Combat
                         Color c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.HasProperty("_Color") ? m.GetColor("_Color") : Color.black;
                         if (m.name.Contains("Crimson") || (c.r > 0.45f && c.g < 0.25f && c.b < 0.25f)) crimson = m;
                     }
+            if (visual != null)
+                foreach (var r in visual.GetComponentsInChildren<Renderer>(true))
+                    if (ink == null && r.sharedMaterials.Length > 0) ink = r.sharedMaterials[0];
             SetupRig();
             lastX = transform.position.x;
             baseY = transform.position.y;
             // (a shadow gets its bearings a moment before it fights: not all at once the instant it steps out)
-            if (IsDecoy) { splitTimer = 999f; laughTimer = 999f; knivesTimer = 1.2f + Random.value; flipTimer = 1f + Random.value; stabTimer = 0.6f; }
+            if (IsDecoy) { splitTimer = 999f; laughTimer = 999f; boxTimer = 999f; knivesTimer = 1.2f + Random.value; flipTimer = 1f + Random.value; stabTimer = 0.6f; }
         }
 
         protected override void OnEnable() { base.OnEnable(); all.Add(this); }
@@ -152,8 +168,11 @@ namespace CrimsonVeil.Combat
         {
             if (IsDead) return;
             stateTime += dt; sinceHit += dt; age += dt;
-            knivesTimer -= dt; flipTimer -= dt; stabTimer -= dt; laughTimer -= dt; splitTimer -= dt; dodgeTimer -= dt;
+            tauntTimer -= dt; mockTimer -= dt;
+            float cd = dt * (Taunted ? TauntCooldowns : 1f);   // (laughing at you he comes on quicker)
+            knivesTimer -= cd; flipTimer -= cd; stabTimer -= cd; laughTimer -= cd; splitTimer -= cd; dodgeTimer -= dt; boxTimer -= cd;
             if (IsDecoy && age > DecoyLife) { Scatter(); return; }
+            if (!IsDecoy) { CheckPhase(); WatchHeroSwing(); }
             var pos = transform.position;
             float dx = HasTarget ? target.Position.x - pos.x : 0f;
             bool sees = HasTarget && Mathf.Abs(dx) < SightRange && Mathf.Abs(target.Position.y - pos.y) < 4f;
@@ -177,10 +196,12 @@ namespace CrimsonVeil.Combat
                         heroAbove = HasTarget ? target.Position.y - pos.y : 0f,
                         knivesReady = knivesTimer <= 0f, flipReady = flipTimer <= 0f, stabReady = stabTimer <= 0f,
                         laughReady = laughTimer <= 0f, splitReady = splitTimer <= 0f && !IsDecoy && DecoysAlive() == 0,
+                        boxReady = boxTimer <= 0f && !IsDecoy && JackInBox.All.Count < MaxBoxes,
                     };
+                    if (pendingMock) { pendingMock = false; Enter(State.Mock); break; }
                     var next = JesterLogic.Choose(s, out int step);
                     if (next != State.Walk) { quickStab = false; Enter(next); break; }
-                    if (turnTimer <= 0f && step != 0) vx = step * Facing * WalkSpeed;
+                    if (turnTimer <= 0f && step != 0) vx = step * Facing * WalkSpeed * (Taunted ? TauntSpeed : 1f);
                     break;
                 }
                 case State.KnivesWindup:
@@ -244,7 +265,7 @@ namespace CrimsonVeil.Combat
                     break;
                 case State.Split:
                     if (!thrown && stateTime >= SplitTime * 0.5f) { thrown = true; SplitOff(); }
-                    if (stateTime >= SplitTime) { splitTimer = SplitCooldown; Enter(State.Recover); }
+                    if (stateTime >= SplitTime) { splitTimer = Phase >= 2 ? RageSplitCooldown : SplitCooldown; Enter(State.Recover); }
                     break;
                 case State.Dodge:
                 {
@@ -257,7 +278,17 @@ namespace CrimsonVeil.Combat
                     break;
                 }
                 case State.Recover:
+                    if (pendingMock && !IsDecoy) { pendingMock = false; Enter(State.Mock); break; }
                     if (stateTime >= RecoverTime) Enter(State.Walk);
+                    break;
+                case State.BoxWindup:
+                    if (stateTime >= BoxWindupTime) { TossBox(); Enter(State.Box); }
+                    break;
+                case State.Box:
+                    if (stateTime >= BoxTime) { boxTimer = BoxCooldown; Enter(State.Recover); }
+                    break;
+                case State.Mock:
+                    if (stateTime >= MockTime) { tauntTimer = TauntTime; Enter(State.Recover); }
                     break;
             }
 
@@ -299,12 +330,66 @@ namespace CrimsonVeil.Combat
             var p = transform.position;
             // (how high he may spring or flip from here before his head meets a ledge or the ceiling)
             if (s == State.Knives || s == State.Flip || s == State.Dodge) ceiling = Headroom(p, FlipHeight + 0.5f);
-            bool warn = s == State.KnivesWindup || s == State.FlipWindup || s == State.StabWindup || s == State.LaughWindup || s == State.Split;
+            bool warn = s == State.KnivesWindup || s == State.FlipWindup || s == State.StabWindup || s == State.LaughWindup || s == State.Split || s == State.BoxWindup;
             if (warn)
             {
                 CombatFx.Telegraph(p + new Vector3(0f, 2.3f, 0f));
                 if (!IsDecoy) GameSound.Play(Cue.Bells, 0.8f);   // (only he jingles)
             }
+            if (s == State.Mock)
+            {
+                mockTimer = MockCooldown;
+                GameSound.Play(Cue.JesterLaugh, 0.75f);
+                CombatFx.Burst(MarottePoint(), Vector2.up, CombatFx.Crimson, 10, 3f);
+            }
+            // under half his life his shadows do as he does: the same attack from each of them at once
+            if (!IsDecoy && Phase >= 2 && (s == State.KnivesWindup || s == State.LaughWindup || s == State.FlipWindup))
+                foreach (var j in all)
+                    if (j != null && j != this && j.IsDecoy && !j.IsDead && (j.Current == State.Walk || j.Current == State.Recover))
+                        j.Enter(s);
+        }
+
+        /// <summary>His life crosses a mark: a laugh, then (2) his shadows at once and with him, (3) the dark.</summary>
+        void CheckPhase()
+        {
+            int ph = JesterLogic.PhaseAt(Health.Fraction);
+            if (ph <= Phase || IsDead) return;
+            Phase = ph;
+            GameSound.Play(Cue.JesterLaugh);
+            CombatFx.Shake(0.3f);
+            CombatFx.Burst(MarottePoint(), Vector2.up, CombatFx.Crimson, 30, 5f);
+            if (ph == 2) splitTimer = 0f;
+            if (ph >= 3) JesterDark.Begin();
+        }
+
+        /// <summary>Watches the hero's blows: one swung near him that strikes nothing (or that he cartwheels away
+        /// from) he laughs at, and comes on quicker for a while.</summary>
+        void WatchHeroSwing()
+        {
+            if (!HasTarget) return;
+            if (heroVeil == null) heroVeil = target.Health.GetComponent<CrimsonVeil.Veil.VeilController>();
+            if (heroVeil == null) return;
+            bool attacking = heroVeil.IsAttacking;
+            if (attacking && !heroWasAttacking) { swingStartHits = hitsTaken; swingNear = false; }
+            if (attacking && Mathf.Abs(target.Position.x - transform.position.x) < MockReach) swingNear = true;
+            if (!attacking && heroWasAttacking && swingNear && hitsTaken == swingStartHits && mockTimer <= 0f) pendingMock = true;
+            heroWasAttacking = attacking;
+        }
+
+        void TossBox()
+        {
+            var hand = KnifeHand();
+            Vector3 from = (hand != null ? hand.position : transform.position + new Vector3(Facing * 0.4f, 1.4f, 0f));
+            from.z = transform.position.z;
+            float toX = HasTarget ? target.Position.x : transform.position.x + Facing * 4f;
+            JackInBox.Toss(from, toX, this, crimson, ink);
+            GameSound.Play(Cue.SwingWhip, 0.6f);
+        }
+
+        protected override void OnDeath()
+        {
+            if (!IsDecoy) JesterDark.Lift();
+            base.OnDeath();
         }
 
         int DecoysAlive()
@@ -349,9 +434,9 @@ namespace CrimsonVeil.Combat
         void Laugh()
         {
             float g = GroundBelow(transform.position + Vector3.up * 0.5f, 3f);
-            LaughRing.Spawn(transform.position, float.IsNaN(g) ? transform.position.y : g, gameObject, crimson);
+            LaughRing.Spawn(transform.position, float.IsNaN(g) ? transform.position.y : g, gameObject, crimson, IsDecoy);
             CombatFx.Burst(MarottePoint(), Vector2.up, CombatFx.Crimson, 20, 4f);
-            GameSound.Play(Cue.BossRoar, 0.5f);
+            if (!IsDecoy) GameSound.Play(Cue.JesterLaugh);
         }
 
         /// <summary>Two shadows of him step out, one to each side.</summary>
@@ -404,6 +489,7 @@ namespace CrimsonVeil.Combat
                 Enter(State.Dodge);
                 return false;
             }
+            hitsTaken++;
             return true;
         }
 
@@ -452,6 +538,9 @@ namespace CrimsonVeil.Combat
                 case State.Split: return Mathf.Clamp01(stateTime / SplitTime);
                 case State.Dodge: return Mathf.Clamp01(stateTime / DodgeTime);
                 case State.Recover: return Mathf.Clamp01(stateTime / RecoverTime);
+                case State.BoxWindup: return Mathf.Clamp01(stateTime / BoxWindupTime);
+                case State.Box: return Mathf.Clamp01(stateTime / BoxTime);
+                case State.Mock: return Mathf.Clamp01(stateTime / MockTime);
                 default: return 0f;
             }
         }
@@ -532,7 +621,7 @@ namespace CrimsonVeil.Combat
     {
         public struct Situation
         {
-            public bool sees, facesHero, knivesReady, flipReady, stabReady, laughReady, splitReady;
+            public bool sees, facesHero, knivesReady, flipReady, stabReady, laughReady, splitReady, boxReady;
             public float distance, heroAbove;
         }
 
@@ -551,11 +640,15 @@ namespace CrimsonVeil.Combat
             if (d < Jester.StabReach + 0.4f && s.stabReady) return Jester.State.StabWindup;
             if (s.splitReady && d < 10f) return Jester.State.Split;
             if (s.laughReady && d >= 2.5f && d < 9f && s.heroAbove < 1f) return Jester.State.LaughWindup;
+            if (s.boxReady && d >= 3f && d < 9f && s.heroAbove < 1f) return Jester.State.BoxWindup;
             if (s.knivesReady && d >= 3f && d < 11f) return Jester.State.KnivesWindup;
             if (d < Jester.PreferNear) step = -1;
             else if (d > Jester.PreferFar) step = 1;
             return Jester.State.Walk;
         }
+
+        /// <summary>His phase at <paramref name="life"/> (share of his health).</summary>
+        public static int PhaseAt(float life) => life <= Jester.FrenzyAt ? 3 : life <= Jester.RageAt ? 2 : 1;
 
         public static float Share(bool fromFront, bool head)
         {
@@ -650,6 +743,23 @@ namespace CrimsonVeil.Combat
                     p.spine = Mathf.Lerp(25f, p.spine, w); p.lift = Mathf.Lerp(-0.15f, p.lift, w);
                     break;
                 }
+                case Jester.State.BoxWindup:
+                {
+                    float w = Ease(t * 1.3f);   // (the box drawn back low, in the knife hand)
+                    p.spine = Mathf.Lerp(p.spine, 28f, w); p.armR = Mathf.Lerp(p.armR, -55f, w); p.elbowR = 30f; p.lift = -0.15f * w;
+                    break;
+                }
+                case Jester.State.Box:
+                {
+                    float b = Snap(t / 0.5f);   // (underarm, tossed to roll to the hero's feet)
+                    p.spine = Mathf.Lerp(28f, 10f, b); p.armR = Mathf.Lerp(-55f, 70f, b); p.elbowR = 15f;
+                    break;
+                }
+                case Jester.State.Mock:
+                    // doubled up laughing, pointing his marotte at the hero
+                    p.spine = 26f + Mathf.Sin(time * 26f) * 7f; p.chest = 10f; p.head = -10f + Mathf.Sin(time * 26f + 1f) * 8f;
+                    p.armL = 80f; p.elbowL = 15f; p.armR = 20f + Mathf.Sin(time * 26f) * 10f; p.elbowR = 70f;
+                    break;
             }
             return p;
         }

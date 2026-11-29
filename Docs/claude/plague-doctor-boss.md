@@ -67,8 +67,10 @@ The idea, against the Butcher: distance and space, not weight. He keeps the hero
 | phase 2 (≤ 50 %) | cough 1.3 s; the mask cracks (crimson drips); every wind-up ×1.25 quicker; a miasma cloud (half-width 1.3, 3 s) left behind every 3.5 s while he fights |
 | phase 3 (≤ 20 %) | cough; the whole hall drowns in dense mist (half-width 22): scarf −0.08/s, pace ×0.8, nothing scatters it; it lifts when he dies |
 
+## Sounds (v0.134)
+`DoctorCane` (cane thrust), `CenserSwing` (miasma), `VialBreak` (the vial shatters), `Cough` (phase changes), `CrowCaw` + `RopeSwoosh` (crows out of the coat), `DoctorVanish` (vanish and appear). All synthesised in `GameSound.Make`.
+
 ## Not done yet (Backlog)
-- His own sounds (now Absorb / SwingWhip / ArrowHit / Block stand in).
 - The coat's hem SpringBones were not tuned.
 - Balance: no human has played it.
 

@@ -41,7 +41,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   **Zbývá:**
   - umístění v kapitole nebo kruhu (zatím je jen aréna v testovací místnosti). Mohl by být bossem ruin, nebo podle zásobníku příběhu bossem vlastního kruhu;
   - vyvážení podle hraní;
-  - nápad z návrhu „strhne řetěz z opasku“: řetězy jsou součást modelu, takže zuřivost je zatím vidět jen na řevu a padajících hácích.
+  - ~~nápad z návrhu „strhne řetěz z opasku“~~ hotovo ve v0.134.0: v prvním řevu zuřivosti sáhne k boku, strhne vnější řetěz s hákem a mrští ho po hrdinovi (0,5 zásahu), řetěz pak chvíli leží na zemi.
 - **Proč:** uživatel: „Teď jdeme vyrábět modely bossů. Udělej řezníka. Bude velký.“
 - **Dopady:** nový `Creature` script podle ShieldMonka (zbraně vkládané do pěstí), pohyb nohou (má kosti nohou jako hrdina), testy souboje, výkon (72k vrcholů, ale jeden).
 - **Stav:** model uživatel přijal („Pro začátek dobrý“). Na návrh mechanik (níže) řekl „Udělej to a hlavně to popiš“. Hotová je minimální verze (v0.117.0), uživatel ji ještě nehrál. Odchylka od návrhu: hák neodrazí úder, ale zdvižený štít. Pak řekl „Udělej to všechno. A taky vylepši ten model, je trochu odfláknutý. A myslím, že by měl být ještě o něco větší“ (v0.118.0, hotovo). Uživatel souboj ještě nehrál.
@@ -62,7 +62,8 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - *Fáze:* pod 50 % strhne řetěz z opasku a útočí rychleji, z kolejnice nad arénou padají háky. Pod 20 % se v zuřivosti točí se sekáčkem.
   - *Minimální první verze:* sek shora se zaseknutím, mávnutí, hod hákem, odolnost těla a slabá záda, náraz břichem. Zbytek až po hraní.
 
-### Morový doktor – druhý boss · M  [rozhodnuto: souboj hotový včetně havranů a fází; zbývají zvuky a vyvážení]
+### Morový doktor – druhý boss · M  [rozhodnuto: souboj hotový včetně havranů, fází a zvuků; zbývá vyvážení]
+- **v0.134.0:** vlastní zvuky: ťuknutí hole, švih kadidelnice, tříštění lahvičky, kašel, krákání havranů, zasyčení při zmizení a vynoření.
 - **v0.122.0:** uživatel řekl „dodělej havrany a další fáze“.
   - **Havrani:** rozevře plášť a vypustí hejno (stávající Havraní roj) na hrdinu ve 3–10 m. Další až když hejno zmizí.
   - **Pod 50 %:** rozkašle se, praskne mu maska (kape z ní karmín), nápřahy ×1,25 rychlejší a za sebou nechává obláčky mlhy.
@@ -72,7 +73,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - **Vlastní místnost:** scéna `PlagueRoom`, třetí karta v menu.
   - **Ukazatel zdraví:** je teď obecný pro každého bosse (`IBoss`).
   - **Popis:** `Docs/claude/plague-doctor-boss.md`.
-  - **Zbývá z návrhu:** vlastní zvuky, vyvážení podle hraní (havrani a fáze jsou hotové ve v0.122.0).
+  - **Zbývá z návrhu:** vyvážení podle hraní (havrani a fáze v0.122.0, zvuky v0.134.0).
 - **Co:** model je hotový ve v0.119.0 (`ArtSource/plague_build.py`, `Art/Enemy/PlagueDoctor.fbx`), 2,85 m i s kloboukem.
   - Vysoký, hubený a shrbený, ve voskovaném plášti po kotníky s roztrženým lemem a peleríně s vysokým límcem.
   - Kožená maska s dlouhým zahnutým prošitým zobákem, kulatá karmínová skla v mosazných obroučkách a řemínky.
@@ -99,12 +100,17 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - aréna ve zkušebně? (řezník tam je, uživatel to chce tak).
 - **Stav:** souboj je hotový (v0.120.0, havrani a fáze v0.122.0) a uživatel ho ještě nehrál.
 
-### Šašek – třetí boss · L  [rozhodnuto: první verze souboje hotová; krabička, posměch a fáze čekají]
+### Šašek – třetí boss · L  [rozhodnuto: celý návrh hotový (v0.134.0); zbývá vyvážení]
+- **v0.134.0:** uživatel: „dodělej ty rozpracované věci u bossů“.
+  - **Krabička s pérem:** hodí ji hrdinovi k nohám, krabička chrastí a natahuje se (0,7 s), pak z ní vyskočí hlava na péru a vyhodí hrdinu do vzduchu. Jedna rána ji rozbije dřív. Nejvýš dvě naráz.
+  - **Posměch:** minutá rána blízko něj (do 4 m), která nic nezasáhne, ho rozesměje; pak je 3 s rychlejší a nabíjí útoky ×1,5.
+  - **Fáze:** pod 50 % jeho stíny útočí s ním (napodobí nože, kruh smíchu i salto, kruh stínů je jen klam). Pod 20 % zhasne světlo, vidět je jen kruh kolem hrdiny a červené oči šašků. Světlo se vrátí, až padne.
+  - **Vlastní smích** místo tichého řevu.
 - **v0.122.0:** uživatel řekl „šaška chci taky, tak prostě udělej obojí“. Hotová minimální první verze z návrhu:
   - vějíř nožů (štít je odrazí zpátky na něj), salto přes hrdinu a bodnutí zezadu, kruh smíchu po zemi (přeskočit), dva dvojníci (jedna rána je rozptýlí, necinkají a problikávají), přemet od první rány;
   - vlastní místnost `JesterRoom`, čtvrtá karta v menu;
   - popis: `Docs/claude/jester-boss.md`.
-  - **Zbývá z návrhu:** krabička s pérem, posměch, fáze (útoky ve dvojici s dvojníkem, zhasnuté světlo), vlastní smích (teď tichý řev), vyvážení podle hraní.
+  - **Zbývá z návrhu:** vyvážení podle hraní (krabička, posměch, fáze a smích jsou hotové ve v0.134.0).
 - **Co:** model je hotový ve v0.121.0 (`ArtSource/jester_build.py`, `Art/Enemy/Jester.fbx`), asi 2,5 m i se špičkami čepice.
   - Vytáhlý, dlouhonohý akrobat v podřepu, připravený ke skoku.
   - Přiléhavá tunika s harlekýnskými kosočtverci (inkoust a karmín) a cípatým lemem, na každém cípu rolnička. Vzadu visí cíp, který se houpe.

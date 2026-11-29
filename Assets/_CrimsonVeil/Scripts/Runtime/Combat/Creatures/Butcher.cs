@@ -112,6 +112,11 @@ namespace CrimsonVeil.Combat
         int nextHeavy;   // alternates chop / sweep at close range
         float grabTimer, meatTimer, guardTimer, feedTimer, spinTimer, rainTimer, arrowScan, spinAngle, spinSide;
         bool pendingRoar;
+        /// <summary>The first roar of his rage tears a chain with its hook off his belt and flings it (v0.134).</summary>
+        public bool ChainRipped => chainRipped;
+        public const float RipAt = 0.3f;
+        bool chainRipped;
+        Transform beltChain;
         int holdHits, lastStepSign;
         CrimsonVeil.Player.PlayerController heldPc;
         ButcherCarcass feedOn;
@@ -204,6 +209,7 @@ namespace CrimsonVeil.Combat
             kneeLJ = J("LowerLeg.L", "Foot.L"); kneeRJ = J("LowerLeg.R", "Foot.R");
             handL = F("Hand.L"); handR = F("Hand.R"); lowerArmL = F("LowerArm.L"); lowerArmR = F("LowerArm.R");
             // (the fist's grip: between the first and the last finger's middle joints)
+            beltChain = F("Tatter.3.0");   // (the outer chain on his hip, a hook at its end)
             gripL0 = F("Finger.L.0.1"); gripL3 = F("Finger.L.3.1"); gripR0 = F("Finger.R.0.1"); gripR3 = F("Finger.R.3.1");
             var hips = F("Hips");
             if (hips != null)
@@ -429,6 +435,7 @@ namespace CrimsonVeil.Combat
                     break;
                 }
                 case State.Roar:
+                    if (!chainRipped && Phase >= 2 && stateTime >= RipAt) RipChain();
                     if (!shoved && stateTime >= 0.3f)
                     {
                         // the roar throws off whoever is near him
@@ -737,6 +744,19 @@ namespace CrimsonVeil.Combat
         }
 
         /// <summary>Under half his life he rages, under a fifth he is in a frenzy: each begins with a roar.</summary>
+        /// <summary>His hook hand, gone down to his hip, tears the chain off the belt and flings it at the hero.</summary>
+        void RipChain()
+        {
+            chainRipped = true;
+            var pos = transform.position;
+            Vector3 from = beltChain != null ? beltChain.position : pos + Vector3.up * 1f;
+            if (beltChain != null) beltChain.localScale = Vector3.one * 1e-3f;   // (gone from the belt: its links and hook with it)
+            Vector3 to = HasTarget ? target.Position + Vector3.up * 0.9f : pos + new Vector3(Facing * 5f, 0f, 0f);
+            FlungChain.Fling(from, to, gameObject, InkMaterial);
+            GameSound.Play(Cue.BossChain, 1f);
+            CombatFx.Burst(from, Vector2.up, CombatFx.Ink, 18, 4f);
+        }
+
         bool CheckPhase()
         {
             int ph = ButcherLogic.PhaseAt(Health.Fraction);
@@ -832,6 +852,13 @@ namespace CrimsonVeil.Combat
             if (stepSign != lastStepSign && moving > 0.4f) { GameSound.Play(Cue.BossStep, 0.9f); CombatFx.Shake(0.04f); }
             lastStepSign = stepSign;
             var pose = ButcherPose.Body(Current, Progress(), moving, phase, Time.time, out float thighL, out float thighR, out float knL, out float knR);
+            if (Current == State.Roar && Phase >= 2 && (!chainRipped || stateTime < RipAt + 0.35f))
+            {
+                // the roar that tears the chain off: the hook hand goes down to the hip, grips, and flings it up and out
+                float reach = Mathf.Clamp01(stateTime / RipAt), fling = Mathf.Clamp01((stateTime - RipAt) / 0.35f);
+                pose.armR = Mathf.Lerp(Mathf.Lerp(pose.armR, 12f, reach), -60f, fling);
+                pose.elbowR = Mathf.Lerp(Mathf.Lerp(pose.elbowR, 55f, reach), 15f, fling);
+            }
             bool snap = Current == State.Chop || Current == State.Sweep || Current == State.Belly;
             float k = 1f - Mathf.Exp(-(snap ? 30f : 11f) * dt);
             posed.spine = Mathf.Lerp(posed.spine, pose.spine, k); posed.chest = Mathf.Lerp(posed.chest, pose.chest, k);

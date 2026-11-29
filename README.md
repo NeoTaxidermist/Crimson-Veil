@@ -66,6 +66,7 @@ Přes tři metry masa v kožené zástěře, hlava v pytli se zašitými ústy, 
 
 **Fáze:**
 - **Pod polovinou života zařve a zuří:**
+  - strhne z opasku řetěz s hákem a mrští ho po hrdinovi;
   - všechny nápřahy jsou rychlejší a hák se vrací dřív;
   - z trámu nad arénou padají háky přesně tam, kde hrdina stojí. Karmínová značka na podlaze ukáže místo s předstihem.
 - **Pod pětinou zařve znovu a běsní:**
@@ -108,10 +109,16 @@ Vytáhlý akrobat v harlekýnské tunice s rolničkami, s hladkou černou maskou
 - **Salto a bodnutí:** kdo se k němu přitiskne, přes toho přeskočí saltem, dopadne mu za záda a bodne.
 - **Kruh smíchu:** hlavička na marotě se rozchechtá a po podlaze se rozběhne vlna smíchu na obě strany. Kdo stojí na zemi, toho zasáhne a omráčí. **Musí se přeskočit**, nebo stát výš.
 - **Dvojníci:** vystoupí z něj dva stíny. Bojují jako on, ale jejich rány a nože nic nedělají a jedna rána je rozptýlí. Poznají se tak, že občas probliknou a necinkají.
+- **Krabička s pérem:** hodí hrdinovi k nohám krabičku, která chvíli chrastí, a pak z ní vyskočí hlava na péru a vyhodí ho do vzduchu. **Jedna rána ji rozbije**, nebo se dá utéct.
 
 **Obrana:**
 - **Přemet:** první ránu po chvíli klidu přemetem odvrátí, druhá už dopadne.
 - **Maska** bere 1,5× víc, záda o čtvrtinu víc.
+- **Posměch:** když hrdina blízko něj mávne naprázdno, vysměje se mu a pak je chvíli rychlejší a útočí častěji.
+
+**Fáze:**
+- **Pod polovinou života** vystoupí stíny hned a pak častěji, a útočí spolu s ním: hodí nože, rozesmějí se i skočí salto zároveň s ním (jejich kruh smíchu je jen klam).
+- **Pod pětinou zhasne světlo.** Vidět je jen kruh kolem hrdiny a rudé oči šašků ve tmě. Světlo se vrátí, až šašek padne.
 
 Místnost se postaví přes menu **Crimson Veil → Build Jester Room**.
 
@@ -182,7 +189,7 @@ Tools/         benchmark, hooky předávky mezi počítači, keep-awake
 ```
 
 ## Testy
-Unity → Window → General → Test Runner: **731 EditMode** a **215 PlayMode** testů. PlayMode testy ověřují každý pohyb a kombo na skutečném prefabu hrdiny (`HeroMoveSetPlayTests`).
+Unity → Window → General → Test Runner: **733 EditMode** a **221 PlayMode** testů. PlayMode testy ověřují každý pohyb a kombo na skutečném prefabu hrdiny (`HeroMoveSetPlayTests`).
 
 ## Verze a CHANGELOG
 Každý commit má vlastní verzi podle [SemVer](https://semver.org/lang/cs/): sekci `## [X.Y.Z] – RRRR-MM-DD` v [CHANGELOG.md](CHANGELOG.md) a tag `vX.Y.Z`. Hlídají to git hooky v `.githooks/`:

@@ -49,6 +49,26 @@ namespace CrimsonVeil.Tests
         }
 
         [Test]
+        public void TheJackInTheBox_BeforeTheKnives_AfterTheLaugh()
+        {
+            var s = new JesterLogic.Situation { sees = true, facesHero = true, distance = 5f, knivesReady = true, boxReady = true };
+            Assert.AreEqual(Jester.State.BoxWindup, JesterLogic.Choose(s, out _));
+            s.laughReady = true;
+            Assert.AreEqual(Jester.State.LaughWindup, JesterLogic.Choose(s, out _));
+            s.laughReady = false; s.heroAbove = 2f;
+            Assert.AreEqual(Jester.State.KnivesWindup, JesterLogic.Choose(s, out _), "the hero up on a ledge: no box at his feet");
+        }
+
+        [Test]
+        public void HisPhases_ShadowsWithHimUnderHalf_TheDarkUnderAFifth()
+        {
+            Assert.AreEqual(1, JesterLogic.PhaseAt(1f));
+            Assert.AreEqual(2, JesterLogic.PhaseAt(0.5f));
+            Assert.AreEqual(2, JesterLogic.PhaseAt(0.21f));
+            Assert.AreEqual(3, JesterLogic.PhaseAt(0.2f));
+        }
+
+        [Test]
         public void HisMask_AndHisBack_TakeMore()
         {
             Assert.AreEqual(1f, JesterLogic.Share(true, false), 1e-4f);

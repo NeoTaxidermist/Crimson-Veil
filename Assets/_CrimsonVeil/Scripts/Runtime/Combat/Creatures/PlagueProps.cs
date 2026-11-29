@@ -221,7 +221,7 @@ namespace CrimsonVeil.Combat
         {
             Broken = true;
             CombatFx.Burst(at, Vector2.up, CombatFx.Crimson, 20, 4f);
-            GameSound.Play(Cue.ArrowHit, 0.8f);
+            GameSound.Play(Cue.VialBreak);
             // broken over him (shot down in the air near him): it is he who is splashed
             if (thrower != null && !thrower.IsDead)
             {

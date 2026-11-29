@@ -242,6 +242,121 @@ namespace CrimsonVeil.Combat
     }
 
     /// <summary>
+    /// The chain the Butcher tears off his belt in his first roar of rage (v0.134): flung at the hero, its hook first,
+    /// the links trailing after it; it strikes once in flight, then lies clanking on the floor and is gone.
+    /// </summary>
+    public sealed class FlungChain : MonoBehaviour
+    {
+        public const float Gravity = 22f, FlightTime = 0.55f, Damage = 0.5f, HitRadius = 0.55f, Link = 0.07f, LieFor = 4f;
+        const int Links = 8;
+        static readonly List<FlungChain> all = new List<FlungChain>();
+        public static IReadOnlyList<FlungChain> All => all;
+
+        public bool Landed { get; private set; }
+        public bool Struck { get; private set; }
+        readonly Vector3[] pts = new Vector3[Links], prev = new Vector3[Links];
+        Vector3 vel;
+        float age, lying;
+        GameObject thrower;
+        LineRenderer line, hookLine;
+
+        public static FlungChain Fling(Vector3 from, Vector3 to, GameObject thrower, Material ink)
+        {
+            var go = new GameObject("FlungChain");
+            go.transform.position = from;
+            var c = go.AddComponent<FlungChain>();
+            c.thrower = thrower;
+            // thrown in an arc that reaches the hero at the flight's end
+            Vector3 d = to - from; d.z = 0f;
+            c.vel = new Vector3(d.x / FlightTime, d.y / FlightTime + 0.5f * Gravity * FlightTime, 0f);
+            for (int i = 0; i < Links; i++) { c.pts[i] = c.prev[i] = from + Vector3.down * Link * i; }
+            c.line = Line(go, "Links", 0.035f, Links, ink);
+            c.hookLine = Line(go, "Hook", 0.05f, 5, ink);
+            return c;
+        }
+
+        static LineRenderer Line(GameObject on, string name, float width, int count, Material ink)
+        {
+            var g = new GameObject(name);
+            g.transform.SetParent(on.transform, false);
+            var l = g.AddComponent<LineRenderer>();
+            l.positionCount = count;
+            l.widthMultiplier = width;
+            l.useWorldSpace = true;
+            l.numCapVertices = 2;
+            l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            l.receiveShadows = false;
+            if (ink != null) l.sharedMaterial = ink;
+            return l;
+        }
+
+        void OnEnable() => all.Add(this);
+        void OnDisable() => all.Remove(this);
+
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            age += dt;
+            if (!Landed)
+            {
+                // the hook leads, flying on its arc
+                vel.y -= Gravity * dt;
+                Vector3 next = pts[0] + vel * dt;
+                if (Floor(pts[0], next, out float fy)) { next.y = fy + 0.04f; Landed = true; GameSound.Play(Cue.BossChain, 0.7f); CombatFx.Burst(next, Vector2.up, CombatFx.Ink, 12, 3f); }
+                pts[0] = next;
+                if (!Struck)
+                {
+                    var t = CombatTarget.Find();
+                    if (t.IsValid && t.IsAlive)
+                    {
+                        Vector3 c = t.Position + Vector3.up * 0.9f - pts[0]; c.z = 0f;
+                        if (c.sqrMagnitude < HitRadius * HitRadius)
+                        {
+                            Struck = true;
+                            t.Damageable.ReceiveHit(new DamageInfo { amount = Damage, knockback = new Vector2(Mathf.Sign(vel.x + 0.01f) * 6f, 3f), point = pts[0], kind = DamageKind.Slash, source = thrower });
+                        }
+                    }
+                }
+            }
+            else lying += dt;
+            // the links trail after it (and settle on the floor once it lies)
+            for (int i = 1; i < Links; i++)
+            {
+                Vector3 p = pts[i], v = (p - prev[i]) * 0.98f;
+                prev[i] = p;
+                p += v + Vector3.down * Gravity * dt * dt;
+                Vector3 dir = p - pts[i - 1];
+                if (dir.sqrMagnitude > Link * Link) p = pts[i - 1] + dir.normalized * Link;
+                if (Floor(prev[i] + Vector3.up * 0.3f, p, out float fy) && p.y < fy + 0.03f) p.y = fy + 0.03f;
+                pts[i] = p;
+            }
+            line.SetPositions(pts);
+            // the hook at the chain's head: a little curve turned back from the way it flies
+            Vector3 along = (pts[0] - pts[1]).sqrMagnitude > 1e-6f ? (pts[0] - pts[1]).normalized : Vector3.down;
+            Vector3 side = Vector3.Cross(along, Vector3.forward).normalized;
+            for (int k = 0; k < 5; k++)
+            {
+                float a = Mathf.PI * k / 4f;
+                hookLine.SetPosition(k, pts[0] + along * (0.03f + 0.06f * Mathf.Sin(a)) + side * 0.06f * (1f - Mathf.Cos(a)));
+            }
+            if (lying > LieFor || age > 10f) Destroy(gameObject);
+        }
+
+        /// <summary>The first solid floor (not the hero, not a creature) between two points.</summary>
+        static bool Floor(Vector3 a, Vector3 b, out float y)
+        {
+            y = 0f;
+            Vector3 d = b - a;
+            if (d.y >= 0f) return false;
+            float best = float.MaxValue; bool hit = false;
+            foreach (var h in Physics.RaycastAll(a, d.normalized, d.magnitude + 0.05f, ~0, QueryTriggerInteraction.Ignore))
+                if (CreatureMotion.IsObstacle(h.collider, null) && h.distance < best) { best = h.distance; y = h.point.y; hit = true; }
+            return hit;
+        }
+    }
+
+    /// <summary>
     /// A side of meat hanging on its chain in the Butcher's arena (v0.118): where he goes to feed when his life runs
     /// low (gluttony, Dante's third circle). Each one feeds him <see cref="Meat"/>; struck <see cref="CutHits"/> times
     /// the chain parts and it falls - spoiled, he cannot feed from it.

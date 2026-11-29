@@ -68,7 +68,7 @@ namespace CrimsonVeil.Tests
             foreach (VeilForm f in Enum.GetValues(typeof(VeilForm))) if (f != VeilForm.Flow) veil.Unlock(f);
             health = player.GetComponent<PlayerHealth>();
             jester = jesterGo.GetComponent<Jester>();
-            Hold("knivesTimer", "flipTimer", "stabTimer", "laughTimer", "splitTimer");
+            Hold("knivesTimer", "flipTimer", "stabTimer", "laughTimer", "splitTimer", "boxTimer", "mockTimer");
             yield return null;
         }
 
@@ -82,6 +82,101 @@ namespace CrimsonVeil.Tests
             foreach (var j in Object.FindObjectsByType<Jester>(FindObjectsSortMode.None)) Object.Destroy(j.gameObject);
             foreach (var k in Object.FindObjectsByType<JesterKnife>(FindObjectsSortMode.None)) Object.Destroy(k.gameObject);
             foreach (var r in Object.FindObjectsByType<LaughRing>(FindObjectsSortMode.None)) Object.Destroy(r.gameObject);
+            foreach (var b in Object.FindObjectsByType<JackInBox>(FindObjectsSortMode.None)) Object.Destroy(b.gameObject);
+            foreach (var d in Object.FindObjectsByType<JesterDark>(FindObjectsSortMode.None)) Object.Destroy(d.gameObject);
+        }
+
+        /// <summary>Takes his life down to <paramref name="share"/> without a blow.</summary>
+        void LifeTo(float share) => jester.Health.TryDamage(new DamageInfo { amount = jester.Health.Current - Jester.MaxHealth * share });
+
+        // ---------------------------------------------------------------- v0.134
+
+        [UnityTest]
+        public IEnumerator HisJackInTheBox_LandsAtTheHerosFeet_AndSpringsHimIntoTheAir()
+        {
+            yield return Arena(5f);
+            float life = health.Model.Current, charge = veil.Charge.Value, startY = player.transform.position.y, top = startY;
+            Set("boxTimer", 0f);
+            yield return Until(() => jester.Current == Jester.State.BoxWindup, 2f);
+            Assert.AreEqual(Jester.State.BoxWindup, jester.Current, "he draws the box back");
+            yield return Until(() => JackInBox.All.Count > 0 && JackInBox.All[0].Landed, 2f);
+            Assert.AreEqual(1, JackInBox.All.Count, "a box tossed");
+            var box = JackInBox.All[0];
+            Assert.Less(Mathf.Abs(box.transform.position.x - player.transform.position.x), JackInBox.TriggerReach, "at his feet");
+            float end = Time.time + 2f;
+            while (Time.time < end && !box.Popped) yield return null;
+            Assert.IsTrue(box.Popped, "wound up, it springs");
+            end = Time.time + 0.6f;
+            while (Time.time < end) { top = Mathf.Max(top, player.transform.position.y); yield return null; }
+            Assert.IsTrue(Struck(life, charge), "the head on its spring struck him");
+            Assert.Greater(top, startY + 0.4f, "and threw him up into the air");
+        }
+
+        [UnityTest]
+        public IEnumerator OneBlow_BreaksTheBox_BeforeItSprings()
+        {
+            yield return Arena(5f);
+            Set("boxTimer", 0f);
+            yield return Until(() => JackInBox.All.Count > 0 && JackInBox.All[0].Landed, 3f);
+            var box = JackInBox.All[0];
+            Assert.IsFalse(box.Popped);
+            Assert.IsTrue(box.ReceiveHit(new DamageInfo { amount = 1f, point = box.transform.position, kind = DamageKind.Slash, source = player }), "it takes the blow");
+            yield return null; yield return null;
+            Assert.AreEqual(0, JackInBox.All.Count, "broken: gone");
+        }
+
+        [UnityTest]
+        public IEnumerator AMissedBlow_HeLaughsAt_AndComesOnQuicker()
+        {
+            yield return Arena(1.6f);
+            Set("mockTimer", 0f);
+            input.moveX = 1f;   // (turned away from him: the blow cuts the air)
+            yield return Wait(0.06f);
+            input.moveX = 0f;
+            yield return Wait(0.1f);
+            input.cast = VeilForm.Sword;   // (the scarf becomes the sword...)
+            yield return Wait(0.5f);
+            input.cast = VeilForm.Sword;   // (...and swings it)
+            yield return Until(() => jester.Current == Jester.State.Mock, 2f);
+            Assert.AreEqual(Jester.State.Mock, jester.Current, "he laughs at the missed blow");
+            Assert.AreEqual(Jester.MaxHealth, jester.Health.Current, 1e-4f, "it was missed");
+            yield return Until(() => jester.Current != Jester.State.Mock, 1.5f);
+            Assert.IsTrue(jester.Taunted, "and comes on quicker for a while");
+        }
+
+        [UnityTest]
+        public IEnumerator UnderHalf_HisShadowsAttackTogetherWithHim()
+        {
+            yield return Arena(7f);
+            LifeTo(0.45f);
+            yield return Until(() => Shadows() == Jester.Decoys, 3f);
+            Assert.AreEqual(2, jester.Phase, "under half his life");
+            Assert.AreEqual(Jester.Decoys, Shadows(), "his shadows step out at once");
+            foreach (var j in Jester.All)
+                if (j.IsDecoy) foreach (var t in new[] { "knivesTimer", "flipTimer", "stabTimer", "laughTimer" })
+                        typeof(Jester).GetField(t, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(j, 99f);
+            yield return Until(() => jester.Current == Jester.State.Walk, 2f);
+            yield return Wait(0.5f);
+            Set("knivesTimer", 0f);
+            yield return Until(() => jester.Current == Jester.State.KnivesWindup, 2f);
+            Assert.AreEqual(Jester.State.KnivesWindup, jester.Current);
+            foreach (var j in Jester.All)
+                if (j.IsDecoy) Assert.AreEqual(Jester.State.KnivesWindup, j.Current, "a shadow throws with him");
+        }
+
+        [UnityTest]
+        public IEnumerator UnderAFifth_TheLightGoesOut_AndComesBackWhenHeFalls()
+        {
+            yield return Arena(7f);
+            LifeTo(0.15f);
+            yield return Wait(0.2f);
+            Assert.AreEqual(3, jester.Phase);
+            Assert.IsNotNull(JesterDark.Current, "the dark falls");
+            yield return Wait(JesterDark.FadeIn + 0.2f);
+            Assert.AreEqual(1f, JesterDark.Current.Level, 1e-3f, "full dark but round the hero");
+            jester.Kill();
+            yield return Wait(JesterDark.FadeOut + 0.4f);
+            Assert.IsTrue(JesterDark.Current == null, "the light comes back when he falls");
         }
 
         bool Struck(float life, float charge) => health.Model.Current < life || veil.Charge.Value < charge;

@@ -52,7 +52,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
       - **v0.131.0:** uživatel: „proč má šašek přerušené ty cancoury na klobouku“: cípy plynulé (rámce kroužků, prolnuté váhy). Zeptal se taky, jestli by bossové neměli mít vlasy.
       - **v0.132.0:** uživatel: „zkus to oběma“. Šašek má prameny zpod kápě, řezník chomáč z roztrženého pytle a prameny pod jeho okrajem, doktor bez vlasů (kápě). Čeká se, jak se mu líbí.
       - **v0.133.0:** uživatel: „ty šaškovi vylepši“. Šašek má hustou hřívu: masa vlasů pod kápí, dvě vrstvy zvlněných pramenů se stočenými konci. Do té doby mu oči nesvítí (jsou v BossCrimson).
-    - **Další krok:** uživatel si oba souboje zahraje. Zbývá (backlog): u šaška krabička s pérem, posměch a fáze; u obou vlastní zvuky a vyvážení.
+  - **v0.134.0 – uživatel: „dodělej ty rozpracované věci u bossů“.** Hotovo:
+    - Šašek: krabička s pérem, posměch po minuté ráně, fáze (pod 50 % stíny útočí s ním, pod 20 % zhasne světlo), vlastní smích.
+    - Doktor: vlastní zvuky (hůl, kadidelnice, lahvička, kašel, havrani, zmizení).
+    - Řezník: v prvním řevu zuřivosti strhne řetěz z opasku a mrští ho po hrdinovi.
+    - Testy: celé sady prošly (733 EditMode, 221 PlayMode). Snímky ve Full HD uživatel dostal. Postup a úskalí jsou v `Docs/claude/jester-boss.md`, `plague-doctor-boss.md` a `butcher-boss.md`.
+    - **Další krok:** uživatel si všechny tři souboje zahraje. Zbývá už jen vyvážení podle hraní.
 
 ## Poslední session
 

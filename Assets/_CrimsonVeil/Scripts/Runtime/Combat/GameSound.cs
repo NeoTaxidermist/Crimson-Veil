@@ -18,6 +18,9 @@ namespace CrimsonVeil.Combat
         BossChop, BossRoar, BossChain, MeatSplat, BossStep,
         // the Jester (v0.122): his bells
         Bells,
+        // (v0.134) the Jester's cackle and his jack-in-the-box; the Plague Doctor's own: cane, censer, vial, cough,
+        // crows, vanishing
+        JesterLaugh, JackInBox, DoctorCane, CenserSwing, VialBreak, Cough, CrowCaw, DoctorVanish,
     }
 
     /// <summary>Sounds that run on while something lasts.</summary>
@@ -100,6 +103,14 @@ namespace CrimsonVeil.Combat
                 case Cue.MeatSplat: return -28f;
                 case Cue.BossStep: return -33f;    // (a giant's tread: well over the hero's steps)
                 case Cue.Bells: return -30f;
+                case Cue.JesterLaugh: return -25f;
+                case Cue.JackInBox: return -27f;
+                case Cue.DoctorCane: return -29f;
+                case Cue.CenserSwing: return -31f;
+                case Cue.VialBreak: return -27f;
+                case Cue.Cough: return -24f;
+                case Cue.CrowCaw: return -29f;
+                case Cue.DoctorVanish: return -30f;
                 default: return -30f;
             }
         }
@@ -189,8 +200,105 @@ namespace CrimsonVeil.Combat
                 case Cue.MeatSplat: return Mix(SoundSynth.Thunk(136, v), SoundSynth.Land(0.7f, 137, v), 0.6f);
                 case Cue.BossStep: return SoundSynth.Step(2.6f, 138, v);
                 case Cue.Bells: return Mix(SoundSynth.Pluck(1568f + 40f * v, 0.45f, 139, v), SoundSynth.Pluck(2349f - 30f * v, 0.4f, 140, v), 0.8f);   // (two little bells, a fifth apart)
+                case Cue.JesterLaugh: return Laugh(v);
+                case Cue.JackInBox: return Mix(SoundSynth.Pluck(392f + 20f * v, 0.12f, 151, v), Boing(v), 0.9f);
+                case Cue.DoctorCane: return Mix(SoundSynth.Swing(900f, 0.2f, 152, v), SoundSynth.Thunk(153, v), 0.25f);   // (a thin rod's whip and its knock)
+                case Cue.CenserSwing: return Mix(SoundSynth.Swing(480f, 0.42f, 154, v), SoundSynth.Latch(155, v), 0.55f);   // (the swing, the chain's rattle)
+                case Cue.VialBreak: return Mix(SoundSynth.Clank(2600f + 150f * v, 1.3f, 156, v), SoundSynth.Crack(157, v), 0.7f);   // (glass, bright, shattering)
+                case Cue.Cough: return Cough(v);
+                case Cue.CrowCaw: return Caw(v);
+                case Cue.DoctorVanish: return Mix(SoundSynth.Rush(260f, 0.6f, 158, v), SoundSynth.Dissolve(159, v), 0.4f);   // (a low hiss into nothing)
                 default: return SoundSynth.Hit(1f, 1, v);
             }
+        }
+
+        /// <summary><paramref name="src"/> played <paramref name="pitch"/> times faster (higher), for <paramref name="seconds"/>.</summary>
+        static float[] Pitched(float[] src, float pitch, float seconds)
+        {
+            int n = Mathf.Min((int)(seconds * SoundSynth.Rate), (int)((src.Length - 2) / pitch));
+            var o = new float[Mathf.Max(1, n)];
+            for (int i = 0; i < o.Length; i++)
+            {
+                float f = i * pitch;
+                int k = (int)f;
+                float u = f - k;
+                o[i] = src[k] * (1f - u) + src[k + 1] * u;
+            }
+            return o;
+        }
+
+        /// <summary>Lays <paramref name="part"/> into <paramref name="into"/> at <paramref name="at"/> s, its edges eased.</summary>
+        static void Lay(float[] into, float[] part, float at, float gain)
+        {
+            int start = (int)(at * SoundSynth.Rate), n = part.Length, edge = Mathf.Max(1, Mathf.Min(n / 4, SoundSynth.Rate / 200));
+            for (int i = 0; i < n && start + i < into.Length; i++)
+            {
+                float e = Mathf.Min(1f, Mathf.Min(i, n - 1 - i) / (float)edge);
+                into[start + i] += part[i] * gain * e;
+            }
+        }
+
+        /// <summary>The Jester's cackle: six quick "ha"s from a voice pitched high, each a little lower and softer -
+        /// shrill, mocking, dying off.</summary>
+        static float[] Laugh(int v)
+        {
+            var voice = SoundSynth.Hurt(160, v);
+            var o = new float[(int)(1.05f * SoundSynth.Rate)];
+            for (int i = 0; i < 6; i++)
+            {
+                var ha = Pitched(voice, 2.1f - 0.11f * i + 0.05f * v, 0.1f + 0.008f * i);
+                for (int k = 0; k < ha.Length; k++) ha[k] *= Mathf.Exp(-k / (0.06f * SoundSynth.Rate));   // (a clipped syllable)
+                Lay(o, ha, 0.03f + i * (0.15f + 0.01f * i), 1f - 0.1f * i);
+            }
+            return SoundSynth.Normalise(o);
+        }
+
+        /// <summary>A spring let go: a low twang wobbling fast and dying, under the lid's click.</summary>
+        static float[] Boing(int v)
+        {
+            int n = (int)(0.75f * SoundSynth.Rate);
+            var o = new float[n];
+            double ph = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SoundSynth.Rate;
+                float f = 170f + 25f * v + 95f * Mathf.Sin(2f * Mathf.PI * 11f * t) * Mathf.Exp(-4f * t);
+                ph += 2 * System.Math.PI * f / SoundSynth.Rate;
+                o[i] = (float)System.Math.Sin(ph) * Mathf.Exp(-3.2f * t) * Mathf.Min(1f, t / 0.004f) + 0.3f * (float)System.Math.Sin(ph * 2.01) * Mathf.Exp(-5f * t);
+            }
+            return o;
+        }
+
+        /// <summary>The Plague Doctor's cough behind his mask: three harsh, hacking bursts, the last weakest.</summary>
+        static float[] Cough(int v)
+        {
+            var voice = SoundSynth.Hurt(161, v);
+            var o = new float[(int)(0.95f * SoundSynth.Rate)];
+            for (int i = 0; i < 3; i++)
+            {
+                var b = Pitched(voice, 0.85f + 0.08f * i, 0.16f);
+                float peak = 1e-6f;
+                foreach (var x in b) peak = Mathf.Max(peak, Mathf.Abs(x));
+                for (int k = 0; k < b.Length; k++) b[k] = (float)System.Math.Tanh(5f * b[k] / peak) * Mathf.Exp(-k / (0.07f * SoundSynth.Rate));
+                Lay(o, b, 0.02f + i * 0.27f, 1f - 0.22f * i);
+            }
+            return SoundSynth.Normalise(o);
+        }
+
+        /// <summary>A crow's caw: a harsh, high, rasping cry, twice.</summary>
+        static float[] Caw(int v)
+        {
+            var voice = SoundSynth.Hurt(162, v);
+            var o = new float[(int)(0.55f * SoundSynth.Rate)];
+            for (int i = 0; i < 2; i++)
+            {
+                var c = Pitched(voice, 2.6f + 0.15f * v - 0.2f * i, 0.17f);
+                float peak = 1e-6f;
+                foreach (var x in c) peak = Mathf.Max(peak, Mathf.Abs(x));
+                for (int k = 0; k < c.Length; k++) c[k] = (float)System.Math.Tanh(7f * c[k] / peak);
+                Lay(o, c, 0.02f + i * 0.26f, 1f - 0.25f * i);
+            }
+            return SoundSynth.Normalise(o);
         }
 
         /// <summary><paramref name="a"/> with <paramref name="b"/> laid over it at <paramref name="gainB"/>.</summary>

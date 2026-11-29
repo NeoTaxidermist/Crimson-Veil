@@ -106,6 +106,9 @@ Then `Choose` picks the first that applies:
 - **v0.130 (a pointed belly):** the trunk's front fell from -0.63 to -0.41 m in 8 cm at the belt, and the apron bib had a sharp row at 1.26. Now both are round arcs (`TORSO_KEYS` 1.48-1.02, `APRON_KEYS` 1.5-1.06 a few cm off the belly), the belly's sag gaussian wider (0.14).
 - **v0.129 (an edge across the back):** it was the trunk's outline against the huge arms behind it, plus arm roots standing above the shoulder line and a flat shoulder shelf. Fixes: arm roots sunk and slimmed (`arm_r` × 0.8→1 over t 0–0.2), a rounded dome of `TORSO_KEYS` at the top, the trapezius broader, lats bridging back and arms (`|side|` ≈ 0.8–0.9), the back's terms weighted by `bk = max(0, -fy)^2` (no kink at the flanks), the neck fat blobs removed (they poked out of the new dome as dark discs).
 
+## The chain torn off the belt (v0.134)
+In the first roar of rage (phase 2, `RipAt` 0.3 s into the Roar) the hook arm goes down to the hip and flings up; the outer belt chain (bone `Tatter.3.0`, scaled to 0.001 so its links and hook vanish) becomes a `FlungChain` (`ButcherProps.cs`): 8 verlet links (0.07 m) behind a hook head drawn as a curved LineRenderer, thrown on an arc that reaches the hero's chest in 0.55 s. It strikes once in flight (0.5, Slash), lands with a clank (`BossChain`), lies 4 s and is gone. Floor tests use `IsObstacle` so it never lands on the hero. `ChainRipped` says it happened; test `InHisFirstRage_HeTearsAChainOffHisBelt_AndFlingsItAtTheHero`.
+
 ## Pitfalls found
 - The scarf absorbs the first hit (`ReceiveHit` returns false), so the hook pull and the belly use `Shove` (`Motor.ApplyKnockback`).
 - The shield only blocks once formed (Hardness ≥ 0.7). A shield ring held near him counts as hits and makes him shrug.

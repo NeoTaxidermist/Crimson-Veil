@@ -314,14 +314,17 @@ namespace CrimsonVeil.Combat
             switch (s)
             {
                 case State.CaneWindup: CombatFx.Telegraph(p + new Vector3(Facing * 0.7f, 1.8f, 0f)); break;
+                case State.Cane: GameSound.Play(Cue.DoctorCane); break;
                 case State.MiasmaWindup: CombatFx.Telegraph(p + new Vector3(-Facing * 0.4f, 1.3f, 0f)); miasmaTimer = MiasmaCooldown; break;
                 case State.VialWindup: CombatFx.Telegraph(p + new Vector3(-Facing * 0.3f, 2.0f, 0f)); vialTimer = VialCooldown; break;
                 case State.Vanish:
                     vanishTimer = VanishCooldown;
+                    GameSound.Play(Cue.DoctorVanish);
                     MiasmaCloud.Spawn(p, 1.3f, 1.8f);   // (a puff of his miasma he sinks into)
                     CombatFx.Burst(p + Vector3.up * 1.2f, Vector2.up, CombatFx.Ink, 26, 4f);
                     break;
                 case State.Appear:
+                    GameSound.Play(Cue.DoctorVanish, 0.7f);
                     MiasmaCloud.Spawn(p, 1.1f, 1.4f);
                     CombatFx.Burst(p + Vector3.up * 1.2f, Vector2.up, CombatFx.Ink, 20, 4f);
                     break;
@@ -331,7 +334,7 @@ namespace CrimsonVeil.Combat
                     // the phase begins: he doubles up, his mask cracks (2) - or his plague pours out over the whole hall (3)
                     CombatFx.Shake(0.45f);
                     CombatFx.Burst(MaskPoint(), Vector2.up, CombatFx.Crimson, 40, 5f);
-                    GameSound.Play(Cue.Hurt, 0.9f);
+                    GameSound.Play(Cue.Cough);
                     if (Phase >= 3 && HallMist == null) HallMist = MiasmaCloud.SpawnHall(p, 22f);
                     break;
             }
@@ -368,7 +371,7 @@ namespace CrimsonVeil.Combat
             go.SetActive(true);
             Swarm = go.GetComponent<CrowSwarm>();
             CombatFx.Burst(transform.position + Vector3.up * 1.6f, new Vector2(Facing, 0.6f), CombatFx.Ink, 30, 5f);
-            GameSound.Play(Cue.RopeSwoosh, 0.9f);
+            GameSound.Play(Cue.CrowCaw); GameSound.Play(Cue.RopeSwoosh, 0.6f);
         }
 
         /// <summary>Under half his life his mask cracks, under a fifth his plague drowns the hall: each with a cough.</summary>
@@ -397,7 +400,7 @@ namespace CrimsonVeil.Combat
             if (!float.IsNaN(g)) p.y = g;
             MiasmaCloud.Spawn(p);
             CombatFx.Burst(CenserPoint(), new Vector2(Facing, 0.3f), new Color(0.3f, 0.02f, 0.05f, 0.7f), 30, 4f);
-            GameSound.Play(Cue.Absorb, 0.9f);
+            GameSound.Play(Cue.CenserSwing);
         }
 
         void ThrowVial()

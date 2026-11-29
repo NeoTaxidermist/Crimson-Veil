@@ -84,6 +84,7 @@ namespace CrimsonVeil.Tests
             foreach (var g in Object.FindObjectsByType<SlickPuddle>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
             foreach (var g in Object.FindObjectsByType<FallingHook>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
             foreach (var g in Object.FindObjectsByType<ButcherMeat>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
+            foreach (var g in Object.FindObjectsByType<FlungChain>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
         }
 
         static IEnumerator Until(Func<bool> done, float seconds)
@@ -321,6 +322,26 @@ namespace CrimsonVeil.Tests
             var hook = Object.FindFirstObjectByType<FallingHook>();
             Assert.IsNotNull(hook, "a hook let fall from above");
             Assert.Less(Mathf.Abs(hook.transform.position.x - player.transform.position.x), 2f, "over the hero");
+        }
+
+        [UnityTest]
+        public IEnumerator InHisFirstRage_HeTearsAChainOffHisBelt_AndFlingsItAtTheHero()
+        {
+            yield return Arena(6f);
+            float life = health.Model.Current;
+            var belt = CrimsonVeil.Core.RigJoint.FindDeep(butcherGo.transform, "Tatter.3.0");
+            Assert.IsNotNull(belt, "a chain hangs on his belt");
+            Assert.IsFalse(butcher.ChainRipped);
+            LifeTo(0.45f);
+            yield return Until(() => butcher.ChainRipped, 5f);
+            Assert.IsTrue(butcher.ChainRipped, "the roar tears it off");
+            Assert.Less(belt.lossyScale.x, 0.01f, "gone from his belt");
+            Assert.AreEqual(1, FlungChain.All.Count, "flung");
+            var chain = FlungChain.All[0];
+            yield return Until(() => chain == null || chain.Landed, 2f);
+            Assert.IsTrue(chain != null && chain.Landed, "it falls to the floor");
+            Assert.Less(chain.transform.GetComponentInChildren<LineRenderer>().GetPosition(0).y, 0.3f, "and lies on it");
+            Assert.IsTrue(chain.Struck || health.Model.Current < life, "it struck the hero on the way");
         }
 
         [UnityTest]

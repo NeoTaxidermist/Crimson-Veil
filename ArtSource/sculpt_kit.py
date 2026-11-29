@@ -308,7 +308,7 @@ def rmf_tube(pts, radii, weight, mat=INK, n=8, flat=1.0, cap=True):
     return rings
 
 
-def hair_lock(start, direction, length, r0, weight, seed, gravity=0.35, curl=0.6, segs=10, mat=INK, flat=0.6):
+def hair_lock(start, direction, length, r0, weight, seed, gravity=0.35, curl=0.6, segs=10, mat=INK, flat=0.6, wave=0.0, flick=None, root=1.0, taper=0.85):
     """A lock of hair from start: setting off along direction, bending down under its weight and curling a little,
     tapering to a point."""
     d = Vector(direction).normalized()
@@ -322,5 +322,12 @@ def hair_lock(start, direction, length, r0, weight, seed, gravity=0.35, curl=0.6
         d = (d + bend * (1.0 / segs) * 2.0 + V(noise.noise(Vector((seed, u * 3, 0.0))), noise.noise(Vector((u * 3, seed, 1.0))), 0) * 0.15).normalized()
         p = p + d * (length / segs)
         pts.append(p.copy())
-    radii = [r0 * (1.0 - 0.85 * (j / segs) ** 1.3) for j in range(segs + 1)]
+    if wave > 0.0 or flick is not None:
+        # (v0.133) a wave along the lock (across it, growing towards the end) and its end flicked out
+        for j in range(1, len(pts)):
+            u = j / segs
+            pts[j] = pts[j] + side * (wave * math.sin(u * math.pi * 2.2 + seed) * u)
+            if flick is not None:
+                pts[j] = pts[j] + Vector(flick) * (max(0.0, u - 0.3) / 0.7) ** 2
+    radii = [r0 * (root + (1.0 - root) * min(1.0, (j / segs) * 4)) * (1.0 - taper * (j / segs) ** 1.3) for j in range(segs + 1)]
     return rmf_tube(pts, radii, weight, mat=mat, n=6, flat=flat)

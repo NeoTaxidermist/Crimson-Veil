@@ -5,6 +5,11 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.133.0] – 2026-11-29
+### Změněno
+- **Šaškovy vlasy jsou plnější** (uživatel: „ty šaškovi vylepši“): pod okrajem kápě je hustá masa vlasů a prameny z ní rostou ve dvou vrstvách. Dlouhé splývají podél čelisti, krátké padají přes okraj masky. Jsou zvlněné, u kořínků silnější a konce mají stočené ven. Dřív to byly jednotlivé tenké provázky.
+- `hair_lock` umí zvlnění (`wave`), stočení konce (`flick`), silnější kořínek (`root`) a míru zúžení (`taper`).
+
 ## [0.132.0] – 2026-11-29
 ### Přidáno
 - **Vlasy šaškovi a řezníkovi** (uživatel: „neměli by mít nějací bossové vlasy?“, pak „zkus to oběma“):

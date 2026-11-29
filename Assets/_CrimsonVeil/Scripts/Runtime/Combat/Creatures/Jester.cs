@@ -69,7 +69,7 @@ namespace CrimsonVeil.Combat
         Vector3 marotteAxis, knifeAxis;
         Material crimson;
         CrimsonVeil.Core.RigJoint spineJ, chestJ, headJ, armLJ, elbowLJ, armRJ, elbowRJ, thighLJ, kneeLJ, thighRJ, kneeRJ;
-        Transform handL, handR;
+        Transform handL, handR, gripL0, gripL3, gripR0, gripR3;
         CrimsonVeil.Player.HeroHands hands;
         CreaturePose posed;
         float legL, legR, kneeL, kneeR;
@@ -136,6 +136,8 @@ namespace CrimsonVeil.Combat
             thighLJ = J("UpperLeg.L", "LowerLeg.L"); thighRJ = J("UpperLeg.R", "LowerLeg.R");
             kneeLJ = J("LowerLeg.L", "Foot.L"); kneeRJ = J("LowerLeg.R", "Foot.R");
             handL = F("Hand.L"); handR = F("Hand.R");
+            // (the fist's grip: across the middle joints of the first and the last finger)
+            gripL0 = F("Finger.L.0.1"); gripL3 = F("Finger.L.3.1"); gripR0 = F("Finger.R.0.1"); gripR3 = F("Finger.R.3.1");
             var hips = F("Hips");
             if (hips != null)
             {
@@ -496,26 +498,31 @@ namespace CrimsonVeil.Combat
             PlaceProps();
         }
 
+        /// <summary>Where a fist holds a stick: in the middle of the curled fingers (between the first and the last
+        /// finger's middle joints), not at the wrist - from there a prop floated beside the hand.</summary>
+        bool Grip(Transform hand, out Vector3 at)
+        {
+            Transform f0 = hand == handL ? gripL0 : gripR0, f3 = hand == handL ? gripL3 : gripR3;
+            if (hand == null) { at = transform.position; return false; }
+            at = f0 != null && f3 != null ? Vector3.Lerp(f0.position, f3.position, 0.5f) : hand.position;
+            return true;
+        }
+
         void PlaceProps()
         {
             Vector3 front = new Vector3(Facing, 0f, 0f);
-            if (marotte != null)
+            if (marotte != null && Grip(MarotteHand(), out var mAt))
             {
-                var hand = MarotteHand();
-                if (hand != null)
-                {
-                    Vector3 dir = Current == State.LaughWindup || Current == State.Laugh ? Vector3.up : (Vector3.up * 0.8f + front * 0.4f).normalized;
-                    marotte.SetPositionAndRotation(hand.position, Quaternion.FromToRotation(marotteAxis, dir));
-                }
+                // held up by the shoulder (straight up as it laughs), the grip a little above its butt
+                Vector3 dir = Current == State.LaughWindup || Current == State.Laugh ? Vector3.up : (Vector3.up * 0.85f + front * 0.3f).normalized;
+                marotte.SetPositionAndRotation(mAt - dir * 0.04f, Quaternion.FromToRotation(marotteAxis, dir));
             }
-            if (knife != null)
+            if (knife != null && Grip(KnifeHand(), out var kAt))
             {
-                var hand = KnifeHand();
-                if (hand != null)
-                {
-                    Vector3 dir = Current == State.Stab || Current == State.StabWindup ? front : (front * 0.5f + Vector3.down * 0.8f).normalized;
-                    knife.SetPositionAndRotation(hand.position, Quaternion.FromToRotation(knifeAxis, dir));
-                }
+                // point down and forward at rest, at the hero as it stabs, up as it is thrown
+                bool stabbing = Current == State.Stab || Current == State.StabWindup;
+                Vector3 dir = stabbing ? front : (Current == State.KnivesWindup || Current == State.Knives ? Vector3.up : (front * 0.3f + Vector3.down).normalized);
+                knife.SetPositionAndRotation(kAt, Quaternion.FromToRotation(knifeAxis, dir));
             }
         }
     }
@@ -575,8 +582,8 @@ namespace CrimsonVeil.Combat
             var p = new CreaturePose
             {
                 spine = 12f + Mathf.Sin(time * 2.2f) * 3f, chest = 4f, head = Mathf.Sin(time * 1.7f) * 10f,
-                armL = 40f + Mathf.Sin(time * 3f) * 12f, elbowL = 60f,
-                armR = 15f - step * 20f * moving, elbowR = 30f,
+                armL = 18f + Mathf.Sin(time * 1.6f) * 6f, elbowL = 105f + Mathf.Sin(time * 1.6f + 0.6f) * 8f,
+                armR = -8f - step * 22f * moving, elbowR = 18f + 10f * moving,
                 lift = (plant - 0.4f) * 0.18f * moving + 0.03f * Mathf.Sin(time * 4f),
             };
             thighL = 30f * step * moving + 12f; thighR = -30f * step * moving + 12f;

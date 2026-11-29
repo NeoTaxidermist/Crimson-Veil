@@ -5,6 +5,20 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.124.0] – 2026-11-29
+### Změněno
+- **Šašek přestavěný na úroveň hrdiny** (první z bossů po zadání „brutálně vylepši modely a animace“):
+  - **Anatomie pod punčochami a rukávy:** stehna (čtyřhlavý sval, vnitřní sval nad kolenem, zadní svaly), čéška, lýtka se dvěma hlavami, kotníky; deltový sval, biceps, triceps, loket, předloktí. Vrásky punčoch za koleny a rukávů v lokti.
+  - **Látka:** tunika s vráskami pod šerpou a záhyby k lemu, prsa a lopatky pod látkou; kosočtverce kopírují její tvar. Šerpa ze dvou kroucených pruhů s uzlem a visícími konci, měšec.
+  - **Okruží** ze dvou pater jemného plisování. **Puf na ramenou** s karmínem v prořezech.
+  - **Maska:** obočí, lícní kosti s propadlinami, tenký nos. Oči ve vlastním slotu `JesterEyes`: jako jediné září.
+  - **Čepice:** hladké cípy s měkkými žebry a švy, srolovaný lem. **Rolničky** jsou skutečné zvonečky se štěrbinou.
+  - **Boty:** podrážka, šev, vlající cípatá manžeta. **Rukavice** s cípatou manžetou.
+  - **Marota** se soustruženými prstenci a stuhami, **nůž** s hlavicí, omotanou rukojetí, záštitou a žlábkem.
+  - 58 tisíc vrcholů (bez celoplošného zjemnění, které dávalo 224 tisíc).
+- **Šaškovy animace:** obě paže mají v modelu stejnou klidovou polohu, takže póza vypadá stejně, ať je otočený kamkoli (dřív mu otočenému doleva procházela marota hlavou). Marota a nůž sedí v sevřené pěsti mezi prsty, ne u zápěstí. V klidu drží marotu zpříma před sebou a ruka s nožem volně visí (dřív měl obě ruce natažené před sebou).
+- Obrázek karty šaška v menu a v README je nový.
+
 ## [0.123.0] – 2026-11-29
 ### Změněno
 - **Karmín bossů v odstínech šály:** řezník, morový doktor a šašek mají místo jedné ploché zářivé červeně nový materiál `BossCrimson`. Jsou to tahy štětce v tmavém a světlém karmínu jako na hrdinově límci, stínované měsícem. Zářit budou jen oči (vlastní slot `…Eyes` přibude při přestavbě modelů; do té doby jsou oči ve stejném karmínu).

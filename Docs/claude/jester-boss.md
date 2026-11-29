@@ -55,6 +55,16 @@ Decision order (`JesterLogic.Choose`): flip (close) → stab → split → laugh
 - His own voice: the laugh uses `BossRoar` quietly.
 - Balance: no human has played it.
 
+## Model rebuild (v0.124, user: "brutálně vylepši modely a animace … aby odpovídali kvalitativně naší herní postavě")
+- New helpers at the top of `jester_build.py` (candidates for sculpt_kit when the other bosses get them): `chain` (Catmull-Rom path with a 0..1 arc parameter), `limb` (a loft along a path with an anatomical section `prof(t, th)`: th 0 outer side, pi/2 front, pi inner, 3pi/2 back; it picks the outward winding itself), `ell`, `bump`, `bell`.
+- Muscles are `bump`s on the section radius: thigh quads/vastus/hamstrings/adductors, kneecap and the hollow behind, two calf heads (the inner lower), shin ridge, ankle bones; deltoid, biceps, triceps, elbow point, brachioradialis.
+- Third material slot `JesterEyes` (index `GLOW`): only it glows in the game (`RiggedCreature(..., boss: true)`); the crimson cloth gets `BossCrimson`.
+- No SUBSURF on the body (224k verts with it): the lofts are dense enough; 58k verts.
+- **Arms alike at rest.** The script poses "the arm on the camera's side" with one set of angles; with the left arm bent forward at rest and the right one hanging, he looked different facing each way (the marotte through his head facing left). Both arms now hang alike.
+- **Props in the fist:** placed at the middle of the curled fingers (`Finger.X.0.1`–`Finger.X.3.1`), pointing where the action wants. Aligning them with the fist's own axis failed: the posed fist's axis rarely points where the knife should.
+- **Faces:** `limb` winds its quads by the side (a mirrored ring flips them); `bell` faces were inward at first.
+- **Diamonds on a displaced tunic:** lay them with the same displacement (`dia_pt` uses `tunic_disp`), else the chest and shoulder-blade swellings push through them.
+
 ## Pitfalls found
 - **Spinning the whole body about the feet** (the somersault, the cartwheel): at 180° the body hangs below the feet, through the floor; mid-flip he seemed to stand on the hero's head and mid-cartwheel vanished. Now the visual turns about `SpinCentre` (1.15 m): `localPosition += middle − spin·middle`.
 - **A knife thrown back along its own path** sails over him: he threw it from the top of his spring and has landed by the time it returns. Thrown back it homes on his chest.

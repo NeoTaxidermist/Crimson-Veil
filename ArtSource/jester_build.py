@@ -12,6 +12,96 @@
 exec(open(r"C:\Dev\CrimsonVeil\ArtSource\sculpt_kit.py", encoding="utf-8").read())
 
 SCALE = globals().get("SCALE", 1.3)
+GLOW = 2   # (v0.123: the eyes alone glow; the crimson cloth is painted in the scarf's shades)
+
+
+def ell(rx, ry, th):
+    """The radius of an ellipse (rx across, ry front-back) at angle th."""
+    return rx * ry / math.sqrt((ry * math.cos(th)) ** 2 + (rx * math.sin(th)) ** 2)
+
+
+def adiff(a, b):
+    return (a - b + math.pi) % (2 * math.pi) - math.pi
+
+
+def bump(t, th, t0, tw, th0, aw, amp):
+    return amp * g2(t - t0, tw) * g2(adiff(th, th0), aw)
+
+
+def chain(points, steps):
+    """A smooth path through the points (Catmull-Rom), steps samples per span, with its 0..1 arc parameter."""
+    pts = [Vector(q) for q in points]
+    out = []
+    for i in range(len(pts) - 1):
+        p0, p1, p2, p3 = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, len(pts) - 1)]
+        for k in range(steps):
+            u = k / steps
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u))
+    out.append(pts[-1])
+    acc = [0.0]
+    for a, b in zip(out, out[1:]):
+        acc.append(acc[-1] + (b - a).length)
+    return [(q, d / acc[-1]) for q, d in zip(out, acc)]
+
+
+def limb(path, prof, weight, side, n=28, mat=INK, cap0=False, cap1=False, wrinkle=None):
+    """A limb lofted along a path with an anatomical cross-section: prof(t, th) -> radius at angle th, where th 0 is
+    the outer side, pi/2 the front (-y), pi the inner side, 3pi/2 the back. weight(t) -> {bone: w}."""
+    rings = []
+    m = len(path)
+    for i, (c, t) in enumerate(path):
+        a, b = path[max(i - 1, 0)][0], path[min(i + 1, m - 1)][0]
+        tan = (b - a).normalized()
+        out = V(side, 0, 0)
+        out = (out - tan * out.dot(tan)).normalized()
+        fr = V(0, -1, 0)
+        fr = (fr - tan * fr.dot(tan) - out * fr.dot(out))
+        fr = fr.normalized() if fr.length > 1e-4 else tan.cross(out).normalized()
+        ring = []
+        w = weight(t)
+        for k in range(n):
+            th = 2 * math.pi * k / n
+            r = prof(t, th)
+            if wrinkle is not None:
+                r += wrinkle(t, th)
+            ring.append(add_vert(c + out * (r * math.cos(th)) + fr * (r * math.sin(th)), w))
+        rings.append(ring)
+    # (the winding that faces out: it depends on the side, the ring's turn and the path's direction)
+    mid = m // 2
+    tan = (path[min(mid + 1, m - 1)][0] - path[max(mid - 1, 0)][0]).normalized()
+    p0, p1, pq = verts[rings[mid][0]], verts[rings[mid][1]], verts[rings[mid][n // 2]]
+    outward = (tan.cross(p1 - p0)).dot(p0 - pq) > 0
+    for i in range(m - 1):
+        for k in range(n):
+            q = (rings[i][k], rings[i + 1][k], rings[i + 1][(k + 1) % n], rings[i][(k + 1) % n])
+            faces.append(q if outward else q[::-1]); fmat.append(mat)
+    for ring, flip, cap in ((rings[0], not outward, cap0), (rings[-1], outward, cap1)):
+        if not cap:
+            continue
+        cen = sum((verts[j] for j in ring), Vector()) / n
+        ci = add_vert(cen, vweights[ring[0]])
+        for k in range(n):
+            faces.append((ci, ring[k], ring[(k + 1) % n]) if flip else (ci, ring[(k + 1) % n], ring[k])); fmat.append(mat)
+    return rings
+
+
+def bell(c, r, weight, mat=INK, up=V(0, 0, 1)):
+    """A little bell: a rounded cup with a flared lip and a slit, a knob on top."""
+    c = Vector(c)
+    rows = [(0.95, 0.0), (0.9, 0.45), (0.6, 0.85), (0.1, 1.0), (-0.45, 0.95), (-0.7, 1.08), (-0.78, 1.12), (-0.7, 0.9)]
+    u, v = frame(up)
+    rings = []
+    for z, rr in rows:
+        ring = []
+        for k in range(14):
+            th = 2 * math.pi * k / 14
+            slit = 1.0 - 0.35 * g2(adiff(th, math.pi / 2), 0.18) * (1.0 if z < -0.2 else 0.0)
+            ring.append(add_vert(c + up * (z * r) + (u * math.cos(th) + v * math.sin(th)) * (rr * r * slit), weight(c, 0)))
+        rings.append(ring)
+    for i in range(len(rings) - 1):
+        for k in range(14):
+            faces.append((rings[i + 1][k], rings[i + 1][(k + 1) % 14], rings[i][(k + 1) % 14], rings[i][k])); fmat.append(mat)
+    blob(c + up * (1.05 * r), 0.25 * r, weight, mat=mat, seg=8, rings=6)
 
 # ---------------------------------------------------------------- the skeleton: lanky, crouched to spring
 BONES = []
@@ -29,9 +119,11 @@ bone("Head", (0, -0.1, 1.68), (0, -0.12, 1.9), "Neck")
 for side, sx in (("L", 1.0), ("R", -1.0)):
     bone("Shoulder." + side, (0.05 * sx, -0.04, 1.55), (0.19 * sx, -0.03, 1.54), "Chest")
 # long arms held out a little from the body, ready: the left forward with the marotte, the right low with a knife
-bone("UpperArm.L", (0.19, -0.03, 1.54), (0.27, -0.12, 1.25), "Shoulder.L")
-bone("LowerArm.L", (0.27, -0.12, 1.25), (0.25, -0.4, 1.1), "UpperArm.L")
-bone("Hand.L", (0.25, -0.4, 1.1), (0.25, -0.52, 1.08), "LowerArm.L")
+# (v0.123: both arms alike at rest - the game poses whichever arm is on the camera's side with the same angles, so an
+# arm bent at rest turned the marotte through his head when he faced the other way)
+bone("UpperArm.L", (0.19, -0.03, 1.54), (0.27, -0.06, 1.24), "Shoulder.L")
+bone("LowerArm.L", (0.27, -0.06, 1.24), (0.3, -0.12, 0.94), "UpperArm.L")
+bone("Hand.L", (0.3, -0.12, 0.94), (0.31, -0.15, 0.82), "LowerArm.L")
 bone("UpperArm.R", (-0.19, -0.03, 1.54), (-0.27, -0.06, 1.24), "Shoulder.R")
 bone("LowerArm.R", (-0.27, -0.06, 1.24), (-0.3, -0.12, 0.94), "UpperArm.R")
 bone("Hand.R", (-0.3, -0.12, 0.94), (-0.31, -0.15, 0.82), "LowerArm.R")
@@ -86,6 +178,15 @@ TAIL_TOP = 0.95
 
 def tunic_disp(z, th, p, out):
     d = out * 0.002 * noise.noise(Vector((th * 8.0, z * 8.0, 1.3)))
+    # the cloth gathered under the sash: soft horizontal creases above and below it, each a little askew
+    gather = g2(z - 1.17, 0.09)
+    d = d + out * (0.006 * gather * math.sin(z * 120.0 + 2.0 * noise.noise(Vector((th * 2.0, z * 3.0, 4.1)))))
+    # drape: long vertical folds from the chest down, deepening to the hem
+    drape = max(0.0, min(1.0, (1.12 - z) / 0.25))
+    d = d + out * (0.007 * drape * math.sin(th * 9.0 + 1.5 * noise.noise(Vector((th, z * 2.0, 7.7)))))
+    # the chest and shoulder blades under the cloth
+    d = d + out * (0.012 * g2(z - 1.47, 0.07) * g2(adiff(th, math.pi / 2 + 0.5), 0.45) + 0.012 * g2(z - 1.47, 0.07) * g2(adiff(th, math.pi / 2 - 0.5), 0.45))
+    d = d + out * (0.01 * g2(z - 1.45, 0.08) * (g2(adiff(th, 3 * math.pi / 2 + 0.55), 0.35) + g2(adiff(th, 3 * math.pi / 2 - 0.55), 0.35)))
     d = d - out * 0.006 * g2(math.cos(th), 0.04) * max(0.0, math.sin(th)) * (1.0 if z > 1.0 else 0.0)   # the laced front
     if z < 0.87:   # dagged: the hem cut in pointed tongues
         tongue = abs(math.sin(th * 7.0))
@@ -116,6 +217,12 @@ def tunic_at(z, th, lift=0.0):
     return V(0, 0, z)
 
 
+def dia_pt(z, th):
+    """A point of a diamond: on the tunic with its folds and swellings (tunic_disp), lifted a hair off it."""
+    base = tunic_at(z, th, 0.0)
+    out = (tunic_at(z, th, 0.01) - base).normalized()
+    return base + tunic_disp(z, th, base, out) + out * 0.0035
+
 # the harlequin's diamonds: smooth crimson lozenges laid over the ink cloth (cut from the mesh's own faces their edges
 # came out stepped), every other one of a lattice six round and four high, clipped at the collar and the hem
 DIA_W, DIA_H = 2 * math.pi / 6, 0.2
@@ -134,39 +241,64 @@ for row in range(5):
                 z = zc + dv * DIA_H / 2
                 th = thc + du * DIA_W / 2
                 z = max(0.9, min(1.55, z))
-                idx[i][j] = add_vert(tunic_at(z, th, 0.004), tunic_w(V(math.cos(th) * 0.2, 0, z), 0))
+                idx[i][j] = add_vert(dia_pt(z, th), tunic_w(V(math.cos(th) * 0.2, 0, z), 0))
         for i in range(N):
             for j in range(N):
                 faces.append((idx[i][j + 1], idx[i + 1][j + 1], idx[i + 1][j], idx[i][j])); fmat.append(EYES)
 for k in range(14):    # a small bell at the tip of each tongue
     th = (k + 0.5) * math.pi / 7.0
     c = V(math.cos(th) * 0.225, 0.02 - math.sin(th) * 0.16, 0.86 - 0.115)
-    blob(c, 0.016, lambda p, s: tunic_w(p, s), seg=10, rings=8)
-tube_loop([V(0.165 * math.cos(2 * math.pi * k / 40), 0.0 - 0.12 * math.sin(2 * math.pi * k / 40), 1.17) for k in range(40)], 0.01, lambda p, s: {"Hips": 0.5, "Spine": 0.5}, n=6)   # the sash
+    bell(c, 0.017, lambda p, s: tunic_w(p, s))
+SASH_W = lambda p, s: {"Hips": 0.5, "Spine": 0.5}
+for dz, rr in ((-0.012, 0.012), (0.012, 0.012)):    # two twisted turns of cloth
+    tube_loop([V((0.168 + 0.004 * math.sin(8 * math.pi * k / 48)) * math.cos(2 * math.pi * k / 48), -(0.123 + 0.004 * math.sin(8 * math.pi * k / 48)) * math.sin(2 * math.pi * k / 48),
+                 1.17 + dz + 0.004 * math.cos(6 * math.pi * k / 48)) for k in range(48)], rr, SASH_W, mat=EYES, n=8)
+KNOT = tunic_at(1.17, math.pi / 2 - 0.55, 0.02)
+blob(KNOT, 0.026, SASH_W, mat=EYES, seg=14, rings=10, scale=(1.1, 0.8, 0.9), disp=lambda d: 0.12 * noise.noise(d * 3.0))
+for k, (dx, ln) in enumerate(((0.02, 0.2), (-0.015, 0.15))):
+    pts = [KNOT + V(dx * u * 2, -0.012 - 0.01 * u, -ln * u) for u in (0.0, 0.3, 0.6, 1.0)]
+    loft([(q, 0.022 * (1 - 0.35 * j / 3), 0.005) for j, q in enumerate(pts)], lambda p, s: {"Hips": 1.0}, mat=EYES, n=10)
+# a little pouch on the sash, his other side
+POUCH = tunic_at(1.12, math.pi / 2 + 1.1, 0.03)
+blob(POUCH, 0.04, lambda p, s: {"Hips": 1.0}, seg=16, rings=12, scale=(0.8, 0.55, 1.0), disp=lambda d: 0.05 * noise.noise(d * 4.0) - 0.15 * max(0.0, d.z - 0.7))
+tube_loop([POUCH + V(0.034 * math.cos(2 * math.pi * k / 16), 0.022 * math.sin(2 * math.pi * k / 16), 0.03) for k in range(16)], 0.004, lambda p, s: {"Hips": 1.0}, n=6)
 # the tunic's tail at the back, hanging down past the hem (it swings)
 TAT = []
 TAT_TAIL = [V(0, 0.15, TAIL_TOP - 0.06 * k) for k in range(5)]
 
-# ---------------------------------------------------------------- the ruff: a great pleated collar
-for ring, (z, r0, r1, amp) in enumerate(((1.6, 0.1, 0.27, 0.035), (1.63, 0.09, 0.22, 0.03))):
-    pts = []
-    rows = []
-    for i in range(3):
-        rr = r0 + (r1 - r0) * i / 2
-        rows.append(rr)
-    # a flat disc of pleats: rings outward, the rim waved up and down
-    rings_v = []
-    for i, rr in enumerate(rows):
-        rv = []
-        for k in range(72):
-            a = 2 * math.pi * k / 72
-            wave = amp * math.sin(a * 24) * (i / 2.0)
-            rv.append(add_vert(V(math.cos(a) * rr, -0.06 - math.sin(a) * rr * 0.9, z + wave - 0.03 * (i / 2.0)), {"Chest": 0.6, "Neck": 0.4}))
-        rings_v.append(rv)
-    for i in range(len(rings_v) - 1):
-        for k in range(72):
-            a, b, c2, d2 = rings_v[i][k], rings_v[i][(k + 1) % 72], rings_v[i + 1][(k + 1) % 72], rings_v[i + 1][k]
-            faces.append((d2, c2, b, a)); fmat.append(INK if ring == 0 else EYES)
+# ---------------------------------------------------------------- the ruff: a millstone of figure-eight pleats
+# (v0.123) two tiers of fine accordion pleats (ink over crimson), each a disc thickening to its rim, the rim waving
+# up and down, the pleats a little uneven
+RUFF_W = lambda p, s: {"Chest": 0.6, "Neck": 0.4}
+for tier, (zc, r0, r1, npl, amp, mat) in enumerate(((1.585, 0.1, 0.29, 34, 0.034, EYES), (1.62, 0.095, 0.24, 30, 0.026, INK))):
+    NA = npl * 6
+    prof = []                                   # (radius share, z offset at the rim side): bottom out, round the rim, top in
+    for j in range(6):
+        u = j / 5
+        prof.append((u, -0.004 - 0.008 * u))
+    for j in range(1, 4):
+        v = j / 4
+        prof.append((1.0 + 0.03 * math.sin(v * math.pi), -0.012 + 0.024 * v))
+    for j in range(5, -1, -1):
+        u = j / 5
+        prof.append((u, 0.004 + 0.008 * u))
+    grid = []
+    for ia in range(NA):
+        a = 2 * math.pi * ia / NA
+        jit = 0.25 * noise.noise(Vector((a * 3.0, tier * 2.3, 0.7)))
+        col = []
+        for (u, dz) in prof:
+            rr = r0 + (r1 - r0) * u
+            wave = amp * (u ** 1.3) * math.sin(npl * a + jit)
+            sag = -0.025 * u * u                    # the outer rim droops a touch
+            col.append(add_vert(V(math.cos(a) * rr, -0.06 - math.sin(a) * rr * 0.92, zc + dz + wave + sag), RUFF_W(None, 0)))
+        grid.append(col)
+    L = len(grid[0])
+    for ia in range(NA):
+        A, Bc = grid[ia], grid[(ia + 1) % NA]
+        for j in range(L - 1):
+            faces.append((A[j], A[j + 1], Bc[j + 1], Bc[j])); fmat.append(mat)
+        faces.append((A[L - 1], A[0], Bc[0], Bc[L - 1])); fmat.append(mat)
 
 # ---------------------------------------------------------------- the head: a smooth mask with a carved grin; the cap
 HC = V(0, -0.12, 1.79)
@@ -176,6 +308,11 @@ HR = (0.095, 0.105, 0.12)
 def mask(d):
     fwd = max(0.0, -d.y)
     f = 0.05 * g2(d.z + 0.25, 0.3) * fwd * g2(d.x, 0.6)                 # the cheeks swelling into the grin
+    f += 0.05 * g2(d.z - 0.32, 0.07) * fwd * g2(d.x, 0.55)               # a brow ridge over the slits
+    f += 0.04 * fwd * (g2(d.x - 0.48, 0.12) + g2(d.x + 0.48, 0.12)) * g2(d.z - 0.02, 0.1)   # high cheekbones
+    f += 0.07 * g2(d.x, 0.07) * g2(d.z - 0.08, 0.16) * fwd ** 3          # a thin long nose
+    f += 0.1 * g2(d.x, 0.05) * g2(d.z + 0.02, 0.05) * fwd ** 4           # its pointed tip
+    f -= 0.025 * fwd * (g2(d.x - 0.5, 0.14) + g2(d.x + 0.5, 0.14)) * g2(d.z + 0.15, 0.08)   # hollows under the cheekbones
     f += 0.08 * g2(d.z + 0.55, 0.2) * fwd * g2(d.x, 0.35)                # a long pointed chin
     for sx in (1, -1):
         f -= 0.09 * g2(d.x - 0.35 * sx, 0.12) * g2(d.z - 0.2, 0.06) * fwd   # the eye slits, narrow and slanted
@@ -183,7 +320,7 @@ def mask(d):
     return f
 
 
-blob(HC, 1.0, W("Head"), seg=40, rings=30, scale=HR, disp=mask)
+blob(HC, 1.0, W("Head"), seg=64, rings=44, scale=HR, disp=mask)
 # the grin's crimson, the teeth, the tear-diamonds
 for k in range(13):
     x = (k - 6) * 0.011
@@ -194,7 +331,7 @@ for k in range(13):
 for sx in (1, -1):
     d0 = V(0.35 * sx, -0.92, 0.2).normalized()
     e = HC + V(HR[0] * d0.x, HR[1] * d0.y, HR[2] * d0.z) * 0.9
-    blob(e, 0.016, W("Head"), mat=EYES, seg=12, rings=8, scale=(1.8, 0.5, 0.55))          # the eyes' crimson glint in the slits
+    blob(e, 0.016, W("Head"), mat=GLOW, seg=12, rings=8, scale=(1.8, 0.5, 0.55))          # the eyes' glint in the slits (they glow)
     d1 = V(0.36 * sx, -0.9, -0.02).normalized()
     t = HC + V(HR[0] * d1.x, HR[1] * d1.y, HR[2] * d1.z) * 1.0
     blob(t, 0.014, W("Head"), mat=EYES, seg=4, rings=4, scale=(0.6, 0.3, 1.2))           # a tear-diamond under it
@@ -202,7 +339,10 @@ for sx in (1, -1):
 _fh = len(faces)
 ring_loft([(HC.z + dz, r, r * 1.08, HC.y + 0.012) for dz, r in ((-0.13, 0.085), (-0.06, 0.112), (0.02, 0.118), (0.08, 0.11), (0.12, 0.085), (0.14, 0.05))],
           W("Head"), n=40, arc=(math.pi / 2 + 1.7, math.pi / 2 + 2 * math.pi - 1.7))      # round the back only: the grinning mask shows in profile, as the game sees him
-blob(HC + V(0, 0.012, 0.135), 0.06, W("Head"), seg=20, rings=10, scale=(1.0, 1.1, 0.45))   # its crown
+blob(HC + V(0, 0.012, 0.135), 0.06, W("Head"), seg=32, rings=16, scale=(1.0, 1.1, 0.45))   # its crown
+# the rolled band where the hood meets the mask (round the back and over the brow)
+_band = [HC + V(math.cos(a) * 0.118, 0.012 - math.sin(a) * 0.127, 0.05 + 0.03 * math.sin(a)) for a in [math.pi / 2 + 1.5 + (2 * math.pi - 3.0) * k / 30 for k in range(31)]]
+loft([(q, 0.011, 0.011) for q in _band], W("Head"), mat=INK, n=8)
 for fi in range(_fh, len(faces)):
     fmat[fi] = EYES
 CAP_PTS = []
@@ -214,11 +354,28 @@ for n, (sx, sy, tilt) in enumerate(((1.0, 0.0, 1.0), (-1.0, 0.0, 1.0), (0.0, 1.0
         pts.append(base + V(sx * (0.09 + 0.1 * u) * u * 1.6, sy * 0.22 * u, 0.18 * u * tilt - 0.32 * u * u))
     CAP_PTS.append(pts)
     rr = [0.05, 0.042, 0.033, 0.024, 0.015, 0.008]
+    _dense = chain(pts, 5)
+    _rr = []
+    for q, t in _dense:
+        f = t * 5
+        k = min(4, int(f))
+        _rr.append(rr[k] + (rr[k + 1] - rr[k]) * (f - k))
+    pts_f, rr_f = [q for q, t in _dense], _rr
     _f1 = len(faces)
-    loft([(q, r, r) for q, r in zip(pts, rr)], lambda p, s, n=n: {"Head": 1.0} if s < 0.15 else {"Tatter.%d.%d" % (n, min(3, int(s * 4))): 1.0}, n=16)
+    cw = lambda p, s, n=n: {"Head": 1.0} if s < 0.15 else {"Tatter.%d.%d" % (n, min(3, int(s * 4))): 1.0}
+    loft([(q, r, r) for q, r in zip(pts_f, rr_f)], cw, n=24,
+         disp=lambda i, k, p, c: (p - c).normalized() * (0.003 * math.sin(k * math.pi * 2 / 24 * 3 + i * 0.25)))   # soft cloth ridges
+    for sk in (5, 15):   # the two seams down each point
+        _seam = []
+        for j, (q, r) in enumerate(zip(pts_f, rr_f)):
+            nxt = pts_f[min(j + 1, len(pts_f) - 1)] - pts_f[max(j - 1, 0)]
+            u0, v0 = frame(nxt.normalized())
+            th = 2 * math.pi * sk / 20
+            _seam.append(q + (u0 * math.cos(th) + v0 * math.sin(th)) * (r + 0.002))
+        loft([(q, 0.0035, 0.0035) for q in _seam[:-1]], cw, mat=INK if n != 2 else EYES, n=6)
     for fi in range(_f1, len(faces)):
         fmat[fi] = EYES if n != 2 else INK
-    blob(pts[-1] + V(0, 0, -0.02), 0.022, lambda p, s, n=n: {"Tatter.%d.3" % n: 1.0}, seg=12, rings=10)   # the bell
+    bell(pts[-1] + V(0, 0, -0.024), 0.024, lambda p, s, n=n: {"Tatter.%d.3" % n: 1.0})   # the bell
 for n, pts in enumerate(CAP_PTS):
     sel = [pts[0], pts[1], pts[2], pts[4], pts[5]]
     parent = "Head"
@@ -241,16 +398,60 @@ HS = 1.1
 for side, sx in (("L", 1.0), ("R", -1.0)):
     sh, ua, la, ha = "Shoulder." + side, "UpperArm." + side, "LowerArm." + side, "Hand." + side
     a, b = head_of(ua), tail_of(ua)
-    blob(a + V(-0.01 * sx, 0, -0.02), 0.075, lambda p, s, sh=sh, ua=ua: {sh: 0.5, ua: 0.5}, seg=20, rings=12, scale=(1, 1, 1.1),
-         disp=lambda d: 0.1 * math.sin(8 * math.atan2(d.y, d.x)) * (1 - abs(d.z)))       # the puffed, slashed shoulder
-    _fa = len(faces)
-    loft([(a.lerp(b, u), r, r * 0.95) for u, r in ((0.05, 0.058), (0.35, 0.056), (0.7, 0.049), (1.05, 0.045))], along(a, b, ua, la, 0.85), n=18, cap0=False,
-         disp=lambda i, k, p, c: (p - c).normalized() * 0.004 * math.sin(k * 2.1 + i))
+    PUFF = a + V(0.035 * sx, 0, -0.02)
+    blob(PUFF, 0.088, lambda p, s, sh=sh, ua=ua: {sh: 0.5, ua: 0.5}, seg=32, rings=16, scale=(1, 1, 1.05),
+         disp=lambda d: 0.12 * max(0.0, math.sin(8 * math.atan2(d.y, d.x))) * (1 - abs(d.z)) ** 1.5)   # the puffed shoulder, its slashes
+    for q in range(8):    # crimson showing through each slash of the puff
+        ang = (q + 0.5) * math.pi / 4 - math.pi / 16
+        dd = V(math.cos(ang), math.sin(ang), 0.0)
+        blob(PUFF + dd * 0.082, 0.02, lambda p, s, sh=sh, ua=ua: {sh: 0.5, ua: 0.5}, mat=EYES, seg=8, rings=6, scale=(0.5, 0.5, 1.8))
     a2, b2 = head_of(la), tail_of(la)
-    loft([(a2.lerp(b2, u), r, r * 0.95) for u, r in ((-0.04, 0.045), (0.25, 0.046), (0.6, 0.039), (0.9, 0.034), (1.0, 0.042))], along(a2, b2, la, ha, 0.9), n=18, cap0=False)
-    for fi in range(_fa, len(faces)):
-        fmat[fi] = EYES if side == "R" else INK      # (parti-coloured: each sleeve the other leg's colour)
-    blob(b, 0.045, lambda p, s, ua=ua, la=la: {ua: 0.5, la: 0.5}, seg=14, rings=10, scale=(0.95, 0.95, 1.2))
+    _fa = len(faces)
+    ARM_PATH = chain([a + V(0, 0, 0.02), a.lerp(b, 0.5), b, a2.lerp(b2, 0.5), b2 + (b2 - a2).normalized() * 0.015], 10)
+
+    def arm_r(t, th):
+        if t < 0.5:          # the upper arm: deltoid, biceps in front, triceps behind
+            r = ell(0.056 - 0.018 * t * 2, 0.058 - 0.016 * t * 2, th)
+            r += bump(t, th, 0.08, 0.1, 0.0, 1.2, 0.01)                    # deltoid
+            r += bump(t, th, 0.3, 0.09, math.pi / 2, 0.7, 0.009)           # biceps
+            r += bump(t, th, 0.25, 0.12, 3 * math.pi / 2, 0.8, 0.008)      # triceps
+        else:                # the forearm: full by the elbow, tapering flat to the wrist
+            u = (t - 0.5) * 2
+            r = ell(0.04 + 0.006 * math.sin(min(1.0, u * 3) * math.pi / 2) - 0.022 * u, 0.04 - 0.016 * u, th)
+            r += bump(t, th, 0.62, 0.08, math.pi / 4, 0.7, 0.009)          # brachioradialis
+            r += bump(t, th, 0.62, 0.08, 3 * math.pi / 4 + 0.3, 0.6, 0.006)
+        r += bump(t, th, 0.5, 0.03, 3 * math.pi / 2, 0.5, 0.007)           # the point of the elbow
+        return r
+
+    def arm_wr(t, th):       # the sleeve creased at the elbow's bend
+        return 0.003 * g2(t - 0.47, 0.05) * math.sin(th * 5 + t * 40) * g2(adiff(th, math.pi / 2), 1.0)
+
+    def arm_w(t, ua=ua, la=la, ha=ha, sh=sh):
+        if t < 0.06:
+            return {sh: 0.4, ua: 0.6}
+        if t < 0.45:
+            return {ua: 1.0}
+        if t < 0.55:
+            k = (t - 0.45) / 0.1
+            return {ua: 1 - k, la: k}
+        if t > 0.97:
+            return {la: 0.6, ha: 0.4}
+        return {la: 1.0}
+    limb(ARM_PATH, arm_r, arm_w, sx, n=28, mat=EYES if side == "R" else INK, wrinkle=arm_wr)
+    # the glove's flared, dagged cuff over the wrist
+    cu = b2 - (b2 - a2).normalized() * 0.02
+    dcu = (b2 - a2).normalized()
+    u0, v0 = frame(dcu)
+    cuff = []
+    for k in range(32):
+        th = 2 * math.pi * k / 32
+        tip = 0.5 + 0.5 * math.cos(th * 6)
+        ring = [add_vert(cu + dcu * (0.008 + 0.018 * j) + (u0 * math.cos(th) + v0 * math.sin(th)) * (0.034 + 0.005 * j + 0.004 * tip * j), {la: 0.5, ha: 0.5}) for j in range(3)]
+        cuff.append(ring)
+    for k in range(32):
+        A, Bc = cuff[k], cuff[(k + 1) % 32]
+        for j in range(2):
+            faces.append((A[j], Bc[j], Bc[j + 1], A[j + 1])); fmat.append(INK if side == "R" else EYES)
     a, b = a2, b2
     # the gloved hand: a narrow palm, four long jointed fingers, a thumb
     a, b = head_of(ha), tail_of(ha)
@@ -295,19 +496,66 @@ for side, sx in (("L", 1.0), ("R", -1.0)):
     ul, ll, ft = "UpperLeg." + side, "LowerLeg." + side, "Foot." + side
     _fl = len(faces)
     a, b = head_of(ul), tail_of(ul)
-    loft([(a.lerp(b, u), r, r * 0.95) for u, r in ((-0.05, 0.085), (0.3, 0.078), (0.7, 0.064), (1.05, 0.056))], along(a, b, ul, ll, 0.85), n=18, cap0=False)
-    blob(b + V(0, -0.012, 0), 0.056, lambda p, s, ul=ul, ll=ll: {ul: 0.5, ll: 0.5}, seg=14, rings=10, scale=(0.95, 0.9, 1.15))
-    a, b = head_of(ll), tail_of(ll)
-    loft([(a.lerp(b, u), r, r * 0.95) for u, r in ((-0.04, 0.055), (0.25, 0.058), (0.6, 0.045), (1.0, 0.038))], along(a, b, ll, ft, 0.92), n=18)
-    for fi in range(_fl, len(faces)):
-        fmat[fi] = EYES if side == "L" else INK
+    a2, b2 = head_of(ll), tail_of(ll)
+    LEG_PATH = chain([a + V(0, 0, 0.08), a.lerp(b, 0.5), b, a2.lerp(b2, 0.5), b2 + V(0, 0, -0.01)], 12)
+
+    def leg_r(t, th):
+        if t < 0.5:          # the thigh: quadriceps in front, the inner vastus above the knee, hamstrings behind
+            r = ell(0.088 - 0.06 * t, 0.094 - 0.06 * t, th)
+            r += bump(t, th, 0.25, 0.14, math.pi / 2 - 0.2, 0.8, 0.012)
+            r += bump(t, th, 0.42, 0.06, math.pi / 2 + 0.7, 0.45, 0.012)
+            r += bump(t, th, 0.22, 0.16, 3 * math.pi / 2, 0.9, 0.009)
+            r += bump(t, th, 0.1, 0.1, math.pi, 0.9, 0.008)                # the adductors high inside
+        else:                # the shin: the calf's two heads behind (the inner lower), tapering to a slim ankle
+            u = (t - 0.5) * 2
+            r = ell(0.054 - 0.026 * u, 0.058 - 0.026 * u, th)
+            r += bump(t, th, 0.63, 0.09, 3 * math.pi / 2 - 0.35, 0.55, 0.016)
+            r += bump(t, th, 0.67, 0.1, 3 * math.pi / 2 + 0.4, 0.5, 0.013)
+            r += bump(t, th, 0.72, 0.25, math.pi / 2, 0.25, 0.004)         # the shin bone's ridge
+            r += bump(t, th, 0.97, 0.03, 0.0, 0.5, 0.006) + bump(t, th, 0.955, 0.03, math.pi, 0.5, 0.006)   # ankle bones
+        r += bump(t, th, 0.5, 0.035, math.pi / 2, 0.55, 0.01)              # the kneecap
+        r -= bump(t, th, 0.5, 0.04, 3 * math.pi / 2, 0.6, 0.006)           # the hollow behind the knee
+        return r
+
+    def leg_wr(t, th):       # the tights wrinkled behind the bent knee and at the ankle
+        return (0.0025 * g2(t - 0.5, 0.05) * math.sin(t * 90 + th * 3) * g2(adiff(th, 3 * math.pi / 2), 0.8)
+                + 0.002 * g2(t - 0.9, 0.05) * math.sin(t * 120 + th * 2))
+
+    def leg_w(t, ul=ul, ll=ll, ft=ft):
+        if t < 0.08:
+            return {"Hips": 0.5, ul: 0.5}
+        if t < 0.45:
+            return {ul: 1.0}
+        if t < 0.55:
+            k = (t - 0.45) / 0.1
+            return {ul: 1 - k, ll: k}
+        if t > 0.96:
+            return {ll: 0.6, ft: 0.4}
+        return {ll: 1.0}
+    limb(LEG_PATH, leg_r, leg_w, sx, n=28, mat=EYES if side == "L" else INK, wrinkle=leg_wr)
     f0 = tail_of(ll)
     # the shoe: slender, its toe drawn out long and curling up over itself, a bell on the curl
     toe = [f0 + V(0, 0.04, -0.03), f0 + V(0, -0.05, -0.05), f0 + V(0, -0.15, -0.055), f0 + V(0, -0.25, -0.045), f0 + V(0, -0.32, -0.01),
            f0 + V(0, -0.34, 0.04), f0 + V(0, -0.31, 0.07)]
     rr = [0.045, 0.045, 0.036, 0.026, 0.016, 0.01, 0.006]
-    loft([(q, r, r * 0.8) for q, r in zip(toe, rr)], lambda p, s, ll=ll, ft=ft: {ll: 0.5, ft: 0.5} if s < 0.15 else {ft: 1.0}, n=14)
-    blob(toe[-1] + V(0, 0, 0.018), 0.018, W(ft), seg=10, rings=8)
+    shoe_w = lambda p, s, ll=ll, ft=ft: {ll: 0.5, ft: 0.5} if s < 0.15 else {ft: 1.0}
+    loft([(q, r, r * 0.8) for q, r in zip(toe, rr)], shoe_w, n=20,
+         disp=lambda i, k, p, c: (p - c).normalized() * (0.002 * math.sin(k * 1.3 + i * 2.0)))
+    # a thin sole along the shoe's underside, and a seam down its top
+    loft([(q + V(0, 0, -r * 0.72), r * 0.82, r * 0.16) for q, r in list(zip(toe, rr))[:4]], shoe_w, n=12)
+    loft([(q + V(0, 0, r * 0.78), 0.003, 0.003) for q, r in list(zip(toe, rr))[1:6]], shoe_w, mat=EYES, n=6)
+    bell(toe[-1] + V(0, 0.0, -0.028), 0.019, W(ft))
+    # the dagged cuff flopping over the ankle
+    ac = f0 + V(0, 0.0, 0.035)
+    cuffv = []
+    for k in range(30):
+        th = 2 * math.pi * k / 30
+        tip = max(0.0, math.cos(th * 5))
+        cuffv.append([add_vert(ac + V(math.cos(th) * (0.042 + 0.012 * j), -math.sin(th) * (0.045 + 0.012 * j), -0.03 * j - 0.02 * tip * j), {ll: 0.5, ft: 0.5}) for j in range(3)])
+    for k in range(30):
+        A, Bc = cuffv[k], cuffv[(k + 1) % 30]
+        for j in range(2):
+            faces.append((A[j], Bc[j], Bc[j + 1], A[j + 1])); fmat.append(INK if side == "L" else EYES)
 
 # ---------------------------------------------------------------- armature + body mesh (scaled to his size here)
 arm = bpy.data.armatures.new("JesterRig")
@@ -330,7 +578,7 @@ for name, h, t, parent in BONES:
 with bpy.context.temp_override(**_ctx):
     bpy.ops.object.mode_set(mode='OBJECT')
 
-MATS = (("JesterInk", (0.07, 0.07, 0.08, 1)), ("JesterCrimson", (0.9, 0.02, 0.04, 1)))
+MATS = (("JesterInk", (0.07, 0.07, 0.08, 1)), ("JesterCrimson", (0.6, 0.03, 0.04, 1)), ("JesterEyes", (1.0, 0.05, 0.05, 1)))
 for name, col in MATS:
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.diffuse_color = col
@@ -374,7 +622,7 @@ for vi, w in enumerate(vweights):
         g = groups.get(bn) or body.vertex_groups.new(name=bn)
         groups[bn] = g
         g.add([vi], x / tot, 'REPLACE')
-apply_mods(body, thick=0.01, smooth=1, ratio=None)   # (no decimating: it tore the diamonds' edges)
+apply_mods(body, thick=0.006, smooth=globals().get("BODY_SMOOTH", 0), ratio=None)   # (no decimating: it tore the diamonds' edges)
 mod = body.modifiers.new("Armature", 'ARMATURE')
 mod.object = rig
 
@@ -388,30 +636,38 @@ NOW = lambda p, s: {}
 # the diamonds and the parti-colour belong to the cloth: crimson faces kept as built (fmat), the body mesh done
 # ---------------------------------------------------------------- the marotte: origin at the grip, its length up +z; a little grinning head in a cap
 reset()
-loft([(V(0, 0, z), r, r) for z, r in ((-0.06, 0.016), (0.0, 0.015), (0.4, 0.013), (0.52, 0.016))], NOW, n=12)
+loft([(V(0, 0, z), r, r) for z, r in ((-0.075, 0.012), (-0.07, 0.019), (-0.06, 0.016), (0.0, 0.015), (0.2, 0.0145), (0.4, 0.013), (0.5, 0.017), (0.53, 0.02), (0.545, 0.012))], NOW, n=16)
+for zr in (0.12, 0.25, 0.38):   # turned rings along the stick
+    tube_loop([V(0.0155 * math.cos(2 * math.pi * q / 16), 0.0155 * math.sin(2 * math.pi * q / 16), zr) for q in range(16)], 0.003, NOW, n=6)
+for q in range(3):   # ribbons twisted down from under its head
+    pts = [V(0.017 * math.cos(q * 2.1 + z * 9), 0.017 * math.sin(q * 2.1 + z * 9), 0.52 - z) for z in (0.0, 0.08, 0.16, 0.24)]
+    loft([(pp, 0.008, 0.0015) for pp in pts], NOW, mat=EYES, n=6)
 tube_loop([V(0.018 * math.cos(2 * math.pi * q / 14), 0.018 * math.sin(2 * math.pi * q / 14), 0.05) for q in range(14)], 0.004, NOW, n=6)
 MH = V(0, 0, 0.6)
 blob(MH, 0.055, NOW, seg=20, rings=14, scale=(0.9, 0.95, 1.1), disp=lambda d: -0.25 * g2(d.z + 0.3 - 0.3 * d.x * d.x, 0.08) * max(0.0, -d.y))   # its grin
 for sx in (1, -1):
-    blob(MH + V(0.02 * sx, -0.045, 0.015), 0.008, NOW, mat=EYES, seg=8, rings=6)
+    blob(MH + V(0.02 * sx, -0.045, 0.015), 0.008, NOW, mat=GLOW, seg=8, rings=6)
 for n, sx in enumerate((1, 0, -1)):    # its own little three-pointed cap
     pts = [MH + V(0.02 * sx, 0, 0.04)] + [MH + V(sx * 0.03 * k, (0.03 * k if sx == 0 else 0), 0.06 + 0.02 * k - 0.012 * k * k) for k in range(1, 4)]
     loft([(q, r, r) for q, r in zip(pts, (0.025, 0.018, 0.011, 0.005))], NOW, mat=EYES if n != 1 else INK, n=10)
-    blob(pts[-1], 0.008, NOW, seg=8, rings=6)
+    bell(pts[-1], 0.008, NOW)
 loft([(MH + V(0, 0, -0.06), 0.035, 0.035), (MH + V(0, 0, -0.04), 0.06, 0.06), (MH + V(0, 0, -0.03), 0.02, 0.02)], NOW, mat=EYES, n=20)   # its ruff
 marotte = make_mesh("Marotte")
 apply_mods(marotte, smooth=1)
 
 # ---------------------------------------------------------------- the throwing knife: origin at the grip, the blade up +z, edge crimson
 reset()
-loft([(V(0, 0, z), r, r * 0.7) for z, r in ((-0.09, 0.012), (-0.08, 0.016), (0.0, 0.014), (0.01, 0.03), (0.02, 0.012))], NOW, n=10)   # the grip and guard
-loft([(V(0, 0, z), w, 0.004) for z, w in ((0.02, 0.022), (0.12, 0.02), (0.2, 0.014), (0.26, 0.002))], NOW, n=8)                     # the blade
+blob(V(0, 0, -0.095), 0.016, NOW, seg=12, rings=8)                                                                                   # the pommel
+loft([(V(0, 0, z), 0.012 + 0.0015 * math.sin(z * 400), 0.0105) for z in [(-0.085 + 0.0085 * k) for k in range(11)]], NOW, n=12)      # the wrapped grip
+loft([(V(0, 0, z), w, d) for z, w, d in ((0.0, 0.016, 0.008), (0.006, 0.034, 0.009), (0.014, 0.036, 0.008), (0.02, 0.014, 0.008))], NOW, n=12)   # the guard
+loft([(V(0, 0, z), w, 0.0045 * (1 - z * 3)) for z, w in ((0.02, 0.022), (0.08, 0.021), (0.15, 0.018), (0.21, 0.012), (0.255, 0.004), (0.27, 0.0005))], NOW, n=10)   # the blade
+loft([(V(0, -0.0045, z), 0.003, 0.001) for z in (0.03, 0.12, 0.19)], NOW, n=6)                                                    # its fuller
 loft([(V(0.019 - 0.008 * u, 0, 0.03 + 0.22 * u), 0.003, 0.004) for u in (0.0, 0.5, 1.0)], NOW, mat=EYES, n=6)                    # its crimson edge
 knife = make_mesh("Knife")
 apply_mods(knife, smooth=1)
 
 # rest: the marotte in the left fist before him, a knife in the right
-marotte.location = (tail_of("Hand.L") + V(0.0, -0.02, 0.0)) * SCALE
+marotte.location = (tail_of("Hand.L") + V(0.0, -0.02, 0.0)) * SCALE   # (rest only: the game puts it in his fist)
 knife.location = (tail_of("Hand.R") + V(0.0, -0.01, 0.0)) * SCALE
 knife.rotation_euler = (math.pi, 0, 0)
 

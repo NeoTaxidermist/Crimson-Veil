@@ -109,7 +109,7 @@ namespace CrimsonVeil.Combat
             for (int i = 0; i < anchors.Count; i++)
             {
                 var a = anchors[i];
-                float len = RopeLength + 0.3f * (i % 2);
+                float len = i < 2 ? RopeLength : RopeLength * 0.5f;   // (v0.142: the lower boughs droop - a short rope keeps their hanged off the floor)
                 var go = Instantiate(HangedPrefab, a.position + Vector3.down * (len + 1.7f), Quaternion.identity);
                 go.name = "Hanged " + i;
                 var h = go.GetComponent<HangedMan>();

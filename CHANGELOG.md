@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.142.0] – 2026-11-29
+### Změněno
+- **Ent přestavěný od základu** (uživatel: „no ten model, to je snad vtip“). Model z v0.141.0 byl hladký sloup s hadicemi místo větví.
+  - **Kmen:** je spletený z pěti pramenů dřeva, které se kolem sebe vinou jako u starého tisu. Dole se rozbíhají do kořenů, které se zarývají do země, nahoře se rozestupují do koruny.
+  - **Kůra:** hluboké brázdy, suky a hrboly. Brázd je jen tolik, kolik síť unese, jinak by se mezi body ztratily.
+  - **Koruna:** opravdu se větví. Každá větev je pokřivená, zužuje se a dělí na menší větve a ty na větvičky. Pár karmínových listů visí jako cáry.
+  - **Tvář:** vyrůstá z kmene jako výrůstek dřeva. Má těžké obočí, hluboké důlky s žhnoucíma očima, dlouhý zahnutý nos a tlamu se zuby z třísek různé délky.
+  - **Paže:** mají kůru a suky a končí drápem z pěti pokřivených prstů z větviček se sukovitými klouby.
+- Oběšenci na nižších větvích mají kratší provazy, aby nestáli na zemi.
+
 ## [0.141.0] – 2026-11-29
 ### Přidáno
 - **Ent, pátý boss** (uživatel: „udělej pak i toho enta“ a jeho nápad „co kdyby z jeho větví viseli oběšenci?“): chodící strom z Dantova lesa sebevrahů, asi 5,3 m.

@@ -25,6 +25,20 @@ are souls, and they bleed when broken.
   five more roots grip the floor.
 - Separate object `RootSpike` (origin at its foot, up its length): the game raises it from the floor.
 
+## Model rebuild (v0.142, the user: "no ten model, to je snad vtip")
+The v0.141 model was a smooth pillar with hoses for boughs. Rebuilt in `ent_build.py`:
+- `bark_tube(pts, radii, weight, n, ridges, depth, seed, knots, cap0)`: rings parallel-transported along the path (no
+  twist) with bark - furrows `0.35 - exp(-(sin(ph)/0.45)^2)` (sharp dips between broad plates), noise, burls. **The
+  furrows are capped at n/4 a ring**: more of them than the ring's points can carry vanished between the points and the
+  wood looked smooth.
+- Trunk: five strands twisting up round a heartwood core (0.62 rad/m), splaying at z~0 into roots that taper and sink
+  into the floor (capped at their start - open, they showed as pipes); the two at +x/-x weighted to the leg bones low.
+- `crooked()` + `branch()`: crooked tapering boughs splitting into lesser ones (3 kids, then 2) down to twigs with spurs
+  and an occasional hanging crimson leaf (flat and pointed - round ones read as berries). The crown ~6.7 x 6.2 m.
+- The face: a burl blob sunk into the trunk (its rim pulled in: `-1.1 * max(0, 0.62 - fwd)^1.2`), its features scaled
+  to the burl's depth - a mouth cut deeper than the burl showed the strands behind it. Splinter teeth set at its front.
+- Arms: `bark_tube` with knots at the elbow; claws of five crooked twig fingers with knuckle burls.
+
 ## The fight (`Combat/Creatures/Ent.cs`, `EntProps.cs`)
 - **The hanged** are the level kit's own `HangedMan` prefab (set on `Ent.HangedPrefab` by `LevelKitFactory.Ent`),
   spawned in `Start` at each `Hang.<n>` and hung there: `HangedMan.Hang(anchor, length)` makes the rope's top follow the
@@ -47,4 +61,4 @@ are souls, and they bleed when broken.
 - Tests: `EntPlayTests` (7), `EntLogicTests` (4), a menu card test (the Ent and its 4 hanged, nothing else).
 
 ## Not done yet
-- Balance by play. The model has had the turnaround and game shots, not yet the close-up pass the others had.
+- Balance by play.

@@ -102,7 +102,8 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ### Ent – pátý boss · L  [rozhodnuto: uživatel řekl „udělej pak i toho enta“; hotový ve v0.141.0, zbývá vyvážení a kontrola zblízka]
 - **v0.141.0:** model, souboj s oběšenci na větvích (nápad uživatele), místnost `EntRoom`, karta v menu, zvuky, testy. Podrobně v `Docs/claude/ent-boss.md`.
-- **Zbývá:** kontrola modelu zblízka (kvůli cut scénám), vyvážení podle hraní.
+- **v0.142.0:** model přestavěný od základu (uživatel: „to je snad vtip“), ověřený zblízka.
+- **Zbývá:** vyvážení podle hraní.
 
 ### Popravčí – čtvrtý boss · L  [rozhodnuto: uživatel řekl „hned začni vytvářet ty další“; model i souboj hotové (v0.138.0); zbývají zvuky a vyvážení]
 - **v0.137.0:** model (`ArtSource/executioner_build.py`, 2,9 m): karmínová kápě se štěrbinami, popruhy, sukně z pruhů, oprátka, sekera.

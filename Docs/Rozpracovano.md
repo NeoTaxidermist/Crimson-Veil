@@ -12,6 +12,11 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 ## Teď pracuje
 **Lenovo** (session „Crimson Veil – Lenovo“) od 2026-11-29. Uživatel po předávce napsal „pokračujem“. DELL je volný.
 
+- **2026-11-29:**
+  - Uživateli se líbí, že řezník je jen ve zkušební místnosti, takže zůstane tam (otázka umístění je uzavřená).
+  - Hlásil, že si v menu nemůže vybrat místnost. Příčina: Play v editoru začínal v otevřené scéně (zkušebna, kterou jsem nechal otevřenou), takže menu se vůbec neukázalo.
+  - Opraveno ve v0.118.4 (`PlayFromTitle.cs`): Play začíná vždy menu. Přepínač je v menu Crimson Veil → Play From Title Menu.
+
 ## Poslední session
 
 ### DELL – 2026-11-27 (session „Crimson Veil – DELL“)
@@ -138,7 +143,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
  Pozor: v okně Game o šířce 1399 px je HUD malý, protože se škáluje podle 1920×1080.
 - **Rozdělané:** nic, práce je předaná (v0.118.2). Necommitnuté jsou jen soubory, které vytvořilo Unity (`Assets/Settings/Mobile_RPAsset.asset`, `Assets/Resources.meta`, `Assets/_Recovery`), a ty se necommitují. Na Lenovu zůstal otevřený editor s testovací místností.
 - **Další krok:**
-  - **Otázka pro uživatele, nezodpovězená:** kam umístit řezníka. Na výběr je konec ruin, nebo podle zásobníku příběhu vlastní kruh (obžerství, Dantův 3. kruh). Zatím má jen arénu v testovací místnosti: jít doprava a projít pod zdí.
+  - Řezník zůstává jen ve zkušební místnosti, uživatel to tak chce (2026-11-29). Do arény se jde doprava a pod zdí.
   - Uživatel souboj s řezníkem ještě nehrál a vyvážení je odhad.
   - **Pozor na zprávy commitů:** od v0.118.1 je musí začínat `vX.Y.Z:`, jinak commit odmítne hook `commit-msg`. Uživatel na tom trvá („tohle se nikdy nemělo stát“).
   - Na DELLu by stálo za to změřit Vlastní kvalitu (`bench.ps1 -Extra "-cvdetail","1,1,1,1"` apod.). Dál čeká posouzení nových tvorů (v0.103.0) a vyzkoušení úrovní kvality.

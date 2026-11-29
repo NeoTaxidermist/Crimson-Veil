@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.118.4] – 2026-11-29
+### Opraveno
+- **Play v editoru začíná vždy titulním menu**, jako sestavená hra, ať je otevřená jakákoli scéna.
+  - Dřív začínal v otevřené scéně. Po stavbě arény zůstala otevřená zkušební místnost a uživatel se po spuštění ocitl rovnou v ní, bez menu a bez výběru kapitoly („v menu nefunguje to, že bych si mohl místnost vybrat“).
+  - Samotné menu fungovalo: výběr zkušebny šipkami, A/D i myší jsem ověřil testem se skutečnými stisky.
+  - PlayMode testy si dál spouští vlastní scénu.
+  - Přímé spuštění otevřené scény jde zapnout v menu **Crimson Veil → Play From Title Menu** (odškrtnout).
+
 ## [0.118.3] – 2026-11-29
 ### Dokumentace
 - Předávka: práci znovu převzalo Lenovo (uživatel: „pokračujem“).

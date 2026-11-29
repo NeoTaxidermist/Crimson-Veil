@@ -16,6 +16,8 @@ namespace CrimsonVeil.Combat
         Crush,
         /// <summary>Poison eating in (the Plague Doctor's pools, v0.120): no shield holds it off - step out of it.</summary>
         Poison,
+        /// <summary>The Reaper's last reap (v0.148): the sand ran out - no shield holds it and the scarf cannot take it.</summary>
+        Doom,
     }
 
     /// <summary>A boss: the HUD shows his name and his life at the top while he fights the hero (v0.120).</summary>

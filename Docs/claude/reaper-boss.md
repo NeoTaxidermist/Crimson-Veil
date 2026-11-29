@@ -58,3 +58,55 @@ Theme: death and time - the hourglass.
 - **Phases:**
   - Under half, the hourglass cracks: crimson sand trails him, he is quicker, and throws the scythe so that it comes back like a sickle.
   - Under a fifth he turns the great hourglass: a 30 s countdown. Kill him before it runs out, or the final reap takes a whole life.
+
+## The fight as built (v0.148, the user: "Ano")
+`Combat/Creatures/Reaper.cs` (+ `ReaperLogic`, `ReaperPose`), `ReaperProps.cs` (`ReaperTime`, `ReaperHook`, `ThrownScythe`).
+- **States:** Float, ReapWindup/Reap, HookWindup/Hook, GlassWindup, Fade, SoulsWindup, ThrowWindup/Throw, Stunned, Recover, Toll (a phase begun), FinalWindup/Final.
+- **Choosing** (`ReaperLogic.Choose`):
+  - within the reach (3.6 m) the reap;
+  - else the hourglass when ready (10 m);
+  - the souls;
+  - from 4.5 to 9.5 m the hook, or (phase 2) the throw, in turn;
+  - farther than 7 m a fade;
+  - else he floats on (1.7 m/s) to the reach.
+- **Ethereal:**
+  - `AcceptHit` refuses every blow while Float or Fade (a wisp of ink).
+  - Solid in every other state (`ReaperLogic.SolidIn`).
+  - The skull above 2.55 m takes x1.5.
+  - A shield that turns his blade puts him in Recover (open).
+- **Reap:** Slash with knockback *towards* him (`-Facing * 6`): the blade drags the hero in.
+- **Hook** (`ReaperHook`):
+  - A crimson line and head from `Origin` (his side at 1.7 m); 18 m/s, up to 10 m.
+  - Caught: `Motor.ApplyKnockback(towards him * 15, 0.35)`.
+  - IDamageable: a blow knocks it off, `HookKnockedOff` stuns him.
+  - Aimed first from the raised hand while it ran out from his side, it passed under the hero: cast and run from the same origin.
+- **Hourglass:**
+  - `ReaperTime.Slow(3 s, 0.5)`. The hero's `PlayerController` takes `Motor.Pace = min(miasma, ReaperTime.Pace)`.
+  - An `Arrow` (the hero's arrows are `DamageKind.Arrow`, not Pierce) or `Pierce` while he turns it: Stunned.
+- **Fade:**
+  - The body's renderers off.
+  - Halfway, the telegraph where he will come (`EmergePoint`: the hero's other side, 2.4 m off, floor and room checked, else this side).
+  - He comes out facing the hero and reaps quickly (x0.6 wind-up).
+- **Souls:**
+  - `SoulPrefab` is the level kit's Wraith (an `Enemy`), two by the hero.
+  - Their `Died` event heals the hero 0.25. Polled, a slain soul was destroyed first.
+- **Phase 2:** `Tempo` x1.3, crimson sand trailing. `ThrownScythe` flies past the hero's x by 1.6 m and back to his hand, striking once each way; his own scythe is hidden meanwhile.
+- **Phase 3:**
+  - `countdown` 30 s, shown in the boss bar's title ("Smrtka 0:23").
+  - At 0: FinalWindup 1.4 s, then `DamageKind.Doom` x3 wherever the hero is.
+  - `Doom` is new: no shield, and the scarf cannot absorb it (`PlayerHealth`).
+  - Then the countdown restarts.
+- **Scythe in the hand:** `Lay(axis, dir, bladeAxis, edge)`.
+  - The import keeps Blender's axes in the mesh (the snath along local z), so `Vector3.back` lay along the snath and the blade's turn was never set (it hung edge-on).
+  - `BladeAxis` takes the second-longest extent, to the side its bounds lie.
+  - At rest the blade runs forward over his head; in the reap the snath is out level, the blade hanging over the floor (lower, it went into it).
+- **Prefab and room:**
+  - `LevelKitFactory.Reaper`: capsule h 3, r 0.45, SpringBones on the tatters.
+  - `ChapterScenes.BuildReaperRoom`.
+  - The card "Smrtka" with `Resources/Chapters/ReaperRoom.jpg`.
+- **Sounds:** borrowed cues for now (AxeSwing, SentenceToll, DoctorVanish, VialBreak, RopeLatch, Parry, Dissolve). His own are not done.
+- **Tests:** `ReaperPlayTests` (9), `ReaperLogicTests` (4), the menu card test.
+
+## Not done yet
+- His own sounds.
+- Balance by play.

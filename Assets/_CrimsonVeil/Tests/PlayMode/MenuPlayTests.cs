@@ -91,7 +91,7 @@ namespace CrimsonVeil.Tests
             yield return null;
             Assert.IsTrue(menu.ChaptersOpen, "Hrát shows the chapters");
             Assert.AreEqual(MainMenu.Chapters.Length, menu.ChapterCards.Count);
-            Assert.AreEqual(7, menu.ChapterCards.Count, "the test room, the Butcher's, the Plague Doctor's, the Jester's, the Executioner's and the Ent's rooms and chapter 1");
+            Assert.AreEqual(8, menu.ChapterCards.Count, "the test room, the Butcher's, the Plague Doctor's, the Jester's, the Executioner's, the Ent's and the Reaper's rooms and chapter 1");
             foreach (var card in menu.ChapterCards)
                 Assert.IsNotNull(card.GetComponentInChildren<RawImage>().texture, card.name + " shows its chapter's picture");
             Assert.AreEqual(menu.ChapterCards[menu.ChapterCards.Count - 1].gameObject, UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject, "chapter 1 chosen first");
@@ -242,6 +242,31 @@ namespace CrimsonVeil.Tests
             Assert.IsInstanceOf<CrimsonVeil.Combat.Butcher>(creatures[0]);
             Assert.Greater(creatures[0].transform.position.x - hero.transform.position.x, 8f, "across the hall from him");
             Assert.AreEqual(2, Object.FindObjectsByType<CrimsonVeil.Combat.ButcherCarcass>(FindObjectsSortMode.None).Length, "two sides of meat where he feeds");
+            var heroVeil = hero.GetComponent<CrimsonVeil.Veil.VeilController>();
+            foreach (var w in CrimsonVeil.World.TestRoom.AllWeapons)
+                Assert.IsTrue(heroVeil.IsUnlocked(w), "a test room: he has every weapon - " + w);
+            yield return SceneManager.LoadSceneAsync(MainMenu.MenuScene);
+        }
+
+        [UnityTest]
+        public IEnumerator TheReapersRoom_IsACardOfItsOwn_WithHimAloneInIt()
+        {
+            yield return SceneManager.LoadSceneAsync(MainMenu.MenuScene);
+            yield return null;
+            var menu = Object.FindFirstObjectByType<MainMenu>();
+            menu.OpenChapters();
+            yield return null;
+            Card(menu, MainMenu.ReaperRoomScene).onClick.Invoke();
+            float end = Time.realtimeSinceStartup + 30f;
+            while (SceneManager.GetActiveScene().name != MainMenu.ReaperRoomScene && Time.realtimeSinceStartup < end) yield return null;
+            Assert.AreEqual(MainMenu.ReaperRoomScene, SceneManager.GetActiveScene().name);
+            yield return new WaitForSeconds(0.5f);
+            var hero = Object.FindFirstObjectByType<PlayerController>();
+            Assert.IsNotNull(hero, "the hero is there");
+            var creatures = Object.FindObjectsByType<CrimsonVeil.Combat.CreatureBase>(FindObjectsSortMode.None);
+            Assert.AreEqual(1, creatures.Length, "only the Reaper");
+            Assert.IsInstanceOf<CrimsonVeil.Combat.Reaper>(creatures[0]);
+            Assert.Greater(creatures[0].transform.position.x - hero.transform.position.x, 8f, "across the hall from him");
             var heroVeil = hero.GetComponent<CrimsonVeil.Veil.VeilController>();
             foreach (var w in CrimsonVeil.World.TestRoom.AllWeapons)
                 Assert.IsTrue(heroVeil.IsUnlocked(w), "a test room: he has every weapon - " + w);

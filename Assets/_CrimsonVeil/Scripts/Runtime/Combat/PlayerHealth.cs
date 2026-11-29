@@ -164,7 +164,7 @@ namespace CrimsonVeil.Combat
             if (Model.IsInvulnerable) return false;
 
             // (a crushing blow - the Butcher's chop - goes through any shield: it must be dodged)
-            bool shieldable = info.kind != DamageKind.Crush && info.kind != DamageKind.Poison;
+            bool shieldable = info.kind != DamageKind.Crush && info.kind != DamageKind.Poison && info.kind != DamageKind.Doom;
             // Parry: the shield raised just as the blow lands turns it back — the attacker reels, the scarf feeds.
             if (shieldable && veil != null && veil.InParryWindow && VeilCombatProfile.FromFront(facing, transform.position.x, attackerX))
             {
@@ -193,7 +193,8 @@ namespace CrimsonVeil.Combat
             }
 
             // The scarf at full length takes the blow for the hero — and is torn short for it.
-            if (veil != null && veil.Form == VeilForm.Flow && info.amount > 0f && veil.Charge.TryAbsorbHit())
+            // (the Reaper's last reap it cannot: v0.148)
+            if (veil != null && veil.Form == VeilForm.Flow && info.amount > 0f && info.kind != DamageKind.Doom && veil.Charge.TryAbsorbHit())
             {
                 AbsorbCount++;
                 veil.Interrupt(0.12f);   // the chain is broken all the same

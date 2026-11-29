@@ -460,6 +460,20 @@ namespace CrimsonVeil.EditorTools
             return go;
         }
 
+        /// <summary>The Reaper, the sixth boss (v0.148): his rigged model, the robe's tatters on SpringBones, his scythe as
+        /// a part the script puts in his fist; the souls he calls up are the level kit's own Wraith.</summary>
+        public static GameObject Reaper(Vector3 pos)
+        {
+            var go = Creature("Reaper", pos);
+            Capsule(go, new Vector3(0f, 1.5f, 0f), 3f, 0.45f);
+            if (RiggedCreature(go, "Reaper", 7f, 2f, 3f, boss: true) == null)
+                CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
+            var reaper = go.AddComponent<CrimsonVeil.Combat.Reaper>();
+            var wraith = LevelKitCatalog.Entries.Find(e => e.id == "Wraith");
+            if (wraith != null) reaper.SoulPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(wraith.PrefabPath);
+            return go;
+        }
+
         public static GameObject ShieldMonk(Vector3 pos)
         {
             var go = Creature("ShieldMonk", pos);

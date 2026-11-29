@@ -5,6 +5,24 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.148.0] – 2026-11-29
+### Přidáno
+- **Souboj se smrtkou** (uživatel: „Ano“ na návrh souboje):
+  - **Útoky:**
+    - **Sek kosou:** nízko a široko, musíš ho přeskočit. Štít ho udrží, ale kosa za něj zahákne a přitáhne tě.
+    - **Hák:** z dálky tě kosou přitáhne. Úder do háku ho srazí a smrtka zůstane otevřená.
+    - **Přesýpací hodiny:** otočí je a na 3 s jsi poloviční rychlostí. Šíp do hodin, zatímco je otáčí, ji omráčí.
+    - **Průchod tmou:** na vzdáleného hrdinu zmizí a vynoří se na jeho druhé straně. Napřed se tam rozsvítí její oči.
+    - **Duše:** u hrdiny vyvolá dva přízraky. Za každého zabitého dostaneš zpět čtvrtinu života.
+  - **Obrana:**
+    - Je nehmotná: rány jí projdou. Pevná je jen při svých útocích a chvíli po nich.
+    - Lebka v kápi bere víc.
+  - **Fáze:**
+    - Pod polovinou prasknou hodiny: sype se z nich karmínový písek, smrtka zrychlí a hází kosou, která se jí vrací.
+    - Pod pětinou se spustí odpočet 30 s, vidíš ho u jejího jména nahoře. Když doběhne, poslední sek vezme 3 životy, ať stojíš kdekoli. Neudrží ho štít a nezachytí ho šála.
+  - Vlastní místnost `ReaperRoom`, karta v menu „Smrtka“.
+  - Testy: 9 PlayMode, 4 EditMode a test karty.
+
 ## [0.147.0] – 2026-11-29
 ### Přidáno
 - **Smrtka s kosou, šestý boss – model** (uživatel: „co třeba reaper s kosou?“), asi 3,1 m:

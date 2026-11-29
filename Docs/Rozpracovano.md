@@ -83,6 +83,11 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - **Hotové:** model smrtky (`ArtSource/reaper_build.py`): kápě s karmínovou podšívkou, lebka, kostlivé ruce, přesýpací hodiny, kosa. Ověřený zblízka v Blenderu a ve hře vedle hrdiny, snímky uživatel dostal.
     - **Návrh souboje** je v `Docs/claude/reaper-boss.md`.
     - **Další krok:** souboj po souhlasu uživatele.
+  - **v0.148.0 – uživatel: „Ano“ (postav souboj smrtky).**
+    - **Útoky:** sek kosou, který hrdinu přitáhne; hák; přesýpací hodiny, které hrdinu zpomalí (šíp je zastaví); průchod tmou; duše, které po zabití vrátí život.
+    - **Obrana a fáze:** je nehmotná mimo své útoky. Pod polovinou hází kosou, pod pětinou běží odpočet 30 s do posledního seku.
+    - **Hotové je i:** místnost, karta, testy. Snímky uživatel dostal.
+    - **Zbývá:** vlastní zvuky a vyvážení podle hraní.
     - **Ověření:** testy a snímky ze hry.
   - **v0.139.0 – uživatel: „mezi kapitolami se to bude trochu přetáčet jako v galerii, normálně pohyb doleva doprava, dá se počítat, že jich bude víc, než se vejde na obrazovku“.** Výběr kapitol je galerie (`ChapterGallery` v `MainMenu.cs`): vybraná uprostřed, plynulý posun, boční menší/ztmavené/natočené, tečky a šipky. Test menu ověřuje, že řada dojede na vybranou kartu. Snímky uživatel dostal.
 

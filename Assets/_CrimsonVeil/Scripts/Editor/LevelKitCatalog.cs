@@ -65,6 +65,8 @@ namespace CrimsonVeil.EditorTools
                 build = () => LevelKitFactory.Executioner(Vector3.zero) },
             new Entry { id = "Ent", label = "Ent (boss)", hint = "Boss: kořeny vyrazí ze země pod hrdinou, mávne větví (přeskočit), hodí po hrdinovi oběšence, spustí oprátku. Dokud mu na větvích visí oběšenci, hojí se – přestřel jim lana. Kůra zepředu chrání, rozseknutý krvácí a bere víc. Pod polovinou je setřese, pod pětinou se vytrhne ze země.", category = Category.Hra, previewSize = new Vector2(7f, 10f),
                 build = () => LevelKitFactory.Ent(Vector3.zero) },
+            new Entry { id = "Reaper", label = "Smrtka (boss)", hint = "Boss: sek kosou nízko (přeskočit; štít ho udrží, ale kosa hrdinu přitáhne), hák z dálky (úder ho srazí a smrtka zůstane otevřená), otočené přesýpací hodiny zpomalí hrdinu (šíp do nich smrtku omráčí), průchod tmou na druhou stranu hrdiny, vyvolané duše. Je nehmotná: rány projdou, pevná je jen při svých útocích a chvíli po nich. Pod polovinou hází kosou, pod pětinou běží odpočet.", category = Category.Hra, previewSize = new Vector2(1.8f, 3.1f),
+                build = () => LevelKitFactory.Reaper(Vector3.zero) },
             new Entry { id = "RootCrawler", label = "Kořenolez", hint = "Visí ze stropu (polož ho pod převis) a seskočí. Kopí ho přišpendlí.", category = Category.Hra, previewSize = new Vector2(1f, 1f),
                 build = () => LevelKitFactory.RootCrawler(Vector3.zero) },
             new Entry { id = "HangedMan", label = "Oběšenec", hint = "Houpe se na laně (klikni, kde mu visí nohy). Přestřel lano – tělo zůstane jako závaží.", category = Category.Hra, previewSize = new Vector2(0.8f, 2f),

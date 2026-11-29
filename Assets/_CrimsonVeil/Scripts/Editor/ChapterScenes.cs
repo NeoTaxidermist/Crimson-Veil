@@ -214,6 +214,12 @@ namespace CrimsonVeil.EditorTools
             }
         });
 
+        public const string ReaperRoomPath = "Assets/_CrimsonVeil/Scenes/ReaperRoom.unity";
+
+        /// <summary>The Reaper's test room (v0.148): the same hall, he in it.</summary>
+        [MenuItem("Crimson Veil/Build Reaper Room")]
+        public static void BuildReaperRoom() => BuildBossRoom(ReaperRoomPath, "ReaperRoomLevel", "Reaper", PlagueRoomSpawn, PlagueDoctorAt);
+
         public const string EntRoomPath = "Assets/_CrimsonVeil/Scenes/EntRoom.unity";
 
         /// <summary>The Ent's test room (v0.141): the same hall, it in it.</summary>

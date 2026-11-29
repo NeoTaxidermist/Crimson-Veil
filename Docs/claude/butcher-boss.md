@@ -109,6 +109,12 @@ Then `Choose` picks the first that applies:
 ## The chain torn off the belt (v0.134)
 In the first roar of rage (phase 2, `RipAt` 0.3 s into the Roar) the hook arm goes down to the hip and flings up; the outer belt chain (bone `Tatter.3.0`, scaled to 0.001 so its links and hook vanish) becomes a `FlungChain` (`ButcherProps.cs`): 8 verlet links (0.07 m) behind a hook head drawn as a curved LineRenderer, thrown on an arc that reaches the hero's chest in 0.55 s. It strikes once in flight (0.5, Slash), lands with a clank (`BossChain`), lies 4 s and is gone. Floor tests use `IsObstacle` so it never lands on the hero. `ChainRipped` says it happened; test `InHisFirstRage_HeTearsAChainOffHisBelt_AndFlingsItAtTheHero`.
 
+## Close-up pass (v0.136, models are for cutscenes)
+- Anything laid on a surface must use the surface as it is *made*: `on_torso` (trunk rows + `torso_disp`) and `on_apron` (smoothed `_AROWS` + `apron_disp`). Points from the bare key rows floated off or sank into folds and bulges.
+- Straps: one loft per side, bib corner -> over the shoulder (x held, z up to 1.878 where the ring narrows to x) -> down the back crossing to the belt.
+- Stains are thin patches (`stain_patch`, `drip_patch`) 4-5 mm over the leather, counter-clockwise as seen from the front so they face out (Unity culls back faces).
+- A narrow groove (the sewn mouth) is bridged by the mesh's chords: what lies in it is hidden. Widen the groove and lift what lies in it.
+
 ## Pitfalls found
 - The scarf absorbs the first hit (`ReceiveHit` returns false), so the hook pull and the belly use `Shove` (`Motor.ApplyKnockback`).
 - The shield only blocks once formed (Hardness ≥ 0.7). A shield ring held near him counts as hits and makes him shrug.

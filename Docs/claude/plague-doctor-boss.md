@@ -82,6 +82,12 @@ The idea, against the Butcher: distance and space, not weight. He keeps the hero
 - **v0.126 (user feedback with a reference photo):** upright neck/head (bones and idle pose spine 4/chest 2/head 0), eyes at the mask's sides (e = HC + (±0.072, -0.072, 0.03), looking 0.8 sideways), face opening ±1.12 rad. The skirt: `coat_w` blends between the two neighbouring hem chains (a nearest-chain switch tore the coat into flaps swinging apart), front panels 30 % on the thighs, springs 14/6 (were 8/2.5); stride 0.95 m, thighs ±15° (±26° kicked the legs out of the coat).
 - Pitfall: a `blob` `disp` is a radial factor, not an offset - a "droop" written as `-k * r^4` turned the brim inside out and left the rim tube floating. Build such shapes as their own grid.
 
+## Close-up pass (v0.136, models are for cutscenes)
+- `coat_surf` / `hood_at`: points on the coat and the hood as made (dense rows + disp). `coat_at` skips the folds - the slit's hem and the buttons floated off it.
+- The coat's slit: `coat_disp` draws the ring's points in and next to the slit onto its line, so the cloth ends in a smooth edge (dropping faces left steps).
+- Hood rows follow the skull (widest at the temples, in under the back of the head) and spread into the collar; the face opening narrows below the glasses (`face_half`).
+- Gloved hand: `ell_loft` (rings across the hand along spread/palm_in) for wrist and palm; gauntlet flaring back into the sleeve; thumb from the palm's front edge at 0.32 of the bone, along it.
+
 ## Pitfalls found
 - **Moving the hero in a test:** with `autoSyncTransforms` off, setting `hero.transform.position` and then letting the CharacterController move puts him back. Call `Physics.SyncTransforms()` after moving him. This made shots show the doctor "facing away".
 - **States forced by reflection:** they keep his current Facing. Turning only happens in Walk, so keep the hero on the side he already faces.

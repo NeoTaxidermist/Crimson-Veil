@@ -5,6 +5,22 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.136.0] – 2026-11-29
+### Opraveno
+- **Řezník a morový doktor zblízka** (uživatel: „nejdřív zkontroluj ty ostatní bosse“; modely budou v cut scénách). Prošel jsem je zblízka ze čtyř stran a opravil, co zblízka neobstálo:
+  - **Řezník:**
+    - Šle zástěry vedou v jednom kuse po těle od rohů náprsenky přes ramena a křížem po zádech k opasku. Dřív visely jako tyčky ve vzduchu a vzadu končily na ramenou.
+    - Krvavé skvrny, cákance a stékající pruhy leží na kůži zástěry jako tenké skvrny i přes její záhyby. Dřív to byly koule a placky nad ní.
+    - Stehy přes ústa jsou nitě v rýze, ne kolíky.
+    - Chomáč vlasů z trhliny v pytli je hustší a splývá. Prameny pod okrajem pytle, které kolem krku stály jako plot, jsou pryč.
+  - **Morový doktor:**
+    - Kápě má pod kloboukem tvar lebky a pod ní se rozšiřuje do límce. Dřív byla rovná jako roura.
+    - Otvor kápě ukazuje jen skla a kořen zobáku. Jeho lem leží na kápi, dřív odstával jako drát.
+    - Drátěný popruh masky a přezka, která prosvítala kápí, jsou nahrazené plochými koženými řemínky.
+    - Rozparek kabátu má hladký okraj s lemem. Dřív byl zubatý a lem z něj odstával s mezerami.
+    - Rukavice má vlastní zápěstí, manžetu rozšířenou do rukávu, širokou dlaň a palec podél ní. Dřív bylo zápěstí tyčka, dlaň lišta a palec trn.
+    - Na loktech jsou místo koulí přehyby rukávu.
+
 ## [0.135.0] – 2026-11-29
 ### Opraveno
 - **Šaškovi rostou vlasy zpod kápě** (uživatel: „nějak bojuješ s vlasama, nerostou tomu šaškovi z divného místa“; modely musí vydržet i v cut scénách). Dřív vycházely ze dvou chomáčů přilepených na tvářích masky jako klapky na uších. Teď mají kořeny na lebce v mezeře mezi hlavou a předním okrajem kápě, takže je kápě zakrývá. Prameny z ní vycházejí u spánků a za čelistí a splývají podél masky na okruží. Na zátylku vycházejí zpod spodního okraje kápě a jsou různě dlouhé. Konce se plynule zužují, už se nestáčí jako prsty.

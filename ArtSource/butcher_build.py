@@ -174,15 +174,25 @@ def _rx_at(z):
     return APRON_KEYS[0][1]
 
 
+_AROWS = smooth_rows(APRON_KEYS, 5)
+
+
 def on_apron(x, z, lift=0.012):
-    """A point on the apron's face at x, height z (for the stains and the straps)."""
-    rows = APRON_KEYS
+    """A point on the apron's face at x, height z (for the stains and the straps). (v0.136) On its real surface - the
+    smoothed rows the apron is made of and its folds - so a stain lies on it instead of dipping under a fold."""
+    rows = _AROWS
     for a, b in zip(rows, rows[1:]):
         if b[0] <= z <= a[0]:
             t = (a[0] - z) / (a[0] - b[0])
             rx, ry, cy = (a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t)
             c = max(-1.0, min(1.0, x / rx))
-            return V(x, cy - ry * math.sqrt(1 - c * c) - lift, z)
+            th = math.acos(c)
+            out = V(math.cos(th) * rx, -math.sin(th) * ry, 0)
+            q = V(0, cy, z) + out
+            o = V(math.cos(th) / rx, -math.sin(th) / ry, 0).normalized()
+            d = apron_disp(z, th, q, o)
+            d.z = 0.0   # (the ragged hem's drop is not wanted here)
+            return q + d + o * lift
     return V(x, -0.45, z)
 
 
@@ -192,57 +202,114 @@ for sgn in (1, -1):
     for k in range(13):
         z = 1.3 + 0.36 * k / 12
         lim = 0.5 - 0.25 * max(0.0, (z - 1.3) / 0.36)
-        _he.append((on_apron(sgn * lim * 0.47 * (1.0 if z < 1.3 else 1.0) / 0.47 * _rx_at(z), z, 0.004), 0.013, 0.013))
+        _he.append((on_apron(sgn * lim * _rx_at(z), z, -0.002), 0.008, 0.008))   # (v0.136: slimmer and on the leather - it stood out as a rod)
     loft(_he, body_w, n=8)
 
 
-# the strap round the neck from the bib's corners, and the ties round the back
-_bl, _br = on_apron(0.2, 1.66, 0.0), on_apron(-0.2, 1.66, 0.0)
-_neckstrap = [_bl, V(0.19, -0.24, 1.75), V(0.18, -0.12, 1.86), V(0.11, 0.02, 1.9), V(0.0, 0.07, 1.9), V(-0.11, 0.02, 1.9), V(-0.18, -0.12, 1.86),
-              V(-0.19, -0.24, 1.75), _br]
+_TROWS = smooth_rows(TORSO_KEYS, 5)
+
+
+def _trow(z):
+    for a, b in zip(_TROWS, _TROWS[1:]):
+        if b[0] <= z <= a[0]:
+            t = (a[0] - z) / (a[0] - b[0])
+            return tuple(a[q] + (b[q] - a[q]) * t for q in range(4))
+    return _TROWS[0] if z > _TROWS[0][0] else _TROWS[-1]
+
+
+def on_torso(x, z, back, lift=0.012):
+    """(v0.136) A point on the trunk's real surface (its rows and torso_disp) at x, height z, front or back."""
+    zz, rx, ry, cy = _trow(z)
+    c = max(-1.0, min(1.0, x / rx))
+    th = -math.acos(c) if back else math.acos(c)
+    out = V(math.cos(th) * rx, -math.sin(th) * ry, 0)
+    q = V(0, cy, z) + out
+    o = V(math.cos(th) / rx, -math.sin(th) / ry, 0).normalized()
+    return q + torso_disp(z, th, q, o) + o * lift
 
 
 def on_back(x, z, lift=0.012):
-    """A point on his bare back at x, height z (for the straps crossing it)."""
-    rows = TORSO_KEYS
-    for a, b in zip(rows, rows[1:]):
-        if b[0] <= z <= a[0]:
-            t = (a[0] - z) / (a[0] - b[0])
-            rx, ry, cy = (a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t)
-            c = max(-1.0, min(1.0, x / rx))
-            return V(x, cy + ry * math.sqrt(1 - c * c) + 0.02 + lift, z)
-    return V(x, 0.3, z)
+    """A point on his bare back at x, height z."""
+    return on_torso(x, z, True, lift)
 
 
-# v0.118: two straps crossed over his back, from the neck strap down to the belt
+# (v0.136, close-ups for the cutscenes) each strap runs in one piece on the body: from a corner of the bib up over the
+# chest, over the shoulder beside the neck and down across the back to the belt on the other side (they cross there).
+# Before, a strap hung in the air from the bib to a loop round the neck and the back's cross stopped at the shoulders:
+# up close they read as loose rods.
+_ZTOP = 1.878
 for sx in (1, -1):
-    loft([(on_back(-0.08 * sx + (0.3 * sx) * u, 1.86 - 0.74 * u), 0.03, 0.008) for u in [i / 10.0 for i in range(11)]], body_w, n=8)
-loft([(q, 0.018, 0.009) for q in _neckstrap], lambda p, s: {"Chest": 1.0}, n=8)
+    _bx = 0.25 * _rx_at(1.655) * sx * 0.96            # the bib's top corner (it narrows to a quarter of the round there)
+    pts = [on_apron(_bx, 1.655, 0.0)]
+    for k in range(1, 9):
+        z = 1.655 + (_ZTOP - 1.655) * k / 8.0
+        pts.append(on_torso(_bx + (0.2 * sx - _bx) * (k / 8.0) ** 0.7, z, False, 0.01))
+    for k in range(1, 15):
+        u = k / 14.0
+        z = _ZTOP - (_ZTOP - 1.14) * u
+        pts.append(on_torso(sx * (0.2 - 0.46 * u), z, True, 0.01))
+    loft([(q, 0.028, 0.008) for q in pts], body_w, n=8)
+    blob(pts[0] + V(0, -0.006, 0.01), 0.022, body_w, seg=12, rings=8, scale=(1.0, 0.45, 1.0))   # the rivet at the bib's corner
 tube_loop([V(0.415 * math.cos(2 * math.pi * k / 48), -0.075 - 0.335 * math.sin(2 * math.pi * k / 48), 1.12) for k in range(48)], 0.014,
           lambda p, s: {"Spine": 0.5, "Hips": 0.5}, n=8)
 
-# crimson soaked into it: blotches, and runs dripping down from them
+# crimson soaked into it: blotches, and runs dripping down from them. (v0.136) Each is a thin patch laid on the
+# leather and following it (the stain's outline ragged); before they were flattened balls and beads standing off it.
+def stain_patch(x, z, r, seed, lift=0.0045, squash=0.8, rings=5, seg=20):
+    """A ragged patch of crimson on the apron round (x, z)."""
+    cen = add_vert(on_apron(x, z, lift), apron_w(V(x, 0, z), 0))
+    prev = None
+    first = None
+    for i in range(1, rings + 1):
+        f = i / float(rings)
+        ring = []
+        for j in range(seg):
+            a = 2 * math.pi * j / seg
+            rr = r * f * (1.0 + 0.35 * noise.noise(Vector((math.cos(a) * 1.7 + seed, math.sin(a) * 1.7, seed * 0.37)))
+                          + 0.12 * math.sin(5 * a + seed))
+            q = on_apron(x + math.cos(a) * rr, z + math.sin(a) * rr * squash, lift)
+            ring.append(add_vert(q, apron_w(q, 0)))
+        if prev is None:
+            for j in range(seg):
+                faces.append((cen, ring[j], ring[(j + 1) % seg])); fmat.append(EYES)   # (counter-clockwise seen from the front: facing out)
+        else:
+            for j in range(seg):
+                faces.append((prev[j], ring[j], ring[(j + 1) % seg], prev[(j + 1) % seg])); fmat.append(EYES)
+        prev = ring
+
+
+def drip_patch(x0, z0, ln, w0, seed, lift=0.005):
+    """A run of crimson down the apron from (x0, z0), narrowing, a drop at its end."""
+    L, R = [], []
+    steps = 10
+    for i in range(steps + 1):
+        u = i / float(steps)
+        z = z0 - ln * u
+        if z < 0.36:
+            break
+        x = x0 + 0.004 * math.sin(u * 9 + seed)
+        w = w0 * (1 - 0.6 * u) + w0 * 0.5 * g2(u - 1.0, 0.08)
+        L.append(add_vert(on_apron(x - w, z, lift), apron_w(V(x, 0, z), 0)))
+        R.append(add_vert(on_apron(x + w, z, lift), apron_w(V(x, 0, z), 0)))
+    for i in range(len(L) - 1):
+        faces.append((L[i], L[i + 1], R[i + 1], R[i])); fmat.append(EYES)
+    return z0 - ln * (len(L) - 1) / float(steps), x0
+
+
 _rng = [(0.12, 1.42, 0.07), (-0.16, 1.22, 0.09), (0.05, 1.05, 0.06), (0.2, 0.86, 0.05), (-0.08, 0.72, 0.08), (0.1, 0.55, 0.045), (-0.22, 1.5, 0.04)]
 for n, (x, z, r) in enumerate(_rng):
-    c = on_apron(x, z, 0.008)
-    blob(c, r, apron_w, mat=EYES, seg=24, rings=10, scale=(1.0, 0.1, 0.75),
-         disp=lambda d, n=n: 0.55 * noise.noise(Vector((d.x * 2.5 + n, d.z * 2.5, n * 1.7))) + 0.25 * math.sin(7 * math.atan2(d.z, d.x) + n))
+    stain_patch(x, z, r, n * 1.7)
     for j in range(5):     # spatter flung round it
         a = n * 2.4 + j * 1.3
         dd = r * (1.3 + 0.6 * (0.5 + 0.5 * noise.noise(Vector((n, j, 0.3)))))
-        q = on_apron(x + math.cos(a) * dd, z + math.sin(a) * dd * 0.8, 0.009)
-        blob(q, r * (0.12 + 0.1 * ((j * 7 + n) % 3)), apron_w, mat=EYES, seg=10, rings=6, scale=(1.0, 0.35, 1.0))
+        stain_patch(x + math.cos(a) * dd, z + math.sin(a) * dd * 0.8, r * (0.1 + 0.07 * ((j * 7 + n) % 3)), n + j * 3.1,
+                    lift=0.005, rings=2, seg=10)
     for j in range(2 + n % 2):
         x0 = x + (j - 0.5) * r * 0.7
         ln = 0.12 + 0.18 * (0.5 + 0.5 * noise.noise(Vector((n * 2.1, j * 1.3, 0.5))))
-        secs = []
-        for u in [i / 6.0 for i in range(7)]:
-            pz = z - r * 0.4 - ln * u
-            if pz < 0.36:
-                break
-            secs.append((on_apron(x0 + 0.004 * math.sin(u * 9 + n), pz, 0.009), (0.008 + 0.004 * (n % 2)) * (1 - 0.55 * u) + 0.007 * g2(u - 1.0, 0.1), 0.004))
-        if len(secs) > 2:
-            loft(secs, apron_w, mat=EYES, n=8)
+        ze, xe = drip_patch(x0, z - r * 0.3, ln, 0.008 + 0.003 * (n % 2), n * 2.0 + j)
+        if ze > 0.37:
+            stain_patch(xe, ze, 0.011, n + j, lift=0.0055, rings=2, seg=10, squash=1.2)   # the drop at its end
 
 # ---------------------------------------------------------------- the belt over the belly, knives, chains with hooks
 _belt = [V(0.455 * math.cos(2 * math.pi * k / 72), -0.095 - 0.395 * math.sin(2 * math.pi * k / 72), 1.03 + 0.012 * math.sin(2 * math.pi * k / 72))
@@ -304,7 +371,7 @@ def sack(d):
     f += 0.12 * g2(d.z + 0.78, 0.1)                                                   # bunched over it
     for sx in (1, -1):
         f -= 0.2 * g2(d.x - EYE_LAT * sx, 0.13) * g2(d.z - EYE_UP, 0.11) * fwd          # the cut eye holes, sunk in
-    f -= 0.05 * g2(d.z + 0.3, 0.035) * fwd * g2(d.x, 0.35)                             # the sewn mouth, pulled in
+    f -= 0.05 * g2(d.z + 0.3, 0.06) * fwd * g2(d.x, 0.35)   # (v0.136: wider, so the mesh follows it under the stitches)                             # the sewn mouth, pulled in
     f += 0.08 * max(0.0, -d.z) ** 2                                                    # slack, heavier below
     pleat = math.sin(13 * math.atan2(d.y, d.x) + 2.0 * noise.noise(Vector((d.x * 2, d.y * 2, 1.0))))
     f += 0.07 * pleat * g2(d.z + 0.6, 0.25) * (1.0 - 0.6 * fwd)                       # pleats gathered by the rope
@@ -325,8 +392,10 @@ for sx in (1, -1):
 for k in range(7):
     x = (k - 3) * 0.022
     d0 = V(x / HR[0], -0.95, -0.3).normalized()
-    c = HC + V(HR[0] * d0.x, HR[1] * d0.y, HR[2] * d0.z) * 0.98
-    loft([(c + V(0.005, -0.006, 0.028), 0.006, 0.006), (c + V(0.0, -0.012, 0.0), 0.0065, 0.0065), (c + V(-0.005, -0.006, -0.028), 0.006, 0.006)], W("Head"), n=6)
+    c = HC + V(HR[0] * d0.x, HR[1] * d0.y, HR[2] * d0.z) * (1.0 + sack(d0))
+    # (v0.136) thread lying across the slit (on the sack's displaced surface), crude and a little slanted - they stood off
+    # the sack as pegs
+    loft([(c + V(0.006, -0.005, 0.026), 0.004, 0.004), (c + V(0.001, -0.01, 0.0), 0.0045, 0.0045), (c + V(-0.005, -0.005, -0.026), 0.004, 0.004)], W("Head"), n=6)
 for k in range(10):
     a = math.radians(-70 + 14 * k)
     d0 = V(0.0, math.sin(a), math.cos(a))
@@ -349,15 +418,16 @@ _rc = HC + V(HR[0] * _rd.x, HR[1] * _rd.y, HR[2] * _rd.z) * 1.02
 _ru, _rv = frame(_rd)
 tube_loop([_rc + (_ru * math.cos(2 * math.pi * q / 16) * 0.04 + _rv * math.sin(2 * math.pi * q / 16) * 0.03) * (1.0 + 0.15 * math.sin(q * 2.7))
            for q in range(16)], 0.006, W("Head"), n=6, normal=_rd)
-for k in range(13):
-    a_ = 2 * math.pi * k / 13
-    st = _rc - _rd * 0.015 + (_ru * math.cos(a_) * 0.025 + _rv * math.sin(a_) * 0.018)
-    hair_lock(st, _rd * 0.6 + (_ru * math.cos(a_) + _rv * math.sin(a_)) * 0.6, 0.08 + 0.025 * (k % 3), 0.017, _HW,
-              seed=k * 1.9 + 4.0, gravity=1.1, curl=0.8, flat=0.4)   # (spilling out and over, matted)
-# and a few locks from under the sack's lower edge at his sides, lying down over the slope of the trapezius
-for sx in (1, -1):
-    for k, (dy, ln) in enumerate(((-0.03, 0.1), (0.0, 0.12), (0.03, 0.1), (0.06, 0.11), (0.09, 0.09))):
-        hair_lock(HC + V(sx * 0.125, dy, -0.1), V(sx * 0.3, 0.1, -1.0), ln, 0.016, _HW, seed=k * 2.7 + (1.0 if sx > 0 else 6.0), gravity=0.9, curl=0.7, flat=0.35)   # (hanging limp against the neck)
+# (v0.136) a fuller tuft: roots spread over the rip, setting off outwards and falling over the sack's back under their
+# weight (before they splayed flat on it like a spider). The limp locks under the sack's rim are gone: round the neck
+# they stood like a picket fence.
+for k in range(22):
+    a_ = 2.39996 * k
+    rr = 0.75 * math.sqrt((k + 0.5) / 22.0)
+    st = _rc - _rd * 0.012 + (_ru * math.cos(a_) * 0.032 + _rv * math.sin(a_) * 0.024) * rr
+    sp = (_ru * math.cos(a_) + _rv * math.sin(a_)) * (0.25 + 0.3 * rr)
+    hair_lock(st, _rd * 0.55 + sp * 1.4 + V(0, 0.1, -0.2), 0.12 + 0.07 * ((k * 7) % 5) / 4.0, 0.017 + 0.005 * ((k * 3) % 3) / 2.0, _HW,
+              seed=k * 1.9 + 4.0, gravity=1.8, curl=0.3, flat=0.5, wave=0.006, root=1.2, taper=0.88)
 blob(HC + V(0.06, -0.08, -0.135), 0.025, lambda p, s: {"Neck": 0.5, "Head": 0.5}, seg=12, rings=8)     # the rope's knot
 for sx in (0.05, 0.08):   # its ends hanging
     loft([(HC + V(sx, -0.09, -0.14), 0.01, 0.01), (HC + V(sx + 0.03 + (sx - 0.05), -0.12, -0.19), 0.009, 0.009), (HC + V(sx + 0.06 + 2 * (sx - 0.05), -0.13, -0.22), 0.007, 0.007)],

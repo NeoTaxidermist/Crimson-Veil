@@ -122,8 +122,11 @@ ring_loft(smooth_rows(TORSO_KEYS, 5), body_w, n=72, disp=torso_disp, cap_end=Tru
 
 # ---------------------------------------------------------------- the apron: heavy leather, bib to the shins
 APRON_KEYS = [(1.66, 0.45, 0.36, -0.06), (1.5, 0.45, 0.38, -0.09), (1.38, 0.47, 0.46, -0.145), (1.26, 0.48, 0.535, -0.195),
-              (1.14, 0.455, 0.5, -0.18), (1.0, 0.43, 0.46, -0.15), (0.8, 0.43, 0.44, -0.13), (0.55, 0.44, 0.42, -0.115),
-              (0.33, 0.45, 0.42, -0.11)]
+              (1.14, 0.455, 0.5, -0.18),
+              # (v0.128: drawn in under the belly by the belt and falling close over the thighs - hanging plumb from the
+              # belly it stood off his legs like another pair of them, the user: "vypadá jak další nohy")
+              (1.04, 0.43, 0.4, -0.11), (0.95, 0.42, 0.32, -0.05), (0.8, 0.42, 0.29, -0.03), (0.55, 0.43, 0.28, -0.02),
+              (0.33, 0.44, 0.28, -0.02)]
 _af = folds(7, 0.025, 0.95, 0.35, 4.0)
 
 

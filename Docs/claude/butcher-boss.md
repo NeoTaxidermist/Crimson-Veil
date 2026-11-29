@@ -101,6 +101,7 @@ Then `Choose` picks the first that applies:
 - Trapezius in `torso_disp`; the trunk and apron rows from `smooth_rows` (Catmull-Rom): sculpt_kit's `dense` eases into every key and left a ridge at each (bands like a puffer jacket). Bib edges hemmed (`_he`).
 - `ButcherEyes` slot (GLOW) for the eyes only; arms alike at rest; no DECIMATE, no SUBSURF (57k verts).
 - `Butcher.Grip(hand)`: cleaver and hook at the fist's grip.
+- **v0.128:** the apron below the belly hung plumb from it, ~0.3 m in front of the legs: in the side view it read as another pair of legs. `APRON_KEYS` below 1.14 now pull in under the belly to the belt (1.04: ry 0.4, cy -0.11) and fall close over the thighs (ry ~0.28, cy -0.02). Check a garment's side silhouette in the game: the side view is what the player sees.
 
 ## Pitfalls found
 - The scarf absorbs the first hit (`ReceiveHit` returns false), so the hook pull and the belly use `Shove` (`Motor.ApplyKnockback`).

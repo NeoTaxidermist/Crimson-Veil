@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.128.0] – 2026-11-29
+### Opraveno
+- **Řezníkova zástěra** (uživatel: „vypadá jak další nohy“): pod břichem visela svisle a stála asi 30 cm před nohama, takže z boku vypadala jako druhý pár nohou. Teď ji pod břichem stahuje opasek, dál splývá těsně přes stehna a břicho visí přes ni.
+
 ## [0.127.0] – 2026-11-29
 ### Změněno
 - **Řezník přestavěný** (třetí z bossů, tím je přestavba všech tří hotová):

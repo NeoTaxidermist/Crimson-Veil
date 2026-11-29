@@ -45,7 +45,8 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
       - **Šašek hotový (v0.124.0):** anatomie, látka, okruží, maska, oči v `JesterEyes`, souměrné paže v klidu, rekvizity v pěsti. Postup v `Docs/claude/jester-boss.md` („Model rebuild“).
       - **Doktor hotový (v0.125.0):** kápě, klobouk, švy masky, záhyby kabátu, `PlagueEyes`, souměrné paže, hůl a kadidelnice v pěsti.
       - **Doktor podle připomínek (v0.126.0):** uživatel poslal obrázek: „během pohybu má tu sukni nějak nepřirozeně, krk a hlavu moc vepředu, oči víc na boku“. Opraveno (plynulé váhy lemu, kratší krok, vzpřímený, skla po stranách).
-      - **Řezník hotový (v0.127.0):** svalnaté paže, trapézy, plynulý trup, lem náprsenky, `ButcherEyes`, zbraně v pěsti. Tím je přestavba všech tří bossů hotová; uživatel ji ještě neviděl ve hře. Do té doby mu oči nesvítí (jsou v BossCrimson).
+      - **Řezník hotový (v0.127.0):** svalnaté paže, trapézy, plynulý trup, lem náprsenky, `ButcherEyes`, zbraně v pěsti. Tím je přestavba všech tří bossů hotová; uživatel ji ještě neviděl ve hře.
+      - **Řezníkova zástěra (v0.128.0):** uživatel: „zástěra jak visí přes to velké břicho, vypadá jak další nohy“. Teď je pod břichem stažená opaskem a splývá přes stehna. Do té doby mu oči nesvítí (jsou v BossCrimson).
     - **Další krok:** uživatel si oba souboje zahraje. Zbývá (backlog): u šaška krabička s pérem, posměch a fáze; u obou vlastní zvuky a vyvážení.
 
 ## Poslední session

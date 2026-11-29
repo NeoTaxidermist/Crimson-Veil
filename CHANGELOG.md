@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.118.5] – 2026-11-29
+### Dokumentace
+- Backlog: řezník zůstává jen ve zkušební místnosti (rozhodnutí uživatele), čeká už jen na vyvážení po hraní.
+
 ## [0.118.4] – 2026-11-29
 ### Opraveno
 - **Play v editoru začíná vždy titulním menu**, jako sestavená hra, ať je otevřená jakákoli scéna.

@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.122.1] – 2026-11-29
+### Opraveno
+- **Místnosti bossů (morový doktor, šašek) dávají hrdinovi všechny zbraně**, stejně jako zkušební místnost. Při stavbě se z kopie zkušebny smazal i objekt, který zbraně odemyká; teď ho dostane hala. Test menu to u obou karet ověřuje.
+
 ## [0.122.0] – 2026-11-29
 ### Přidáno
 - **Šašek: první verze souboje ve vlastní zkušební místnosti.** Popis je v README a v `Docs/claude/jester-boss.md`.

@@ -210,6 +210,9 @@ namespace CrimsonVeil.EditorTools
             var backdrop = keep.Find("TestRoom/test backdrop");
             var hall = new GameObject("PlagueHall").transform;
             hall.SetParent(keep, false);
+            // (a test room: the hero knows every weapon in it, as in the Test Room - whose own TestRoom is deleted below)
+            var arm = hall.gameObject.AddComponent<CrimsonVeil.World.TestRoom>();
+            arm.minX = -21f; arm.maxX = 21f;
             if (backdrop != null)
             {
                 backdrop.SetParent(hall, true);

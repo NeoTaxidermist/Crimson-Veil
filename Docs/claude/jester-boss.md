@@ -60,5 +60,6 @@ Decision order (`JesterLogic.Choose`): flip (close) → stab → split → laugh
 - **A knife thrown back along its own path** sails over him: he threw it from the top of his spring and has landed by the time it returns. Thrown back it homes on his chest.
 - **The laugh ring as solid ellipses** read as two red blobs, not as sound. It is a stream of sparks now.
 - **Shadows fresh out of him attacked at once** (their timers start at 0): they now get 0.6–2.2 s before they fight.
+- **The boss rooms lost the Test Room's weapons (fixed v0.122.1):** the `TestRoom` component (arms the hero with every weapon) sat on a Test Room object that `BuildBossRoom` deletes. The hall now gets its own `TestRoom` (x −21…21).
 - **Rebuilding a room by delete + `CopyAsset`** gave the scene a new GUID, out of step with `EditorBuildSettings` (which still held the old one). `BuildBossRoom` now copies over the existing file (meta and GUID kept) and replaces the build entry by path.
 - **Shadows are `Instantiate(gameObject)` of him.** `IsDecoy` is set from a static flag during Instantiate, read in Awake. Private fields are not copied (not serialized), so their timers start fresh.

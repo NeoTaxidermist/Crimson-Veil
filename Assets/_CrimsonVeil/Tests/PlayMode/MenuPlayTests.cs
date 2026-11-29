@@ -178,6 +178,9 @@ namespace CrimsonVeil.Tests
             Assert.IsInstanceOf<CrimsonVeil.Combat.PlagueDoctor>(creatures[0]);
             Assert.Greater(creatures[0].transform.position.x - hero.transform.position.x, 8f, "across the hall from him");
             Assert.AreEqual(0, CrimsonVeil.Combat.HeroProgress.ChapterCap, "a test room: it caps nothing");
+            var heroVeil = hero.GetComponent<CrimsonVeil.Veil.VeilController>();
+            foreach (var w in CrimsonVeil.World.TestRoom.AllWeapons)
+                Assert.IsTrue(heroVeil.IsUnlocked(w), "a test room: he has every weapon - " + w);
             // (back to the title: his hall left loaded, its hero and he would be found by the tests after this one)
             yield return SceneManager.LoadSceneAsync(MainMenu.MenuScene);
         }
@@ -202,6 +205,9 @@ namespace CrimsonVeil.Tests
             Assert.IsInstanceOf<CrimsonVeil.Combat.Jester>(creatures[0]);
             Assert.Greater(creatures[0].transform.position.x - hero.transform.position.x, 8f, "across the hall from him");
             Assert.AreEqual(0, CrimsonVeil.Combat.HeroProgress.ChapterCap, "a test room: it caps nothing");
+            var heroVeil = hero.GetComponent<CrimsonVeil.Veil.VeilController>();
+            foreach (var w in CrimsonVeil.World.TestRoom.AllWeapons)
+                Assert.IsTrue(heroVeil.IsUnlocked(w), "a test room: he has every weapon - " + w);
             yield return SceneManager.LoadSceneAsync(MainMenu.MenuScene);
         }
 

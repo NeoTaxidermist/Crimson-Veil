@@ -39,6 +39,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - **Šašek** (`Jester.cs`, `JesterProps.cs`): vějíř nožů (štít je odrazí na něj), salto přes hrdinu a bodnutí, kruh smíchu po zemi (přeskočit), dva dvojníci, přemet od první rány. Místnost `JesterRoom`, čtvrtá karta v menu.
     - **Opraveno podle snímků:** salto a přemet se točily kolem chodidel (tělo zajíždělo pod podlahu), teď kolem středu těla. Odražený nůž letěl zpět po své dráze a přeletěl ho, teď míří na hruď. Kruh smíchu byl z plných elips, teď jsou to jiskry.
     - Testy: 7 + 5 šaška, 3 + 2 doktora, karta v menu. Celé sady prošly (731 EditMode, 213 PlayMode). Snímky ve Full HD uživatel dostal. Podrobnosti: `Docs/claude/jester-boss.md`, `plague-doctor-boss.md`.
+    - **v0.122.1:** uživatel se zeptal, jestli by v místnostech bossů neměl mít všechny zbraně. Měl, jenže při stavbě se smazal objekt s komponentou `TestRoom`, která je odemyká. Hala ji teď má, obě místnosti jsou přestavěné a test menu to ověřuje.
     - **Další krok:** uživatel si oba souboje zahraje. Zbývá (backlog): u šaška krabička s pérem, posměch a fáze; u obou vlastní zvuky a vyvážení.
 
 ## Poslední session

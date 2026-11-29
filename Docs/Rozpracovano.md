@@ -43,7 +43,8 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - **v0.123.0 – uživatel: „Teď u bossů brutálně vylepšíš jejich modely a animace. A kolize s prostředím. Aby odpovídali kvalitativně naší herní postavě. A taky ta červená nebude tak jednolitě zářivá, ale bude mít podobné odstíny jako má šála.“**
       - Hotovo: materiál `BossCrimson` (tahy jako hrdinův límec) na všech třech prefabech, továrna prefabů (`RiggedCreature(..., boss: true)`) ho dává slotům „Crimson“ a záři jen slotům „Eyes“. Kolize celým tělem (`CreatureMotion.BodyStep/Headroom/Fits`) a dva testy.
       - **Šašek hotový (v0.124.0):** anatomie, látka, okruží, maska, oči v `JesterEyes`, souměrné paže v klidu, rekvizity v pěsti. Postup v `Docs/claude/jester-boss.md` („Model rebuild“).
-      - **Rozdělané:** morový doktor a řezník (stejný postup, každý se slotem `<Jméno>Eyes`). Do té doby jim oči nesvítí (jsou v BossCrimson).
+      - **Doktor hotový (v0.125.0):** kápě, klobouk, švy masky, záhyby kabátu, `PlagueEyes`, souměrné paže, hůl a kadidelnice v pěsti.
+      - **Rozdělané:** řezník (stejný postup, slot `ButcherEyes`). Do té doby mu oči nesvítí (jsou v BossCrimson).
     - **Další krok:** uživatel si oba souboje zahraje. Zbývá (backlog): u šaška krabička s pérem, posměch a fáze; u obou vlastní zvuky a vyvážení.
 
 ## Poslední session

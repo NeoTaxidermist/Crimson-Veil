@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.125.0] – 2026-11-29
+### Změněno
+- **Morový doktor přestavěný** (druhý z bossů):
+  - **Kápě** z voskované látky přes hlavu a krk pod kloboukem, s oválným otvorem pro masku a obšitým okrajem.
+  - **Klobouk:** krempa se prověšuje (nejvíc vpředu a vzadu), koruna je uprostřed promáčklá, páska má přezku.
+  - **Maska:** šev přes temeno s křížovými stehy, dýchací otvory u kořene zobáku. Skla brýlí, kameny v lebce na holi a uhlík v kadidelnici jsou ve vlastním slotu `PlagueEyes` a jako jediné září.
+  - **Kabát:** hlubší záhyby, nařasení pod opaskem, hruď a lopatky (shrbený), šev zadního rozparku. Rukáv se v lokti krčí, rukavice mají manžetu, holínky mají podpatek a vrásky u kotníku.
+  - Bez decimace (dělala ploché fazety), 37 tisíc vrcholů.
+- **Doktorovy animace:** obě paže jsou v modelu v klidu stejně, takže póza vypadá stejně v obou směrech. Hůl i řetěz kadidelnice drží v sevřené pěsti mezi prsty, ne u zápěstí.
+- Obrázek karty doktora v menu a v README je nový.
+
 ## [0.124.0] – 2026-11-29
 ### Změněno
 - **Šašek přestavěný na úroveň hrdiny** (první z bossů po zadání „brutálně vylepši modely a animace“):

@@ -13,6 +13,7 @@
 exec(open(r"C:\Dev\CrimsonVeil\ArtSource\sculpt_kit.py", encoding="utf-8").read())
 
 SCALE = globals().get("SCALE", 1.3)
+GLOW = 2   # (v0.124: his glass eyes, the skull's stones and the censer's ember glow; crimson cloth and vials are painted)
 
 # ---------------------------------------------------------------- the skeleton: thin, long-limbed, stooping
 BONES = []
@@ -29,10 +30,11 @@ bone("Neck", (0, -0.08, 1.7), (0, -0.17, 1.8), "Chest")
 bone("Head", (0, -0.17, 1.8), (0, -0.21, 2.02), "Neck")
 for side, sx in (("L", 1.0), ("R", -1.0)):
     bone("Shoulder." + side, (0.06 * sx, -0.05, 1.68), (0.21 * sx, -0.04, 1.67), "Chest")
-# the left arm forward on the cane before him; the right hanging, the censer swinging from its fist
-bone("UpperArm.L", (0.21, -0.04, 1.67), (0.25, -0.1, 1.36), "Shoulder.L")
-bone("LowerArm.L", (0.25, -0.1, 1.36), (0.24, -0.36, 1.2), "UpperArm.L")
-bone("Hand.L", (0.24, -0.36, 1.2), (0.24, -0.48, 1.17), "LowerArm.L")
+# (v0.124: both arms hang alike at rest - the game poses whichever arm is on the camera's side with the same angles,
+# and an arm bent at rest looked different with each way he faced)
+bone("UpperArm.L", (0.21, -0.04, 1.67), (0.25, -0.05, 1.36), "Shoulder.L")
+bone("LowerArm.L", (0.25, -0.05, 1.36), (0.26, -0.1, 1.06), "UpperArm.L")
+bone("Hand.L", (0.26, -0.1, 1.06), (0.26, -0.13, 0.93), "LowerArm.L")
 bone("UpperArm.R", (-0.21, -0.04, 1.67), (-0.25, -0.05, 1.36), "Shoulder.R")
 bone("LowerArm.R", (-0.25, -0.05, 1.36), (-0.26, -0.1, 1.06), "UpperArm.R")
 bone("Hand.R", (-0.26, -0.1, 1.06), (-0.26, -0.13, 0.93), "LowerArm.R")
@@ -73,7 +75,7 @@ COAT_KEYS = [(1.72, 0.1, 0.09, -0.1), (1.7, 0.2, 0.14, -0.06), (1.65, 0.25, 0.17
              (1.4, 0.215, 0.15, -0.03), (1.22, 0.2, 0.14, -0.01), (1.08, 0.21, 0.15, 0.0), (0.95, 0.24, 0.17, 0.0),
              (0.7, 0.29, 0.21, 0.01), (0.45, 0.33, 0.25, 0.02), (0.22, 0.37, 0.28, 0.03), (0.1, 0.39, 0.3, 0.03)]
 HEM_TOP = 0.95
-_cf = folds(9, 0.022, 0.95, 0.2, 7.0)
+_cf = folds(11, 0.03, 0.98, 0.25, 7.0)
 TAT_ANG = (math.radians(55), math.radians(125), math.radians(235), math.radians(305))   # (front left, front right, back left, back right)
 
 
@@ -102,6 +104,10 @@ def coat_disp(z, th, p, out):
     d = _cf(z, th, p, out) + out * 0.003 * noise.noise(Vector((th * 7.0, z * 6.0, 2.2)))
     d = d + out * 0.002 * noise.noise(Vector((th * 25.0, z * 22.0, 5.1)))                      # waxed, cracked
     d = d - out * 0.008 * g2(math.cos(th), 0.05) * max(0.0, math.sin(th)) * (1.0 if 0.95 < z < 1.6 else 0.0)   # the buttoned front
+    d = d + out * 0.007 * g2(z - 1.1, 0.07) * math.sin(z * 110.0 + 2.0 * noise.noise(Vector((th * 2.0, z, 3.3))))   # gathered under the belt
+    d = d + out * 0.01 * g2(z - 1.6, 0.08) * (g2(th - (math.pi / 2 + 0.55), 0.35) + g2(th - (math.pi / 2 - 0.55), 0.35))   # the chest under it
+    d = d + out * 0.012 * g2(z - 1.58, 0.1) * (g2(th - (3 * math.pi / 2 + 0.5), 0.35) + g2(th - (3 * math.pi / 2 - 0.5), 0.35))   # shoulder blades (he stoops)
+    d = d - out * 0.006 * g2(th - 3 * math.pi / 2, 0.03) * (1.0 if z < 0.9 else 0.0)                          # the back vent's seam
     if z < 0.105:   # the hem torn in tongues of differing length
         d = d + V(0, 0, -0.09 * (0.5 + 0.5 * noise.noise(Vector((th * 5.0, 1.3, 0.0)))) * (0.4 + 0.6 * abs(math.sin(th * 7.0))))
     return d
@@ -197,11 +203,19 @@ for i in range(1, 6):    # its stitched seam
     c = BEAK[i] + V(0, 0, _br[i] * 1.12)
     loft([(c + V(0.008, 0, 0), 0.0025, 0.0025), (c + V(-0.008, 0, 0), 0.0025, 0.0025)], W("Head"), n=6)
 loft([(q + V(0, 0, r * 1.1), 0.003, 0.003) for q, r in zip(BEAK[:6], _br[:6])], W("Head"), n=6)
+for sx in (1, -1):    # the beak's breathing holes, near its root
+    c = BEAK[1] + V(0.03 * sx, -0.012, 0.012)
+    tube_loop([c + V(0.0, 0.007 * math.cos(2 * math.pi * q / 10), 0.004 * math.sin(2 * math.pi * q / 10)) + V(0.003 * sx, 0, 0) for q in range(10)], 0.002, W("Head"), n=5, normal=V(1, 0, 0))
+_seam = [HC + V(0.0, 0.12 * math.sin(a) - 0.0, 0.126 * math.cos(a)) for a in [-0.35 + 2.1 * k / 20 for k in range(21)]]
+loft([(q, 0.004, 0.004) for q in _seam], W("Head"), n=6)                 # the leather's seam over the crown, back to the strap
+for k in range(1, 20, 2):
+    q = _seam[k]
+    blob(q + V(0, 0, 0.002), 0.004, W("Head"), seg=6, rings=4, scale=(2.2, 0.6, 0.6))   # its cross-stitches
 # the round glass eyes, crimson, in thick brass rims standing out of the leather
 for sx in (1, -1):
     e = HC + V(0.05 * sx, -0.095, 0.03)
     dirn = V(0.35 * sx, -1.0, 0.1).normalized()
-    blob(e + dirn * 0.012, 0.032, W("Head"), mat=EYES, seg=20, rings=12, scale=(1.0, 0.45, 1.0))
+    blob(e + dirn * 0.012, 0.032, W("Head"), mat=GLOW, seg=24, rings=14, scale=(1.0, 0.45, 1.0))
     u, v = frame(dirn)
     tube_loop([e + dirn * 0.014 + (u * math.cos(2 * math.pi * q / 24) + v * math.sin(2 * math.pi * q / 24)) * 0.036 for q in range(24)],
               0.008, W("Head"), n=8, normal=dirn)
@@ -209,6 +223,35 @@ for sx in (1, -1):
 tube_loop([HC + V(0.106 * math.cos(2 * math.pi * k / 40), 0.12 * math.sin(2 * math.pi * k / 40), 0.03 + 0.03 * math.sin(2 * math.pi * k / 40)) for k in range(40)],
           0.008, W("Head"), n=6)
 blob(HC + V(0, 0.122, 0.0), 0.018, W("Head"), seg=10, rings=8, scale=(1.3, 0.5, 1.0))
+# the hood: waxed cloth round the head and neck, open where the mask's eyes and beak come out, folds falling to the cape
+HOOD_ROWS = [(HC.z + 0.105, 0.075, 0.085, HC.y + 0.02), (HC.z + 0.08, 0.104, 0.118, HC.y + 0.012), (HC.z + 0.03, 0.112, 0.128, HC.y + 0.008),
+             (HC.z - 0.03, 0.112, 0.128, HC.y + 0.006), (HC.z - 0.09, 0.108, 0.124, HC.y + 0.01), (HC.z - 0.15, 0.12, 0.13, HC.y + 0.03),
+             (1.79, 0.125, 0.12, -0.12)]   # (ending inside the high collar)
+
+
+FACE_Z, FACE_TH, FACE_HZ = HC.z - 0.02, 0.95, 0.095
+
+
+def hood_keep(z, th):
+    # the face open in an oval: the eyes and the beak's root show
+    return ((th - math.pi / 2) / FACE_TH) ** 2 + ((z - FACE_Z) / FACE_HZ) ** 2 > 1.0
+
+
+def hood_w(p, s):
+    return {"Head": 1.0} if p.z > HC.z - 0.12 else {"Neck": 0.6, "Head": 0.4} if p.z > 1.79 else {"Chest": 0.6, "Neck": 0.4}
+
+
+ring_loft(dense(HOOD_ROWS, 3), hood_w, n=56, closed_top=True, keep=hood_keep,
+          disp=lambda z, th, p, out: out * (0.006 * math.sin(th * 7 + z * 9) * max(0.0, (HC.z - 0.05 - z) / 0.3) + 0.002 * noise.noise(Vector((th * 6, z * 10, 1.9)))))
+# the face opening's hemmed edge
+_he = []
+for k in range(40):
+    ph = 2 * math.pi * k / 40
+    th, z = math.pi / 2 + FACE_TH * math.cos(ph), FACE_Z + FACE_HZ * math.sin(ph)
+    _he.append(V(math.cos(th) * 0.116, HC.y + 0.007 - math.sin(th) * 0.132, z))
+_he.append(_he[0])
+tube_loop(_he[:-1], 0.007, W("Head"), n=6, normal=V(0, -1, 0))
+
 # the hat: a wide brim drooping at its edge, a tall crown, a crimson band
 HAT = HC + V(0, 0.01, 0.1)
 
@@ -218,14 +261,28 @@ def brim(d):
     return 0.0
 
 
-blob(HAT, 1.0, W("Head"), seg=48, rings=12, scale=(0.29, 0.28, 0.014),
-     disp=lambda d: 0.02 * noise.noise(Vector((d.x * 3, d.y * 3, 1.0))))
+def brim_z(r, a):
+    u = max(0.0, (r - 0.1) / 0.185)
+    return -0.034 * u * u * (0.6 * abs(math.sin(a)) + 0.15) + 0.004 * noise.noise(Vector((math.cos(a) * 3, math.sin(a) * 3, 1.0)))
+
+
+_brim = []
+for ia in range(96):
+    a = 2 * math.pi * ia / 96
+    _brim.append([add_vert(HAT + V(math.cos(a) * r, math.sin(a) * r * 0.965, brim_z(r, a)), W("Head")(None, 0)) for r in [0.1 + 0.185 * j / 8 for j in range(9)]])
+for ia in range(96):
+    A, Bc = _brim[ia], _brim[(ia + 1) % 96]
+    for j in range(8):
+        faces.append((A[j + 1], Bc[j + 1], Bc[j], A[j])); fmat.append(INK)
 # the brim's drooping rim
-tube_loop([HAT + V(0.285 * math.cos(2 * math.pi * k / 64), 0.275 * math.sin(2 * math.pi * k / 64),
-                   -0.004 - 0.01 * (0.5 + 0.5 * math.sin(2 * math.pi * k / 64))) for k in range(64)], 0.008, W("Head"), n=6)
-loft([(HAT + V(0, 0, z), r, r * 0.95) for z, r in ((0.0, 0.118), (0.06, 0.112), (0.13, 0.107), (0.17, 0.1), (0.185, 0.07))],
-     W("Head"), n=32, disp=lambda i, k, p, c: (p - c).normalized() * 0.004 * noise.noise(Vector((p.x * 9, p.y * 9, p.z * 9))))
-loft([(HAT + V(0, 0, 0.012), 0.121, 0.116), (HAT + V(0, 0, 0.045), 0.117, 0.112)], W("Head"), mat=EYES, n=32)   # the band
+tube_loop([HAT + V(0.285 * math.cos(2 * math.pi * k / 96), 0.285 * 0.965 * math.sin(2 * math.pi * k / 96),
+                   brim_z(0.285, 2 * math.pi * k / 96)) for k in range(96)], 0.008, W("Head"), n=8)
+loft([(HAT + V(0, 0, z), r, r * 0.95) for z, r in ((0.0, 0.118), (0.06, 0.112), (0.13, 0.107), (0.17, 0.1), (0.19, 0.075), (0.195, 0.04))],
+     W("Head"), n=48, disp=lambda i, k, p, c: (p - c).normalized() * 0.004 * noise.noise(Vector((p.x * 9, p.y * 9, p.z * 9)))
+     - V(0, 0, 0.025) * (1.0 if i >= 4 else 0.0) * g2(((p - c).normalized()).x, 0.5))   # the crown pinched in down its middle
+loft([(HAT + V(0, 0, 0.012), 0.121, 0.116), (HAT + V(0, 0, 0.045), 0.117, 0.112)], W("Head"), mat=EYES, n=48)   # the band
+_bk = HAT + V(0.06, -0.105, 0.028)
+tube_loop([_bk + V(0.016 * math.cos(2 * math.pi * q / 16), -0.004, 0.012 * math.sin(2 * math.pi * q / 16)) for q in range(16)], 0.003, W("Head"), n=5, normal=V(0, 1, 0))
 
 # ---------------------------------------------------------------- arms: long and thin in wide-cuffed sleeves, gloved
 HS = 1.05
@@ -235,7 +292,8 @@ for side, sx in (("L", 1.0), ("R", -1.0)):
     loft([(a.lerp(b, u), r, r * 0.95) for u, r in ((-0.05, 0.07), (0.25, 0.066), (0.55, 0.062), (0.85, 0.058), (1.05, 0.058))],
          along(a, b, ua, la, 0.85), n=20, cap0=False,
          disp=lambda i, k, p, c: (p - c).normalized() * (0.007 * math.sin(k * 1.9 + i * 2.3) + 0.003 * noise.noise(Vector((p.x * 15, p.y * 15, p.z * 15)))))   # the sleeve's creases
-    blob(b, 0.058, lambda p, s, ua=ua, la=la: {ua: 0.5, la: 0.5}, seg=16, rings=10)
+    blob(b, 0.06, lambda p, s, ua=ua, la=la: {ua: 0.5, la: 0.5}, seg=20, rings=12,
+         disp=lambda d: 0.08 * math.sin(6 * math.atan2(d.y, d.x) + 3 * d.z) * (1 - abs(d.z)))   # the sleeve bunched at the elbow
     a, b = head_of(la), tail_of(la)
     # the sleeve widening to a deep turned-back cuff
     loft([(a.lerp(b, u), r, r * 0.95) for u, r in ((0.0, 0.058), (0.4, 0.06), (0.7, 0.07), (0.85, 0.085), (0.95, 0.09), (0.97, 0.06))],
@@ -246,7 +304,8 @@ for side, sx in (("L", 1.0), ("R", -1.0)):
     tube_loop([c + (u * math.cos(2 * math.pi * q / 24) + v * math.sin(2 * math.pi * q / 24)) * 0.083 for q in range(24)], 0.009, W(la), n=6, normal=dd)
     # the gloved hand: a narrow palm, four long jointed fingers, a thumb
     a, b = head_of(ha), tail_of(ha)
-    loft([(a.lerp(b, u2), 0.045, 0.045) for u2 in (0.6, 0.9)], W(la), n=12)        # the glove's wrist
+    loft([(a.lerp(b, u2), r2, r2) for u2, r2 in ((0.35, 0.05), (0.5, 0.047), (0.75, 0.042), (0.9, 0.04))], W(la), n=16,
+         disp=lambda i, k, p, c: (p - c).normalized() * 0.002 * math.sin(k * 2.0 + i))        # the glove's gauntlet
     d = (b - a).normalized()
     palm_in = V(-sx, 0, 0)
     spread = d.cross(palm_in).normalized()
@@ -299,6 +358,10 @@ for side, sx in (("L", 1.0), ("R", -1.0)):
     loft([(f0 + V(0, 0.04, -0.03), 0.055, 0.045), (f0 + V(0, -0.05, -0.05), 0.055, 0.045), (f0 + V(0, -0.14, -0.06), 0.045, 0.035),
           (f0 + V(0, -0.2, -0.06), 0.02, 0.02)], lambda p, s, ll=ll, ft=ft: {ll: 0.5, ft: 0.5} if s < 0.2 else {ft: 1.0}, n=16)
     loft([(f0 + V(0, 0.05, -0.085), 0.058, 0.012), (f0 + V(0, -0.19, -0.08), 0.03, 0.01)], W(ft), n=12)
+    loft([(f0 + V(0, 0.04, -0.06), 0.035, 0.03), (f0 + V(0, 0.045, -0.09), 0.036, 0.03)], W(ft), n=12)              # the heel
+    for k in range(3):    # creases at the ankle
+        c = a.lerp(b, 0.82 + 0.04 * k)
+        tube_loop([c + V(0.059 * math.cos(2 * math.pi * q / 20), 0.057 * math.sin(2 * math.pi * q / 20), 0.004 * math.sin(4 * math.pi * q / 20 + k)) for q in range(20)], 0.003, W(ll), n=5)
 
 # ---------------------------------------------------------------- armature + body mesh (scaled to his size here)
 arm = bpy.data.armatures.new("PlagueRig")
@@ -321,7 +384,7 @@ for name, h, t, parent in BONES:
 with bpy.context.temp_override(**_ctx):
     bpy.ops.object.mode_set(mode='OBJECT')
 
-MATS = (("PlagueInk", (0.07, 0.07, 0.08, 1)), ("PlagueCrimson", (0.9, 0.02, 0.04, 1)))
+MATS = (("PlagueInk", (0.07, 0.07, 0.08, 1)), ("PlagueCrimson", (0.6, 0.03, 0.04, 1)), ("PlagueEyes", (1.0, 0.05, 0.05, 1)))
 for name, col in MATS:
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.diffuse_color = col
@@ -365,7 +428,7 @@ for vi, w in enumerate(vweights):
         g = groups.get(bn) or body.vertex_groups.new(name=bn)
         groups[bn] = g
         g.add([vi], x / tot, 'REPLACE')
-apply_mods(body, thick=0.01, smooth=1, ratio=DECIMATE_RATIO)
+apply_mods(body, thick=0.008, smooth=globals().get("BODY_SMOOTH", 0), ratio=None)
 mod = body.modifiers.new("Armature", 'ARMATURE')
 mod.object = rig
 
@@ -385,7 +448,7 @@ SK = V(0, 0, -0.07)
 blob(SK, 0.04, NOW, seg=18, rings=14, scale=(0.8, 1.0, 0.85), disp=lambda d: -0.15 * g2(d.y + 0.7, 0.3))     # the skull
 loft([(SK + V(0, -0.035, -0.005), 0.016, 0.014), (SK + V(0, -0.07, -0.012), 0.01, 0.008), (SK + V(0, -0.1, -0.03), 0.002, 0.002)], NOW, n=10)   # its beak
 for sx in (1, -1):
-    blob(SK + V(0.022 * sx, -0.018, 0.008), 0.009, NOW, mat=EYES, seg=8, rings=6)                     # crimson stones in its sockets
+    blob(SK + V(0.022 * sx, -0.018, 0.008), 0.009, NOW, mat=GLOW, seg=8, rings=6)                     # crimson stones in its sockets
 loft([(V(0, 0, -0.035), 0.014, 0.014), (V(0, 0, -0.01), 0.019, 0.019)], NOW, n=12)                     # the collar under it
 cane = make_mesh("Cane")
 apply_mods(cane, smooth=1)
@@ -406,7 +469,7 @@ for zz, rr in ((0.04, 0.068), (-0.03, 0.07)):
     tube_loop([CC + V(rr * math.cos(2 * math.pi * q / 24), rr * math.sin(2 * math.pi * q / 24), zz) for q in range(24)], 0.006, NOW, n=6)
 loft([(CC + V(0, 0, 0.09), 0.02, 0.02), (CC + V(0, 0, 0.11), 0.012, 0.012)], NOW, n=10)                 # the cap and ring
 loft([(CC + V(0, 0, -0.09), 0.025, 0.025), (CC + V(0, 0, -0.11), 0.01, 0.01)], NOW, n=10)              # the foot
-blob(CC, 0.048, NOW, mat=EYES, seg=16, rings=12, disp=lambda d: 0.2 * noise.noise(Vector((d.x * 3, d.y * 3, d.z * 3))))   # the ember
+blob(CC, 0.048, NOW, mat=GLOW, seg=16, rings=12, disp=lambda d: 0.2 * noise.noise(Vector((d.x * 3, d.y * 3, d.z * 3))))   # the ember
 censer = make_mesh("Censer")
 apply_mods(censer, smooth=1)
 

@@ -72,6 +72,13 @@ The idea, against the Butcher: distance and space, not weight. He keeps the hero
 - The coat's hem SpringBones were not tuned.
 - Balance: no human has played it.
 
+## Model rebuild (v0.125, after the Jester's)
+- Hood (`HOOD_ROWS`, `hood_keep` cuts an oval face opening, `_he` its hem); hat brim a custom drooping disc (`brim_z`), crown pinched; seam and stitches over the crown; beak breathing holes; coat folds 11 × 0.03 m, belt gather, chest/blades, back vent; elbow bunching, glove gauntlets, boot heels and ankle creases.
+- Third slot `PlagueEyes` (`GLOW`): glass eyes, the skull's stones, the censer's ember.
+- No DECIMATE (it flattened him into facets) and no SUBSURF: 37k verts.
+- Both arms alike at rest (as the Jester: the camera-side arm is posed with one set of angles). Cane and censer at the fist's grip (`Grip`: between `Finger.X.0.1` and `Finger.X.3.1`).
+- Pitfall: a `blob` `disp` is a radial factor, not an offset - a "droop" written as `-k * r^4` turned the brim inside out and left the rim tube floating. Build such shapes as their own grid.
+
 ## Pitfalls found
 - **Moving the hero in a test:** with `autoSyncTransforms` off, setting `hero.transform.position` and then letting the CharacterController move puts him back. Call `Physics.SyncTransforms()` after moving him. This made shots show the doctor "facing away".
 - **States forced by reflection:** they keep his current Facing. Turning only happens in Walk, so keep the hero on the side he already faces.

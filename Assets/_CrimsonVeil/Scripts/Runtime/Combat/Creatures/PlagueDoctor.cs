@@ -84,7 +84,7 @@ namespace CrimsonVeil.Combat
         Vector3 caneAxis, censerAxis;
         Material crimson;
         CrimsonVeil.Core.RigJoint spineJ, chestJ, headJ, armLJ, elbowLJ, armRJ, elbowRJ, thighLJ, kneeLJ, thighRJ, kneeRJ;
-        Transform handL, handR, lowerArmL, lowerArmR;
+        Transform handL, handR, lowerArmL, lowerArmR, gripL0, gripL3, gripR0, gripR3;
         CrimsonVeil.Player.HeroHands hands;
         CreaturePose posed;
         float legL, legR, kneeL, kneeR;
@@ -158,6 +158,8 @@ namespace CrimsonVeil.Combat
             thighLJ = J("UpperLeg.L", "LowerLeg.L"); thighRJ = J("UpperLeg.R", "LowerLeg.R");
             kneeLJ = J("LowerLeg.L", "Foot.L"); kneeRJ = J("LowerLeg.R", "Foot.R");
             handL = F("Hand.L"); handR = F("Hand.R"); lowerArmL = F("LowerArm.L"); lowerArmR = F("LowerArm.R");
+            // (the fist's grip: between the first and the last finger's middle joints)
+            gripL0 = F("Finger.L.0.1"); gripL3 = F("Finger.L.3.1"); gripR0 = F("Finger.R.0.1"); gripR3 = F("Finger.R.3.1");
             var hips = F("Hips");
             if (hips != null)
             {
@@ -546,6 +548,13 @@ namespace CrimsonVeil.Combat
 
         static Quaternion Lay(Vector3 axis, Vector3 dir) => Quaternion.FromToRotation(axis, dir);
 
+        /// <summary>Where a fist holds the cane or the censer's chain: in the curled fingers, not at the wrist (v0.125).</summary>
+        Vector3 Grip(Transform hand)
+        {
+            Transform f0 = hand == handL ? gripL0 : gripR0, f3 = hand == handL ? gripL3 : gripR3;
+            return f0 != null && f3 != null ? Vector3.Lerp(f0.position, f3.position, 0.5f) : hand.position;
+        }
+
         void PlaceProps()
         {
             Vector3 front = new Vector3(Facing, 0f, 0f);
@@ -559,7 +568,7 @@ namespace CrimsonVeil.Combat
                     if (Current == State.CaneWindup || Current == State.Cane) dir = (front + Vector3.down * 0.15f).normalized;
                     if (Current == State.CaneBounced) dir = (Vector3.up + front * 0.4f).normalized;
                     // (its knob above the fist: the grip is the part's origin, the shaft runs on along its axis)
-                    cane.SetPositionAndRotation(hand.position, Lay(caneAxis, dir));
+                    cane.SetPositionAndRotation(Grip(hand), Lay(caneAxis, dir));
                 }
             }
             if (censer != null && !CenserBroken)
@@ -572,7 +581,7 @@ namespace CrimsonVeil.Combat
                     if (Current == State.MiasmaWindup) swing = Mathf.Sin(Progress() * Mathf.PI * 4f) * 75f;
                     if (Current == State.Miasma) swing = 80f * Facing;
                     Vector3 down = Quaternion.AngleAxis(swing, Vector3.forward) * Vector3.down;
-                    censer.SetPositionAndRotation(hand.position, Lay(censerAxis, down));
+                    censer.SetPositionAndRotation(Grip(hand), Lay(censerAxis, down));
                 }
             }
         }

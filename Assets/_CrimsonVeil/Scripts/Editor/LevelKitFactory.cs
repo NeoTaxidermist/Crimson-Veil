@@ -413,7 +413,7 @@ namespace CrimsonVeil.EditorTools
         {
             var go = Creature("PlagueDoctor", pos);
             Capsule(go, new Vector3(0f, 1.35f, 0f), 2.7f, 0.42f);
-            if (RiggedCreature(go, "PlagueDoctor", 8f, 2.5f, 5f, boss: true) == null)
+            if (RiggedCreature(go, "PlagueDoctor", 14f, 6f, 5f, boss: true) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
             var doc = go.AddComponent<CrimsonVeil.Combat.PlagueDoctor>();
             // (v0.122) the crow swarm he lets out of his coat: the level kit's own prefab

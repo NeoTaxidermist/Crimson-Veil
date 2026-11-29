@@ -72,8 +72,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.Player.SpringBones
   root: {fileID: 7892866696694105332}
   prefix: Tatter.
-  stiffness: 8
-  tipStiffness: 2.5
+  stiffness: 14
+  tipStiffness: 6
   damping: 0.9
   gravity: {x: 0, y: -5, z: 0}
   drag: 0.8

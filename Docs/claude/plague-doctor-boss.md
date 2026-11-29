@@ -77,6 +77,7 @@ The idea, against the Butcher: distance and space, not weight. He keeps the hero
 - Third slot `PlagueEyes` (`GLOW`): glass eyes, the skull's stones, the censer's ember.
 - No DECIMATE (it flattened him into facets) and no SUBSURF: 37k verts.
 - Both arms alike at rest (as the Jester: the camera-side arm is posed with one set of angles). Cane and censer at the fist's grip (`Grip`: between `Finger.X.0.1` and `Finger.X.3.1`).
+- **v0.126 (user feedback with a reference photo):** upright neck/head (bones and idle pose spine 4/chest 2/head 0), eyes at the mask's sides (e = HC + (±0.072, -0.072, 0.03), looking 0.8 sideways), face opening ±1.12 rad. The skirt: `coat_w` blends between the two neighbouring hem chains (a nearest-chain switch tore the coat into flaps swinging apart), front panels 30 % on the thighs, springs 14/6 (were 8/2.5); stride 0.95 m, thighs ±15° (±26° kicked the legs out of the coat).
 - Pitfall: a `blob` `disp` is a radial factor, not an offset - a "droop" written as `-k * r^4` turned the brim inside out and left the rim tube floating. Build such shapes as their own grid.
 
 ## Pitfalls found

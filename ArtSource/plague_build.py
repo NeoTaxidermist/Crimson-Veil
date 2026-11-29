@@ -25,9 +25,9 @@ def bone(name, head, tail, parent):
 
 bone("Hips", (0, 0.02, 1.0), (0, 0.01, 1.22), None)
 bone("Spine", (0, 0.01, 1.22), (0, -0.01, 1.46), "Hips")
-bone("Chest", (0, -0.01, 1.46), (0, -0.08, 1.7), "Spine")
-bone("Neck", (0, -0.08, 1.7), (0, -0.17, 1.8), "Chest")
-bone("Head", (0, -0.17, 1.8), (0, -0.21, 2.02), "Neck")
+bone("Chest", (0, -0.01, 1.46), (0, -0.04, 1.7), "Spine")
+bone("Neck", (0, -0.04, 1.7), (0, -0.065, 1.8), "Chest")      # (v0.126: upright - the user: "krk a hlavu moc vepředu")
+bone("Head", (0, -0.065, 1.8), (0, -0.075, 2.02), "Neck")
 for side, sx in (("L", 1.0), ("R", -1.0)):
     bone("Shoulder." + side, (0.06 * sx, -0.05, 1.68), (0.21 * sx, -0.04, 1.67), "Chest")
 # (v0.124: both arms hang alike at rest - the game poses whichever arm is on the camera's side with the same angles,
@@ -71,7 +71,7 @@ def body_w(p, s):
 
 
 # ---------------------------------------------------------------- the greatcoat: shoulders to the ankles, flaring, torn
-COAT_KEYS = [(1.72, 0.1, 0.09, -0.1), (1.7, 0.2, 0.14, -0.06), (1.65, 0.25, 0.17, -0.025), (1.55, 0.235, 0.17, -0.025),
+COAT_KEYS = [(1.72, 0.1, 0.09, -0.05), (1.7, 0.2, 0.14, -0.035), (1.65, 0.25, 0.17, -0.025), (1.55, 0.235, 0.17, -0.025),
              (1.4, 0.215, 0.15, -0.03), (1.22, 0.2, 0.14, -0.01), (1.08, 0.21, 0.15, 0.0), (0.95, 0.24, 0.17, 0.0),
              (0.7, 0.29, 0.21, 0.01), (0.45, 0.33, 0.25, 0.02), (0.22, 0.37, 0.28, 0.03), (0.1, 0.39, 0.3, 0.03)]
 HEM_TOP = 0.95
@@ -94,10 +94,31 @@ def coat_w(p, s):
     if p.z > HEM_TOP:
         return body_w(p, s)
     th = math.atan2(-(p.y - 0.0), p.x) % (2 * math.pi)
-    best = min(range(4), key=lambda i: abs(((th - TAT_ANG[i] + math.pi) % (2 * math.pi)) - math.pi))
-    k = min(3, max(0, int((HEM_TOP - p.z) / 0.2)))
-    f = max(0.0, min(1.0, (HEM_TOP - p.z) / 0.15))
-    return {"Hips": 1.0 - f, "Tatter.%d.%d" % (best, k): f}
+    order = sorted(TAT_ANG)
+    ids = [TAT_ANG.index(a) for a in order]
+    # the two chains either side of this angle, weighted by how near each is
+    for j in range(4):
+        a0, a1 = order[j], order[(j + 1) % 4] + (2 * math.pi if j == 3 else 0.0)
+        tt = th if th >= a0 else th + 2 * math.pi
+        if a0 <= tt <= a1:
+            u = (tt - a0) / (a1 - a0)
+            c0, c1 = ids[j], ids[(j + 1) % 4]
+            break
+    u = u * u * (3 - 2 * u)
+    depth = (HEM_TOP - p.z)
+    k = min(3, max(0, int(depth / 0.2)))
+    f = max(0.0, min(1.0, depth / 0.25)) * 0.75
+    w = {"Hips": 1.0 - f}
+    w["Tatter.%d.%d" % (c0, k)] = w.get("Tatter.%d.%d" % (c0, k), 0.0) + f * (1 - u)
+    w["Tatter.%d.%d" % (c1, k)] = w.get("Tatter.%d.%d" % (c1, k), 0.0) + f * u
+    # the front panels carried a little by the thighs: the coat parts round the stride, not through it
+    front = max(0.0, math.sin(th)) ** 2 * min(1.0, depth / 0.5) * 0.3
+    if front > 0.0:
+        leg = "UpperLeg.L" if p.x > 0 else "UpperLeg.R"
+        for key in list(w):
+            w[key] *= (1.0 - front)
+        w[leg] = front
+    return w
 
 
 def coat_disp(z, th, p, out):
@@ -138,7 +159,7 @@ for th in (0.15, math.pi - 0.15):    # the side seams, stitched
     loft([(coat_at(z, th, 0.004), 0.004, 0.004) for z in [1.6 - 0.12 * k for k in range(13)]], lambda p, s: coat_w(p, s), n=6)
 
 # ---------------------------------------------------------------- the short cape over the shoulders, ragged
-CAPE_KEYS = [(1.76, 0.12, 0.1, -0.11), (1.72, 0.22, 0.17, -0.07), (1.67, 0.29, 0.22, -0.04), (1.58, 0.33, 0.245, -0.03),
+CAPE_KEYS = [(1.76, 0.12, 0.1, -0.06), (1.72, 0.22, 0.17, -0.045), (1.67, 0.29, 0.22, -0.04), (1.58, 0.33, 0.245, -0.03),
              (1.48, 0.355, 0.25, -0.035), (1.42, 0.37, 0.26, -0.03)]
 
 
@@ -151,7 +172,7 @@ def cape_disp(z, th, p, out):
 
 ring_loft(dense(CAPE_KEYS, 3), body_w, n=72, disp=cape_disp)
 # the high collar, standing up round the mask's chin
-loft([(V(0, -0.1, 1.7), 0.12, 0.11), (V(0, -0.13, 1.77), 0.115, 0.11), (V(0, -0.16, 1.83), 0.125, 0.12)],
+loft([(V(0, -0.05, 1.7), 0.12, 0.11), (V(0, -0.06, 1.77), 0.115, 0.11), (V(0, -0.07, 1.83), 0.125, 0.12)],
      lambda p, s: {"Chest": 0.5, "Neck": 0.5}, n=36, cap0=False, cap1=False)
 
 # ---------------------------------------------------------------- the belt, the vials and the pouches
@@ -180,7 +201,7 @@ for n, pts in enumerate(TAT):
         parent = "Tatter.%d.%d" % (n, k)
 
 # ---------------------------------------------------------------- the head: the beaked mask, the glass eyes, the hat
-HC = V(0, -0.2, 1.91)
+HC = V(0, -0.08, 1.91)
 HR = (0.1, 0.115, 0.125)
 
 
@@ -213,8 +234,8 @@ for k in range(1, 20, 2):
     blob(q + V(0, 0, 0.002), 0.004, W("Head"), seg=6, rings=4, scale=(2.2, 0.6, 0.6))   # its cross-stitches
 # the round glass eyes, crimson, in thick brass rims standing out of the leather
 for sx in (1, -1):
-    e = HC + V(0.05 * sx, -0.095, 0.03)
-    dirn = V(0.35 * sx, -1.0, 0.1).normalized()
+    e = HC + V(0.072 * sx, -0.072, 0.03)
+    dirn = V(0.8 * sx, -0.62, 0.08).normalized()
     blob(e + dirn * 0.012, 0.032, W("Head"), mat=GLOW, seg=24, rings=14, scale=(1.0, 0.45, 1.0))
     u, v = frame(dirn)
     tube_loop([e + dirn * 0.014 + (u * math.cos(2 * math.pi * q / 24) + v * math.sin(2 * math.pi * q / 24)) * 0.036 for q in range(24)],
@@ -226,10 +247,10 @@ blob(HC + V(0, 0.122, 0.0), 0.018, W("Head"), seg=10, rings=8, scale=(1.3, 0.5, 
 # the hood: waxed cloth round the head and neck, open where the mask's eyes and beak come out, folds falling to the cape
 HOOD_ROWS = [(HC.z + 0.105, 0.075, 0.085, HC.y + 0.02), (HC.z + 0.08, 0.104, 0.118, HC.y + 0.012), (HC.z + 0.03, 0.112, 0.128, HC.y + 0.008),
              (HC.z - 0.03, 0.112, 0.128, HC.y + 0.006), (HC.z - 0.09, 0.108, 0.124, HC.y + 0.01), (HC.z - 0.15, 0.12, 0.13, HC.y + 0.03),
-             (1.79, 0.125, 0.12, -0.12)]   # (ending inside the high collar)
+             (1.79, 0.125, 0.12, -0.065)]   # (ending inside the high collar)
 
 
-FACE_Z, FACE_TH, FACE_HZ = HC.z - 0.02, 0.95, 0.095
+FACE_Z, FACE_TH, FACE_HZ = HC.z - 0.02, 1.12, 0.095
 
 
 def hood_keep(z, th):

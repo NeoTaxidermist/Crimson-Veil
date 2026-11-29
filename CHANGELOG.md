@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.126.0] – 2026-11-29
+### Opraveno
+- **Morový doktor podle připomínek uživatele** (s referenčním obrázkem):
+  - **Kabát při chůzi:** lem se dřív trhal na čtyři chlopně, protože každý kus látky patřil natvrdo k jedné ze čtyř „kostí“ lemu. Teď se plynule prolíná mezi sousedními, přední díly se trochu nesou se stehny a pružiny jsou tužší. Kratší a rychlejší kroky (dřív nohy kopaly ven z kabátu).
+  - **Krk a hlava** nejsou vystrčené dopředu, stojí vzpřímeně (kostra i klidová póza).
+  - **Skla brýlí** jsou víc po stranách masky, zobák vychází mezi nimi.
+
 ## [0.125.0] – 2026-11-29
 ### Změněno
 - **Morový doktor přestavěný** (druhý z bossů):

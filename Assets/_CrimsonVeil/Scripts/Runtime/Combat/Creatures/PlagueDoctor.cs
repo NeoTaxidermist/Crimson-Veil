@@ -646,7 +646,7 @@ namespace CrimsonVeil.Combat
     /// <summary>The Plague Doctor's poses (degrees, + = forward/up). armL/elbowL the cane arm, armR/elbowR the censer arm.</summary>
     public static class PlaguePose
     {
-        public const float Stride = 1.5f;
+        public const float Stride = 0.95f;   // (v0.126: shorter, quicker steps under the long coat)
         static float Ease(float t) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t));
         static float Snap(float t) { t = Mathf.Clamp01(t); return 1f - (1f - t) * (1f - t) * (1f - t); }
 
@@ -658,13 +658,14 @@ namespace CrimsonVeil.Combat
             moving = Mathf.Clamp01(moving);
             var p = new CreaturePose
             {
-                spine = 10f + Mathf.Sin(time * 0.9f) * 1.5f, chest = 6f, head = 4f,
+                spine = 4f + Mathf.Sin(time * 0.9f) * 1.5f, chest = 2f, head = 0f,   // (v0.126: upright, not stooped over)
                 armL = 28f + step * 10f * moving, elbowL = 38f,
                 armR = 8f - step * 12f * moving, elbowR = 18f,
                 lift = (plant - 0.6f) * 0.06f * moving,
             };
-            thighL = 26f * step * moving; thighR = -26f * step * moving;
-            kneeL = 28f * Mathf.Max(0f, -step) * moving + 5f; kneeR = 28f * Mathf.Max(0f, step) * moving + 5f;
+            // (v0.126: short strides - long swings of the leg kicked out of the coat, the user: "sukni nějak nepřirozeně")
+            thighL = 15f * step * moving; thighR = -15f * step * moving;
+            kneeL = 20f * Mathf.Max(0f, -step) * moving + 5f; kneeR = 20f * Mathf.Max(0f, step) * moving + 5f;
             switch (s)
             {
                 case PlagueDoctor.State.CaneWindup:

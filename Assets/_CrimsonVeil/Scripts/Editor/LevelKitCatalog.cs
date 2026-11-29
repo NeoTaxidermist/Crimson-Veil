@@ -63,6 +63,8 @@ namespace CrimsonVeil.EditorTools
                 build = () => LevelKitFactory.Jester(Vector3.zero) },
             new Entry { id = "Executioner", label = "Popravčí (boss)", hint = "Boss: rozsudek (značka sleduje hrdinu, zamkne se a spadne na ni čepel), sek shora (štít ho neudrží, sekera uvízne), mávnutí (přeskočit), výpad (o zeď se omráčí). Rány plní jeho hněv; když hrdina přestane útočit, zuřivost se vyčerpá a popravčí poklekne.", category = Category.Hra, previewSize = new Vector2(1.8f, 3f),
                 build = () => LevelKitFactory.Executioner(Vector3.zero) },
+            new Entry { id = "Ent", label = "Ent (boss)", hint = "Boss: kořeny vyrazí ze země pod hrdinou, mávne větví (přeskočit), hodí po hrdinovi oběšence, spustí oprátku. Dokud mu na větvích visí oběšenci, hojí se – přestřel jim lana. Kůra zepředu chrání, rozseknutý krvácí a bere víc. Pod polovinou je setřese, pod pětinou se vytrhne ze země.", category = Category.Hra, previewSize = new Vector2(4.6f, 5.2f),
+                build = () => LevelKitFactory.Ent(Vector3.zero) },
             new Entry { id = "RootCrawler", label = "Kořenolez", hint = "Visí ze stropu (polož ho pod převis) a seskočí. Kopí ho přišpendlí.", category = Category.Hra, previewSize = new Vector2(1f, 1f),
                 build = () => LevelKitFactory.RootCrawler(Vector3.zero) },
             new Entry { id = "HangedMan", label = "Oběšenec", hint = "Houpe se na laně (klikni, kde mu visí nohy). Přestřel lano – tělo zůstane jako závaží.", category = Category.Hra, previewSize = new Vector2(0.8f, 2f),

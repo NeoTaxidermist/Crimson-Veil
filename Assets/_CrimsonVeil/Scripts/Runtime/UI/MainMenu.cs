@@ -16,7 +16,7 @@ namespace CrimsonVeil.UI
     public sealed class MainMenu : MonoBehaviour
     {
         /// <summary>The first chapter's scene, and the menu's own (both in the build's scene list).</summary>
-        public const string GameScene = "Prototype_Ruins", MenuScene = "MainMenu", TestRoomScene = "TestRoom", PlagueRoomScene = "PlagueRoom", JesterRoomScene = "JesterRoom", ExecutionerRoomScene = "ExecutionerRoom";
+        public const string GameScene = "Prototype_Ruins", MenuScene = "MainMenu", TestRoomScene = "TestRoom", PlagueRoomScene = "PlagueRoom", JesterRoomScene = "JesterRoom", ExecutionerRoomScene = "ExecutionerRoom", EntRoomScene = "EntRoom";
 
         /// <summary>A chapter on the chapter screen.</summary>
         public struct Chapter
@@ -34,6 +34,8 @@ namespace CrimsonVeil.UI
             new Chapter { scene = JesterRoomScene, number = "ZKUŠEBNA", title = "Šašek", line = "Nože, salta a dvojníci" },
             // (v0.138: the Executioner's own room)
             new Chapter { scene = ExecutionerRoomScene, number = "ZKUŠEBNA", title = "Popravčí", line = "Rozsudek, sekera a hněv" },
+            // (v0.141: the Ent's own room)
+            new Chapter { scene = EntRoomScene, number = "ZKUŠEBNA", title = "Ent", line = "Kořeny, větve a oběšenci" },
             new Chapter { scene = GameScene, number = "KAPITOLA 1", title = "Ruiny pod rudým stromem", line = "Hradby, propast a mnich se štítem" },
         };
 

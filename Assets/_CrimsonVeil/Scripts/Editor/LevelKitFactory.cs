@@ -446,6 +446,20 @@ namespace CrimsonVeil.EditorTools
             return go;
         }
 
+        /// <summary>The Ent, the fifth boss (v0.141): its rigged model; the hanged men it hangs from its boughs are the
+        /// level kit's own HangedMan prefab.</summary>
+        public static GameObject Ent(Vector3 pos)
+        {
+            var go = Creature("Ent", pos);
+            Capsule(go, new Vector3(0f, 2.2f, 0f), 4.4f, 0.65f);
+            if (RiggedCreature(go, "Ent", 8f, 3f, 4f, boss: true) == null)
+                CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
+            var ent = go.AddComponent<CrimsonVeil.Combat.Ent>();
+            var hanged = LevelKitCatalog.Entries.Find(e => e.id == "HangedMan");
+            if (hanged != null) ent.HangedPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(hanged.PrefabPath);
+            return go;
+        }
+
         public static GameObject ShieldMonk(Vector3 pos)
         {
             var go = Creature("ShieldMonk", pos);

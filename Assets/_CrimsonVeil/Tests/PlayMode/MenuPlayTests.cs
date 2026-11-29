@@ -91,7 +91,7 @@ namespace CrimsonVeil.Tests
             yield return null;
             Assert.IsTrue(menu.ChaptersOpen, "Hrát shows the chapters");
             Assert.AreEqual(MainMenu.Chapters.Length, menu.ChapterCards.Count);
-            Assert.AreEqual(5, menu.ChapterCards.Count, "the test room, the Plague Doctor's, the Jester's and the Executioner's rooms and chapter 1");
+            Assert.AreEqual(6, menu.ChapterCards.Count, "the test room, the Plague Doctor's, the Jester's, the Executioner's and the Ent's rooms and chapter 1");
             foreach (var card in menu.ChapterCards)
                 Assert.IsNotNull(card.GetComponentInChildren<RawImage>().texture, card.name + " shows its chapter's picture");
             Assert.AreEqual(menu.ChapterCards[menu.ChapterCards.Count - 1].gameObject, UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject, "chapter 1 chosen first");
@@ -191,6 +191,29 @@ namespace CrimsonVeil.Tests
             foreach (var w in CrimsonVeil.World.TestRoom.AllWeapons)
                 Assert.IsTrue(heroVeil.IsUnlocked(w), "a test room: he has every weapon - " + w);
             // (back to the title: his hall left loaded, its hero and he would be found by the tests after this one)
+            yield return SceneManager.LoadSceneAsync(MainMenu.MenuScene);
+        }
+
+        [UnityTest]
+        public IEnumerator TheEntsRoom_IsACardOfItsOwn_WithItAndItsHangedInIt()
+        {
+            yield return SceneManager.LoadSceneAsync(MainMenu.MenuScene);
+            yield return null;
+            var menu = Object.FindFirstObjectByType<MainMenu>();
+            menu.OpenChapters();
+            yield return null;
+            menu.ChapterCards[4].onClick.Invoke();
+            float end = Time.realtimeSinceStartup + 30f;
+            while (SceneManager.GetActiveScene().name != MainMenu.EntRoomScene && Time.realtimeSinceStartup < end) yield return null;
+            Assert.AreEqual(MainMenu.EntRoomScene, SceneManager.GetActiveScene().name);
+            yield return new WaitForSeconds(0.5f);
+            var hero = Object.FindFirstObjectByType<PlayerController>();
+            Assert.IsNotNull(hero, "the hero is there");
+            var ent = Object.FindFirstObjectByType<CrimsonVeil.Combat.Ent>();
+            Assert.IsNotNull(ent, "the Ent");
+            Assert.AreEqual(4, ent.StillHanging, "the hanged on its boughs");
+            Assert.AreEqual(5, Object.FindObjectsByType<CrimsonVeil.Combat.CreatureBase>(FindObjectsSortMode.None).Length, "and nothing else");
+            Assert.Greater(ent.transform.position.x - hero.transform.position.x, 8f, "across the hall from him");
             yield return SceneManager.LoadSceneAsync(MainMenu.MenuScene);
         }
 

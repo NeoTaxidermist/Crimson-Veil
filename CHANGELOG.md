@@ -5,6 +5,22 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.141.0] – 2026-11-29
+### Přidáno
+- **Ent, pátý boss** (uživatel: „udělej pak i toho enta“ a jeho nápad „co kdyby z jeho větví viseli oběšenci?“): chodící strom z Dantova lesa sebevrahů, asi 5,3 m.
+  - **Model:** suky a hluboká kůra, tvář v kůře (rudě žhnoucí oči, rozsedlina úst), holá koruna s pár karmínovými listy, větve jako paže zakončené drápy z větviček a kořeny jako nohy.
+  - **Oběšenci:** z dlouhých větví vpředu a vzadu visí čtyři oběšenci. Jsou to herní oběšenci: houpou se, narážejí do hrdiny a provaz jde přestřelit nebo přeseknout. Dokud visí, ent se hojí.
+  - **Útoky:**
+    - kořeny vyrazí ze země pod hrdinou (země nejdřív praskne);
+    - mávnutí větví nízko, je potřeba přeskočit;
+    - hod oběšencem, kterého utrhne z větve;
+    - oprátka spuštěná nad hrdinu, která ho vytáhne do vzduchu, když pod ní zůstane.
+  - **Obrana:** kůra zepředu bere jen 60 %. Rozseknutý ent krvácí a krvácející rána bere víc.
+  - **Fáze:** pod 50 % setřese všechny oběšence a kořeny útočí rychleji. Pod 20 % se vytrhne ze země a jde za hrdinou.
+  - Vlastní zvuky (sten dřeva, švih větve, praskání kůry, výbuch kořene), místnost `EntRoom` a šestá karta v galerii kapitol.
+  - Testy: 7 PlayMode a 4 EditMode, test karty v menu. Celé sady prošly (744 EditMode, 238 PlayMode).
+- Oběšenec umí viset z pohybující se větve a dá se shodit kódem (`HangedMan.Hang`, `CutDown`).
+
 ## [0.140.0] – 2026-11-29
 ### Přidáno
 - **Vlastní zvuky popravčího** (uživatel: „dodělej zvuky“):

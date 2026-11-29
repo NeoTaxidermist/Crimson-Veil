@@ -23,6 +23,19 @@ namespace CrimsonVeil.Combat
 
         Vector3 pivot;
         float angle, omega, fallVelocity;
+        Transform anchor;
+
+        /// <summary>(v0.141) Hung from a moving point - the Ent's bough: the rope's top follows it.</summary>
+        public void Hang(Transform from, float length) { anchor = from; ropeLength = length; }
+        public Transform Anchor => anchor;
+
+        /// <summary>(v0.141) His rope parted from above (the Ent shakes them off): he drops as if it were cut.</summary>
+        public void CutDown()
+        {
+            if (Fallen) return;
+            if (rope != null && !rope.IsCut) rope.ReceiveHit(new DamageInfo { amount = 1f, kind = DamageKind.Slash });
+            if (!Fallen) Drop();
+        }
         CreatureThread rope;
         Transform visual;
         bool landed;
@@ -49,6 +62,7 @@ namespace CrimsonVeil.Combat
         {
             if (Fallen) { FallDown(dt); return; }
 
+            if (anchor != null) pivot = new Vector3(anchor.position.x, anchor.position.y, transform.position.z);   // (in the play's plane)
             // Pendulum (small-angle-free), pumped towards the hero when he is near.
             float g = 9.81f;
             float alpha = HangedManLogic.Acceleration(angle, omega, ropeLength, g, damping);

@@ -143,8 +143,27 @@ Obrovský svalnatý muž v karmínové kápi se dvěma štěrbinami, ve kterých
 
 Místnost se postaví přes menu **Crimson Veil → Build Executioner Room**.
 
+### Boss: Ent
+Chodící strom z lesa sebevrahů, asi pět metrů vysoký, s tváří v kůře a rudě žhnoucíma očima. Z jeho dlouhých větví visí oběšenci. Má vlastní zkušební místnost, v menu je to karta **Ent**.
+
+**Útoky:**
+- **Kořeny:** země pod hrdinou praskne a za chvíli z ní vyrazí kořen. **Uhnout.**
+- **Mávnutí větví:** nízko v dosahu větve. **Přeskočit.**
+- **Hod oběšencem:** utrhne oběšence z větve a hodí ho po hrdinovi.
+- **Oprátka:** spustí nad hrdinu oprátku. Kdo pod ní zůstane, toho vytáhne do vzduchu.
+
+**Oběšenci:** houpou se na jeho větvích a narážejí do hrdiny. Dokud visí, ent se hojí. **Přestřel nebo přesekni jim provazy.**
+
+**Obrana:** kůra zepředu bere jen 60 %. Kde ho hrdina rozsekne, ent chvíli krvácí a ta rána bere víc.
+
+**Fáze:**
+- **Pod polovinou** setřese všechny oběšence a kořeny útočí častěji.
+- **Pod pětinou** se vytrhne ze země a jde za hrdinou.
+
+Místnost se postaví přes menu **Crimson Veil → Build Ent Room**.
+
 ## Ovládání
-Hra startuje do hlavního menu (Hrát, Nastavení, Konec). **Hrát** ukáže kapitoly jako galerii karet s náhledem (vybraná uprostřed, A D posouvají řadu): **Zkušební místnost** (všechny zbraně, hrany, tunel, kruhy pro bič a řezník), zkušebny bossů **Morový doktor**, **Šašek** a **Popravčí** a **Kapitola 1: Ruiny pod rudým stromem**. V menu potvrzuje mezerník, Enter nebo A na ovladači, Esc vrací zpět. V **Nastavení** (záložky Ovládání, Zvuk, Obraz) jde každou klávesu i tlačítko ovladače přemapovat a nastavit hlasitost, rozlišení, režim okna, VSync a kvalitu; ve hře otevře **Esc** (Start) pauzu s nastavením. Výchozí rozložení je pro dvě ruce: levá se pohybuje, pravá bojuje.
+Hra startuje do hlavního menu (Hrát, Nastavení, Konec). **Hrát** ukáže kapitoly jako galerii karet s náhledem (vybraná uprostřed, A D posouvají řadu): **Zkušební místnost** (všechny zbraně, hrany, tunel, kruhy pro bič a řezník), zkušebny bossů **Morový doktor**, **Šašek**, **Popravčí** a **Ent** a **Kapitola 1: Ruiny pod rudým stromem**. V menu potvrzuje mezerník, Enter nebo A na ovladači, Esc vrací zpět. V **Nastavení** (záložky Ovládání, Zvuk, Obraz) jde každou klávesu i tlačítko ovladače přemapovat a nastavit hlasitost, rozlišení, režim okna, VSync a kvalitu; ve hře otevře **Esc** (Start) pauzu s nastavením. Výchozí rozložení je pro dvě ruce: levá se pohybuje, pravá bojuje.
 
 | Akce | Klávesnice | Gamepad |
 |---|---|---|
@@ -210,7 +229,7 @@ Tools/         benchmark, hooky předávky mezi počítači, keep-awake
 ```
 
 ## Testy
-Unity → Window → General → Test Runner: **739 EditMode** a **230 PlayMode** testů. PlayMode testy ověřují každý pohyb a kombo na skutečném prefabu hrdiny (`HeroMoveSetPlayTests`).
+Unity → Window → General → Test Runner: **744 EditMode** a **238 PlayMode** testů. PlayMode testy ověřují každý pohyb a kombo na skutečném prefabu hrdiny (`HeroMoveSetPlayTests`).
 
 ## Verze a CHANGELOG
 Každý commit má vlastní verzi podle [SemVer](https://semver.org/lang/cs/): sekci `## [X.Y.Z] – RRRR-MM-DD` v [CHANGELOG.md](CHANGELOG.md) a tag `vX.Y.Z`. Hlídají to git hooky v `.githooks/`:

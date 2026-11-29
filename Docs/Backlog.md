@@ -100,6 +100,10 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - aréna ve zkušebně? (řezník tam je, uživatel to chce tak).
 - **Stav:** souboj je hotový (v0.120.0, havrani a fáze v0.122.0) a uživatel ho ještě nehrál.
 
+### Ent – pátý boss · L  [rozhodnuto: uživatel řekl „udělej pak i toho enta“; hotový ve v0.141.0, zbývá vyvážení a kontrola zblízka]
+- **v0.141.0:** model, souboj s oběšenci na větvích (nápad uživatele), místnost `EntRoom`, karta v menu, zvuky, testy. Podrobně v `Docs/claude/ent-boss.md`.
+- **Zbývá:** kontrola modelu zblízka (kvůli cut scénám), vyvážení podle hraní.
+
 ### Popravčí – čtvrtý boss · L  [rozhodnuto: uživatel řekl „hned začni vytvářet ty další“; model i souboj hotové (v0.138.0); zbývají zvuky a vyvážení]
 - **v0.137.0:** model (`ArtSource/executioner_build.py`, 2,9 m): karmínová kápě se štěrbinami, popruhy, sukně z pruhů, oprátka, sekera.
 - **Návrh souboje (můj):** hněv. Rozsudek (značka na hrdinovi, pak padá přízračná čepel), sek shora (nedá se vykrýt, sekera uvízne), mávnutí (přeskočit), výpad (o zeď se omráčí). Zuřivost se plní ranami; když hrdina přestane útočit a uhýbá, vyčerpá se a popravčí poklekne. Fáze: pod 50 % padají čepele, pod 20 % dva rozsudky naráz. Podrobně v `Docs/claude/executioner-boss.md`.

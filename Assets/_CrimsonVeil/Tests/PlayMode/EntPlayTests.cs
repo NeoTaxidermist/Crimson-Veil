@@ -1,0 +1,219 @@
+using System;
+using System.Collections;
+using CrimsonVeil.Combat;
+using CrimsonVeil.Player;
+using CrimsonVeil.Veil;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace CrimsonVeil.Tests
+{
+    /// <summary>
+    /// The Ent, the fifth boss (v0.141), on the real hero and its own prefab: the hanged hang from its boughs and heal
+    /// it, cut down they no longer do; its roots burst under the hero; its bough sweeps him; it flings a hanged man; its
+    /// noose yanks him up; its bark turns blows from the front but a bleeding wound takes more; under half it shakes the
+    /// hanged off, under a fifth it tears itself out and walks.
+    /// </summary>
+    [Category("Hero")]
+    public class EntPlayTests
+    {
+        const string Prefabs = "Assets/_CrimsonVeil/LevelKit/Prefabs/";
+        GameObject root, player, entGo;
+        ScriptedInput input;
+        PlayerHealth health;
+        Ent ent;
+
+        GameObject Box(string name, Vector3 centre, Vector3 size)
+        {
+            var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            b.name = name;
+            b.transform.SetParent(root.transform);
+            b.transform.position = centre;
+            b.transform.localScale = size;
+            return b;
+        }
+
+        IEnumerator Arena(float heroX)
+        {
+            Time.timeScale = 1f;
+            foreach (var h in Object.FindObjectsByType<PlayerHealth>(FindObjectsSortMode.None)) Object.Destroy(h.gameObject);
+            foreach (var c in Object.FindObjectsByType<CreatureBase>(FindObjectsSortMode.None)) Object.Destroy(c.gameObject);
+            yield return null;
+            DormancyWatch.Enabled = false;
+            root = new GameObject("EntArena");
+            Box("floor", new Vector3(0f, -0.5f, 0f), new Vector3(60f, 1f, 4f));
+            Box("wall", new Vector3(18f, 6f, 0f), new Vector3(1f, 12f, 4f));
+            Box("wall", new Vector3(-18f, 6f, 0f), new Vector3(1f, 12f, 4f));
+            var holder = new GameObject("Holder"); holder.SetActive(false);
+            player = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "Player.prefab"), holder.transform);
+            Object.DestroyImmediate(player.GetComponent<PlayerInputReader>());
+            input = player.AddComponent<ScriptedInput>();
+            player.GetComponent<PlayerController>().InputSource = input;
+            player.transform.position = new Vector3(heroX, 0.05f, 0f);
+            entGo = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "Ent.prefab"), holder.transform);
+            entGo.transform.position = Vector3.zero;
+            player.transform.SetParent(null, true);
+            entGo.transform.SetParent(null, true);
+            Object.Destroy(holder);
+            player.SetActive(true);
+            entGo.SetActive(true);
+            var veil = player.GetComponent<VeilController>();
+            foreach (VeilForm f in Enum.GetValues(typeof(VeilForm))) if (f != VeilForm.Flow) veil.Unlock(f);
+            health = player.GetComponent<PlayerHealth>();
+            ent = entGo.GetComponent<Ent>();
+            yield return null;
+            Hold();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Time.timeScale = 1f;
+            DormancyWatch.Enabled = true;
+            if (player != null) Object.Destroy(player);
+            if (entGo != null) Object.Destroy(entGo);
+            if (root != null) Object.Destroy(root);
+            foreach (var h in Object.FindObjectsByType<HangedMan>(FindObjectsSortMode.None)) Object.Destroy(h.gameObject);
+            foreach (var r in Object.FindObjectsByType<RootSpike>(FindObjectsSortMode.None)) Object.Destroy(r.gameObject);
+            foreach (var b in Object.FindObjectsByType<ThrownBody>(FindObjectsSortMode.None)) Object.Destroy(b.gameObject);
+            foreach (var n in Object.FindObjectsByType<DroppedNoose>(FindObjectsSortMode.None)) Object.Destroy(n.gameObject);
+        }
+
+        static IEnumerator Until(Func<bool> done, float seconds)
+        {
+            float end = Time.time + seconds;
+            while (Time.time < end && !done()) yield return null;
+        }
+
+        static IEnumerator Wait(float s) { float end = Time.time + s; while (Time.time < end) yield return null; }
+
+        void Set(string field, object value) =>
+            typeof(Ent).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(ent, value);
+
+        void Hold() { foreach (var t in new[] { "rootsTimer", "sweepTimer", "throwTimer", "nooseTimer" }) Set(t, 99f); }
+
+        void LifeTo(float share) => ent.Health.TryDamage(new DamageInfo { amount = ent.Health.Current - Ent.MaxHealth * share });
+
+        bool Struck(float life, float charge) => health.Model.Current < life - 1e-4f || player.GetComponent<VeilController>().Charge.Value < charge - 1e-4f;
+
+        void Strike(float amount, bool front = true) => ent.ReceiveHit(new DamageInfo
+        {
+            amount = amount, point = ent.transform.position + new Vector3((front ? 0.7f : -0.7f) * ent.Facing, 1.5f, 0f), kind = DamageKind.Slash,
+        });
+
+        [UnityTest]
+        public IEnumerator TheHanged_HangFromItsBoughs_AndHealIt_CutDownTheyNoLongerDo()
+        {
+            yield return Arena(-9f);
+            yield return Wait(0.3f);
+            Assert.AreEqual(4, ent.Hanged.Count, "a hanged man from each long bough");
+            Assert.AreEqual(4, ent.StillHanging);
+            LifeTo(0.8f);
+            float life = ent.Health.Current;
+            yield return Wait(1.5f);
+            Assert.Greater(ent.Health.Current, life + 0.3f, "while they hang it heals");
+            foreach (var h in ent.Hanged) h.CutDown();
+            yield return Wait(0.2f);
+            Assert.AreEqual(0, ent.StillHanging, "cut down");
+            life = ent.Health.Current;
+            yield return Wait(1f);
+            Assert.AreEqual(life, ent.Health.Current, 1e-3f, "and it heals no more");
+        }
+
+        [UnityTest]
+        public IEnumerator ItsRoots_BurstUnderTheHero()
+        {
+            yield return Arena(-8f);
+            health.Model.GrantInvulnerability(0.01f);
+            float life = health.Model.Current, charge = player.GetComponent<VeilController>().Charge.Value;
+            Set("rootsTimer", 0f);
+            yield return Until(() => RootSpike.All.Count > 0, 3f);
+            Assert.Greater(RootSpike.All.Count, 0, "the floor cracks under the hero");
+            var r = RootSpike.All[0];
+            Assert.Less(Mathf.Abs(r.X - player.transform.position.x), 0.5f);
+            yield return Until(() => r == null || r.Burst, 2f);
+            yield return Wait(0.2f);
+            Assert.IsTrue(r != null && r.Struck, "the root bursts out under him");
+            Assert.IsTrue(Struck(life, charge));
+        }
+
+        [UnityTest]
+        public IEnumerator ItsBough_SweepsTheHero()
+        {
+            yield return Arena(-3f);
+            float life = health.Model.Current, charge = player.GetComponent<VeilController>().Charge.Value;
+            Set("sweepTimer", 0f);
+            yield return Until(() => ent.Current == Ent.State.Sweep, 3f);
+            Assert.AreEqual(Ent.State.Sweep, ent.Current, "within the bough's reach it sweeps");
+            yield return Until(() => ent.Current != Ent.State.Sweep, 2f);
+            Assert.IsTrue(Struck(life, charge), "the bough struck him");
+        }
+
+        [UnityTest]
+        public IEnumerator ItTearsAHangedManOff_AndFlingsHimAtTheHero()
+        {
+            yield return Arena(-8f);
+            yield return Wait(0.2f);
+            Set("throwTimer", 0f);
+            yield return Until(() => ThrownBody.All.Count > 0, 3f);
+            Assert.AreEqual(1, ThrownBody.All.Count, "a body flung");
+            Assert.AreEqual(3, ent.Hanged.Count, "one fewer on its boughs");
+            var b = ThrownBody.All[0];
+            yield return Until(() => b == null || b.Landed, 3f);
+            Assert.IsTrue(b != null && b.Landed, "it falls to the floor");
+        }
+
+        [UnityTest]
+        public IEnumerator ItsNoose_YanksTheHeroUp()
+        {
+            yield return Arena(-6f);
+            Set("nooseTimer", 0f);
+            yield return Until(() => DroppedNoose.All.Count > 0, 3f);
+            Assert.AreEqual(1, DroppedNoose.All.Count, "a noose let down over him");
+            var n = DroppedNoose.All[0];
+            float startY = player.transform.position.y, top = startY;
+            float end = Time.time + 1.5f;
+            while (Time.time < end) { top = Mathf.Max(top, player.transform.position.y); yield return null; }
+            Assert.IsTrue(n == null || n.Caught, "still under it, he is caught");
+            Assert.Greater(top, startY + 1f, "and yanked up");
+        }
+
+        [UnityTest]
+        public IEnumerator ItsBark_TurnsBlowsFromTheFront_ButABleedingWoundTakesMore()
+        {
+            yield return Arena(-9f);
+            yield return Wait(1.6f);
+            foreach (var h in ent.Hanged) h.CutDown();   // (no healing in the count)
+            float life = ent.Health.Current;
+            Strike(1f);
+            Assert.AreEqual(Ent.BarkShare, life - ent.Health.Current, 1e-3f, "the bark");
+            Assert.IsTrue(ent.Bleeding, "cut, it bleeds");
+            yield return Wait(0.35f);
+            life = ent.Health.Current;
+            Strike(1f);
+            Assert.AreEqual(Ent.BleedShare, life - ent.Health.Current, 1e-3f, "the open wound takes more");
+        }
+
+        [UnityTest]
+        public IEnumerator UnderHalf_ItShakesOffTheHanged_UnderAFifth_ItTearsItselfOutAndWalks()
+        {
+            yield return Arena(-10f);
+            health.Model.GrantInvulnerability(30f);
+            yield return Wait(0.3f);
+            LifeTo(0.45f);
+            yield return Until(() => ent.StillHanging == 0, 3f);
+            Assert.AreEqual(2, ent.Phase);
+            Assert.AreEqual(0, ent.StillHanging, "the hanged shaken off");
+            yield return Until(() => ent.Current == Ent.State.Walk, 3f);
+            LifeTo(0.15f);
+            yield return Until(() => ent.Uprooted && ent.Current == Ent.State.Walk, 4f);
+            Assert.IsTrue(ent.Uprooted, "torn out of the earth");
+            float x = ent.transform.position.x;
+            yield return Wait(2f);
+            Assert.Less(ent.transform.position.x, x - 0.5f, "it walks after the hero");
+        }
+    }
+}

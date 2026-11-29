@@ -24,6 +24,8 @@ namespace CrimsonVeil.Combat
         // (v0.140) the Executioner's own: the axe's swing and its bite into the floor, the sentence's toll, the phantom
         // blade's fall, his wrath, his spent breath
         AxeSwing, AxeBite, SentenceToll, PhantomBlade, ExecutionerRage, SpentGasp,
+        // (v0.141) the Ent: its groan, a bough swept, its bark split by a blow, a root bursting from the floor
+        TreeGroan, BoughSweep, BarkSplit, RootBurst,
     }
 
     /// <summary>Sounds that run on while something lasts.</summary>
@@ -120,6 +122,10 @@ namespace CrimsonVeil.Combat
                 case Cue.PhantomBlade: return -22f;
                 case Cue.ExecutionerRage: return -21f;
                 case Cue.SpentGasp: return -27f;
+                case Cue.TreeGroan: return -21f;
+                case Cue.BoughSweep: return -24f;
+                case Cue.BarkSplit: return -26f;
+                case Cue.RootBurst: return -21f;
                 default: return -30f;
             }
         }
@@ -223,6 +229,10 @@ namespace CrimsonVeil.Combat
                 case Cue.PhantomBlade: return Mix(Pitched(SoundSynth.Rush(1100f, 0.4f, 168, v), 0.8f, 0.4f), SoundSynth.Clank(230f, 0.65f, 169, v), 0.6f);   // (a falling hiss, then the blade)
                 case Cue.ExecutionerRage: return Faded(Pitched(Roar(v), 0.78f, 1.7f), 0.2f);   // (deeper than the Butcher's)
                 case Cue.SpentGasp: return Gasp(v);
+                case Cue.TreeGroan: return Faded(Pitched(Mix(SoundSynth.Creak(171, v), Roar(v), 0.45f), 0.62f, 1.75f), 0.25f);   // (wood straining, a voice in it)
+                case Cue.BoughSweep: return Mix(SoundSynth.Swing(210f + 15f * v, 0.6f, 172, v), SoundSynth.Rush(140f, 0.55f, 173, v), 0.6f);   // (a heavy bough through the air)
+                case Cue.BarkSplit: return Mix(SoundSynth.Crack(174, v), SoundSynth.Thunk(175, v), 0.6f);   // (bark split, wet wood)
+                case Cue.RootBurst: return Mix(Mix(SoundSynth.Land(2.4f, 176, v), SoundSynth.Crack(177, v), 0.6f), SoundSynth.Rush(400f, 0.3f, 178, v), 0.3f);   // (the floor broken from below)
                 default: return SoundSynth.Hit(1f, 1, v);
             }
         }

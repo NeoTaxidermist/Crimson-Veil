@@ -5,6 +5,19 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.119.0] – 2026-11-29
+### Přidáno
+- **Model morového doktora**, druhého bosse: `ArtSource/plague_build.py` → `Art/Enemy/PlagueDoctor.fbx`, 2,85 m i s kloboukem.
+  - Vysoký, hubený, shrbený, ve voskovaném plášti po kotníky s roztrženým lemem, rozparkem vpředu, řadou knoflíků a prošitými boky.
+  - Pelerína s vysokým límcem.
+  - Kožená maska s dlouhým zahnutým prošitým zobákem, kulatá karmínová skla v mosazných obroučkách a řemínky kolem hlavy.
+  - Široký klobouk s karmínovou páskou.
+  - Rukávy s manžetami, dlouhé prsty v rukavicích.
+  - Opasek s lahvičkami karmínu a brašnami, vysoké přezkované boty.
+  - Lem pláště se bude houpat na kostech Tatter.
+  - Samostatné díly: hůl s lebkou havrana a kadidelnice na řetízku se žhavým uhlíkem.
+- Backlog: návrh útoků a obrany morového doktora. Souboj zatím není.
+
 ## [0.118.5] – 2026-11-29
 ### Dokumentace
 - Backlog: řezník zůstává jen ve zkušební místnosti (rozhodnutí uživatele), čeká už jen na vyvážení po hraní.

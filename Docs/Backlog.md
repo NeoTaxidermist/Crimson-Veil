@@ -62,6 +62,34 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - *Fáze:* pod 50 % strhne řetěz z opasku a útočí rychleji, z kolejnice nad arénou padají háky. Pod 20 % se v zuřivosti točí se sekáčkem.
   - *Minimální první verze:* sek shora se zaseknutím, mávnutí, hod hákem, odolnost těla a slabá záda, náraz břichem. Zbytek až po hraní.
 
+### Morový doktor – druhý boss · L  [rozhodnuto: model; souboj čeká na výběr mechanik]
+- **Co:** model je hotový ve v0.119.0 (`ArtSource/plague_build.py`, `Art/Enemy/PlagueDoctor.fbx`), 2,85 m i s kloboukem.
+  - Vysoký, hubený a shrbený, ve voskovaném plášti po kotníky s roztrženým lemem a peleríně s vysokým límcem.
+  - Kožená maska s dlouhým zahnutým prošitým zobákem, kulatá karmínová skla v mosazných obroučkách a řemínky.
+  - Široký klobouk s karmínovou páskou, dlouhé prsty v rukavicích, opasek s lahvičkami a brašnami, vysoké přezkované boty.
+  - Samostatné díly: hůl s lebkou havrana (`Cane`) a kadidelnice na řetízku se žhavým uhlíkem (`Censer`).
+- Prefab, chování a aréna zatím nejsou.
+- **Proč:** uživatel: „Udělej morového doktora“ (2026-11-29). Je to další z jeho seznamu nepřátel.
+- **Návrh útoků a obrany (2026-11-29, můj, poslaný uživateli):** schválně jiný než řezník. Bojuje na dálku a prostorem, ne hrubou silou.
+  - *Útoky:*
+    1. **Morová mlha:** rozhoupe kadidelnici a vypustí karmínový oblak (asi 3 m, 5 s). V mlze hrdinovi ubývá síla šály (ne život) a zpomalí. Mávnutí štítem nebo bičem mlhu rozežene.
+    2. **Výpad holí:** rychlé píchnutí na 2,5 m s krátkým varováním. Štít ho vykryje a hůl se mu odrazí, to je okno k útoku.
+    3. **Hod lahvičkou:** letí obloukem a na zemi zůstane na 3 s jedovatá louže. Šíp ji sestřelí ve vzduchu a pak se rozbije nad ním.
+    4. **Havrani:** z pláště vypustí hejno (stávající Havraní roj). Bič jich srazí víc najednou.
+    5. **Zmizení v mlze:** rozplyne se v oblaku a objeví se za hrdinou. Napřed se v mlze rozsvítí jeho karmínová skla.
+  - *Obrana:*
+    1. **Lehké tělo:** vydrží méně než řezník, ale po dvou rychlých zásazích odskočí dozadu, takže se za ním musí jít.
+    2. **Kadidelnice:** jde rozbít (3 zásahy) a bez ní už nevypouští mlhu.
+    3. **Maska:** zobák je slabé místo. Pod 50 % života maska praskne.
+  - *Fáze:* pod 50 % praskne maska, dýchá vlastní mor, je rychlejší a mlha se šíří sama. Pod 20 % se mlha rozleze po celé aréně a vidět je jen kolem kadidelnice a jeho očí.
+  - *Minimální první verze:* mlha, výpad holí, hod lahvičkou, zmizení v mlze, lehké tělo a rozbitná kadidelnice. Havrani a fáze přijdou potom.
+- **Dopady:**
+  - nový skript podle řezníka (zbraně v pěstech, pózy, testy);
+  - mlha je nový efekt: měřit výkon na DELLu, je to průhledná vrstva;
+  - odvod šály v mlze sahá do `VeilController.Charge`;
+  - aréna ve zkušebně? (řezník tam je, uživatel to chce tak).
+- **Stav:** model hotový, čeká na posouzení a výběr mechanik.
+
 ## Čeká na rozhodnutí uživatele
 
 ### Výkon na slabé grafice (Intel UHD: 58 fps v 1080p) – vyřešeno ve v0.106.0, čeká na vyzkoušení uživatelem  [rozhodnuto] · M

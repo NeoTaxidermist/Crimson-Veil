@@ -16,6 +16,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - Uživateli se líbí, že řezník je jen ve zkušební místnosti, takže zůstane tam (otázka umístění je uzavřená).
   - Hlásil, že si v menu nemůže vybrat místnost. Příčina: Play v editoru začínal v otevřené scéně (zkušebna, kterou jsem nechal otevřenou), takže menu se vůbec neukázalo.
   - Opraveno ve v0.118.4 (`PlayFromTitle.cs`): Play začíná vždy menu. Přepínač je v menu Crimson Veil → Play From Title Menu.
+  - **Morový doktor (v0.119.0):** uživatel řekl „Udělej morového doktora“. Hotový je jen model (`ArtSource/plague_build.py`), 2,85 m, plášť, pelerína, zobák, klobouk, hůl s lebkou havrana a kadidelnice.
+    - Ověřený je na otáčce z Blenderu a na snímku ve hře vedle hrdiny a řezníka. Obojí uživatel dostal.
+    - Návrh mechanik je v backlogu a čeká, co si uživatel vybere.
+    - Prefab zatím není. Na snímek jsem udělal dočasný prefab přes `LevelKitFactory.RiggedCreature(go, "PlagueDoctor", 9, 3, 5)` a zase ho smazal.
 
 ## Poslední session
 

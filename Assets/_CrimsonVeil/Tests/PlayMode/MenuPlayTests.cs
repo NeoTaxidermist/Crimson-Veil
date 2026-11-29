@@ -95,14 +95,23 @@ namespace CrimsonVeil.Tests
             foreach (var card in menu.ChapterCards)
                 Assert.IsNotNull(card.GetComponentInChildren<RawImage>().texture, card.name + " shows its chapter's picture");
             Assert.AreEqual(menu.ChapterCards[menu.ChapterCards.Count - 1].gameObject, UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject, "chapter 1 chosen first");
-            // (all five side by side within the picture)
-            foreach (var card in menu.ChapterCards)
+            // (v0.139: a gallery - the chosen card in the middle of the picture, the row gliding to another when it is chosen)
+            float Middle(Button card)
             {
                 var corners = new Vector3[4];
                 ((RectTransform)card.transform).GetWorldCorners(corners);
                 Assert.GreaterOrEqual(corners[0].x, 0f, card.name + " within the picture");
                 Assert.LessOrEqual(corners[2].x, Screen.width, card.name + " within the picture");
+                return (corners[0].x + corners[2].x) * 0.5f;
             }
+            Assert.AreEqual(Screen.width * 0.5f, Middle(menu.ChapterCards[menu.ChapterCards.Count - 1]), Screen.width * 0.02f, "the chosen card in the middle");
+            CrimsonVeil.UI.MenuKit.Select(menu.ChapterCards[0]);
+            float glide = Time.realtimeSinceStartup + 1f;
+            while (Time.realtimeSinceStartup < glide) yield return null;
+            Assert.AreEqual(0, menu.Gallery.Chosen);
+            Assert.AreEqual(0f, menu.Gallery.Scroll, 0.05f, "the row glided to the first card");
+            Assert.AreEqual(Screen.width * 0.5f, Middle(menu.ChapterCards[0]), Screen.width * 0.02f, "now it stands in the middle");
+            CrimsonVeil.UI.MenuKit.Select(menu.ChapterCards[menu.ChapterCards.Count - 1]);
             menu.CloseChapters();
             Assert.IsFalse(menu.ChaptersOpen);
             menu.Play.onClick.Invoke();

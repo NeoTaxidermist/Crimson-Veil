@@ -45,6 +45,8 @@ namespace CrimsonVeil.UI
         public SettingsPanel SettingsPanel { get; private set; }
         /// <summary>The chapter cards (in the order of <see cref="Chapters"/>).</summary>
         public readonly List<Button> ChapterCards = new List<Button>();
+        /// <summary>The chapter screen's gallery (v0.139).</summary>
+        public ChapterGallery Gallery { get; private set; }
         public bool ChaptersOpen => chapters != null && chapters.gameObject.activeSelf;
 
         RectTransform front, chapters, backdrop, frontBand;
@@ -178,29 +180,26 @@ namespace CrimsonVeil.UI
             var ri = rule.gameObject.AddComponent<Image>();
             ri.sprite = MenuKit.BrushSprite; ri.color = MenuKit.Crimson; ri.raycastTarget = false;
 
+            // (v0.139, the user: "mezi kapitolami se to bude trochu přetáčet jako v galerii ... jich bude víc, než se vejde
+            // na obrazovku") a gallery: the chosen card in the middle, the row gliding to it, the others smaller, fading
+            // and turned a little away to either side; dots under it say where you are
             var row = MenuKit.Rect("Cards", chapters);
             row.anchorMin = row.anchorMax = new Vector2(0.5f, 0.5f);
             row.anchoredPosition = new Vector2(0f, -10f);
-            row.sizeDelta = new Vector2(1800f, 480f);
-            var h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            h.spacing = Chapters.Length > 4 ? 26f : Chapters.Length > 3 ? 40f : 70f; h.childAlignment = TextAnchor.MiddleCenter;
-            h.childControlWidth = false; h.childControlHeight = false;
+            row.sizeDelta = new Vector2(1920f, 480f);
             foreach (var ch in Chapters) ChapterCards.Add(Card(row, ch));
+            Gallery = row.gameObject.AddComponent<ChapterGallery>();
+            Gallery.Build(ChapterCards, chapters);
             Hint(chapters, "Mezerník / Enter · hrát      Esc · zpět      A D · výběr");
             chapters.gameObject.SetActive(false);
         }
 
         Button Card(RectTransform row, Chapter ch)
         {
-            // (three cards side by side fit the 1920 of the picture: a little narrower than the two once were)
-            // (four: narrower still, the names a size smaller - all within the 1920 of the picture)
-            // (five: narrower again - 5 x 330 and the gaps still within the 1800 of the row)
-            float w = Chapters.Length > 4 ? 330f : Chapters.Length > 3 ? 410f : Chapters.Length > 2 ? 520f : 620f;
-            float hgt = Chapters.Length > 4 ? 330f : Chapters.Length > 3 ? 360f : Chapters.Length > 2 ? 400f : 440f;
+            // (v0.139: one size for any number of cards - the gallery shows as many as fit, the rest beyond the edges)
+            float w = ChapterGallery.CardWidth, hgt = ChapterGallery.CardHeight;
             var rt = MenuKit.Rect("Card " + ch.scene, row);
             rt.sizeDelta = new Vector2(w, hgt);
-            var le = rt.gameObject.AddComponent<LayoutElement>();
-            le.preferredWidth = w; le.preferredHeight = hgt;
             // the frame: ink at rest, crimson chosen
             var frame = rt.gameObject.AddComponent<Image>();
             frame.color = Color.white;
@@ -233,13 +232,12 @@ namespace CrimsonVeil.UI
             si.color = new Color(0.02f, 0.02f, 0.025f, 0.82f); si.raycastTarget = false;
             var number = MenuKit.Label(picRt, ch.number, 22, new Color(0.9f, 0.18f, 0.18f, 1f), TextAnchor.MiddleLeft, "Number");
             Place(number.rectTransform, new Vector2(28f, 150f), new Vector2(w - 60f, 30f));
-            var title = MenuKit.Label(picRt, ch.title, Chapters.Length > 4 ? 24 : Chapters.Length > 3 ? 28 : 38, MenuKit.Paper, TextAnchor.MiddleLeft, "Name");
+            var title = MenuKit.Label(picRt, ch.title, 38, MenuKit.Paper, TextAnchor.MiddleLeft, "Name");
             title.fontStyle = FontStyle.Bold;
             Place(title.rectTransform, new Vector2(28f, 106f), new Vector2(w - 60f, 48f));
-            var line = MenuKit.Label(picRt, ch.line, Chapters.Length > 4 ? 16 : Chapters.Length > 3 ? 19 : 22, MenuKit.Dim, TextAnchor.MiddleLeft, "Line");
+            var line = MenuKit.Label(picRt, ch.line, 22, MenuKit.Dim, TextAnchor.MiddleLeft, "Line");
             cardLines[ch.scene] = line;
             Place(line.rectTransform, new Vector2(28f, 62f), new Vector2(w - 60f, 30f));
-            rt.gameObject.AddComponent<CardLift>();
             return b;
         }
 
@@ -303,6 +301,7 @@ namespace CrimsonVeil.UI
             chapters.gameObject.SetActive(true);
             // (the story's latest chapter chosen first; the test room beside it)
             MenuKit.Select(ChapterCards[ChapterCards.Count - 1]);
+            Gallery.SnapToChosen();   // (opened on the chosen card, not gliding in from the first)
         }
 
         public void CloseChapters()
@@ -368,16 +367,128 @@ namespace CrimsonVeil.UI
         }
     }
 
-    /// <summary>A chosen card lifts a little towards the eye (it grows), and sinks back when left.</summary>
-    public sealed class CardLift : MonoBehaviour
+    /// <summary>
+    /// The chapter cards as a gallery (v0.139): the chosen card stands in the middle, full size; the row glides to it
+    /// whenever another is chosen (A/D, the arrows, the stick); the cards beside it are smaller, fainter and turned a
+    /// little away, as on a turning drum, and those further than <see cref="Visible"/> places are gone. Dots under it say
+    /// which of how many is chosen; arrows at the edges say there are more beyond.
+    /// </summary>
+    public sealed class ChapterGallery : MonoBehaviour
     {
-        void Update()
+        public const float CardWidth = 520f, CardHeight = 400f, Step = 470f, Glide = 0.18f, Visible = 2.4f, Turn = 28f;
+        readonly List<RectTransform> cards = new List<RectTransform>();
+        readonly List<CanvasGroup> groups = new List<CanvasGroup>();
+        readonly List<Image> shades = new List<Image>();
+        readonly List<Image> dots = new List<Image>();
+        RectTransform arrowL, arrowR;
+        float scroll, velocity;
+
+        /// <summary>Where the row stands now, in cards (0: the first card in the middle).</summary>
+        public float Scroll => scroll;
+        /// <summary>The chosen card's place in the row (-1 when none of them is chosen).</summary>
+        public int Chosen { get; private set; }
+
+        public void Build(List<Button> buttons, RectTransform screen)
+        {
+            foreach (var b in buttons)
+            {
+                var rt = (RectTransform)b.transform;
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                cards.Add(rt);
+                groups.Add(b.gameObject.AddComponent<CanvasGroup>());
+                // the cards beside the chosen one darkened (not see-through: the frame behind the picture would show)
+                var dim = MenuKit.Rect("Dim", rt);
+                dim.anchorMin = Vector2.zero; dim.anchorMax = Vector2.one; dim.offsetMin = dim.offsetMax = Vector2.zero;
+                var di = dim.gameObject.AddComponent<Image>();
+                di.color = new Color(0f, 0f, 0f, 0f); di.raycastTarget = false;
+                shades.Add(di);
+            }
+            var pips = MenuKit.Rect("Dots", screen);
+            pips.anchorMin = pips.anchorMax = new Vector2(0.5f, 0.5f);
+            pips.anchoredPosition = new Vector2(0f, -270f);
+            for (int i = 0; i < buttons.Count; i++)
+            {
+                var d = MenuKit.Rect("Dot", pips);
+                d.sizeDelta = new Vector2(14f, 14f);
+                d.anchoredPosition = new Vector2((i - (buttons.Count - 1) * 0.5f) * 30f, 0f);
+                var img = d.gameObject.AddComponent<Image>();
+                img.sprite = MenuKit.SoftSprite; img.raycastTarget = false;
+                dots.Add(img);
+            }
+            float half = (buttons.Count - 1) * 0.5f * 30f + 46f;
+            arrowL = Arrow(screen, "‹", -half); arrowR = Arrow(screen, "›", half);
+            Chosen = buttons.Count - 1;
+            SnapToChosen();
+        }
+
+        /// <summary>An arrow beside the dots: more cards that way.</summary>
+        static RectTransform Arrow(RectTransform screen, string glyph, float x)
+        {
+            var t = MenuKit.Label(screen, glyph, 56, MenuKit.Crimson, TextAnchor.MiddleCenter, x < 0f ? "MoreLeft" : "MoreRight");
+            var r = t.rectTransform;
+            r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
+            r.anchoredPosition = new Vector2(x, -274f);
+            r.sizeDelta = new Vector2(50f, 70f);
+            t.raycastTarget = false;
+            return r;
+        }
+
+        /// <summary>The row put at once on the chosen card.</summary>
+        public void SnapToChosen()
+        {
+            FindChosen();
+            scroll = Mathf.Max(0, Chosen);
+            velocity = 0f;
+            Layout();
+        }
+
+        void FindChosen()
         {
             var es = UnityEngine.EventSystems.EventSystem.current;
-            bool chosen = es != null && es.currentSelectedGameObject == gameObject;
-            float want = chosen ? 1.05f : 0.97f;
-            float s = Mathf.MoveTowards(transform.localScale.x, want, Time.unscaledDeltaTime * 0.8f);
-            transform.localScale = new Vector3(s, s, 1f);
+            var sel = es != null ? es.currentSelectedGameObject : null;
+            for (int i = 0; i < cards.Count; i++) if (sel == cards[i].gameObject) { Chosen = i; return; }
+        }
+
+        void Update()
+        {
+            FindChosen();
+            scroll = Mathf.SmoothDamp(scroll, Chosen, ref velocity, Glide, Mathf.Infinity, Time.unscaledDeltaTime);
+            Layout();
+        }
+
+        void Layout()
+        {
+            for (int i = 0; i < cards.Count; i++)
+            {
+                float d = i - scroll, a = Mathf.Abs(d);
+                // beside the middle the cards draw closer together, smaller and turned away, as round a drum
+                float x = Mathf.Sign(d) * (Mathf.Min(a, 1f) * Step + Mathf.Max(0f, a - 1f) * Step * 0.72f);
+                float scale = 1f - 0.18f * Mathf.Min(a, 2f);
+                cards[i].anchoredPosition = new Vector2(x, 0f);
+                cards[i].localScale = new Vector3(scale, scale, 1f);
+                cards[i].localRotation = Quaternion.Euler(0f, Mathf.Clamp(d, -1.5f, 1.5f) * Turn, 0f);
+                var g = groups[i];
+                g.alpha = a < 1.6f ? 1f : Mathf.Clamp01(1f - (a - 1.6f) / (Visible - 1.6f));   // (only the furthest fade out)
+                g.interactable = g.blocksRaycasts = a < Visible;
+                shades[i].color = new Color(0f, 0f, 0f, 0.55f * Mathf.Clamp01(a / 1.5f));
+            }
+            // (drawn far first, the middle last)
+            var order = new List<int>();
+            for (int i = 0; i < cards.Count; i++) order.Add(i);
+            order.Sort((p, q) => Mathf.Abs(q - scroll).CompareTo(Mathf.Abs(p - scroll)));
+            for (int k = 0; k < order.Count; k++) cards[order[k]].SetSiblingIndex(k);
+            for (int i = 0; i < dots.Count; i++)
+            {
+                bool on = i == Chosen;
+                dots[i].color = on ? MenuKit.Crimson : new Color(0.85f, 0.82f, 0.78f, 0.45f);
+                dots[i].rectTransform.localScale = Vector3.one * (on ? 1.35f : 1f);
+            }
+            if (arrowL != null)
+            {
+                arrowL.gameObject.SetActive(Chosen > 0);
+                arrowR.gameObject.SetActive(Chosen < cards.Count - 1);
+            }
         }
     }
 }

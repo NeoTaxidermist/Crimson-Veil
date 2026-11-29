@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.139.0] – 2026-11-29
+### Změněno
+- **Výběr kapitol je galerie** (uživatel: „mezi kapitolami se to bude trochu přetáčet jako v galerii … jich bude víc, než se vejde na obrazovku“):
+  - Vybraná karta stojí uprostřed v plné velikosti a při výběru jiné karty (A/D, šipky, páčka) celá řada plynule dojede.
+  - Karty po stranách jsou menší, ztmavené a mírně natočené, ty nejvzdálenější mizí. Kapitol tak může být libovolně mnoho.
+  - Pod kartami tečky ukazují, kolikátá karta je vybraná, a šipky vedle nich, že na té straně jsou další.
+  - Karty mají znovu jednu, větší velikost (520 × 400).
+
 ## [0.138.0] – 2026-11-29
 ### Přidáno
 - **Popravčí: souboj** (`Executioner.cs`, `ExecutionerProps.cs`), vlastní místnost `ExecutionerRoom` a pátá karta v menu „Popravčí“. Je pomalý a rozvážný, má obrovský dosah a trestá zbrklého hrdinu.

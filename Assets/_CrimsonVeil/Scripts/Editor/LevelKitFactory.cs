@@ -451,7 +451,7 @@ namespace CrimsonVeil.EditorTools
         public static GameObject Ent(Vector3 pos)
         {
             var go = Creature("Ent", pos);
-            Capsule(go, new Vector3(0f, 2.2f, 0f), 4.4f, 0.65f);
+            Capsule(go, new Vector3(0f, 3.5f, 0f), 7f, 1f);   // (v0.143: built 1.6x - far bigger than the hero)
             if (RiggedCreature(go, "Ent", 8f, 3f, 4f, boss: true) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
             var ent = go.AddComponent<CrimsonVeil.Combat.Ent>();

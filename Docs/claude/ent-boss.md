@@ -39,6 +39,14 @@ The v0.141 model was a smooth pillar with hoses for boughs. Rebuilt in `ent_buil
   to the burl's depth - a mouth cut deeper than the burl showed the strands behind it. Splinter teeth set at its front.
 - Arms: `bark_tube` with knots at the elbow; claws of five crooked twig fingers with knuckle burls.
 
+## Size (v0.143, the user: "měl by být daleko větší než postava")
+- Built at SCALE 1.6: ~10 m to its crown (6.9 x 10.7 m wide), the trunk ~5.7 m. Capsule 7 x 1 m centred at 3.5.
+- The hanged's ropes are worked out from the bough: `len = anchor.y - feet - HangedHeight (2.6)` (clamped 0.3..8) - their
+  necks at 2.6 m, feet ~0.9 m off the floor, whatever height the bough is at.
+- Sweep reach 6.6 (two touch spheres along it), telegraphs and the groan's burst raised with it; it walks 1.3 m/s.
+- `BuildBossRoom(..., tall: true)` for its hall: no beam (8.8 m) and no high ledge - its crown stood through them.
+- The game's own camera does not draw back for it: near it, only its lower half and the hanged are in the picture.
+
 ## The fight (`Combat/Creatures/Ent.cs`, `EntProps.cs`)
 - **The hanged** are the level kit's own `HangedMan` prefab (set on `Ent.HangedPrefab` by `LevelKitFactory.Ent`),
   spawned in `Start` at each `Hang.<n>` and hung there: `HangedMan.Hang(anchor, length)` makes the rope's top follow the

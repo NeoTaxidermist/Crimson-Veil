@@ -10,7 +10,7 @@
 # Shoulder/UpperArm/LowerArm/Hand.<side> (the bough arms), UpperLeg/LowerLeg/Foot.<side> (the root legs), Hang.<n>.
 exec(open(r"C:\Dev\CrimsonVeil\ArtSource\sculpt_kit.py", encoding="utf-8").read())
 
-SCALE = globals().get("SCALE", 1.0)
+SCALE = globals().get("SCALE", 1.6)   # (v0.143, the user: "měl by být daleko větší než postava": some 10 m to its crown)
 GLOW = 2
 
 BONES = []

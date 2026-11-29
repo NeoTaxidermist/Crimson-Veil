@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.143.0] – 2026-11-29
+### Změněno
+- **Ent je daleko větší než hrdina** (uživatel: „měl by být daleko větší než postava“): asi 10 m do koruny, dřív 6 m.
+  - Mávnutí větví dosáhne na 6,6 m.
+  - Tělo má větší kolizi.
+  - Provazy oběšenců se dopočítávají podle výšky větve, takže oběšenci visí ve výšce hrdiny.
+  - Kořenový bodec je velký jako model.
+- Místnost enta je nahoře otevřená, bez trámu a bez vysoké římsy, kterými by koruna prostupovala.
+
 ## [0.142.0] – 2026-11-29
 ### Změněno
 - **Ent přestavěný od základu** (uživatel: „no ten model, to je snad vtip“). Model z v0.141.0 byl hladký sloup s hadicemi místo větví.

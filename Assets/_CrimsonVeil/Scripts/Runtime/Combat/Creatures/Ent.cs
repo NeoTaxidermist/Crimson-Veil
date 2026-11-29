@@ -34,16 +34,17 @@ namespace CrimsonVeil.Combat
 
         // ---- the numbers of the fight, in one place
         public const float MaxHealth = 40f;
-        public const float SightRange = 15f, TurnTime = 1.4f, WalkSpeed = 0.85f;
+        public const float SightRange = 18f, TurnTime = 1.4f, WalkSpeed = 1.3f;
         public const float RootsWindupTime = 0.6f, RootsTime = 0.5f, RootsCooldown = 5f, RagingRootsCooldown = 2.8f, RootDamage = 1f;
-        public const float SweepWindupTime = 0.75f, SweepTime = 0.42f, SweepReach = 4.3f, SweepDamage = 1f, SweepCooldown = 2.4f;
+        public const float SweepWindupTime = 0.85f, SweepTime = 0.5f, SweepReach = 6.6f, SweepDamage = 1f, SweepCooldown = 2.4f;
         public const float ThrowWindupTime = 0.6f, ThrowTime = 0.3f, ThrowCooldown = 6f;
         public const float NooseWindupTime = 0.5f, NooseTime = 0.8f, NooseCooldown = 9f;
         public const float RecoverTime = 0.7f, GroanTime = 1.4f;
         public const float RegenPerHanged = 0.12f;
         public const float BarkShare = 0.6f, BackShare = 1f, BleedShare = 1.2f, BleedTime = 3f;
         public const float ShakeAt = 0.5f, UprootAt = 0.2f;
-        public const float RopeLength = 0.55f;   // (short: from the lower boughs a longer rope set their feet on the floor)
+        /// <summary>The height of a hanged man's neck over the floor (his feet some 0.9 m off it).</summary>
+        public const float HangedHeight = 2.6f;
 
         public int Facing { get; private set; } = -1;
         public State Current { get; private set; }
@@ -109,7 +110,8 @@ namespace CrimsonVeil.Combat
             for (int i = 0; i < anchors.Count; i++)
             {
                 var a = anchors[i];
-                float len = i < 2 ? RopeLength : RopeLength * 0.5f;   // (v0.142: the lower boughs droop - a short rope keeps their hanged off the floor)
+                // (v0.143: the rope as long as it takes to hang him at the hero's height under his bough, however high it is)
+                float len = Mathf.Clamp(a.position.y - transform.position.y - HangedHeight, 0.3f, 8f);
                 var go = Instantiate(HangedPrefab, a.position + Vector3.down * (len + 1.7f), Quaternion.identity);
                 go.name = "Hanged " + i;
                 var h = go.GetComponent<HangedMan>();
@@ -184,7 +186,7 @@ namespace CrimsonVeil.Combat
                     };
                     var next = EntLogic.Choose(sit);
                     if (next != State.Walk) Enter(next);
-                    else if (Uprooted && turnTimer <= 0f && sees && Mathf.Abs(dx) > 3f) vx = Facing * WalkSpeed;
+                    else if (Uprooted && turnTimer <= 0f && sees && Mathf.Abs(dx) > 4.5f) vx = Facing * WalkSpeed;
                     break;
                 }
                 case State.RootsWindup:
@@ -208,7 +210,8 @@ namespace CrimsonVeil.Combat
                 {
                     float t = stateTime / SweepTime;
                     if (t > 0.2f && t < 0.85f && !struckThisMove)
-                        struckThisMove = TouchDamage(pos + new Vector3(Facing * SweepReach * 0.62f, 0.7f, 0f), 1.3f, SweepDamage, new Vector2(Facing * 10f, 4f), DamageKind.Crush);
+                        struckThisMove = TouchDamage(pos + new Vector3(Facing * SweepReach * 0.6f, 0.8f, 0f), 1.9f, SweepDamage, new Vector2(Facing * 11f, 4f), DamageKind.Crush)
+                            || TouchDamage(pos + new Vector3(Facing * SweepReach * 0.3f, 0.8f, 0f), 1.4f, SweepDamage, new Vector2(Facing * 11f, 4f), DamageKind.Crush);
                     if (stateTime >= SweepTime) Enter(State.Recover);
                     break;
                 }
@@ -234,7 +237,7 @@ namespace CrimsonVeil.Combat
                     {
                         acted = true;
                         CombatFx.Shake(0.8f);
-                        CombatFx.Burst(pos + Vector3.up * 3.6f, Vector2.up, CombatFx.Ink, 50, 6f);
+                        CombatFx.Burst(pos + Vector3.up * 5.8f, Vector2.up, CombatFx.Ink, 60, 7f);
                         if (Phase == 2) ShakeOffTheHanged();
                         if (Phase >= 3) CombatFx.Burst(pos + Vector3.up * 0.2f, Vector2.up, CombatFx.Ink, 60, 7f);   // (torn out of the earth)
                     }
@@ -245,7 +248,7 @@ namespace CrimsonVeil.Combat
             if (vx != 0f)
             {
                 int dir = vx > 0f ? 1 : -1;
-                bool floor = !float.IsNaN(GroundBelow(pos + new Vector3(dir * 1.2f, 0.5f, 0f), 1.4f));
+                bool floor = !float.IsNaN(GroundBelow(pos + new Vector3(dir * 1.8f, 0.5f, 0f), 1.4f));
                 if (floor) pos.x += BodyStep(pos, vx * dt);
             }
             float g = GroundBelow(pos + Vector3.up * 0.8f, 3f);
@@ -254,7 +257,7 @@ namespace CrimsonVeil.Combat
             transform.position = pos;
 
             Animate(dt);
-            TouchDamage(pos + Vector3.up * 1.5f, 0.75f, contactDamage, new Vector2(Mathf.Sign(dx == 0f ? Facing : dx) * 6f, 3f));
+            TouchDamage(pos + Vector3.up * 1.5f, 1.15f, contactDamage, new Vector2(Mathf.Sign(dx == 0f ? Facing : dx) * 7f, 3f));
         }
 
         void Enter(State s)
@@ -273,10 +276,10 @@ namespace CrimsonVeil.Combat
             var p = transform.position;
             switch (s)
             {
-                case State.RootsWindup: CombatFx.Telegraph(p + new Vector3(0f, 3.2f, 0f)); break;
-                case State.SweepWindup: CombatFx.Telegraph(p + new Vector3(-Facing * 1.3f, 2.2f, 0f)); break;
-                case State.ThrowWindup: CombatFx.Telegraph(p + new Vector3(Facing * 0.6f, 4f, 0f)); break;
-                case State.NooseWindup: CombatFx.Telegraph(p + new Vector3(Facing * 1.2f, 3.8f, 0f)); break;
+                case State.RootsWindup: CombatFx.Telegraph(p + new Vector3(0f, 5.1f, 0f)); break;
+                case State.SweepWindup: CombatFx.Telegraph(p + new Vector3(-Facing * 2.1f, 3.5f, 0f)); break;
+                case State.ThrowWindup: CombatFx.Telegraph(p + new Vector3(Facing * 1f, 6.4f, 0f)); break;
+                case State.NooseWindup: CombatFx.Telegraph(p + new Vector3(Facing * 1.9f, 6f, 0f)); break;
             }
         }
 
@@ -427,7 +430,7 @@ namespace CrimsonVeil.Combat
     /// <summary>Its body's poses (armL the bough arm on the camera's side).</summary>
     public static class EntPose
     {
-        public const float Stride = 2.2f;
+        public const float Stride = 3.5f;
 
         static float Ease(float t) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t));
         static float Snap(float t) { t = Mathf.Clamp01(t); return 1f - (1f - t) * (1f - t) * (1f - t); }

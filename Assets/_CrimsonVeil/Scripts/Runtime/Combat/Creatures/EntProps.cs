@@ -9,7 +9,7 @@ namespace CrimsonVeil.Combat
     /// </summary>
     public sealed class RootSpike : MonoBehaviour
     {
-        public const float Warning = 0.75f, Rise = 0.12f, Stand = 0.8f, Sink = 0.4f, HalfWidth = 0.7f, Height = 2.2f;
+        public const float Warning = 0.75f, Rise = 0.12f, Stand = 0.8f, Sink = 0.4f, HalfWidth = 0.75f, Height = 3.4f;
         static readonly List<RootSpike> all = new List<RootSpike>();
         public static IReadOnlyList<RootSpike> All => all;
 
@@ -32,7 +32,7 @@ namespace CrimsonVeil.Combat
             {
                 var v = Instantiate(template.gameObject, go.transform);
                 v.SetActive(false);
-                v.transform.localScale = template.lossyScale * 1.5f;   // (half again the model's: read at a glance)
+                v.transform.localScale = template.lossyScale;   // (the model's own size: the Ent is built 1.6x, its spike with it)
                 v.transform.localPosition = Vector3.zero;
                 // standing up along its length, whatever axes the import gave it (pointed down, then turned over)
                 FallingHook.HangDown(v.transform);

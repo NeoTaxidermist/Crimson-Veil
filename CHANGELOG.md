@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.147.0] – 2026-11-29
+### Přidáno
+- **Smrtka s kosou, šestý boss – model** (uživatel: „co třeba reaper s kosou?“), asi 3,1 m:
+  - Vznáší se a nemá nohy. Vyzáblá shrbená kutna s provazovým opaskem se dole třepí do dlouhých roztrhaných cárů, které vlají.
+  - Hluboká kápě s karmínovou podšívkou. V jejím stínu je lebka s hlubokými důlky a karmínovými uhlíky v nich, vyceněnými zuby a pokleslou čelistí.
+  - Ze širokých rukávů vychází kostlivé předloktí a ruce s dlouhými kloubovitými prsty.
+  - Na boku visí přesýpací hodiny s karmínovým pískem (z tvých nápadů na příběh).
+  - Velká kosa s pokřivenou násadou, dvěma rukojeťmi a dlouhým zahnutým ostřím s karmínovou hranou.
+- Návrh souboje je v `Docs/claude/reaper-boss.md`. Souboj ještě není postavený.
+
 ## [0.146.1] – 2026-11-29
 ### Změněno
 - Backlog: řezník má vlastní halu a maso na hácích je zpět (záznam byl zastaralý).

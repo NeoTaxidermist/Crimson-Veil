@@ -100,6 +100,11 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - aréna ve zkušebně? (řezník tam je, uživatel to chce tak).
 - **Stav:** souboj je hotový (v0.120.0, havrani a fáze v0.122.0) a uživatel ho ještě nehrál.
 
+### Smrtka s kosou – šestý boss · L  [rozhodnuto: uživatel řekl „co třeba reaper s kosou?“; model hotový (v0.147.0), souboj čeká na jeho souhlas]
+- **v0.147.0:** model (`ArtSource/reaper_build.py`, asi 3,1 m): vznáší se, kutna s cáry, kápě s karmínovou podšívkou, lebka s uhlíky v očích, kostlivé ruce, přesýpací hodiny s karmínovým pískem a kosa.
+- **Návrh souboje (můj):** sek kosou, přitažení hákem kosy, otočené přesýpací hodiny (zpomalí hrdinu), průchod tmou, vyvolání duší. Je nehmotný, pevný je jen během svých útoků a chvíli po nich. Fáze: pod 50 % prasknou hodiny, pod 20 % se spustí odpočet. Podrobně v `Docs/claude/reaper-boss.md`.
+- **Zbývá:** souboj, místnost, karta v menu, zvuky, testy (až uživatel souhlasí).
+
 ### Ent – pátý boss · L  [rozhodnuto: uživatel řekl „udělej pak i toho enta“; hotový ve v0.141.0, zbývá vyvážení a kontrola zblízka]
 - **v0.141.0:** model, souboj s oběšenci na větvích (nápad uživatele), místnost `EntRoom`, karta v menu, zvuky, testy. Podrobně v `Docs/claude/ent-boss.md`.
 - **v0.142.0:** model přestavěný od základu (uživatel: „to je snad vtip“), ověřený zblízka.

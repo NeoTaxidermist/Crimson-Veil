@@ -182,14 +182,30 @@ namespace CrimsonVeil.EditorTools
         /// ledges to get up out of his miasma - and the Plague Doctor in it. Chosen in the menu as a card of its own.
         /// </summary>
         [MenuItem("Crimson Veil/Build Plague Room")]
-        public static void BuildPlagueRoom()
+        public static void BuildPlagueRoom() => BuildBossRoom(PlagueRoomPath, "PlagueRoomLevel", "PlagueDoctor", PlagueRoomSpawn, PlagueDoctorAt);
+
+        public const string JesterRoomPath = "Assets/_CrimsonVeil/Scenes/JesterRoom.unity";
+
+        /// <summary>The Jester's test room (v0.122): the same hall as the Plague Doctor's, he in it.</summary>
+        [MenuItem("Crimson Veil/Build Jester Room")]
+        public static void BuildJesterRoom() => BuildBossRoom(JesterRoomPath, "JesterRoomLevel", "Jester", PlagueRoomSpawn, PlagueDoctorAt);
+
+        /// <summary>A boss's own test room: the hall (see <see cref="BuildPlagueRoom"/>) with the catalog's
+        /// <paramref name="bossId"/> in it, added to the build's scenes.</summary>
+        static void BuildBossRoom(string path, string levelName, string bossId, Vector3 spawnAt, Vector3 bossAt)
         {
-            AssetDatabase.DeleteAsset(PlagueRoomPath);
-            AssetDatabase.CopyAsset(TestRoomPath, PlagueRoomPath);
-            var scene = EditorSceneManager.OpenScene(PlagueRoomPath, OpenSceneMode.Single);
+            // (rebuilt over the old file, not deleted and copied anew: that would give the scene a new GUID, out of
+            // step with the build's list of scenes)
+            if (System.IO.File.Exists(path))
+            {
+                System.IO.File.Copy(TestRoomPath, path, true);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            }
+            else AssetDatabase.CopyAsset(TestRoomPath, path);
+            var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
             var level = GameObject.Find("Level").transform;
             var keep = level.Find("TestRoomLevel");
-            keep.name = "PlagueRoomLevel";
+            keep.name = levelName;
             var floorMat = keep.Find("TestRoom/test floor")?.GetComponent<Renderer>()?.sharedMaterial;
             var backdrop = keep.Find("TestRoom/test backdrop");
             var hall = new GameObject("PlagueHall").transform;
@@ -223,22 +239,25 @@ namespace CrimsonVeil.EditorTools
             var cp = keep.Find("Checkpoint");
             if (cp != null) cp.position = new Vector3(-14f, 0f, 0f);
             var spawn = GameObject.Find("PlayerSpawn");
-            if (spawn != null) spawn.transform.position = PlagueRoomSpawn;
+            if (spawn != null) spawn.transform.position = spawnAt;
             var player = GameObject.Find("Player");
-            if (player != null) player.transform.position = PlagueRoomSpawn;
-            var entry = LevelKitCatalog.Entries.Find(e => e.id == "PlagueDoctor");
+            if (player != null) player.transform.position = spawnAt;
+            var entry = LevelKitCatalog.Entries.Find(e => e.id == bossId);
             var prefab = entry != null ? AssetDatabase.LoadAssetAtPath<GameObject>(entry.PrefabPath) : null;
             if (prefab != null)
             {
-                var doc = (GameObject)PrefabUtility.InstantiatePrefab(prefab, hall);
-                doc.transform.position = PlagueDoctorAt;
+                var boss = (GameObject)PrefabUtility.InstantiatePrefab(prefab, hall);
+                boss.transform.position = bossAt;
             }
-            else Debug.LogWarning("[CrimsonVeil] No PlagueDoctor prefab: make it first.");
+            else Debug.LogWarning("[CrimsonVeil] No " + bossId + " prefab: make it first.");
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            if (!list.Exists(s => s.path == PlagueRoomPath)) list.Add(new EditorBuildSettingsScene(PlagueRoomPath, true));
+            int at = list.FindIndex(s => s.path == path);
+            if (at >= 0) list[at] = new EditorBuildSettingsScene(path, true);   // (its GUID as it is now)
+            else list.Add(new EditorBuildSettingsScene(path, true));
             EditorBuildSettings.scenes = list.ToArray();
+            AssetDatabase.SaveAssets();
         }
     }
 }

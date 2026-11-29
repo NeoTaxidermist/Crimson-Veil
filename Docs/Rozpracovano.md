@@ -28,14 +28,18 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
       - Test menu nechával načtenou doktorovu halu a další testy cílily na jejího hrdinu. Test se teď vrací do menu.
       - Omráčený hrdina se chytal hran, takže občas uvízl při přitažení řezníkovým hákem. Teď se v letu hran nechytá.
     - Snímky ve Full HD s HUD uživatel dostal. Podrobnosti jsou v `Docs/claude/plague-doctor-boss.md`.
-    - **Zbývá:** havrani a fáze (backlog).
-  - **Šašek (v0.121.0):** uživatel řekl „Další boss“. Ze seznamu jsem vybral šaška jako nejodlišnějšího. Hotový je jen model (`ArtSource/jester_build.py`), asi 2,5 m.
-    - Návrh mechanik je v backlogu a čeká, co si uživatel vybere.
+  - **Šašek (v0.121.0):** uživatel řekl „Další boss“. Ze seznamu jsem vybral šaška jako nejodlišnějšího. Model (`ArtSource/jester_build.py`), asi 2,5 m.
     - **Úskalí v Blenderu:**
       - Kosočtverce poskládané z plošek sítě měly schodovité okraje, proto jsou to samostatné hladké plošky položené na tunice.
       - Oboustranné plošky (plocha a její obrácená kopie) `mesh.validate()` vyhodí a materiály za nimi se posunou o jednu. Proto nikdy oboustranně, tloušťku dodá zesílení.
       - Body se nezjednodušuje, zubatilo by to hrany kosočtverců.
       - Kapuce kryje jen zadní polovinu hlavy, aby byla maska z profilu vidět.
+  - **Havrani a fáze doktora + souboj šaška (v0.122.0):** uživatel řekl „dodělej havrany a další fáze, ale šaška chci taky, tak prostě udělej obojí“.
+    - **Doktor:** havrani z pláště; pod 50 % praskne maska (rychlejší, nechává za sebou mlhu); pod 20 % hustá mlha po celé hale, kterou nic nerozežene.
+    - **Šašek** (`Jester.cs`, `JesterProps.cs`): vějíř nožů (štít je odrazí na něj), salto přes hrdinu a bodnutí, kruh smíchu po zemi (přeskočit), dva dvojníci, přemet od první rány. Místnost `JesterRoom`, čtvrtá karta v menu.
+    - **Opraveno podle snímků:** salto a přemet se točily kolem chodidel (tělo zajíždělo pod podlahu), teď kolem středu těla. Odražený nůž letěl zpět po své dráze a přeletěl ho, teď míří na hruď. Kruh smíchu byl z plných elips, teď jsou to jiskry.
+    - Testy: 7 + 5 šaška, 3 + 2 doktora, karta v menu. Celé sady prošly (731 EditMode, 213 PlayMode). Snímky ve Full HD uživatel dostal. Podrobnosti: `Docs/claude/jester-boss.md`, `plague-doctor-boss.md`.
+    - **Další krok:** uživatel si oba souboje zahraje. Zbývá (backlog): u šaška krabička s pérem, posměch a fáze; u obou vlastní zvuky a vyvážení.
 
 ## Poslední session
 

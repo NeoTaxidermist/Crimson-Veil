@@ -1,0 +1,64 @@
+---
+name: jester-boss
+description: The Jester, third boss (v0.121 model, v0.122 first fight in his own test room) – knives (shield throws them back), flip over the hero + stab, laugh ring (jump it), shadows (decoys), dodge; numbers, files, tests, pitfalls, what is left
+metadata:
+  type: project
+---
+
+# The Jester – third boss
+
+History:
+- **v0.121.0:** the model (user: "Další boss"; the Jester picked as the most different from the other two).
+- **v0.122.0:** the first version of the fight, in a test room of his own with a menu card (user: "šaška chci taky, tak prostě udělej obojí" – together with the Plague Doctor's crows and phases).
+
+The idea, against the Butcher (weight) and the Plague Doctor (space): quickness and deceit. Never still, never where he seems; his own knives can be turned on him.
+
+## Files
+- **Fight:**
+  - `Scripts/Runtime/Combat/Creatures/Jester.cs`: `Jester : CreatureBase, IBoss`, `JesterLogic` (`Choose`, `Share`), `JesterPose`.
+  - `Scripts/Runtime/Combat/Creatures/JesterProps.cs`:
+    - `JesterKnife`: a copy of his `Knife` part, flies straight. It strikes the hero for 0.75 Slash. When `PlayerHealth.BlockCount` rises (the shield held it), it turns back **homing on the thrower's chest** at ×1.15 speed and strikes any `Jester.All` member for 1.5 Pierce.
+    - `LaughRing`: two fronts running out along the floor, each a crimson spark stream (a ParticleSystem with `CombatFx.BurstMaterial`). It strikes a hero whose feet are below `floorY + Height`: 0.5 Crush plus `Motor.ApplyKnockback` stun 0.8 s.
+  - `GameSound`: `Cue.Bells` (two plucks, level −30). He jingles at every wind-up and at his steps; **his shadows never do**.
+- **Model:** `ArtSource/jester_build.py` → `Art/Enemy/Jester.fbx`. Parts `Marotte` and `Knife` are put in his fists by the script (the marotte in the arm on the camera side).
+- **Editor:**
+  - `LevelKitFactory.Jester`: capsule (0, 1.2, 0), h 2.4, r 0.38; `RiggedCreature(go, "Jester", 6, 2, 5)`.
+  - Catalog entry "Šašek (boss)". Rebuild ONLY this prefab.
+- **Room:** `ChapterScenes.BuildJesterRoom` (menu **Crimson Veil → Build Jester Room**) → `Scenes/JesterRoom.unity`. `BuildBossRoom(path, levelName, bossId, spawnAt, bossAt)` is shared with the Plague Room: the same 40 m hall, the boss from the catalog.
+- **Menu:** 4th card (`JesterRoomScene`, "ZKUŠEBNA – Šašek – Nože, salta a dvojníci").
+  - With 4 cards they are 410×360, title 28, line 19.
+  - Order: test room, Plague Doctor, Jester, chapter 1. Chapter 1 is last and chosen first.
+  - Picture: `Resources/Chapters/JesterRoom.jpg` (960×540, shot in the room).
+
+## Numbers (`public const` on `Jester`)
+| | value |
+|---|---|
+| health | 16 (a shadow 0.5) |
+| walk / sight / turn | 2.2 m/s, 13 m, 0.2 s; keeps the hero 3.5–6.5 m away |
+| knives | 3–11 m; windup 0.5, a spring 1.6 m up, three knives in a 12° fan at 13 m/s at the top of it; cooldown 3.5 |
+| flip | hero closer than 1.7 m (even behind him); windup 0.4, 0.6 s arc 2.6 m high, lands 1.8 m behind the hero (or before him if a wall is there), then a quick stab (0.2 s windup); cooldown 5 |
+| stab | reach 1.7, windup 0.35, 1 Pierce, cooldown 1; the shield's stagger cuts it off (Recover) |
+| laugh | 2.5–9 m, the hero not more than 1 m above him; windup 0.6; ring 8 m/s out to 11 m each way, 0.6 m high; cooldown 6 |
+| split | under 10 m, when no shadow lives; 2 shadows at ±2.8 m (closer if a wall), live 9 s, flicker; cooldown 14 |
+| dodge | the first blow after 1.2 s without one: a cartwheel away (0.4 s, 8 m/s), no damage; cooldown 2.5. Not during Stab/Knives, never from his own knife thrown back |
+| shares | front 1, back 1.25, mask (higher than 1.9 m) ×1.5; reel 0.15 s |
+
+Decision order (`JesterLogic.Choose`): flip (close) → stab → split → laugh → knives → keep distance.
+
+## Tests
+- `JesterPlayTests` (7): knives strike; a held shield throws them back and he is hurt; flip over the hero and stab from behind; the laugh strikes a hero on the floor; it passes under a hero on a crate; 2 shadows, a blow scatters one; first blow dodged, the next lands.
+- `JesterLogicTests` (5, EditMode).
+- `MenuPlayTests`: 4 cards within the picture; the Jester card loads him alone in his room.
+
+## Not done yet (Backlog)
+- Phases (e.g. more shadows, juggled knives, the laugh twice).
+- His own voice: the laugh uses `BossRoar` quietly.
+- Balance: no human has played it.
+
+## Pitfalls found
+- **Spinning the whole body about the feet** (the somersault, the cartwheel): at 180° the body hangs below the feet, through the floor; mid-flip he seemed to stand on the hero's head and mid-cartwheel vanished. Now the visual turns about `SpinCentre` (1.15 m): `localPosition += middle − spin·middle`.
+- **A knife thrown back along its own path** sails over him: he threw it from the top of his spring and has landed by the time it returns. Thrown back it homes on his chest.
+- **The laugh ring as solid ellipses** read as two red blobs, not as sound. It is a stream of sparks now.
+- **Shadows fresh out of him attacked at once** (their timers start at 0): they now get 0.6–2.2 s before they fight.
+- **Rebuilding a room by delete + `CopyAsset`** gave the scene a new GUID, out of step with `EditorBuildSettings` (which still held the old one). `BuildBossRoom` now copies over the existing file (meta and GUID kept) and replaces the build entry by path.
+- **Shadows are `Instantiate(gameObject)` of him.** `IsDecoy` is set from a static flag during Instantiate, read in Awake. Private fields are not copied (not serialized), so their timers start fresh.

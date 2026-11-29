@@ -59,6 +59,8 @@ namespace CrimsonVeil.EditorTools
                 build = () => LevelKitFactory.Butcher(Vector3.zero) },
             new Entry { id = "PlagueDoctor", label = "Morový doktor (boss)", hint = "Boss: výpad holí (štít ho odrazí), morová mlha z kadidelnice (bič nebo štít ji rozežene), hod lahvičkou s jedem, zmizí a objeví se za hrdinou. Po dvou ranách odskočí, kadidelnice jde rozbít.", category = Category.Hra, previewSize = new Vector2(1.2f, 2.9f),
                 build = () => LevelKitFactory.PlagueDoctor(Vector3.zero) },
+            new Entry { id = "Jester", label = "Šašek (boss)", hint = "Boss: vějíř nožů (štít je odrazí zpět na něj), salto přes hrdinu a bodnutí zezadu, kruh smíchu po zemi (přeskočit), dvojníci. První ránu odvrátí přemetem.", category = Category.Hra, previewSize = new Vector2(1.2f, 2.5f),
+                build = () => LevelKitFactory.Jester(Vector3.zero) },
             new Entry { id = "RootCrawler", label = "Kořenolez", hint = "Visí ze stropu (polož ho pod převis) a seskočí. Kopí ho přišpendlí.", category = Category.Hra, previewSize = new Vector2(1f, 1f),
                 build = () => LevelKitFactory.RootCrawler(Vector3.zero) },
             new Entry { id = "HangedMan", label = "Oběšenec", hint = "Houpe se na laně (klikni, kde mu visí nohy). Přestřel lano – tělo zůstane jako závaží.", category = Category.Hra, previewSize = new Vector2(0.8f, 2f),

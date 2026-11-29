@@ -62,13 +62,17 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - *Fáze:* pod 50 % strhne řetěz z opasku a útočí rychleji, z kolejnice nad arénou padají háky. Pod 20 % se v zuřivosti točí se sekáčkem.
   - *Minimální první verze:* sek shora se zaseknutím, mávnutí, hod hákem, odolnost těla a slabá záda, náraz břichem. Zbytek až po hraní.
 
-### Morový doktor – druhý boss · M  [rozhodnuto: první verze souboje hotová; havrani a fáze čekají]
+### Morový doktor – druhý boss · M  [rozhodnuto: souboj hotový včetně havranů a fází; zbývají zvuky a vyvážení]
+- **v0.122.0:** uživatel řekl „dodělej havrany a další fáze“.
+  - **Havrani:** rozevře plášť a vypustí hejno (stávající Havraní roj) na hrdinu ve 3–10 m. Další až když hejno zmizí.
+  - **Pod 50 %:** rozkašle se, praskne mu maska (kape z ní karmín), nápřahy ×1,25 rychlejší a za sebou nechává obláčky mlhy.
+  - **Pod 20 %:** celou halu zaplní hustá mlha, kterou nic nerozežene (šála pomalu slábne, hrdina se brodí). Zvedne se, až padne.
 - **v0.120.0:** uživatel řekl „Ano, postav ho ve vlastní testovací místnosti“.
   - **Hotová první verze:** výpad holí (štít ho odrazí a doktor zůstane otevřený), morová mlha (bere sílu šály a zpomaluje, štít nebo bič ji rozežene), hod lahvičkou s jedovatou louží (šíp ji sestřelí), zmizení a vynoření za hrdinou, odskok po dvou ranách, rozbitná kadidelnice.
   - **Vlastní místnost:** scéna `PlagueRoom`, třetí karta v menu.
   - **Ukazatel zdraví:** je teď obecný pro každého bosse (`IBoss`).
   - **Popis:** `Docs/claude/plague-doctor-boss.md`.
-  - **Zbývá z návrhu:** havrani, fáze (prasklá maska pod 50 %, mlha po celé hale pod 20 %), vlastní zvuky, vyvážení podle hraní.
+  - **Zbývá z návrhu:** vlastní zvuky, vyvážení podle hraní (havrani a fáze jsou hotové ve v0.122.0).
 - **Co:** model je hotový ve v0.119.0 (`ArtSource/plague_build.py`, `Art/Enemy/PlagueDoctor.fbx`), 2,85 m i s kloboukem.
   - Vysoký, hubený a shrbený, ve voskovaném plášti po kotníky s roztrženým lemem a peleríně s vysokým límcem.
   - Kožená maska s dlouhým zahnutým prošitým zobákem, kulatá karmínová skla v mosazných obroučkách a řemínky.
@@ -93,9 +97,14 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - mlha je nový efekt: měřit výkon na DELLu, je to průhledná vrstva;
   - odvod šály v mlze sahá do `VeilController.Charge`;
   - aréna ve zkušebně? (řezník tam je, uživatel to chce tak).
-- **Stav:** první verze souboje je hotová (v0.120.0) a uživatel ji ještě nehrál.
+- **Stav:** souboj je hotový (v0.120.0, havrani a fáze v0.122.0) a uživatel ho ještě nehrál.
 
-### Šašek – třetí boss · L  [rozhodnuto: model; souboj čeká na výběr mechanik]
+### Šašek – třetí boss · L  [rozhodnuto: první verze souboje hotová; krabička, posměch a fáze čekají]
+- **v0.122.0:** uživatel řekl „šaška chci taky, tak prostě udělej obojí“. Hotová minimální první verze z návrhu:
+  - vějíř nožů (štít je odrazí zpátky na něj), salto přes hrdinu a bodnutí zezadu, kruh smíchu po zemi (přeskočit), dva dvojníci (jedna rána je rozptýlí, necinkají a problikávají), přemet od první rány;
+  - vlastní místnost `JesterRoom`, čtvrtá karta v menu;
+  - popis: `Docs/claude/jester-boss.md`.
+  - **Zbývá z návrhu:** krabička s pérem, posměch, fáze (útoky ve dvojici s dvojníkem, zhasnuté světlo), vlastní smích (teď tichý řev), vyvážení podle hraní.
 - **Co:** model je hotový ve v0.121.0 (`ArtSource/jester_build.py`, `Art/Enemy/Jester.fbx`), asi 2,5 m i se špičkami čepice.
   - Vytáhlý, dlouhonohý akrobat v podřepu, připravený ke skoku.
   - Přiléhavá tunika s harlekýnskými kosočtverci (inkoust a karmín) a cípatým lemem, na každém cípu rolnička. Vzadu visí cíp, který se houpe.
@@ -120,7 +129,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - *Fáze:* pod 50 % útočí ve dvojicích s dvojníkem. Pod 20 % zhasne světlo, je slyšet jen cinkání rolniček a vidět jen jeho karmínový škleb.
   - *Minimální první verze:* vějíř nožů (štít je odrazí), salto přes hrdinu, kruh smíchu, dvojníci, hbitost. Krabička, posměch a fáze přijdou potom.
 - **Dopady:** nový skript podle doktora (akrobacie: skoky a salto mění výšku, potřeba pózy ve vzduchu), odrážení projektilů štítem (dosud se nic neodráží), iluze (kopie modelu s vlastním pohybem), vlastní zkušební místnost a karta v menu jako u doktora.
-- **Stav:** model hotový, čeká na posouzení a výběr mechanik.
+- **Stav:** první verze souboje je hotová (v0.122.0) a uživatel ji ještě nehrál.
 
 ## Čeká na rozhodnutí uživatele
 

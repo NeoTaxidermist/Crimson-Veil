@@ -5,6 +5,22 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.122.0] – 2026-11-29
+### Přidáno
+- **Šašek: první verze souboje ve vlastní zkušební místnosti.** Popis je v README a v `Docs/claude/jester-boss.md`.
+  - **Vějíř nožů:** vyskočí a hodí tři nože. Zdvižený štít je odrazí zpátky na něj.
+  - **Salto a bodnutí:** kdo se k němu přitiskne, přes toho přeskočí, dopadne mu za záda a bodne.
+  - **Kruh smíchu:** vlna karmínových jisker běží po podlaze na obě strany a omráčí, kdo na ní stojí. Přeskočí se.
+  - **Dvojníci:** dva stíny, jejichž rány nic nedělají. Jedna rána je rozptýlí. Problikávají a necinkají.
+  - **Přemet:** první ránu po chvíli klidu odvrátí, druhá dopadne. Maska bere 1,5× víc.
+  - Rolničky (`Cue.Bells`) před každým útokem a při krocích.
+  - Scéna `JesterRoom` (menu Build Jester Room) a čtvrtá karta v menu s obrázkem. Karty jsou při čtyřech užší.
+- **Morový doktor: havrani a fáze.**
+  - **Havrani:** rozevře plášť a vypustí hejno na vzdálenějšího hrdinu.
+  - **Pod polovinou:** praskne mu maska, je rychlejší a nechává za sebou obláčky mlhy.
+  - **Pod pětinou:** celou halu zaplní hustá mlha, kterou nic nerozežene. Zvedne se, až padne.
+- Testy: `JesterPlayTests` (7), `JesterLogicTests` (5), doktorovy havrani a fáze (3 PlayMode, 2 EditMode), karta šaška v menu.
+
 ## [0.121.0] – 2026-11-29
 ### Přidáno
 - **Model šaška**, třetího bosse: `ArtSource/jester_build.py` → `Art/Enemy/Jester.fbx`, asi 2,5 m i s čepicí.

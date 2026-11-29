@@ -69,6 +69,7 @@ namespace CrimsonVeil.Tests
             foreach (VeilForm f in Enum.GetValues(typeof(VeilForm))) if (f != VeilForm.Flow) veil.Unlock(f);
             health = player.GetComponent<PlayerHealth>();
             doc = docGo.GetComponent<PlagueDoctor>();
+            Set("crowTimer", 99f);   // (the crows held back but where a test lets them out)
             yield return null;
         }
 
@@ -83,6 +84,58 @@ namespace CrimsonVeil.Tests
             foreach (var g in Object.FindObjectsByType<MiasmaCloud>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
             foreach (var g in Object.FindObjectsByType<PlagueVial>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
             foreach (var g in Object.FindObjectsByType<PlaguePool>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
+            foreach (var g in Object.FindObjectsByType<CrowSwarm>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
+        }
+
+        /// <summary>Takes his life down to <paramref name="share"/> without a blow.</summary>
+        void LifeTo(float share) => doc.Health.TryDamage(new DamageInfo { amount = doc.Health.Current - PlagueDoctor.MaxHealth * share });
+
+        // ---------------------------------------------------------------- v0.122
+
+        [UnityTest]
+        public IEnumerator HisCoatFlungOpen_CrowsBurstOut_AtTheHero()
+        {
+            yield return Arena(6f);
+            Set("caneTimer", 99f); Set("miasmaTimer", 99f); Set("vialTimer", 99f); Set("vanishTimer", 99f); Set("crowTimer", 0f);
+            yield return Until(() => doc.Current == PlagueDoctor.State.CrowWindup, 2f);
+            Assert.AreEqual(PlagueDoctor.State.CrowWindup, doc.Current, "his coat flung open");
+            yield return Until(() => doc.Swarm != null, 2f);
+            Assert.IsNotNull(doc.Swarm, "a swarm of crows let out");
+            Assert.Greater(doc.Swarm.Alive, 0);
+            yield return Wait(1f);
+            Assert.IsTrue(doc.Swarm.EngagedWithHero, "and it goes for the hero");
+        }
+
+        [UnityTest]
+        public IEnumerator UnderHalf_HisMaskCracks_HeIsQuicker_AndLeavesMiasmaBehind()
+        {
+            yield return Arena(5f);
+            Set("caneTimer", 99f); Set("miasmaTimer", 99f); Set("vialTimer", 99f); Set("vanishTimer", 99f);
+            LifeTo(0.45f);
+            yield return Until(() => doc.Current == PlagueDoctor.State.Cough, 2f);
+            Assert.AreEqual(PlagueDoctor.State.Cough, doc.Current, "he doubles up, coughing");
+            Assert.AreEqual(2, doc.Phase, "his mask cracked");
+            Assert.AreEqual(PlagueDoctor.RageTempo, doc.Tempo, 1e-4f, "every wind-up quicker");
+            yield return Until(() => MiasmaCloud.All.Count > 0, PlagueDoctor.CoughTime + 1.5f);
+            Assert.Greater(MiasmaCloud.All.Count, 0, "his plague leaks out of the cracked mask");
+        }
+
+        [UnityTest]
+        public IEnumerator UnderAFifth_HisMiasmaDrownsTheHall_AndNoBlowScattersIt()
+        {
+            yield return Arena(12f);
+            Set("caneTimer", 99f); Set("miasmaTimer", 99f); Set("vialTimer", 99f); Set("vanishTimer", 99f);
+            LifeTo(0.15f);
+            yield return Until(() => doc.HallMist != null, 3f);
+            Assert.AreEqual(3, doc.Phase);
+            Assert.IsNotNull(doc.HallMist, "the hall drowned");
+            Assert.IsTrue(doc.HallMist.IsHall);
+            Assert.IsFalse(doc.HallMist.ReceiveHit(new DamageInfo { amount = 1f, kind = DamageKind.Bash }), "no shield swing scatters it");
+            yield return Wait(0.3f);
+            Assert.Less(controller.Motor.Pace, 1f, "there is no stepping out of it: he wades");
+            doc.Kill();
+            yield return Wait(0.2f);
+            Assert.IsTrue(doc.HallMist == null || doc.HallMist.Scattered, "it lifts when he falls");
         }
 
         static IEnumerator Until(Func<bool> done, float seconds)

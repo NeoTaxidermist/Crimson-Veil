@@ -85,16 +85,38 @@ Vysoký hubený stín ve voskovaném plášti, se zobákovou maskou, širokým k
 - **Morová mlha:** rozhoupe kadidelnici a vypustí karmínový oblak. V mlze ubývá síla šály a hrdina se brodí poloviční rychlostí. **Mávnutí štítem nebo bičem mlhu rozežene**, šípy ani čepel s ní nic neudělají.
 - **Hod lahvičkou:** na hrdinu, který se drží dál. Kde se lahvička rozbije, zůstane na 3 s jedovatá louže a **jedu se štít neubrání**. **Šíp lahvičku sestřelí ve vzduchu**, a když se rozbije u doktora, polije jeho.
 - **Zmizení:** kdo se k němu přitiskne nebo se dostane za něj, tomu se propadne do obláčku mlhy. Pak se vynoří **za hrdinou** s holí už napřaženou. Kde se objeví, napřed zablýsknou jeho oči.
+- **Havrani:** rozevře plášť a vypustí na vzdálenějšího hrdinu hejno havranů. Dokud hejno žije, další nepošle.
 
 **Obrana:**
 - **Lehké tělo:** vydrží méně než řezník, ale po dvou rychlých ranách odskočí z dosahu.
 - **Maska se zobákem** bere skoro dvojnásobek, záda o čtvrtinu víc.
 - **Kadidelnice** se rozbije třemi ranami a pak už mlhu nevypouští.
 
+**Fáze:**
+- **Pod polovinou života mu praskne maska:** rozkašle se, z prasklin kape karmín, všechny nápřahy jsou rychlejší a kudy jde, tam za sebou nechává obláčky mlhy.
+- **Pod pětinou se rozkašle znovu a celá hala se utopí v husté mlze.** Tu nic nerozežene: šála v ní pomalu slábne a hrdina se brodí. Zvedne se, až doktor padne.
+
 Hala se postaví přes menu **Crimson Veil → Build Plague Room**.
 
+### Boss: Šašek
+![Šašek](Docs/enemies/Jester.jpg)
+
+Vytáhlý akrobat v harlekýnské tunice s rolničkami, s hladkou černou maskou s karmínovým šklebem, marotou v jedné ruce a nožem v druhé. Je rychlý a lstivý: nikdy nestojí, nikdy není tam, kde se zdá. Před každým útokem mu zacinkají rolničky. Má vlastní zkušební místnost, v menu je to karta **Šašek**.
+
+**Útoky** (každý ohlásí karmínový záblesk a rolničky):
+- **Vějíř nožů:** vyskočí a hodí tři nože do vějíře. **Zdvižený štít je odrazí zpátky na něj.**
+- **Salto a bodnutí:** kdo se k němu přitiskne, přes toho přeskočí saltem, dopadne mu za záda a bodne.
+- **Kruh smíchu:** hlavička na marotě se rozchechtá a po podlaze se rozběhne vlna smíchu na obě strany. Kdo stojí na zemi, toho zasáhne a omráčí. **Musí se přeskočit**, nebo stát výš.
+- **Dvojníci:** vystoupí z něj dva stíny. Bojují jako on, ale jejich rány a nože nic nedělají a jedna rána je rozptýlí. Poznají se tak, že občas probliknou a necinkají.
+
+**Obrana:**
+- **Přemet:** první ránu po chvíli klidu přemetem odvrátí, druhá už dopadne.
+- **Maska** bere 1,5× víc, záda o čtvrtinu víc.
+
+Místnost se postaví přes menu **Crimson Veil → Build Jester Room**.
+
 ## Ovládání
-Hra startuje do hlavního menu (Hrát, Nastavení, Konec). **Hrát** ukáže kapitoly jako karty s náhledem: **Zkušební místnost** (všechny zbraně, hrany, tunel, kruhy pro bič) a **Kapitola 1: Ruiny pod rudým stromem**. V menu potvrzuje mezerník, Enter nebo A na ovladači, Esc vrací zpět. V **Nastavení** (záložky Ovládání, Zvuk, Obraz) jde každou klávesu i tlačítko ovladače přemapovat a nastavit hlasitost, rozlišení, režim okna, VSync a kvalitu; ve hře otevře **Esc** (Start) pauzu s nastavením. Výchozí rozložení je pro dvě ruce: levá se pohybuje, pravá bojuje.
+Hra startuje do hlavního menu (Hrát, Nastavení, Konec). **Hrát** ukáže kapitoly jako karty s náhledem: **Zkušební místnost** (všechny zbraně, hrany, tunel, kruhy pro bič a řezník), zkušebny bossů **Morový doktor** a **Šašek** a **Kapitola 1: Ruiny pod rudým stromem**. V menu potvrzuje mezerník, Enter nebo A na ovladači, Esc vrací zpět. V **Nastavení** (záložky Ovládání, Zvuk, Obraz) jde každou klávesu i tlačítko ovladače přemapovat a nastavit hlasitost, rozlišení, režim okna, VSync a kvalitu; ve hře otevře **Esc** (Start) pauzu s nastavením. Výchozí rozložení je pro dvě ruce: levá se pohybuje, pravá bojuje.
 
 | Akce | Klávesnice | Gamepad |
 |---|---|---|
@@ -160,7 +182,7 @@ Tools/         benchmark, hooky předávky mezi počítači, keep-awake
 ```
 
 ## Testy
-Unity → Window → General → Test Runner: **723 EditMode** a **202 PlayMode** testů. PlayMode testy ověřují každý pohyb a kombo na skutečném prefabu hrdiny (`HeroMoveSetPlayTests`).
+Unity → Window → General → Test Runner: **731 EditMode** a **213 PlayMode** testů. PlayMode testy ověřují každý pohyb a kombo na skutečném prefabu hrdiny (`HeroMoveSetPlayTests`).
 
 ## Verze a CHANGELOG
 Každý commit má vlastní verzi podle [SemVer](https://semver.org/lang/cs/): sekci `## [X.Y.Z] – RRRR-MM-DD` v [CHANGELOG.md](CHANGELOG.md) a tag `vX.Y.Z`. Hlídají to git hooky v `.githooks/`:

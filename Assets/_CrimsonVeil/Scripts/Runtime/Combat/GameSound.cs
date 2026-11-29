@@ -16,6 +16,8 @@ namespace CrimsonVeil.Combat
         StepWalk, StepRun, Jump, AirJump, Land, LandHard, Dash, Roll, LedgeGrab, Mantle, WallJump, RopeLatch, RopeLetGo, RopeSwoosh, RopeCreak,
         // the Butcher (v0.118): the cleaver into the floor, his roar, the chain, thrown meat bursting, his footfalls
         BossChop, BossRoar, BossChain, MeatSplat, BossStep,
+        // the Jester (v0.122): his bells
+        Bells,
     }
 
     /// <summary>Sounds that run on while something lasts.</summary>
@@ -97,6 +99,7 @@ namespace CrimsonVeil.Combat
                 case Cue.BossChain: return -29f;
                 case Cue.MeatSplat: return -28f;
                 case Cue.BossStep: return -33f;    // (a giant's tread: well over the hero's steps)
+                case Cue.Bells: return -30f;
                 default: return -30f;
             }
         }
@@ -185,6 +188,7 @@ namespace CrimsonVeil.Combat
                 case Cue.BossChain: return Mix(SoundSynth.Latch(134, v), SoundSynth.Clank(330f, 0.6f, 135, v), 0.5f);
                 case Cue.MeatSplat: return Mix(SoundSynth.Thunk(136, v), SoundSynth.Land(0.7f, 137, v), 0.6f);
                 case Cue.BossStep: return SoundSynth.Step(2.6f, 138, v);
+                case Cue.Bells: return Mix(SoundSynth.Pluck(1568f + 40f * v, 0.45f, 139, v), SoundSynth.Pluck(2349f - 30f * v, 0.4f, 140, v), 0.8f);   // (two little bells, a fifth apart)
                 default: return SoundSynth.Hit(1f, 1, v);
             }
         }

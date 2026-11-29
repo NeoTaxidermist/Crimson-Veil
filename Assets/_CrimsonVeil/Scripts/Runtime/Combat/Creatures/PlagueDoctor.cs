@@ -25,10 +25,16 @@ namespace CrimsonVeil.Combat
     public sealed class PlagueDoctor : CreatureBase, IBoss
     {
         public string BossName => "Morový doktor";
-        public float[] PhaseMarks => NoMarks;
-        public int Phase => 1;
-        static readonly float[] NoMarks = new float[0];
-        public enum State { Walk, CaneWindup, Cane, CaneBounced, MiasmaWindup, Miasma, VialWindup, VialThrow, Vanish, Hidden, Appear, Hop, Recover }
+        public float[] PhaseMarks => Marks;
+        /// <summary>1 at first; 2 his mask cracked (under <see cref="RageAt"/>); 3 the hall drowned in his miasma (under <see cref="FrenzyAt"/>).</summary>
+        public int Phase { get; private set; } = 1;
+        static readonly float[] Marks = { RageAt, FrenzyAt };
+        public enum State
+        {
+            Walk, CaneWindup, Cane, CaneBounced, MiasmaWindup, Miasma, VialWindup, VialThrow, Vanish, Hidden, Appear, Hop, Recover,
+            // v0.122
+            CrowWindup, Crows, Cough,
+        }
 
         // ---- the numbers of the fight, in one place
         public const float MaxHealth = 18f;
@@ -40,6 +46,20 @@ namespace CrimsonVeil.Combat
         public const float HopTime = 0.45f, HopSpeed = 7.5f, HopCooldown = 2.5f, HopWindow = 1.2f, RecoverTime = 0.5f;
         public const float HeadHeight = 2.0f, HeadShare = 1.75f, BackShare = 1.25f, OpenShare = 1.5f, Reel = 0.18f;
         public const int HopHits = 2, CenserHits = 3;
+        // v0.122 (the user: "dodělej havrany a další fáze")
+        public const float CrowWindupTime = 0.8f, CrowTime = 0.5f, CrowCooldown = 12f;
+        public const float RageAt = 0.5f, FrenzyAt = 0.2f, RageTempo = 1.25f, CoughTime = 1.3f, TrailEvery = 3.5f;
+        /// <summary>The crow swarm he lets out of his coat (the level kit's own, set when his prefab is made).</summary>
+        [SerializeField] GameObject crowSwarm;
+        public GameObject CrowSwarmPrefab { get => crowSwarm; set => crowSwarm = value; }
+        /// <summary>The swarm he let out, while it lives.</summary>
+        public CrowSwarm Swarm { get; private set; }
+        /// <summary>The miasma drowning the whole hall in his last phase.</summary>
+        public MiasmaCloud HallMist { get; private set; }
+        /// <summary>Wind-ups run this much quicker once his mask has cracked.</summary>
+        public float Tempo => Phase >= 2 ? RageTempo : 1f;
+        float crowTimer, trailTimer, dripTimer;
+        bool pendingCough;
 
         public int Facing { get; private set; } = 1;
         public State Current { get; private set; }
@@ -152,7 +172,9 @@ namespace CrimsonVeil.Combat
         {
             if (IsDead) return;
             stateTime += dt;
-            caneTimer -= dt; miasmaTimer -= dt; vialTimer -= dt; vanishTimer -= dt; hopTimer -= dt;
+            caneTimer -= dt; miasmaTimer -= dt; vialTimer -= dt; vanishTimer -= dt; hopTimer -= dt; crowTimer -= dt;
+            CheckPhase();
+            if (Swarm != null && Swarm.Alive == 0) Swarm = null;
             var pos = transform.position;
             float dx = HasTarget ? target.Position.x - pos.x : 0f;
             bool sees = HasTarget && Mathf.Abs(dx) < SightRange && Mathf.Abs(target.Position.y - pos.y) < 4f;
@@ -169,20 +191,22 @@ namespace CrimsonVeil.Combat
             {
                 case State.Walk:
                 {
+                    if (pendingCough) { pendingCough = false; Enter(State.Cough); break; }
                     var s = new PlagueLogic.Situation
                     {
                         sees = sees, facesHero = sees && want == Facing, distance = Mathf.Abs(dx),
                         heroAbove = HasTarget ? target.Position.y - pos.y : 0f,
                         caneReady = caneTimer <= 0f, miasmaReady = miasmaTimer <= 0f && !CenserBroken && censer != null,
                         vialReady = vialTimer <= 0f, vanishReady = vanishTimer <= 0f,
+                        crowsReady = crowTimer <= 0f && crowSwarm != null && Swarm == null,
                     };
                     var next = PlagueLogic.Choose(s, out int step);
                     if (next != State.Walk) { quickCane = false; Enter(next); break; }
-                    if (turnTimer <= 0f && step != 0) vx = step * Facing * WalkSpeed;   // (backing off, he keeps facing the hero)
+                    if (turnTimer <= 0f && step != 0) vx = step * Facing * WalkSpeed * (Phase >= 2 ? 1.25f : 1f);   // (backing off, he keeps facing the hero)
                     break;
                 }
                 case State.CaneWindup:
-                    if (stateTime >= (quickCane ? QuickCaneWindup : CaneWindupTime)) Enter(State.Cane);
+                    if (stateTime >= (quickCane ? QuickCaneWindup : CaneWindupTime) / Tempo) Enter(State.Cane);
                     break;
                 case State.Cane:
                 {
@@ -198,13 +222,13 @@ namespace CrimsonVeil.Combat
                     if (stateTime >= BounceTime) { caneTimer = CaneCooldown; Enter(State.Walk); }
                     break;
                 case State.MiasmaWindup:
-                    if (stateTime >= MiasmaWindupTime) { LetOutMiasma(); Enter(State.Miasma); }
+                    if (stateTime >= MiasmaWindupTime / Tempo) { LetOutMiasma(); Enter(State.Miasma); }
                     break;
                 case State.Miasma:
                     if (stateTime >= MiasmaTime) Enter(State.Recover);
                     break;
                 case State.VialWindup:
-                    if (stateTime >= VialWindupTime) { ThrowVial(); Enter(State.VialThrow); }
+                    if (stateTime >= VialWindupTime / Tempo) { ThrowVial(); Enter(State.VialThrow); }
                     break;
                 case State.VialThrow:
                     if (stateTime >= VialThrowTime) Enter(State.Recover);
@@ -241,6 +265,24 @@ namespace CrimsonVeil.Combat
                 case State.Recover:
                     if (stateTime >= RecoverTime) Enter(State.Walk);
                     break;
+                // ---- v0.122
+                case State.CrowWindup:
+                    if (stateTime >= CrowWindupTime / Tempo) { ReleaseCrows(); Enter(State.Crows); }
+                    break;
+                case State.Crows:
+                    if (stateTime >= CrowTime) Enter(State.Recover);
+                    break;
+                case State.Cough:
+                    if (stateTime >= CoughTime) Enter(State.Walk);
+                    break;
+            }
+            // his mask cracked, his plague leaks out of it: a crimson drip, and a puff of miasma left where he stands
+            if (Phase >= 2 && !Hidden)
+            {
+                dripTimer -= dt;
+                if (dripTimer <= 0f) { dripTimer = 0.35f; CombatFx.Burst(MaskPoint(), Vector2.down, CombatFx.Crimson, 2, 1f); }
+                trailTimer -= dt;
+                if (trailTimer <= 0f && EngagedWithHero) { trailTimer = TrailEvery; MiasmaCloud.Spawn(pos, 1.3f, 3f); }
             }
 
             // he walks on the ground, never off a ledge or into a wall
@@ -282,6 +324,14 @@ namespace CrimsonVeil.Combat
                     CombatFx.Burst(p + Vector3.up * 1.2f, Vector2.up, CombatFx.Ink, 20, 4f);
                     break;
                 case State.Hop: hopTimer = HopCooldown; break;
+                case State.CrowWindup: crowTimer = CrowCooldown; CombatFx.Telegraph(p + new Vector3(0f, 2.2f, 0f)); break;
+                case State.Cough:
+                    // the phase begins: he doubles up, his mask cracks (2) - or his plague pours out over the whole hall (3)
+                    CombatFx.Shake(0.45f);
+                    CombatFx.Burst(MaskPoint(), Vector2.up, CombatFx.Crimson, 40, 5f);
+                    GameSound.Play(Cue.Hurt, 0.9f);
+                    if (Phase >= 3 && HallMist == null) HallMist = MiasmaCloud.SpawnHall(p, 22f);
+                    break;
             }
             if (visual != null) visual.gameObject.SetActive(s != State.Hidden);
         }
@@ -300,6 +350,39 @@ namespace CrimsonVeil.Combat
                 if (!wall && !float.IsNaN(GroundBelow(new Vector3(x, h.y + 1f, h.z), 3f))) return x;
             }
             return transform.position.x;
+        }
+
+        /// <summary>The middle of his mask (the beak's root), for its crimson drips.</summary>
+        Vector3 MaskPoint() => transform.position + new Vector3(Facing * 0.35f, 2.35f, 0f);
+
+        /// <summary>His coat flung open: the crow swarm bursts out of it and goes for the hero.</summary>
+        void ReleaseCrows()
+        {
+            if (crowSwarm == null) return;
+            var go = Instantiate(crowSwarm, transform.position + new Vector3(Facing * 0.4f, 1.8f, 0f), Quaternion.identity);
+            go.name = "PlagueCrows";
+            go.SetActive(true);
+            Swarm = go.GetComponent<CrowSwarm>();
+            CombatFx.Burst(transform.position + Vector3.up * 1.6f, new Vector2(Facing, 0.6f), CombatFx.Ink, 30, 5f);
+            GameSound.Play(Cue.RopeSwoosh, 0.9f);
+        }
+
+        /// <summary>Under half his life his mask cracks, under a fifth his plague drowns the hall: each with a cough.</summary>
+        bool CheckPhase()
+        {
+            if (IsDead) return false;
+            int ph = PlagueLogic.PhaseAt(Health.Fraction);
+            if (ph <= Phase) return false;
+            Phase = ph;
+            if (Current == State.Walk || Current == State.Recover) Enter(State.Cough);
+            else pendingCough = true;
+            return true;
+        }
+
+        protected override void OnDeath()
+        {
+            if (HallMist != null) HallMist.Scatter();
+            base.OnDeath();
         }
 
         void LetOutMiasma()
@@ -419,6 +502,9 @@ namespace CrimsonVeil.Combat
                 case State.Appear: return Mathf.Clamp01(stateTime / AppearTime);
                 case State.Hop: return Mathf.Clamp01(stateTime / HopTime);
                 case State.Recover: return Mathf.Clamp01(stateTime / RecoverTime);
+                case State.CrowWindup: return Mathf.Clamp01(stateTime / (CrowWindupTime / Tempo));
+                case State.Crows: return Mathf.Clamp01(stateTime / CrowTime);
+                case State.Cough: return Mathf.Clamp01(stateTime / CoughTime);
                 default: return 0f;
             }
         }
@@ -502,7 +588,7 @@ namespace CrimsonVeil.Combat
     {
         public struct Situation
         {
-            public bool sees, facesHero, caneReady, miasmaReady, vialReady, vanishReady;
+            public bool sees, facesHero, caneReady, miasmaReady, vialReady, vanishReady, crowsReady;
             public float distance, heroAbove;
         }
 
@@ -520,6 +606,7 @@ namespace CrimsonVeil.Combat
             if (!s.facesHero) return PlagueDoctor.State.Walk;
             if (s.caneReady && d < PlagueDoctor.CaneReach && s.heroAbove < 1.5f) return PlagueDoctor.State.CaneWindup;
             if (s.miasmaReady && d < PlagueDoctor.MiasmaReach) return PlagueDoctor.State.MiasmaWindup;
+            if (s.crowsReady && d >= 3f && d < 10f) return PlagueDoctor.State.CrowWindup;
             if (s.vialReady && d >= PlagueDoctor.VialNear && d < PlagueDoctor.VialFar) return PlagueDoctor.State.VialWindup;
             if (d < PlagueDoctor.PreferNear) step = -1;
             else if (d > PlagueDoctor.PreferFar) step = 1;
@@ -533,6 +620,9 @@ namespace CrimsonVeil.Combat
             if (head) s *= PlagueDoctor.HeadShare;
             return s;
         }
+
+        /// <summary>His phase at a share <paramref name="life"/> of his life: 1, 2 the mask cracked, 3 the hall drowned.</summary>
+        public static int PhaseAt(float life) => life <= PlagueDoctor.FrenzyAt ? 3 : life <= PlagueDoctor.RageAt ? 2 : 1;
 
         /// <summary>Struck <see cref="PlagueDoctor.HopHits"/> times within <see cref="PlagueDoctor.HopWindow"/> s.</summary>
         public static bool Crowded(float[] hitTimes, float now)
@@ -632,6 +722,25 @@ namespace CrimsonVeil.Combat
                     p.spine = -8f; p.head = -6f; p.armL = 50f; p.armR = 60f; p.elbowR = 30f;
                     p.lift = 0.55f * arc;
                     thighL = 45f * arc; thighR = 30f * arc; kneeL = 80f * arc; kneeR = 70f * arc;
+                    break;
+                }
+                case PlagueDoctor.State.CrowWindup:
+                {
+                    // the coat flung open, the arms thrown wide
+                    float w = Ease(t * 1.4f);
+                    p.spine = Mathf.Lerp(p.spine, -12f, w); p.chest = Mathf.Lerp(6f, -10f, w); p.head = Mathf.Lerp(4f, -12f, w);
+                    p.armL = Mathf.Lerp(p.armL, -40f, w); p.elbowL = 20f; p.armR = Mathf.Lerp(p.armR, -40f, w); p.elbowR = 20f;
+                    break;
+                }
+                case PlagueDoctor.State.Crows:
+                    p.spine = -14f; p.chest = -12f; p.head = -16f; p.armL = -50f; p.armR = -50f; p.elbowL = p.elbowR = 15f;
+                    break;
+                case PlagueDoctor.State.Cough:
+                {
+                    // doubled up, coughing his plague out through the cracked mask
+                    float heave = Mathf.Abs(Mathf.Sin(t * Mathf.PI * 4f));
+                    p.spine = 30f + 10f * heave; p.chest = 14f; p.head = 10f + 8f * heave;
+                    p.armR = 40f; p.elbowR = 80f; p.armL = 20f; p.lunge = -0.1f * heave;
                     break;
                 }
                 case PlagueDoctor.State.Recover:

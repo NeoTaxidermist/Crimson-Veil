@@ -1,0 +1,59 @@
+using CrimsonVeil.Combat;
+using NUnit.Framework;
+
+namespace CrimsonVeil.Tests
+{
+    /// <summary>The Jester's rules without the engine (v0.122).</summary>
+    public class JesterLogicTests
+    {
+        static Jester.State Pick(float d, out int step, bool knives = true, bool flip = true, bool stab = true, bool laugh = true, bool split = true, bool faces = true, float above = 0f)
+            => JesterLogic.Choose(new JesterLogic.Situation
+            {
+                sees = true, facesHero = faces, distance = d, heroAbove = above,
+                knivesReady = knives, flipReady = flip, stabReady = stab, laughReady = laugh, splitReady = split,
+            }, out step);
+
+        [Test]
+        public void PressedClose_HeFlipsOverTheHero_ElseStabs()
+        {
+            Assert.AreEqual(Jester.State.FlipWindup, Pick(1f, out _));
+            Assert.AreEqual(Jester.State.FlipWindup, Pick(1f, out _, faces: false), "even with his back to him");
+            Assert.AreEqual(Jester.State.StabWindup, Pick(1f, out _, flip: false));
+            Assert.AreEqual(Jester.State.StabWindup, Pick(1.9f, out _));
+        }
+
+        [Test]
+        public void FurtherOff_ShadowsFirst_ThenTheLaugh_ThenTheKnives()
+        {
+            Assert.AreEqual(Jester.State.Split, Pick(5f, out _));
+            Assert.AreEqual(Jester.State.LaughWindup, Pick(5f, out _, split: false));
+            Assert.AreEqual(Jester.State.KnivesWindup, Pick(5f, out _, split: false, laugh: false));
+            Assert.AreEqual(Jester.State.KnivesWindup, Pick(10f, out _, split: false), "beyond the laugh's run: knives");
+        }
+
+        [Test]
+        public void AHeroUpOnALedge_IsNotLaughedAt_ButKnifed()
+        {
+            Assert.AreEqual(Jester.State.KnivesWindup, Pick(5f, out _, split: false, above: 2f));
+        }
+
+        [Test]
+        public void NothingReady_HeKeepsHisDistance()
+        {
+            Assert.AreEqual(Jester.State.Walk, Pick(2.5f, out int back, false, false, false, false, false));
+            Assert.AreEqual(-1, back, "too near: he skips back");
+            Pick(5f, out int stay, false, false, false, false, false);
+            Assert.AreEqual(0, stay);
+            Pick(8f, out int on, false, false, false, false, false);
+            Assert.AreEqual(1, on, "too far: he skips in");
+        }
+
+        [Test]
+        public void HisMask_AndHisBack_TakeMore()
+        {
+            Assert.AreEqual(1f, JesterLogic.Share(true, false), 1e-4f);
+            Assert.AreEqual(Jester.BackShare, JesterLogic.Share(false, false), 1e-4f);
+            Assert.AreEqual(Jester.HeadShare * Jester.BackShare, JesterLogic.Share(false, true), 1e-4f);
+        }
+    }
+}

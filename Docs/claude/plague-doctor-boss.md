@@ -1,6 +1,6 @@
 ---
 name: plague-doctor-boss
-description: The Plague Doctor, second boss (v0.119 model, v0.120 first fight in his own test room) – attacks, defence, numbers, room, IBoss bar, core hooks, tests, pitfalls, what is left
+description: The Plague Doctor, second boss (v0.119 model, v0.120 first fight in his own test room, v0.122 crows and phases) – attacks, defence, numbers, room, IBoss bar, core hooks, tests, pitfalls, what is left
 metadata:
   type: project
 ---
@@ -10,6 +10,7 @@ metadata:
 History:
 - **v0.119.0:** the model (user: "Udělej morového doktora").
 - **v0.120.0:** the first version of the fight, in a test room of his own, chosen from the menu (user: "postav ho ve vlastní testovací místnosti").
+- **v0.122.0:** the crows and the phases (user: "dodělej havrany a další fáze").
 
 The idea, against the Butcher: distance and space, not weight. He keeps the hero at arm's length, fills the room with miasma and is never where the hero struck.
 
@@ -29,6 +30,8 @@ The idea, against the Butcher: distance and space, not weight. He keeps the hero
 - **Model:** `ArtSource/plague_build.py` (SCALE 1.3, 2.85 m with the hat). Parts:
   - `Cane`: origin at the grip, length +z; a crow skull knob at −z.
   - `Censer`: origin at the chain's top, hanging −z; cage + ember.
+- **Crows (v0.122):** the existing `CrowSwarm` prefab. `LevelKitFactory.PlagueDoctor` sets `doc.CrowSwarmPrefab` from the catalog's "CrowSwarm" entry; `ReleaseCrows` instantiates it at his coat. `doc.Swarm` is the live one (a new one only when it is gone).
+- **Phases (v0.122):** `Phase` (property), `PhaseMarks = {0.5, 0.2}`, `PlagueLogic.PhaseAt(life)`, `CheckPhase` each Tick (a pending cough waits for Walk/Recover), `Tempo` divides every wind-up. `MiasmaCloud.SpawnHall` = the hall mist; `OnDeath` scatters it.
 - **Editor:**
   - `LevelKitFactory.PlagueDoctor`: capsule h 2.7, r 0.42; `RiggedCreature(go, "PlagueDoctor", 8, 2.5, 5)`.
   - Catalog entry "Morový doktor (boss)".
@@ -44,9 +47,9 @@ The idea, against the Butcher: distance and space, not weight. He keeps the hero
   - The card picture is `Resources/Chapters/PlagueRoom.jpg` (960×540, shot in the room).
   - `HeroProgress.ChapterOf` gives 0 for it: nothing saved, nothing capped.
 - **Tests:**
-  - `PlagueDoctorPlayTests` (8);
-  - `PlagueLogicTests` (6, EditMode);
-  - `MenuPlayTests`: 3 cards within the picture; the Plague Room card loads with him alone.
+  - `PlagueDoctorPlayTests` (11; the arena holds the crows back with `crowTimer` 99 except in their own test);
+  - `PlagueLogicTests` (8, EditMode);
+  - `MenuPlayTests`: 4 cards within the picture; the Plague Room card loads with him alone.
 
 ## Numbers (`public const` on `PlagueDoctor`)
 | | value |
@@ -60,12 +63,11 @@ The idea, against the Butcher: distance and space, not weight. He keeps the hero
 | hop | 2 hits within 1.2 s → hop back 0.45 s at 7.5 m/s (~1.7 m), cooldown 2.5 |
 | shares | front 1, back 1.25, mask (higher than 2.0 m) ×1.75, open ×1.5; reel 0.18 s |
 | censer | 3 hits on its cage (`CenserTarget`, r 0.2) → broken, no more miasma |
+| crows | 3–10 m (after the cane, before the vial); windup 0.8 (coat flung open), 0.5 s; the swarm from his coat hunts the hero; cooldown 12, only one swarm at a time |
+| phase 2 (≤ 50 %) | cough 1.3 s; the mask cracks (crimson drips); every wind-up ×1.25 quicker; a miasma cloud (half-width 1.3, 3 s) left behind every 3.5 s while he fights |
+| phase 3 (≤ 20 %) | cough; the whole hall drowns in dense mist (half-width 22): scarf −0.08/s, pace ×0.8, nothing scatters it; it lifts when he dies |
 
 ## Not done yet (Backlog)
-- **Crows** from his coat (the existing CrowSwarm).
-- **Phases:**
-  - under 50 % the mask cracks: faster, and the miasma spreads by itself;
-  - under 20 % the whole hall fills with mist and only the censer and his eyes show.
 - His own sounds (now Absorb / SwingWhip / ArrowHit / Block stand in).
 - The coat's hem SpringBones were not tuned.
 - Balance: no human has played it.

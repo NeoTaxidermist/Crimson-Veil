@@ -15,10 +15,27 @@ namespace CrimsonVeil.Combat
         static readonly List<MiasmaCloud> all = new List<MiasmaCloud>();
         public static IReadOnlyList<MiasmaCloud> All => all;
         public bool Scattered { get; private set; }
-        float age, halfWidth = HalfWidth, life = Life;
+        float age, halfWidth = HalfWidth, life = Life, drain = Drain, pace = Pace;
+        bool scatterable = true;
+        /// <summary>The whole hall (the Plague Doctor's last phase, v0.122): it lasts, no blow scatters it, it weighs less.</summary>
+        public bool IsHall => !scatterable;
         ParticleSystem ps;
 
-        public static MiasmaCloud Spawn(Vector3 floorCentre, float halfWidth = HalfWidth, float life = Life)
+        /// <summary>
+        /// The Plague Doctor's last phase (v0.122): his miasma drowns the whole hall - dark, lasting until he falls, too
+        /// much for any blow to scatter; lighter than his clouds (a slower wither, a lighter wade), but there is no
+        /// stepping out of it.
+        /// </summary>
+        public static MiasmaCloud SpawnHall(Vector3 floorCentre, float halfWidth)
+        {
+            var c = Spawn(floorCentre, halfWidth, 9999f, dense: true);
+            c.scatterable = false;
+            c.drain = 0.08f;
+            c.pace = 0.8f;
+            return c;
+        }
+
+        public static MiasmaCloud Spawn(Vector3 floorCentre, float halfWidth = HalfWidth, float life = Life, bool dense = false)
         {
             var go = new GameObject("Miasma");
             go.transform.position = floorCentre;
@@ -29,11 +46,11 @@ namespace CrimsonVeil.Combat
             box.isTrigger = true;
             box.center = new Vector3(0f, Height * 0.5f, 0f);
             box.size = new Vector3(halfWidth * 2f, Height, 2f);
-            c.MakeMist();
+            c.MakeMist(dense);
             return c;
         }
 
-        void MakeMist()
+        void MakeMist(bool dense = false)
         {
             ps = gameObject.AddComponent<ParticleSystem>();
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -48,10 +65,17 @@ namespace CrimsonVeil.Combat
             main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.62f, 0.03f, 0.08f, 0.38f), new Color(0.3f, 0.01f, 0.05f, 0.46f));
             main.gravityModifier = -0.02f;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.maxParticles = 160;
+            main.maxParticles = dense ? 520 : 160;   // (the hall's: few, big, slow - it stands over the whole fight)
+            if (dense)
+            {
+                main.loop = true;
+                main.startSize = new ParticleSystem.MinMaxCurve(2.2f, 4f);
+                main.startLifetime = new ParticleSystem.MinMaxCurve(3f, 5f);
+                main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.35f, 0.02f, 0.05f, 0.42f), new Color(0.12f, 0.01f, 0.03f, 0.55f));
+            }
             var em = ps.emission;
-            em.rateOverTime = 30f * halfWidth / HalfWidth;
-            em.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)Mathf.RoundToInt(30 * halfWidth / HalfWidth)) });
+            em.rateOverTime = dense ? 120f : 30f * halfWidth / HalfWidth;
+            em.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)(dense ? 260 : Mathf.RoundToInt(30 * halfWidth / HalfWidth))) });
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
             shape.scale = new Vector3(halfWidth * 1.7f, 1.4f, 0.8f);
@@ -86,14 +110,15 @@ namespace CrimsonVeil.Combat
         /// <summary>How fast the hero can run with his chest at <paramref name="chest"/> (1 outside any cloud).</summary>
         public static float PaceAt(Vector3 chest)
         {
-            for (int i = 0; i < all.Count; i++) if (all[i].Holds(chest)) return Pace;
-            return 1f;
+            float least = 1f;
+            for (int i = 0; i < all.Count; i++) if (all[i].Holds(chest)) least = Mathf.Min(least, all[i].pace);
+            return least;
         }
 
         /// <summary>The whip's lash or the shield's swing scatters it; anything else passes through.</summary>
         public bool ReceiveHit(in DamageInfo info)
         {
-            if (Scattered || (info.kind != DamageKind.Lash && info.kind != DamageKind.Bash)) return false;
+            if (Scattered || !scatterable || (info.kind != DamageKind.Lash && info.kind != DamageKind.Bash)) return false;
             Scatter();
             return true;
         }
@@ -118,7 +143,7 @@ namespace CrimsonVeil.Combat
                 if (t.IsValid && t.IsAlive && Holds(t.Position + Vector3.up * 0.9f))
                 {
                     var veil = t.Health.GetComponent<VeilController>();
-                    if (veil != null) veil.Charge.Drain(Drain, dt);
+                    if (veil != null) veil.Charge.Drain(drain, dt);
                 }
             }
             if (age >= life && !Scattered) { Scattered = true; GetComponent<Collider>().enabled = false; Destroy(gameObject, 2.7f); }

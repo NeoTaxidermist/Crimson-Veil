@@ -83,7 +83,7 @@ namespace CrimsonVeil.UI
                 lookFor = 0.5f;
                 boss = null;
                 foreach (var c in FindObjectsByType<CreatureBase>(FindObjectsSortMode.None))
-                    if (c is IBoss b0 && !b0.IsDead) { boss = b0; trailing = -1f; break; }
+                    if (c is IBoss b0 && !b0.IsDead && b0.BossName != null) { boss = b0; trailing = -1f; break; }   // (a shadow of a boss has no name: not him)
             }
             var b = boss != null && (boss as Object) != null ? boss : null;
             bool fighting = b != null && !b.IsDead && b.EngagedWithHero;

@@ -7,12 +7,31 @@ namespace CrimsonVeil.Tests
     /// <summary>The Plague Doctor's rules without the engine (v0.120).</summary>
     public class PlagueLogicTests
     {
-        static PlagueDoctor.State Pick(float d, out int step, bool cane = true, bool miasma = true, bool vial = true, bool vanish = true, bool faces = true, float above = 0f)
+        static PlagueDoctor.State Pick(float d, out int step, bool cane = true, bool miasma = true, bool vial = true, bool vanish = true, bool faces = true, float above = 0f, bool crows = false)
             => PlagueLogic.Choose(new PlagueLogic.Situation
             {
                 sees = true, facesHero = faces, distance = d, heroAbove = above,
-                caneReady = cane, miasmaReady = miasma, vialReady = vial, vanishReady = vanish,
+                caneReady = cane, miasmaReady = miasma, vialReady = vial, vanishReady = vanish, crowsReady = crows,
             }, out step);
+
+        [Test]
+        public void TheCrows_FlyAtAHeroOutOfReach_BeforeTheVial()
+        {
+            Assert.AreEqual(PlagueDoctor.State.CrowWindup, Pick(6f, out _, crows: true));
+            Assert.AreEqual(PlagueDoctor.State.CaneWindup, Pick(2.2f, out _, crows: true), "in the cane's reach: the cane");
+            Assert.AreEqual(PlagueDoctor.State.VialWindup, Pick(11f, out _, crows: true), "too far for them: the vial");
+        }
+
+        [Test]
+        public void HisPhases_TheMaskCracksUnderHalf_TheHallDrownsUnderAFifth()
+        {
+            Assert.AreEqual(1, PlagueLogic.PhaseAt(1f));
+            Assert.AreEqual(1, PlagueLogic.PhaseAt(0.51f));
+            Assert.AreEqual(2, PlagueLogic.PhaseAt(0.5f));
+            Assert.AreEqual(2, PlagueLogic.PhaseAt(0.21f));
+            Assert.AreEqual(3, PlagueLogic.PhaseAt(0.2f));
+            Assert.AreEqual(3, PlagueLogic.PhaseAt(0f));
+        }
 
         [Test]
         public void Crowded_OrGotBehind_HeVanishes()

@@ -103,6 +103,7 @@ MonoBehaviour:
   maxHealth: 2
   contactDamage: 0.5
   killY: -25
+  crowSwarm: {fileID: 1171209970049086896, guid: ac6d1fc946da4ee4e82d5d3dc54029a8, type: 3}
 --- !u!1 &5914985795114569564
 GameObject:
   m_ObjectHideFlags: 0

@@ -411,7 +411,22 @@ namespace CrimsonVeil.EditorTools
             Capsule(go, new Vector3(0f, 1.35f, 0f), 2.7f, 0.42f);
             if (RiggedCreature(go, "PlagueDoctor", 8f, 2.5f, 5f) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
-            go.AddComponent<CrimsonVeil.Combat.PlagueDoctor>();
+            var doc = go.AddComponent<CrimsonVeil.Combat.PlagueDoctor>();
+            // (v0.122) the crow swarm he lets out of his coat: the level kit's own prefab
+            var crows = LevelKitCatalog.Entries.Find(e => e.id == "CrowSwarm");
+            if (crows != null) doc.CrowSwarmPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(crows.PrefabPath);
+            return go;
+        }
+
+        /// <summary>The Jester, the third boss (v0.122): his rigged model, his cap's points and tunic's tail on
+        /// SpringBones, his marotte and knife as parts the script puts in his fists.</summary>
+        public static GameObject Jester(Vector3 pos)
+        {
+            var go = Creature("Jester", pos);
+            Capsule(go, new Vector3(0f, 1.2f, 0f), 2.4f, 0.38f);
+            if (RiggedCreature(go, "Jester", 6f, 2f, 5f) == null)
+                CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
+            go.AddComponent<CrimsonVeil.Combat.Jester>();
             return go;
         }
 

@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.135.0] – 2026-11-29
+### Opraveno
+- **Šaškovi rostou vlasy zpod kápě** (uživatel: „nějak bojuješ s vlasama, nerostou tomu šaškovi z divného místa“; modely musí vydržet i v cut scénách). Dřív vycházely ze dvou chomáčů přilepených na tvářích masky jako klapky na uších. Teď mají kořeny na lebce v mezeře mezi hlavou a předním okrajem kápě, takže je kápě zakrývá. Prameny z ní vycházejí u spánků a za čelistí a splývají podél masky na okruží. Na zátylku vycházejí zpod spodního okraje kápě a jsou různě dlouhé. Konce se plynule zužují, už se nestáčí jako prsty.
+
 ## [0.134.0] – 2026-11-29
 ### Přidáno
 - **Rozpracované věci u bossů dodělané** (uživatel: „dodělej ty rozpracované věci u bossů“):

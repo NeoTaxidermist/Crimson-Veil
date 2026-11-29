@@ -332,27 +332,34 @@ loft([(V(0, -0.045, 1.53), 0.07, 0.065), (V(0, -0.06, 1.6), 0.056, 0.052), (V(0,
 # (v0.132) hair: unruly locks escaping from under the hood at the temples, curling forward round the mask, and a few
 # at the nape over the ruff (the user: "neměli by mít nějací bossové vlasy?")
 HAIR_W = lambda t: {"Head": 1.0}
+# (v0.135, the user: "nějak bojuješ s vlasama, nerostou tomu šaškovi z divného místa" - the v0.133 masses sat on the
+# mask's cheeks like earmuffs and the locks grew out of them) the hair now grows where a hood leaves it: its roots lie
+# on the scalp in the gap between the head and the hood's front edge (the hood shell stands ~2 cm off the head at the
+# sides, so the roots are hidden under it), the locks come out of that gap at the temples and behind the jaw and fall
+# past the jaw onto the ruff; at the back they come out under the hood's lower rim at the nape. Ends taper, no flicks.
+def _scalp(x_sign, y, z, inset=0.97):
+    """A point on the head's ellipsoid at (y, z) on the side x_sign, pulled in a little (under the hood)."""
+    q = 1.0 - ((z - HC.z) / HR[2]) ** 2 - ((y - HC.y) / HR[1]) ** 2
+    return V(x_sign * HR[0] * math.sqrt(max(0.02, q)) * inset, y, z)
 for sx in (1, -1):
-    # (v0.133, the user: "ty šaškovi vylepši") a mass of hair bunched under the hood's edge beside the mask, the locks
-    # growing out of it in two layers - long ones falling past the jaw, short ones over the mask's edge - waving, their
-    # ends flicked out wild (single strands from points read as strings)
-    MASS = HC + V(sx * 0.09, -0.035, -0.045)
-    blob(MASS, 1.0, W("Head"), seg=20, rings=14, scale=(0.03, 0.065, 0.07),
-         disp=lambda d: 0.05 * noise.noise(Vector((d.x * 4, d.y * 4, d.z * 4 + 3))) + 0.04 * math.sin(d.y * 14 + d.z * 6))
-    for k in range(9):                                   # the long outer layer
-        u = k / 8.0
-        st = MASS + V(sx * 0.018, -0.05 + 0.09 * u, 0.04 - 0.09 * u + 0.012 * math.sin(k * 2.1))
-        ln = 0.19 + 0.07 * (0.5 + 0.5 * math.sin(k * 1.7 + (0.0 if sx > 0 else 1.3)))
-        hair_lock(st, V(sx * (0.3 + 0.15 * math.sin(k)), -0.1 + 0.2 * u, -1.0), ln, 0.022 + 0.006 * (k % 3), HAIR_W,
-                  seed=k * 1.7 + (3.1 if sx > 0 else 0.0), gravity=0.12, curl=0.3, flat=0.32, wave=0.014, root=1.35, taper=0.78,
-                  flick=V(sx * (0.03 + 0.015 * (k % 2)), 0.01 * math.sin(k), 0.02))
-    for k in range(5):                                   # the short front layer, over the mask's edge
-        st = MASS + V(sx * 0.008, -0.06 + 0.012 * k, 0.04 - 0.035 * k)
-        hair_lock(st, V(sx * 0.15, -0.6, -0.8), 0.09 + 0.02 * (k % 2), 0.017, HAIR_W, seed=k * 2.9 + (7.0 if sx > 0 else 2.0),
-                  gravity=0.25, curl=0.4, flat=0.32, wave=0.008, root=1.3, taper=0.78, flick=V(sx * 0.015, -0.01, 0.01))
-for k, x in enumerate((-0.07, -0.045, -0.02, 0.005, 0.03, 0.055, 0.075)):
-    hair_lock(HC + V(x, 0.08, -0.09), V(x * 2.5, 0.35, -1.0), 0.12 + 0.03 * (k % 3), 0.02, HAIR_W, seed=k * 2.3 + 9.0,
-              gravity=0.15, curl=0.3, flat=0.32, wave=0.012, root=1.3, taper=0.78, flick=V(x * 0.4, 0.025, 0.015))# the grin's crimson, the teeth, the tear-diamonds
+    for layer, (dy, n, r0, lmin, lmax) in enumerate(((0.045, 9, 0.019, 0.2, 0.3), (0.018, 11, 0.022, 0.15, 0.26))):
+        for k in range(n):
+            u = k / (n - 1.0)
+            z = HC.z + 0.085 - 0.175 * u                      # from the temple down to behind the jaw
+            y = HC.y + dy - 0.012 * math.sin(k * 1.9 + layer)
+            st = _scalp(sx, y, z)
+            ln = lmin + (lmax - lmin) * (0.5 + 0.5 * math.sin(k * 2.3 + layer * 1.1 + (0.0 if sx > 0 else 0.9)))
+            # out of the gap: sideways and a little forward at the temples (framing the mask), straight down lower
+            d = V(sx * (0.32 - 0.17 * u), -0.38 * (1.0 - u) - 0.04, -0.85 - 0.25 * u)
+            hair_lock(st, d, ln, r0 * (0.85 + 0.3 * ((k * 7) % 5) / 4.0), HAIR_W,
+                      seed=k * 1.7 + layer * 5.0 + (3.1 if sx > 0 else 0.0), gravity=0.32, curl=0.15, flat=0.42,
+                      wave=0.009, root=1.15, taper=0.9)
+for k in range(15):                                       # the nape, under the hood's lower rim
+    t = math.radians(-80 + 160 * k / 14.0)
+    st = V(math.sin(t) * 0.075, HC.y + 0.012 + math.cos(t) * 0.075, HC.z - 0.105)
+    hair_lock(st, V(math.sin(t) * 0.45, math.cos(t) * 0.5, -1.0), 0.1 + 0.09 * ((k * 7) % 5) / 4.0, 0.022 + 0.008 * ((k * 3) % 4) / 3.0, HAIR_W,
+              seed=k * 2.3 + 9.0, gravity=0.3, curl=0.25, flat=0.5, wave=0.008, root=1.15, taper=0.9)
+# the grin's crimson, the teeth, the tear-diamonds
 for k in range(13):
     x = (k - 6) * 0.011
     zz = -0.3 + 0.35 * (x / HR[0]) ** 2

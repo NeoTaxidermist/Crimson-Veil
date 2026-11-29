@@ -78,6 +78,13 @@ Decision order (`JesterLogic.Choose`): flip (close) → stab → split → laugh
 - **Shoulder puff (v0.129):** a ball on the shoulder read as stuck on. Now two `limb`s along a short path from the shoulder seam down the upper arm (`PUFF_PATH`): an ink one pleated (cos 8θ) swelling and drawn in again, a crimson one inside showing in the slashes.
 - **Diamonds on a displaced tunic:** lay them with the same displacement (`dia_pt` uses `tunic_disp`), else the chest and shoulder-blade swellings push through them.
 
+## Hair (v0.135, the user: "nerostou tomu šaškovi z divného místa" - models must hold up in cutscenes)
+- v0.133 put a blob "mass" of hair on each side of the mask at cheek height and grew the locks out of it: from the front it read as earmuffs glued to the cheeks.
+- Now the roots lie on the head's ellipsoid (`_scalp`, pulled in to 97 %) just behind the hood's front edge (y = HC.y + 0.018 / 0.045, two layers, 9 + 11 locks a side, temple down to behind the jaw). The hood shell stands ~2 cm off the head at the sides, so the roots are hidden and the locks come out of that gap. Directions fall mostly down (x 0.32→0.15, gravity 0.32) - wider spreads looked like a broom.
+- Nape: 15 locks under the hood's lower rim (z = HC.z - 0.105), lengths varied by `(k*7) % 5` so they are not a comb.
+- No `flick` on the ends: flicked ends read as fingers.
+- Check hair with head close-ups from front, 3/4, side and back 3/4 (ortho 0.62 m round the Head bone), not the full turnaround.
+
 ## Pitfalls found
 - **Spinning the whole body about the feet** (the somersault, the cartwheel): at 180° the body hangs below the feet, through the floor; mid-flip he seemed to stand on the hero's head and mid-cartwheel vanished. Now the visual turns about `SpinCentre` (1.15 m): `localPosition += middle − spin·middle`.
 - **A knife thrown back along its own path** sails over him: he threw it from the top of his spring and has landed by the time it returns. Thrown back it homes on his chest.

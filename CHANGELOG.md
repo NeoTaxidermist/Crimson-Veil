@@ -5,6 +5,11 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.130.0] – 2026-11-29
+### Opraveno
+- **Šašek má krk** (uživatel: „vůbec nemá krk, jen mu levituje hlava“): štíhlý krk se šlachami vyrůstá z tuniky pod okružím až pod masku. Dřív mezi okružím a hlavou zela mezera.
+- **Řezníkovo břicho není špičaté:** trup i náprsenka zástěry nad ním tvoří oblý oblouk. Dřív se profil břicha ve výšce opasku lámal zpátky na pár centimetrech a náprsenka měla ostrý vrchol.
+
 ## [0.129.0] – 2026-11-29
 ### Opraveno
 - **Šaškův puf na ramenou** (působil jako nalepená koule): teď je to nabraná hlavice rukávu. Vyroste ze švu u ramene, nafoukne se v záhybech a plynule se stáhne do paže, v prořezech mezi záhyby prosvítá karmín.

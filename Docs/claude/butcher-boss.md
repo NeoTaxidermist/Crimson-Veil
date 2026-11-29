@@ -102,6 +102,7 @@ Then `Choose` picks the first that applies:
 - `ButcherEyes` slot (GLOW) for the eyes only; arms alike at rest; no DECIMATE, no SUBSURF (57k verts).
 - `Butcher.Grip(hand)`: cleaver and hook at the fist's grip.
 - **v0.128:** the apron below the belly hung plumb from it, ~0.3 m in front of the legs: in the side view it read as another pair of legs. `APRON_KEYS` below 1.14 now pull in under the belly to the belt (1.04: ry 0.4, cy -0.11) and fall close over the thighs (ry ~0.28, cy -0.02). Check a garment's side silhouette in the game: the side view is what the player sees.
+- **v0.130 (a pointed belly):** the trunk's front fell from -0.63 to -0.41 m in 8 cm at the belt, and the apron bib had a sharp row at 1.26. Now both are round arcs (`TORSO_KEYS` 1.48-1.02, `APRON_KEYS` 1.5-1.06 a few cm off the belly), the belly's sag gaussian wider (0.14).
 - **v0.129 (an edge across the back):** it was the trunk's outline against the huge arms behind it, plus arm roots standing above the shoulder line and a flat shoulder shelf. Fixes: arm roots sunk and slimmed (`arm_r` × 0.8→1 over t 0–0.2), a rounded dome of `TORSO_KEYS` at the top, the trapezius broader, lats bridging back and arms (`|side|` ≈ 0.8–0.9), the back's terms weighted by `bk = max(0, -fy)^2` (no kink at the flanks), the neck fat blobs removed (they poked out of the new dome as dark discs).
 
 ## Pitfalls found

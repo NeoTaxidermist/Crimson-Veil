@@ -72,8 +72,9 @@ def body_w(p, s):
 # ---------------------------------------------------------------- the trunk: bare, huge, the belly hanging
 TORSO_KEYS = [(1.9, 0.1, 0.09, -0.11), (1.885, 0.18, 0.14, -0.08), (1.86, 0.27, 0.2, -0.05), (1.81, 0.36, 0.25, -0.02),   # (v0.129: a rounded dome, not a shelf)
               (1.72, 0.44, 0.29, -0.0),
-              (1.6, 0.44, 0.32, -0.03), (1.48, 0.43, 0.35, -0.08), (1.36, 0.45, 0.43, -0.14), (1.24, 0.46, 0.5, -0.19),
-              (1.13, 0.43, 0.46, -0.17), (1.05, 0.39, 0.33, -0.08), (0.95, 0.37, 0.27, -0.015), (0.86, 0.35, 0.25, 0.0)]
+              (1.6, 0.44, 0.32, -0.03), (1.48, 0.43, 0.36, -0.09), (1.38, 0.45, 0.42, -0.13), (1.29, 0.46, 0.47, -0.16),   # (v0.130: the belly a round arc - it bent
+              (1.2, 0.46, 0.49, -0.17), (1.12, 0.44, 0.46, -0.17), (1.06, 0.41, 0.41, -0.14), (1.02, 0.39, 0.36, -0.12),   #  back over 8 cm into a point)
+              (0.95, 0.37, 0.27, -0.015), (0.86, 0.35, 0.25, 0.0)]
 
 
 def torso_disp(z, th, p, out):
@@ -84,7 +85,7 @@ def torso_disp(z, th, p, out):
     d = d + out * (0.03 * g2(z - 1.58, 0.07) * max(0.0, fy) * g2(abs(side) - 0.4, 0.3))
     d = d - out * (0.025 * g2(z - 1.48, 0.025) * max(0.0, fy) * g2(side, 0.8))
     # the belly sagging over the belt, the navel, a crease across it
-    d = d + out * 0.03 * g2(z - 1.18, 0.08) * max(0.0, fy) ** 2
+    d = d + out * 0.02 * g2(z - 1.2, 0.14) * max(0.0, fy) ** 2
     d = d - out * 0.03 * g2(z - 1.22, 0.025) * g2(side, 0.08) * max(0.0, fy)
     d = d - out * 0.012 * g2(z - 1.34, 0.015) * max(0.0, fy) * g2(side, 0.6)
     d = d - out * 0.03 * g2(z - 1.07, 0.03) * max(0.0, fy)       # tucked under, where it hangs over the belt
@@ -127,11 +128,12 @@ def smooth_rows(keys, steps):
 ring_loft(smooth_rows(TORSO_KEYS, 5), body_w, n=72, disp=torso_disp, cap_end=True, closed_top=True)
 
 # ---------------------------------------------------------------- the apron: heavy leather, bib to the shins
-APRON_KEYS = [(1.66, 0.45, 0.36, -0.06), (1.5, 0.45, 0.38, -0.09), (1.38, 0.47, 0.46, -0.145), (1.26, 0.48, 0.535, -0.195),
-              (1.14, 0.455, 0.5, -0.18),
+APRON_KEYS = [(1.66, 0.45, 0.36, -0.06), (1.5, 0.45, 0.38, -0.09), (1.38, 0.47, 0.44, -0.14), (1.29, 0.48, 0.49, -0.165),
+              # (v0.130: over the belly in a round arc a little off it - a sharp row at 1.26 made the belly look pointed)
+              (1.2, 0.48, 0.51, -0.18), (1.12, 0.46, 0.49, -0.175), (1.06, 0.44, 0.45, -0.14),
               # (v0.128: drawn in under the belly by the belt and falling close over the thighs - hanging plumb from the
               # belly it stood off his legs like another pair of them, the user: "vypadá jak další nohy")
-              (1.04, 0.43, 0.4, -0.11), (0.95, 0.42, 0.32, -0.05), (0.8, 0.42, 0.29, -0.03), (0.55, 0.43, 0.28, -0.02),
+              (1.04, 0.43, 0.425, -0.11), (0.95, 0.42, 0.32, -0.05), (0.8, 0.42, 0.29, -0.03), (0.55, 0.43, 0.28, -0.02),
               (0.33, 0.44, 0.28, -0.02)]
 _af = folds(7, 0.025, 0.95, 0.35, 4.0)
 

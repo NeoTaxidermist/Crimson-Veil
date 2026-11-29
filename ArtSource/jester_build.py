@@ -321,6 +321,13 @@ def mask(d):
 
 
 blob(HC, 1.0, W("Head"), seg=64, rings=44, scale=HR, disp=mask)
+# (v0.130) the neck: slim, rising out of the tunic under the ruff into the mask's underside - without it his head
+# floated over the ruff (the user: "vůbec nemá krk, jen mu levituje hlava")
+loft([(V(0, -0.045, 1.53), 0.07, 0.065), (V(0, -0.06, 1.6), 0.056, 0.052), (V(0, -0.085, 1.66), 0.048, 0.046),
+      (V(0, -0.105, 1.71), 0.046, 0.044), (V(0, -0.115, 1.75), 0.05, 0.048)],
+     lambda p, s: {"Chest": 1.0} if s < 0.2 else ({"Chest": 0.5, "Neck": 0.5} if s < 0.4 else ({"Neck": 1.0} if s < 0.8 else {"Neck": 0.4, "Head": 0.6})),
+     n=24, cap0=False, cap1=False,
+     disp=lambda i, k, p, c: (p - c).normalized() * (0.004 * g2(math.cos(2 * math.pi * k / 24 - 0.6), 0.2) + 0.004 * g2(math.cos(2 * math.pi * k / 24 + 0.6), 0.2)) * (1 if 1 <= i <= 3 else 0))   # (the cords of the neck)
 # the grin's crimson, the teeth, the tear-diamonds
 for k in range(13):
     x = (k - 6) * 0.011

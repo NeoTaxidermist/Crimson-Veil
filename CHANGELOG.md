@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.148.1] – 2026-11-29
+### Změněno
+- Předávka (`Docs/Rozpracovano.md`): Lenovo předalo práci (uživatel: „předej práci“). Je tam souhrn dne s bossy, co zbývá a další krok.
+
 ## [0.148.0] – 2026-11-29
 ### Přidáno
 - **Souboj se smrtkou** (uživatel: „Ano“ na návrh souboje):

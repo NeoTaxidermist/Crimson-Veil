@@ -5,6 +5,21 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.146.0] – 2026-11-29
+### Změněno
+- **Kořeny enta, které vyrážejí ze země, jsou nový model** (uživatel: „jsou trapné, vypadají jako trojúhelník“). Místo jednoho zúženého kužele vyrazí svazek kořenů:
+  - Hlavní kořen je pokroucený, hrbolatý a s hrubou kůrou. Nahoře se rozevírá do tří zahnutých drápů do různých stran, takže tvar funguje z každého úhlu.
+  - Kolem něj se kroutí tři menší kořeny se zahnutými konci a třásněmi kořínků.
+  - Na všech jsou trny.
+  - Po hlavním kořeni stéká karmínová míza.
+  - U paty jsou vyvržené nakloněné kry podlahy.
+
+### Opraveno
+- **Maso na hácích u řezníka ve hře chybělo**, a to v jeho aréně ve zkušební místnosti i v nové hale. Na hácích se krmí, když je raněný.
+  - Příčina: třída masa (`ButcherCarcass`) byla v souboru jiného jména, takže scéna nedokázala uložit odkaz na její skript.
+  - Třída je teď ve vlastním souboru a obě scény jsou přestavěné.
+  - Test zkušební místnosti nově maso kontroluje.
+
 ## [0.145.0] – 2026-11-29
 ### Přidáno
 - **Kamera u velkého bosse ustoupí** (uživatel: „ano, tu kameru oprav“):

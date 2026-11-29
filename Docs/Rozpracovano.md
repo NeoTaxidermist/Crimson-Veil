@@ -78,6 +78,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - **Kat (a ent):** neotáčeli se kvůli poli `readonly` typu struct. Opraveno.
     - **Řezník:** má vlastní kartu a halu.
     - **Oběšenci:** už neusínají a neklečí na zemi.
+  - **v0.146.0 – uživatel: „ty kořeny enta, co útočí ze země, jsou trapné, vypadají jako trojúhelník“.** Kořen je nový model: svazek pokroucených kořenů, nahoře tři zahnuté drápy, menší kořeny kolem, trny, míza a kry podlahy. Ověřený v Blenderu ze čtyř stran a ve hře, snímky uživatel dostal. Opraveno i maso na hácích u řezníka, které ve hře chybělo: jeho třída byla v souboru jiného jména a scéna neuložila odkaz na skript.
     - **Ověření:** testy a snímky ze hry.
   - **v0.139.0 – uživatel: „mezi kapitolami se to bude trochu přetáčet jako v galerii, normálně pohyb doleva doprava, dá se počítat, že jich bude víc, než se vejde na obrazovku“.** Výběr kapitol je galerie (`ChapterGallery` v `MainMenu.cs`): vybraná uprostřed, plynulý posun, boční menší/ztmavené/natočené, tečky a šipky. Test menu ověřuje, že řada dojede na vybranou kartu. Snímky uživatel dostal.
 

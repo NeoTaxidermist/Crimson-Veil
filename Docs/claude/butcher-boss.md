@@ -50,6 +50,7 @@ metadata:
     - two "hall meat" at (−8, 4.2) and (13, 4.2), clear of the hall's ledge at −4;
     - the second card in the menu, "Řezník", picture `Resources/Chapters/ButcherRoom.jpg`;
     - `BuildBossRoom(..., extra:)` adds a boss's own props.
+  - **`ButcherCarcass` lives in `ButcherCarcass.cs` (v0.146).** In `ButcherProps.cs` a component the editor put in a scene was saved without its script (`m_Script: {fileID: …}` with no guid; Unity warns "The referenced script (Unknown) … is missing"). So the meat was gone in the game, in the arena too. **Any MonoBehaviour placed in a scene or a prefab by the editor needs a file of its own name.**
   - Prefab: rebuild ONLY the Butcher entry (`e.build()` + `SaveAsPrefabAsset`), never `LevelKitCatalog.Prefab()`.
 - **Tests**:
   - `Tests/PlayMode/ButcherPlayTests.cs`: 15 tests;

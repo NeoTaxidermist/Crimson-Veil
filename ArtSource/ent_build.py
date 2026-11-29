@@ -500,13 +500,84 @@ def reset():
 NOW = lambda p, s: {}
 # ---------------------------------------------------------------- the root spike it raises from the floor: origin at its foot, up +z
 reset()
-_sp = smooth(crooked(V(0, 0, -0.15), (0.05, 0.02, 1.0), 2.0, 4, 90.0, kink=0.18), 3)
-bark_tube(_sp, [0.24 * (1 - j / (len(_sp) - 1)) ** 1.1 + 0.01 for j in range(len(_sp))], lambda t: {}, n=14, ridges=6, depth=0.15, seed=90)
-for k in range(4):     # side shoots, thorned
-    a = 1.6 * k
-    b0 = _sp[min(len(_sp) - 1, 2 + 3 * k)]
-    sp2 = smooth(crooked(b0, (math.cos(a), math.sin(a), 0.7), 0.45, 2, 91 + k, kink=0.3), 2)
-    bark_tube(sp2, [0.05 * (1 - j / (len(sp2) - 1)) + 0.005 for j in range(len(sp2))], lambda t: {}, n=6, ridges=2, depth=0.08, seed=91 + k)
+# (v0.146, the user: "ty kořeny co útočí ze země jsou trapné, vypadají jako trojúhelník") Not one tapering cone: a knot of
+# roots bursting out together - a great one rising crooked and curling over at its top into a hooked claw, three lesser
+# ones twisting up round it and splaying, thorned, rootlets trailing from them, crimson sap running down the great one,
+# and slabs of the floor heaved up and broken round its foot. Some 2.1 m (x1.6 in the game: its Height 3.4).
+RW = lambda *a: {}     # (bark_tube weighs by t, loft and blob by point: no bones either way)
+
+
+def root(pts, r0, r1, seed, n=16, ridges=7, depth=0.22, knots=()):
+    m = len(pts)
+    bark_tube(pts, [r1 + (r0 - r1) * (1 - j / (m - 1)) ** 1.3 for j in range(m)], RW, n=n, ridges=ridges, depth=depth, seed=seed,
+              cap0=True, knots=knots)
+    return pts
+
+
+def thorns(pts, r0, r1, seed, every=3):
+    m = len(pts)
+    for j in range(2, m - 2, every):
+        t = j / (m - 1)
+        rr = r1 + (r0 - r1) * (1 - t) ** 1.3
+        dd = (pts[j + 1] - pts[j - 1]).normalized()
+        a = seed * 3.7 + j * 2.1
+        outd = dd.cross(V(math.cos(a), math.sin(a), 0.2)).normalized()
+        b0 = pts[j] + outd * rr * 0.8
+        loft([(b0, rr * 0.35 + 0.006, rr * 0.35 + 0.006), (b0 + (outd * 1.0 + dd * 0.55).normalized() * (rr * 0.9 + 0.05), 0.003, 0.003)], RW, n=5)
+
+
+# the great root: up crooked, its top bowed over and curled into a claw
+_g = [V(0.0, 0.0, -0.25), V(0.04, 0.06, 0.25), V(-0.07, 0.14, 0.7), V(0.02, 0.02, 1.1), V(0.13, -0.12, 1.45), V(0.1, -0.08, 1.7)]
+_g = smooth(_g, 5)
+root(_g, 0.33, 0.15, 90.0, n=30, ridges=7, depth=0.32, knots=[(0.2, 0.4, 0.22), (0.4, 1.2, 0.24), (0.6, 2.6, 0.2), (0.8, 3.8, 0.2)])
+thorns(_g, 0.33, 0.15, 1.0, every=4)
+_top = _g[-1]
+for k, (a, h, ln) in enumerate(((0.3, 0.42, 0.55), (2.4, 0.3, 0.45), (4.3, 0.36, 0.5))):     # three claws, each hooking over
+    o = V(math.cos(a), math.sin(a), 0)
+    cl = [_top - V(0, 0, 0.06), _top + o * 0.08 + V(0, 0, h * 0.45), _top + o * (ln * 0.45) + V(0, 0, h),
+          _top + o * (ln * 0.85) + V(0, 0, h * 0.85), _top + o * ln + V(0, 0, h * 0.5), _top + o * (ln * 0.9) + V(0, 0, h * 0.3)]
+    cl = smooth(cl, 4)
+    root(cl, 0.15, 0.008, 140.0 + k, n=18, ridges=4, depth=0.22, knots=[(0.25, 1.0 + k, 0.18)])
+    thorns(cl, 0.15, 0.008, 9.0 + k, every=5)
+# sap running down it from a split near its top
+for k, (u0, ln) in enumerate(((0.95, 0.35), (0.75, 0.5))):
+    j0 = int(u0 * (len(_g) - 1))
+    run = []
+    for q in range(8):
+        j = max(0, j0 - q * 2)
+        rr = 0.15 + (0.33 - 0.15) * (1 - j / (len(_g) - 1)) ** 1.3
+        run.append(_g[j] + V(0.0, -1.0, 0.0) * (rr * 0.95) + V(0.02 * math.sin(q * 1.3 + k), 0, 0))
+    loft([(q, 0.03 * (1 - 0.07 * i) + 0.006, 0.012) for i, q in enumerate(run)], RW, mat=EYES, n=6)
+# three lesser roots twisting up round it and splaying out, their tips hooked
+for k, (a0, h, lean) in enumerate(((0.5, 1.35, 0.55), (2.6, 1.05, 0.7), (4.4, 1.55, 0.45))):
+    pts = []
+    for q in range(9):
+        t = q / 8.0
+        a = a0 + 1.7 * t                                          # (round the great one as they rise)
+        rad = 0.2 + lean * t * t
+        pts.append(V(math.cos(a) * rad, math.sin(a) * rad, -0.2 + h * t + 0.15 * math.sin(t * 3.0 + k)))
+    tip = pts[-1]
+    out = V(tip.x, tip.y, 0).normalized()
+    pts += [tip + out * 0.12 + V(0, 0, 0.02), tip + out * 0.18 + V(0, 0, -0.1)]   # (hooked)
+    pts = smooth(pts, 3)
+    root(pts, 0.15, 0.008, 95.0 + k * 3.1, n=20, ridges=5, depth=0.28, knots=[(0.35, 1.0 + k, 0.2)])
+    thorns(pts, 0.14, 0.008, 5.0 + k)
+    # rootlets trailing from it, thin and crooked
+    for q in (len(pts) // 3, len(pts) // 2):
+        b0 = pts[q]
+        d0 = V(b0.x, b0.y, 0).normalized() + V(0, 0, -0.6)
+        tw = smooth(crooked(b0, (d0.x, d0.y, d0.z), 0.4, 3, 120.0 + k * 7 + q, kink=0.4, droop=0.3), 2)
+        bark_tube(tw, [0.022 * (1 - j / (len(tw) - 1)) + 0.003 for j in range(len(tw))], RW, n=5, ridges=1, depth=0.05, seed=130 + k + q)
+# the floor heaved up and broken round its foot: flat shards of it, tilted up away from the root
+for k in range(8):
+    a = k * 0.79 + 0.3 * math.sin(k * 2.3)
+    rad = 0.45 + 0.1 * (k % 3)
+    out = V(math.cos(a), math.sin(a), 0)
+    tilt = math.radians(28 + 18 * ((k * 3) % 3))
+    nrm = (V(0, 0, 1) * math.cos(tilt) + out * math.sin(tilt)).normalized()
+    c = out * rad + V(0, 0, -0.03 + 0.04 * (k % 2))
+    w = 0.17 + 0.06 * ((k * 5) % 3)
+    loft([(c - nrm * 0.035, w, w * 0.75), (c + nrm * 0.035, w * 0.92, w * 0.7)], RW, n=5)
 spike = make_mesh("RootSpike")
 spike.location = (2.6 * SCALE, 0, 0)
 

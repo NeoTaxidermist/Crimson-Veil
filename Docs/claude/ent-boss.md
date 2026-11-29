@@ -71,6 +71,15 @@ The v0.141 model was a smooth pillar with hoses for boughs. Rebuilt in `ent_buil
   - Their `Dormancy` is taken off: one asleep stood where it was made, off its bough (4 of them, cheap).
 - Shots in game: put `DormancyWatch.Enabled = false` (the hero is far off, everything round the Ent sleeps and freezes in its rest pose - the hanged "sat" in the air).
 
+## Root spike (v0.146, the user: "ty kořeny co útočí ze země jsou trapné, vypadají jako trojúhelník")
+- Not one tapering cone, but a knot of roots (`ArtSource/ent_build.py`, after the body):
+  - the great root bends in both axes, r 0.33 to 0.15, with knots;
+  - three hooked claws open at its top in three directions (bent in one plane only, it read as a cone from the side);
+  - three lesser roots twist up round it, splaying, with hooked tips and trailing rootlets;
+  - thorns everywhere, a sap run (EYES);
+  - eight floor shards tilted up round its foot: pentagonal lofts, not blobs, which read as rocks.
+- About 2.1 m tall (3.4 in the game), its longest axis still up: `FallingHook.HangDown` stands it by its bounds.
+
 ## Walking, far blows, camera (v0.145)
 - The user: "čekal bych, že i ent bude schopný chůze. A když jsem daleko, můžu útočit z dálky a on mě nezraní".
 - **It walks from the start:** `WalkSpeed` 1.0 when the hero is more than `KeepDistance` 4.5 m away; uprooted `StrideSpeed` 1.8. The legs swing whenever it moves (smaller while rooted), and ink spurts where its roots drag.

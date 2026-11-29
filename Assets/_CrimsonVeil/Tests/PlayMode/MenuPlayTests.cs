@@ -319,6 +319,8 @@ namespace CrimsonVeil.Tests
             var creatures = Object.FindObjectsByType<CrimsonVeil.Combat.CreatureBase>(FindObjectsSortMode.None);
             Assert.AreEqual(1, creatures.Length, "no creatures of the ruins in it, only the Butcher");
             Assert.IsInstanceOf<CrimsonVeil.Combat.Butcher>(creatures[0]);
+            Assert.AreEqual(2, Object.FindObjectsByType<CrimsonVeil.Combat.ButcherCarcass>(FindObjectsSortMode.None).Length,
+                "his two sides of meat in the arena (v0.146: their script reference was lost in the scene, they were gone)");
             Assert.AreEqual(0, CrimsonVeil.Combat.HeroProgress.ChapterCap, "the test room caps nothing");
             // walking right he goes under the room's wall into the arena - whose end wall shuts off the ruins
             var input = hero.gameObject.AddComponent<ScriptedInput>();

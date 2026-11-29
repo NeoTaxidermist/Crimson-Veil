@@ -31,6 +31,7 @@ Poznámky, které si Claude vedl během vývoje: pravidla od uživatele, rozhodn
 - [Combat feel](combat-feel.md) – v0.109 rules: startup 0.05, follow window 0.3 + held press, pin during the cut, sweep, recoil/reel, whiff, deflect, telegraph
 - [Kite cloth free glide](kite-cloth-free-glide.md) – gliding without scarf drain = the PaperKite's cloth (8 s), by design; user: leave as is
 - [Butcher boss](butcher-boss.md) – v0.117/v0.118 first boss: every attack (chop/sweep/grab/hook/meat/belly), guard, feeding, phases (rage hooks, frenzy spin), boss bar, sounds, numbers, decision order, pitfalls
+- [Plague Doctor boss](plague-doctor-boss.md) – v0.119 model, v0.120 fight in his own room (PlagueRoom, a menu card): cane (shield bounces), miasma (scarf drain, pace; whip/shield scatter), vials + poison pools, vanish behind the hero, hop, breakable censer; IBoss bar
 - [Sound judging](crimson-veil-sound-judging.md) – CLAP model + LUFS instead of ears; sine thumps and digital silence sounded fake; mix targets
 
 ## Prostředí (zjištěno na Lenovu, na jiném počítači ověř)

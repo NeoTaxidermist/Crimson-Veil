@@ -5,6 +5,43 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.120.0] – 2026-11-29
+### Přidáno
+- **Morový doktor: první verze souboje ve vlastní zkušební místnosti.** Popis je v README a v `Docs/claude/plague-doctor-boss.md`.
+  - **Výpad holí** na 2,6 m. Zdvižený štít hůl odrazí, doktor se zapotácí a 1,1 s je otevřený (bere 1,5× víc).
+  - **Morová mlha z kadidelnice:**
+    - karmínový oblak na 5 s;
+    - v něm ubývá síla šály a hrdina se brodí poloviční rychlostí;
+    - mávnutí štítem nebo bičem mlhu rozežene, šípy a čepel jí projdou.
+  - **Hod lahvičkou:**
+    - kde se rozbije, zůstane na 3 s jedovatá louže;
+    - jedu se štít neubrání;
+    - šíp lahvičku sestřelí ve vzduchu, a pokud je blízko doktora, polije jeho.
+  - **Zmizení:**
+    - když je hrdina moc blízko nebo za ním, propadne se do obláčku mlhy;
+    - je nezasažitelný a vynoří se za hrdinou;
+    - napřed na tom místě zablýsknou jeho oči a hned následuje rychlý výpad.
+  - **Lehké tělo:** po dvou rychlých ranách odskočí z dosahu. Maska se zobákem bere 1,75× víc, záda 1,25×.
+  - **Kadidelnice** se rozbije třemi ranami a pak už mlhu nevypouští.
+  - **Vlastní zkušební místnost:** hala dlouhá 40 m se dvěma římsami nad mlhu. V menu je to třetí karta „Morový doktor“ s vlastním obrázkem a karty jsou užší, aby se vešly tři.
+- **Ukazatel zdraví bosse je obecný:** ukáže jméno a život kteréhokoli bosse (řezník, morový doktor). Háčky fází se kreslí jen tam, kde boss fáze má.
+- **Jádro:**
+  - druh poškození jed, který neodrazí štít ani odražení;
+  - mlha, kterou šíp proletí;
+  - zpomalení hrdiny (`MotorLogic.Pace`).
+
+### Opraveno
+- Hrdina odhozený zásahem (omráčený) se během letu nechytá hran. Přitažený řezníkovým hákem se občas chytil něčeho za sebou a zůstal viset.
+- Řezník neodstrkuje tělem hrdinu, kterého si právě přitáhl hákem, dokud nesekne.
+
+### Testy
+- 8 PlayMode testů morového doktora a 6 EditMode testů jeho pravidel.
+- Test menu ověřuje tři karty v obraze a kartu doktorovy místnosti.
+- **Izolace testů bossů v celé sadě:** dřívější testy (minimapa, menu) nechávaly načtené scény i s jejich hrdinou a kamerou, takže tvory v testech bossů dormance uspala a cíl byl jiný hrdina.
+  - Testy bossů teď před stavbou arény uklidí cizí hrdiny a tvory a na dobu testu vypnou dormanci.
+  - Test doktorovy karty se po sobě vrací do menu.
+- Celkem 723 EditMode a 202 PlayMode.
+
 ## [0.119.0] – 2026-11-29
 ### Přidáno
 - **Model morového doktora**, druhého bosse: `ArtSource/plague_build.py` → `Art/Enemy/PlagueDoctor.fbx`, 2,85 m i s kloboukem.

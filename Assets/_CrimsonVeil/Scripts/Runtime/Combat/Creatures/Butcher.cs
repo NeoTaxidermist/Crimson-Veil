@@ -44,8 +44,11 @@ namespace CrimsonVeil.Combat
     /// spins with the cleaver held out, then reels dizzy - the last opening.</para>
     /// </summary>
     [RequireComponent(typeof(CapsuleCollider))]
-    public sealed class Butcher : CreatureBase
+    public sealed class Butcher : CreatureBase, IBoss
     {
+        public string BossName => "Řezník";
+        public float[] PhaseMarks => Marks;
+        static readonly float[] Marks = { RageAt, FrenzyAt };
         public enum State
         {
             Walk, ChopWindup, Chop, Stuck, SweepWindup, Sweep, HookWindup, HookFly, HookPull, HookStuck, BellyWindup, Belly, Recover, Staggered,
@@ -469,7 +472,8 @@ namespace CrimsonVeil.Combat
 
             Animate(dt);
             // his bulk hurts to run into, except while he hangs on his stuck cleaver or reels
-            if (Current != State.Stuck && Current != State.Staggered && Current != State.Hold && Current != State.Dizzy && Current != State.Feed)
+            if (Current != State.Stuck && Current != State.Staggered && Current != State.Hold && Current != State.Dizzy && Current != State.Feed
+                && Current != State.HookPull && !(pulled && Current == State.ChopWindup))   // (torn in on the chain he is not shoved off again before the chop)
                 TouchDamage(pos + Vector3.up * 1.2f, 0.75f, contactDamage, new Vector2(Mathf.Sign(dx == 0f ? Facing : dx) * 6f, 3f));
         }
 

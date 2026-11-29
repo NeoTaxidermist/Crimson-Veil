@@ -18,6 +18,9 @@ namespace CrimsonVeil.Combat
 
         public static CombatFx Instance { get; private set; }
 
+        /// <summary>The soft particle the bursts are drawn with (for other effects made of particles: the miasma).</summary>
+        public static Material BurstMaterial => Instance != null ? Instance.burstMaterial : null;
+
         float hitStopUntil;
 
         /// <summary>How long (real seconds) the world will still stand still (0 when it is not).</summary>

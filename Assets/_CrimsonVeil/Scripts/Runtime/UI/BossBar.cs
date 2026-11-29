@@ -68,15 +68,29 @@ namespace CrimsonVeil.UI
         /// <summary>A name spelled out in spaced capitals ("ŘEZNÍK" -> "Ř E Z N Í K").</summary>
         public static string Spaced(string name) => string.Join(" ", name.ToUpperInvariant().ToCharArray());
 
+        IBoss boss;
+        float lookFor;
+
+        /// <summary>The boss it shows (any creature that is an <see cref="IBoss"/>, looked for twice a second).</summary>
+        public IBoss Boss => boss;
+
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
-            var b = Butcher.Active;
+            lookFor -= dt;
+            if ((boss == null || (boss as Object) == null || boss.IsDead) && lookFor <= 0f)
+            {
+                lookFor = 0.5f;
+                boss = null;
+                foreach (var c in FindObjectsByType<CreatureBase>(FindObjectsSortMode.None))
+                    if (c is IBoss b0 && !b0.IsDead) { boss = b0; trailing = -1f; break; }
+            }
+            var b = boss != null && (boss as Object) != null ? boss : null;
             bool fighting = b != null && !b.IsDead && b.EngagedWithHero;
             shown = Mathf.MoveTowards(shown, fighting ? 1f : 0f, dt * (fighting ? 2.5f : 1.2f));
             if (group != null) group.alpha = shown;
             if (b == null || Stroke == null) return;
-            if (Title != null && string.IsNullOrEmpty(Title.text)) Title.text = Spaced("Řezník");
+            if (Title != null) { string name = Spaced(b.BossName); if (Title.text != name) Title.text = name; }
             float life = b.Health.Fraction;
             if (trailing < 0f) trailing = lastLife = life;
             if (life < lastLife) trailHold = 0.5f;
@@ -87,6 +101,7 @@ namespace CrimsonVeil.UI
             Stroke.life = life;
             Stroke.trailing = trailing;
             Stroke.phase = b.Phase;
+            Stroke.marks = b.PhaseMarks;
         }
     }
 
@@ -96,6 +111,8 @@ namespace CrimsonVeil.UI
     {
         [Range(0f, 1f)] public float life = 1f, trailing = 1f;
         public int phase = 1;
+        /// <summary>Where the phases begin (shares of his life): a hook hangs from the track at each.</summary>
+        public float[] marks = { Butcher.RageAt, Butcher.FrenzyAt };
         public float thickness = 9f;
         float time, drawnAt = -1f, dLife = -1f, dTrail = -1f;
         int dPhase;
@@ -127,8 +144,8 @@ namespace CrimsonVeil.UI
             Stroke(vh, x0, x1, y, 0f, 1f, 5f, Track, Track, false);
             Stroke(vh, x0, x1, y, 0f, 1f, 1.6f, Ash, Ash, false);
             // the hooks where his rage and his frenzy begin
-            Hook(vh, Mathf.Lerp(x0, x1, Butcher.RageAt), y, phase >= 2);
-            Hook(vh, Mathf.Lerp(x0, x1, Butcher.FrenzyAt), y, phase >= 3);
+            if (marks != null)
+                for (int i = 0; i < marks.Length; i++) Hook(vh, Mathf.Lerp(x0, x1, marks[i]), y, phase >= i + 2);
             // what he just lost, glowing on
             if (trailing > life + 1e-3f) Stroke(vh, x0, x1, y, life, trailing, thickness * 0.8f, Ember, Ember, true);
             // his life: deep at its start, brightening to its living end

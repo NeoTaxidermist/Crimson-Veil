@@ -75,6 +75,24 @@ Přes tři metry masa v kožené zástěře, hlava v pytli se zašitými ústy, 
 
 Aréna se postaví přes menu **Crimson Veil → Build Butcher Arena (Test Room)**. V testovací místnosti už je: doprava, pod zdí.
 
+### Boss: Morový doktor
+![Morový doktor](Docs/enemies/PlagueDoctor.jpg)
+
+Vysoký hubený stín ve voskovaném plášti, se zobákovou maskou, širokým kloboukem, holí s lebkou havrana a kadidelnicí na řetízku. Je opakem řezníka: drží si hrdinu na délku hole, plní halu morovou mlhou a nikdy nestojí tam, kam hrdina udeřil. Má vlastní zkušební místnost, v menu je to karta **Morový doktor**.
+
+**Útoky** (každý ohlásí karmínový záblesk):
+- **Výpad holí:** rychlé píchnutí na 2,6 m. **Zdvižený štít hůl odrazí** a doktor se zapotácí. Na chvíli je otevřený a bere víc poškození.
+- **Morová mlha:** rozhoupe kadidelnici a vypustí karmínový oblak. V mlze ubývá síla šály a hrdina se brodí poloviční rychlostí. **Mávnutí štítem nebo bičem mlhu rozežene**, šípy ani čepel s ní nic neudělají.
+- **Hod lahvičkou:** na hrdinu, který se drží dál. Kde se lahvička rozbije, zůstane na 3 s jedovatá louže a **jedu se štít neubrání**. **Šíp lahvičku sestřelí ve vzduchu**, a když se rozbije u doktora, polije jeho.
+- **Zmizení:** kdo se k němu přitiskne nebo se dostane za něj, tomu se propadne do obláčku mlhy. Pak se vynoří **za hrdinou** s holí už napřaženou. Kde se objeví, napřed zablýsknou jeho oči.
+
+**Obrana:**
+- **Lehké tělo:** vydrží méně než řezník, ale po dvou rychlých ranách odskočí z dosahu.
+- **Maska se zobákem** bere skoro dvojnásobek, záda o čtvrtinu víc.
+- **Kadidelnice** se rozbije třemi ranami a pak už mlhu nevypouští.
+
+Hala se postaví přes menu **Crimson Veil → Build Plague Room**.
+
 ## Ovládání
 Hra startuje do hlavního menu (Hrát, Nastavení, Konec). **Hrát** ukáže kapitoly jako karty s náhledem: **Zkušební místnost** (všechny zbraně, hrany, tunel, kruhy pro bič) a **Kapitola 1: Ruiny pod rudým stromem**. V menu potvrzuje mezerník, Enter nebo A na ovladači, Esc vrací zpět. V **Nastavení** (záložky Ovládání, Zvuk, Obraz) jde každou klávesu i tlačítko ovladače přemapovat a nastavit hlasitost, rozlišení, režim okna, VSync a kvalitu; ve hře otevře **Esc** (Start) pauzu s nastavením. Výchozí rozložení je pro dvě ruce: levá se pohybuje, pravá bojuje.
 
@@ -142,7 +160,7 @@ Tools/         benchmark, hooky předávky mezi počítači, keep-awake
 ```
 
 ## Testy
-Unity → Window → General → Test Runner: **716 EditMode** a **193 PlayMode** testů. PlayMode testy ověřují každý pohyb a kombo na skutečném prefabu hrdiny (`HeroMoveSetPlayTests`).
+Unity → Window → General → Test Runner: **723 EditMode** a **202 PlayMode** testů. PlayMode testy ověřují každý pohyb a kombo na skutečném prefabu hrdiny (`HeroMoveSetPlayTests`).
 
 ## Verze a CHANGELOG
 Každý commit má vlastní verzi podle [SemVer](https://semver.org/lang/cs/): sekci `## [X.Y.Z] – RRRR-MM-DD` v [CHANGELOG.md](CHANGELOG.md) a tag `vX.Y.Z`. Hlídají to git hooky v `.githooks/`:

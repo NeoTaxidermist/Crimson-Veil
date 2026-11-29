@@ -18,8 +18,17 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - Opraveno ve v0.118.4 (`PlayFromTitle.cs`): Play začíná vždy menu. Přepínač je v menu Crimson Veil → Play From Title Menu.
   - **Morový doktor (v0.119.0):** uživatel řekl „Udělej morového doktora“. Hotový je jen model (`ArtSource/plague_build.py`), 2,85 m, plášť, pelerína, zobák, klobouk, hůl s lebkou havrana a kadidelnice.
     - Ověřený je na otáčce z Blenderu a na snímku ve hře vedle hrdiny a řezníka. Obojí uživatel dostal.
-    - Návrh mechanik je v backlogu a čeká, co si uživatel vybere.
-    - Prefab zatím není. Na snímek jsem udělal dočasný prefab přes `LevelKitFactory.RiggedCreature(go, "PlagueDoctor", 9, 3, 5)` a zase ho smazal.
+  - **Morový doktor, souboj (v0.120.0):** uživatel řekl „Ano, postav ho ve vlastní testovací místnosti“.
+    - **Hotové:**
+      - `PlagueDoctor.cs`: hůl, kterou štít odrazí; mlha, která bere sílu šály a zpomaluje a štít nebo bič ji rozežene; lahvička s jedovatou louží, kterou šíp sestřelí; zmizení za hrdinu; odskok; rozbitná kadidelnice.
+      - Scéna `PlagueRoom` (menu Build Plague Room) a třetí karta v menu s obrázkem.
+      - Obecný ukazatel zdraví bosse přes `IBoss`.
+      - Testy: 8 PlayMode a 6 EditMode.
+    - **Opraveno při ladění:**
+      - Test menu nechával načtenou doktorovu halu a další testy cílily na jejího hrdinu. Test se teď vrací do menu.
+      - Omráčený hrdina se chytal hran, takže občas uvízl při přitažení řezníkovým hákem. Teď se v letu hran nechytá.
+    - Snímky ve Full HD s HUD uživatel dostal. Podrobnosti jsou v `Docs/claude/plague-doctor-boss.md`.
+    - **Zbývá:** havrani a fáze (backlog).
 
 ## Poslední session
 

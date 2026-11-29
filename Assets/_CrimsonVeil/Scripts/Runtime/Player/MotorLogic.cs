@@ -433,6 +433,9 @@ namespace CrimsonVeil.Player
         /// running starts and stops, and his turns, are that much slower.</summary>
         public float Grip { get; set; } = 1f;
 
+        /// <summary>How fast he can run, of his full speed (1; less in the Plague Doctor's miasma, v0.120).</summary>
+        public float Pace { get; set; } = 1f;
+
         /// <summary>Share of the jump's take-off speed a rising strike out of the crouch leaps with.</summary>
         public const float RiseFactor = 0.85f;
 
@@ -703,7 +706,7 @@ namespace CrimsonVeil.Player
             // --- Horizontal ----------------------------------------------------------------
             if (!locked)
             {
-                float maxSpeed = IsCrouching ? s.crouchSpeed : s.maxRunSpeed;
+                float maxSpeed = (IsCrouching ? s.crouchSpeed : s.maxRunSpeed) * Mathf.Clamp(Pace, 0.1f, 1f);
                 if (!IsGrounded && IsJumping && Mathf.Abs(Velocity.y) < s.apexThreshold) maxSpeed *= s.apexSpeedBonus;
                 float target = moveX * maxSpeed;
 

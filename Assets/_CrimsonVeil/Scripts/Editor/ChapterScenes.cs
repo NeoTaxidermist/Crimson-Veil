@@ -168,5 +168,77 @@ namespace CrimsonVeil.EditorTools
                 meat.AddComponent<CrimsonVeil.Combat.ButcherCarcass>();
             }
         }
+
+        // ------------------------------------------------------------------ the Plague Doctor's own room (v0.120)
+
+        public const string PlagueRoomPath = "Assets/_CrimsonVeil/Scenes/PlagueRoom.unity";
+        public static readonly Vector3 PlagueRoomSpawn = new Vector3(-11f, 0.05f, 0f);
+        public static readonly Vector3 PlagueDoctorAt = new Vector3(5f, 0f, 0f);
+
+        /// <summary>
+        /// The Plague Doctor's test room (v0.120, the user: "postav ho ve vlastní testovací místnosti"), a scene of its
+        /// own made from the test room's: its essentials (light, camera, atmosphere, the hero), its backdrop and its
+        /// checkpoint kept, the rest replaced by a hall 40 m long - a floor, a wall at each end, a beam over it, two
+        /// ledges to get up out of his miasma - and the Plague Doctor in it. Chosen in the menu as a card of its own.
+        /// </summary>
+        [MenuItem("Crimson Veil/Build Plague Room")]
+        public static void BuildPlagueRoom()
+        {
+            AssetDatabase.DeleteAsset(PlagueRoomPath);
+            AssetDatabase.CopyAsset(TestRoomPath, PlagueRoomPath);
+            var scene = EditorSceneManager.OpenScene(PlagueRoomPath, OpenSceneMode.Single);
+            var level = GameObject.Find("Level").transform;
+            var keep = level.Find("TestRoomLevel");
+            keep.name = "PlagueRoomLevel";
+            var floorMat = keep.Find("TestRoom/test floor")?.GetComponent<Renderer>()?.sharedMaterial;
+            var backdrop = keep.Find("TestRoom/test backdrop");
+            var hall = new GameObject("PlagueHall").transform;
+            hall.SetParent(keep, false);
+            if (backdrop != null)
+            {
+                backdrop.SetParent(hall, true);
+                backdrop.position = new Vector3(0f, 12f, 3f);
+                backdrop.localScale = new Vector3(46f, 34f, 0.2f);
+            }
+            for (int i = keep.childCount - 1; i >= 0; i--)
+            {
+                var c = keep.GetChild(i);
+                if (c != hall && c.name != "Checkpoint" && c.name != "PlayerSpawn") Object.DestroyImmediate(c.gameObject);
+            }
+            void Block(string name, Vector3 centre, Vector3 size)
+            {
+                var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                b.name = name;
+                b.transform.SetParent(hall, false);
+                b.transform.position = centre;
+                b.transform.localScale = size;
+                if (floorMat != null) b.GetComponent<Renderer>().sharedMaterial = floorMat;
+            }
+            Block("hall floor", new Vector3(0f, -3f, 0f), new Vector3(40f, 6f, 4f));
+            Block("hall wall left", new Vector3(-20.5f, 8f, 0f), new Vector3(1f, 16f, 4f));
+            Block("hall wall right", new Vector3(20.5f, 8f, 0f), new Vector3(1f, 16f, 4f));
+            Block("hall beam", new Vector3(0f, 8.8f, 0f), new Vector3(40f, 0.6f, 1.2f));
+            Block("hall ledge", new Vector3(-4f, 2.6f, 0f), new Vector3(4f, 0.5f, 4f));
+            Block("hall ledge high", new Vector3(10f, 2.9f, 0f), new Vector3(3.5f, 0.5f, 4f));
+            var cp = keep.Find("Checkpoint");
+            if (cp != null) cp.position = new Vector3(-14f, 0f, 0f);
+            var spawn = GameObject.Find("PlayerSpawn");
+            if (spawn != null) spawn.transform.position = PlagueRoomSpawn;
+            var player = GameObject.Find("Player");
+            if (player != null) player.transform.position = PlagueRoomSpawn;
+            var entry = LevelKitCatalog.Entries.Find(e => e.id == "PlagueDoctor");
+            var prefab = entry != null ? AssetDatabase.LoadAssetAtPath<GameObject>(entry.PrefabPath) : null;
+            if (prefab != null)
+            {
+                var doc = (GameObject)PrefabUtility.InstantiatePrefab(prefab, hall);
+                doc.transform.position = PlagueDoctorAt;
+            }
+            else Debug.LogWarning("[CrimsonVeil] No PlagueDoctor prefab: make it first.");
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            if (!list.Exists(s => s.path == PlagueRoomPath)) list.Add(new EditorBuildSettingsScene(PlagueRoomPath, true));
+            EditorBuildSettings.scenes = list.ToArray();
+        }
     }
 }

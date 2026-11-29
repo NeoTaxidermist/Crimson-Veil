@@ -1,0 +1,647 @@
+using UnityEngine;
+
+namespace CrimsonVeil.Combat
+{
+    /// <summary>
+    /// The Plague Doctor, the second boss (v0.120, the user: "postav ho ve vlastní testovací místnosti" - the first
+    /// version of the fight proposed with his model in v0.119). Where the Butcher is weight, he is distance and space:
+    /// he keeps the hero at arm's length, fills the room with miasma and is never where the hero struck.
+    /// <para><b>Attacks</b> (each with the crimson telegraph):</para>
+    /// <list type="bullet">
+    /// <item><b>Cane thrust</b> (<see cref="State.CaneWindup"/>): a quick lunge with his cane to <see cref="CaneReach"/>.
+    /// A held shield turns it and the cane bounces off - he reels open (<see cref="State.CaneBounced"/>).</item>
+    /// <item><b>Miasma</b> (<see cref="State.MiasmaWindup"/>): the censer swung, a cloud let out before him
+    /// (<see cref="MiasmaCloud"/>): the scarf withers in it and the hero wades. The whip or the shield scatters it.</item>
+    /// <item><b>Vial</b> (<see cref="State.VialWindup"/>): a vial of crimson thrown in an arc at a hero keeping away; a
+    /// pool of poison where it breaks (<see cref="PlaguePool"/>). An arrow breaks it in the air - near him, on him.</item>
+    /// <item><b>Vanish</b> (<see cref="State.Vanish"/>): crowded close or got behind, he sinks into a puff of miasma and
+    /// rises behind the hero (his crimson eyes glint there first), the cane already drawn back.</item>
+    /// </list>
+    /// <para><b>Defence</b>: a light body - two quick blows and he hops back out of reach (<see cref="State.Hop"/>); the
+    /// beaked mask takes more (<see cref="HeadShare"/>); his censer can be broken (<see cref="CenserHits"/>) - then no
+    /// more miasma.</para>
+    /// </summary>
+    [RequireComponent(typeof(CapsuleCollider))]
+    public sealed class PlagueDoctor : CreatureBase, IBoss
+    {
+        public string BossName => "Morový doktor";
+        public float[] PhaseMarks => NoMarks;
+        public int Phase => 1;
+        static readonly float[] NoMarks = new float[0];
+        public enum State { Walk, CaneWindup, Cane, CaneBounced, MiasmaWindup, Miasma, VialWindup, VialThrow, Vanish, Hidden, Appear, Hop, Recover }
+
+        // ---- the numbers of the fight, in one place
+        public const float MaxHealth = 18f;
+        public const float WalkSpeed = 1.7f, SightRange = 13f, TurnTime = 0.35f, PreferNear = 3.5f, PreferFar = 7f;
+        public const float CaneWindupTime = 0.45f, QuickCaneWindup = 0.3f, CaneTime = 0.2f, CaneReach = 2.6f, CaneDamage = 1f, CaneCooldown = 1.2f, BounceTime = 1.1f;
+        public const float MiasmaWindupTime = 0.8f, MiasmaTime = 0.4f, MiasmaReach = 6f, MiasmaCooldown = 7f;
+        public const float VialWindupTime = 0.55f, VialThrowTime = 0.25f, VialCooldown = 3.5f, VialNear = 3f, VialFar = 12f;
+        public const float VanishTime = 0.5f, HiddenTime = 0.9f, AppearTime = 0.35f, VanishCooldown = 10f, VanishCrowded = 1.6f, Behind = 2.2f;
+        public const float HopTime = 0.45f, HopSpeed = 7.5f, HopCooldown = 2.5f, HopWindow = 1.2f, RecoverTime = 0.5f;
+        public const float HeadHeight = 2.0f, HeadShare = 1.75f, BackShare = 1.25f, OpenShare = 1.5f, Reel = 0.18f;
+        public const int HopHits = 2, CenserHits = 3;
+
+        public int Facing { get; private set; } = 1;
+        public State Current { get; private set; }
+        public bool CenserBroken { get; private set; }
+        public int CenserDamage { get; private set; }
+        /// <summary>He is out of the world (sunk into his miasma, not yet risen).</summary>
+        public bool Hidden => Current == State.Hidden || (Current == State.Vanish && stateTime > VanishTime * 0.6f);
+
+        public override bool EngagedWithHero => !IsDead && HasTarget
+            && (Current != State.Walk || (Mathf.Abs(target.Position.x - transform.position.x) < SightRange
+                                          && Mathf.Abs(target.Position.y - transform.position.y) < 4f));
+        public override int CrimsonWorth => 25;
+
+        float stateTime, turnTimer, fall, lastX, moving, phase;
+        float caneTimer, miasmaTimer, vialTimer, vanishTimer, hopTimer;
+        readonly float[] recentHits = new float[HopHits];
+        int hitIndex;
+        float appearX;
+        bool quickCane, struck;
+
+        Transform visual, cane, censer;
+        Vector3 caneAxis, censerAxis;
+        Material crimson;
+        CrimsonVeil.Core.RigJoint spineJ, chestJ, headJ, armLJ, elbowLJ, armRJ, elbowRJ, thighLJ, kneeLJ, thighRJ, kneeRJ;
+        Transform handL, handR, lowerArmL, lowerArmR;
+        CrimsonVeil.Player.HeroHands hands;
+        CreaturePose posed;
+        float legL, legR, kneeL, kneeR;
+        CreatureTurn turn = new CreatureTurn(1);
+
+        protected override void Awake()
+        {
+            maxHealth = MaxHealth;
+            contactDamage = 0.25f;
+            base.Awake();
+            GetComponent<CapsuleCollider>().isTrigger = true;
+            visual = CreatureParts.Find(transform, "Visual");
+            cane = visual != null ? CreatureParts.Find(visual, "Cane") : null;
+            censer = visual != null ? CreatureParts.Find(visual, "Censer") : null;
+            if (cane != null) { cane.SetParent(visual, true); caneAxis = LongAxis(cane); }
+            if (censer != null)
+            {
+                censer.SetParent(visual, true);
+                censerAxis = LongAxis(censer);
+                // its cage can be struck: a small trigger round it, answering for the censer
+                var mf = censer.GetComponent<MeshFilter>();
+                var hit = new GameObject("CenserHit");
+                hit.transform.SetParent(censer, false);
+                if (mf != null && mf.sharedMesh != null) hit.transform.localPosition = mf.sharedMesh.bounds.center + Vector3.Scale(mf.sharedMesh.bounds.extents, censerAxis) * 0.6f;
+                var sc = hit.AddComponent<SphereCollider>();
+                sc.isTrigger = true;
+                sc.radius = 0.2f / Mathf.Max(1e-3f, censer.lossyScale.x);
+                hit.AddComponent<CenserTarget>().Doctor = this;
+            }
+            if (visual != null)
+                foreach (var r in visual.GetComponentsInChildren<Renderer>(true))
+                    foreach (var m in r.sharedMaterials)
+                    {
+                        if (m == null || crimson != null) continue;
+                        Color c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.HasProperty("_Color") ? m.GetColor("_Color") : Color.black;
+                        if (m.name.Contains("Crimson") || (c.r > 0.45f && c.g < 0.25f && c.b < 0.25f)) crimson = m;
+                    }
+            SetupRig();
+            lastX = transform.position.x;
+            for (int i = 0; i < recentHits.Length; i++) recentHits[i] = -99f;
+        }
+
+        static Vector3 LongAxis(Transform t)
+        {
+            var mf = t.GetComponent<MeshFilter>();
+            if (mf == null || mf.sharedMesh == null) return Vector3.up;
+            var b = mf.sharedMesh.bounds;
+            var e = b.extents;
+            int k = e.x >= e.y && e.x >= e.z ? 0 : (e.y >= e.z ? 1 : 2);
+            var axis = Vector3.zero; axis[k] = b.center[k] < 0f ? -1f : 1f;
+            return axis;
+        }
+
+        void SetupRig()
+        {
+            var model = visual != null ? CreatureParts.Find(visual, "Model") : null;
+            if (model == null) return;
+            Transform F(string n) => CrimsonVeil.Core.RigJoint.FindDeep(model, n);
+            Vector3 up = model.up, forward = model.forward;
+            Vector3 lateral = Vector3.Cross(up, forward).normalized;
+            CrimsonVeil.Core.RigJoint J(string bone, string child)
+            {
+                var b = F(bone); var c = F(child);
+                return b == null || c == null ? null : CrimsonVeil.Core.RigJoint.Create(b, lateral, () => c.position, forward);
+            }
+            spineJ = J("Spine", "Chest"); chestJ = J("Chest", "Head");
+            var h = F("Head");
+            headJ = h == null ? null : CrimsonVeil.Core.RigJoint.Create(h, lateral, () => h.position + h.up * 0.2f, forward);
+            armLJ = J("UpperArm.L", "LowerArm.L"); armRJ = J("UpperArm.R", "LowerArm.R");
+            elbowLJ = J("LowerArm.L", "Hand.L"); elbowRJ = J("LowerArm.R", "Hand.R");
+            thighLJ = J("UpperLeg.L", "LowerLeg.L"); thighRJ = J("UpperLeg.R", "LowerLeg.R");
+            kneeLJ = J("LowerLeg.L", "Foot.L"); kneeRJ = J("LowerLeg.R", "Foot.R");
+            handL = F("Hand.L"); handR = F("Hand.R"); lowerArmL = F("LowerArm.L"); lowerArmR = F("LowerArm.R");
+            var hips = F("Hips");
+            if (hips != null)
+            {
+                var hh = new CrimsonVeil.Player.HeroHands(model, hips);
+                if (hh.IsReady) hands = hh;
+            }
+        }
+
+        // ------------------------------------------------------------------ the fight
+
+        protected override void Tick(float dt)
+        {
+            if (IsDead) return;
+            stateTime += dt;
+            caneTimer -= dt; miasmaTimer -= dt; vialTimer -= dt; vanishTimer -= dt; hopTimer -= dt;
+            var pos = transform.position;
+            float dx = HasTarget ? target.Position.x - pos.x : 0f;
+            bool sees = HasTarget && Mathf.Abs(dx) < SightRange && Mathf.Abs(target.Position.y - pos.y) < 4f;
+            int want = sees ? (dx >= 0f ? 1 : -1) : Facing;
+            if (want != Facing && Current == State.Walk)
+            {
+                turnTimer += dt;
+                if (turnTimer >= TurnTime) { Facing = want; turnTimer = 0f; }
+            }
+            else turnTimer = 0f;
+
+            float vx = 0f;
+            switch (Current)
+            {
+                case State.Walk:
+                {
+                    var s = new PlagueLogic.Situation
+                    {
+                        sees = sees, facesHero = sees && want == Facing, distance = Mathf.Abs(dx),
+                        heroAbove = HasTarget ? target.Position.y - pos.y : 0f,
+                        caneReady = caneTimer <= 0f, miasmaReady = miasmaTimer <= 0f && !CenserBroken && censer != null,
+                        vialReady = vialTimer <= 0f, vanishReady = vanishTimer <= 0f,
+                    };
+                    var next = PlagueLogic.Choose(s, out int step);
+                    if (next != State.Walk) { quickCane = false; Enter(next); break; }
+                    if (turnTimer <= 0f && step != 0) vx = step * Facing * WalkSpeed;   // (backing off, he keeps facing the hero)
+                    break;
+                }
+                case State.CaneWindup:
+                    if (stateTime >= (quickCane ? QuickCaneWindup : CaneWindupTime)) Enter(State.Cane);
+                    break;
+                case State.Cane:
+                {
+                    float t = stateTime / CaneTime;
+                    vx = Facing * 4f * (1f - Mathf.Clamp01(t));
+                    if (!struck && t > 0.35f && TouchDamage(pos + new Vector3(Facing * CaneReach * 0.75f, 1.3f, 0f), 0.85f, CaneDamage,
+                                                           new Vector2(Facing * 7f, 2f), DamageKind.Pierce))
+                        struck = true;
+                    if (stateTime >= CaneTime) { caneTimer = CaneCooldown; Enter(State.Recover); }
+                    break;
+                }
+                case State.CaneBounced:
+                    if (stateTime >= BounceTime) { caneTimer = CaneCooldown; Enter(State.Walk); }
+                    break;
+                case State.MiasmaWindup:
+                    if (stateTime >= MiasmaWindupTime) { LetOutMiasma(); Enter(State.Miasma); }
+                    break;
+                case State.Miasma:
+                    if (stateTime >= MiasmaTime) Enter(State.Recover);
+                    break;
+                case State.VialWindup:
+                    if (stateTime >= VialWindupTime) { ThrowVial(); Enter(State.VialThrow); }
+                    break;
+                case State.VialThrow:
+                    if (stateTime >= VialThrowTime) Enter(State.Recover);
+                    break;
+                case State.Vanish:
+                    if (stateTime >= VanishTime) Enter(State.Hidden);
+                    break;
+                case State.Hidden:
+                    // his eyes glint where he will rise, a breath before
+                    if (!struck && stateTime >= HiddenTime - 0.5f)
+                    {
+                        struck = true;
+                        appearX = AppearPlace();
+                        CombatFx.Telegraph(new Vector3(appearX, pos.y + 2.3f, pos.z));
+                    }
+                    if (stateTime >= HiddenTime)
+                    {
+                        pos.x = appearX;
+                        if (HasTarget) Facing = target.Position.x >= pos.x ? 1 : -1;
+                        turn.progress = Facing > 0 ? 0f : 1f;   // (risen already turned to him)
+                        Enter(State.Appear);
+                    }
+                    break;
+                case State.Appear:
+                    if (stateTime >= AppearTime) { quickCane = true; Enter(State.CaneWindup); }
+                    break;
+                case State.Hop:
+                {
+                    float t = stateTime / HopTime;
+                    vx = -Facing * HopSpeed * (1f - t);
+                    if (stateTime >= HopTime) Enter(State.Recover);
+                    break;
+                }
+                case State.Recover:
+                    if (stateTime >= RecoverTime) Enter(State.Walk);
+                    break;
+            }
+
+            // he walks on the ground, never off a ledge or into a wall
+            if (vx != 0f)
+            {
+                int dir = vx > 0f ? 1 : -1;
+                bool wall = Physics.Raycast(pos + Vector3.up * 1.2f, new Vector3(dir, 0f, 0f), 0.6f, ~0, QueryTriggerInteraction.Ignore);
+                bool floor = !float.IsNaN(GroundBelow(pos + new Vector3(dir * 0.6f, 0.5f, 0f), 1.4f));
+                if (!wall && floor) pos.x += vx * dt;
+            }
+            float g = GroundBelow(pos + Vector3.up * 0.8f, 3f);
+            if (!float.IsNaN(g) && pos.y - g < 0.15f) { pos.y = Mathf.MoveTowards(pos.y, g, 8f * dt); fall = 0f; }
+            else { fall -= 25f * dt; pos.y += fall * dt; }
+            transform.position = pos;
+
+            Animate(dt);
+            if (!Hidden && Current != State.CaneBounced)
+                TouchDamage(pos + Vector3.up * 1.2f, 0.45f, contactDamage, new Vector2(Mathf.Sign(dx == 0f ? Facing : dx) * 5f, 2f));
+        }
+
+        void Enter(State s)
+        {
+            Current = s;
+            stateTime = 0f;
+            struck = false;
+            var p = transform.position;
+            switch (s)
+            {
+                case State.CaneWindup: CombatFx.Telegraph(p + new Vector3(Facing * 0.7f, 1.8f, 0f)); break;
+                case State.MiasmaWindup: CombatFx.Telegraph(p + new Vector3(-Facing * 0.4f, 1.3f, 0f)); miasmaTimer = MiasmaCooldown; break;
+                case State.VialWindup: CombatFx.Telegraph(p + new Vector3(-Facing * 0.3f, 2.0f, 0f)); vialTimer = VialCooldown; break;
+                case State.Vanish:
+                    vanishTimer = VanishCooldown;
+                    MiasmaCloud.Spawn(p, 1.3f, 1.8f);   // (a puff of his miasma he sinks into)
+                    CombatFx.Burst(p + Vector3.up * 1.2f, Vector2.up, CombatFx.Ink, 26, 4f);
+                    break;
+                case State.Appear:
+                    MiasmaCloud.Spawn(p, 1.1f, 1.4f);
+                    CombatFx.Burst(p + Vector3.up * 1.2f, Vector2.up, CombatFx.Ink, 20, 4f);
+                    break;
+                case State.Hop: hopTimer = HopCooldown; break;
+            }
+            if (visual != null) visual.gameObject.SetActive(s != State.Hidden);
+        }
+
+        /// <summary>Where he rises: behind the hero (the side he does not face), or before him if a wall is in the way.</summary>
+        float AppearPlace()
+        {
+            if (!HasTarget) return transform.position.x;
+            var pc = target.Health.GetComponent<CrimsonVeil.Player.PlayerController>();
+            int heroFacing = pc != null ? pc.Motor.Facing : 1;
+            Vector3 h = target.Position;
+            foreach (int side in new[] { -heroFacing, heroFacing })
+            {
+                float x = h.x + side * Behind;
+                bool wall = Physics.Raycast(new Vector3(h.x, h.y + 1.2f, h.z), new Vector3(side, 0f, 0f), Behind + 0.5f, ~0, QueryTriggerInteraction.Ignore);
+                if (!wall && !float.IsNaN(GroundBelow(new Vector3(x, h.y + 1f, h.z), 3f))) return x;
+            }
+            return transform.position.x;
+        }
+
+        void LetOutMiasma()
+        {
+            float d = HasTarget ? Mathf.Abs(target.Position.x - transform.position.x) : 3f;
+            var p = transform.position + new Vector3(Facing * Mathf.Clamp(d, 1.5f, 4f), 0f, 0f);
+            float g = GroundBelow(p + Vector3.up * 1.5f, 5f);
+            if (!float.IsNaN(g)) p.y = g;
+            MiasmaCloud.Spawn(p);
+            CombatFx.Burst(CenserPoint(), new Vector2(Facing, 0.3f), new Color(0.3f, 0.02f, 0.05f, 0.7f), 30, 4f);
+            GameSound.Play(Cue.Absorb, 0.9f);
+        }
+
+        void ThrowVial()
+        {
+            var hand = CaneHand(out _);
+            Vector3 from = (hand != null ? hand.position : transform.position + new Vector3(Facing * 0.4f, 1.8f, 0f)) + Vector3.up * 0.3f;
+            Vector3 to = HasTarget ? target.Position + Vector3.up * 0.2f : from + new Vector3(Facing * 6f, -1.5f, 0f);
+            from.z = to.z = transform.position.z;
+            float time = Mathf.Clamp(Mathf.Abs(to.x - from.x) / 9f, 0.5f, 1.1f);
+            PlagueVial.Throw(from, PlagueVial.Aim(from, to, time), this, crimson);
+            GameSound.Play(Cue.SwingWhip, 0.7f);
+        }
+
+        Vector3 CenserPoint()
+        {
+            if (censer == null) return transform.position + Vector3.up * 1f;
+            return censer.position + censer.TransformDirection(censerAxis) * 0.45f;
+        }
+
+        // ------------------------------------------------------------------ defence
+
+        protected override float HitReel => Hidden || Current == State.Hop ? 0f : Reel;
+
+        protected override bool AcceptHit(in DamageInfo info) => !Hidden;
+
+        protected override float DamageMultiplier(in DamageInfo info)
+        {
+            float attackerX = info.source != null ? info.source.transform.position.x : info.point.x;
+            bool front = ShieldMonkLogic.FromFront(Facing, transform.position.x, attackerX);
+            bool head = info.point.y > transform.position.y + HeadHeight;
+            return PlagueLogic.Share(front, head, Current == State.CaneBounced);
+        }
+
+        protected override void OnHurt(in DamageInfo info)
+        {
+            // light: two quick blows and he hops back out of reach
+            recentHits[hitIndex] = Time.time;
+            hitIndex = (hitIndex + 1) % recentHits.Length;
+            if (hopTimer <= 0f && Current != State.CaneBounced && PlagueLogic.Crowded(recentHits, Time.time))
+            {
+                for (int i = 0; i < recentHits.Length; i++) recentHits[i] = -99f;
+                if (HasTarget) Facing = target.Position.x >= transform.position.x ? 1 : -1;
+                Enter(State.Hop);
+            }
+        }
+
+        /// <summary>The hero's shield turned his cane: it bounces off, and he reels open.</summary>
+        public override void Stagger()
+        {
+            if (IsDead) return;
+            if (Current == State.Cane || Current == State.CaneWindup)
+            {
+                Enter(State.CaneBounced);
+                CombatFx.Burst(transform.position + new Vector3(Facing * 1.6f, 1.4f, 0f), new Vector2(-Facing, 0.5f), CombatFx.Spark, 12, 4f);
+                return;
+            }
+            base.Stagger();
+        }
+
+        /// <summary>A blow on the censer's cage; the third breaks it.</summary>
+        public bool HitCenser(in DamageInfo info)
+        {
+            if (CenserBroken || Hidden || IsDead) return false;
+            CenserDamage++;
+            CombatFx.Burst(CenserPoint(), Vector2.up, CombatFx.Crimson, 10, 3f);
+            GameSound.Play(Cue.Block, 0.8f);
+            if (CenserDamage >= CenserHits)
+            {
+                CenserBroken = true;
+                CombatFx.Burst(CenserPoint(), Vector2.up, CombatFx.Crimson, 40, 5f);
+                CombatFx.Shake(0.25f);
+                if (censer != null) censer.gameObject.SetActive(false);
+            }
+            return true;
+        }
+
+        // ------------------------------------------------------------------ the body
+
+        /// <summary>The cane is in the arm on the camera's side, the censer in the other.</summary>
+        Transform CaneHand(out Transform forearm)
+        {
+            float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
+            forearm = side >= 0f ? lowerArmR : lowerArmL;
+            return side >= 0f ? handR : handL;
+        }
+
+        Transform CenserHand(out Transform forearm)
+        {
+            float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
+            forearm = side >= 0f ? lowerArmL : lowerArmR;
+            return side >= 0f ? handL : handR;
+        }
+
+        float Progress()
+        {
+            switch (Current)
+            {
+                case State.CaneWindup: return Mathf.Clamp01(stateTime / (quickCane ? QuickCaneWindup : CaneWindupTime));
+                case State.Cane: return Mathf.Clamp01(stateTime / CaneTime);
+                case State.CaneBounced: return Mathf.Clamp01(stateTime / BounceTime);
+                case State.MiasmaWindup: return Mathf.Clamp01(stateTime / MiasmaWindupTime);
+                case State.Miasma: return Mathf.Clamp01(stateTime / MiasmaTime);
+                case State.VialWindup: return Mathf.Clamp01(stateTime / VialWindupTime);
+                case State.VialThrow: return Mathf.Clamp01(stateTime / VialThrowTime);
+                case State.Vanish: return Mathf.Clamp01(stateTime / VanishTime);
+                case State.Appear: return Mathf.Clamp01(stateTime / AppearTime);
+                case State.Hop: return Mathf.Clamp01(stateTime / HopTime);
+                case State.Recover: return Mathf.Clamp01(stateTime / RecoverTime);
+                default: return 0f;
+            }
+        }
+
+        void Animate(float dt)
+        {
+            float x = transform.position.x, moved = Mathf.Abs(x - lastX);
+            lastX = x;
+            moving = Mathf.Lerp(moving, dt > 0f ? Mathf.Clamp01(moved / dt / WalkSpeed) : 0f, 1f - Mathf.Exp(-6f * dt));
+            phase = Mathf.Repeat(phase + moved / PlaguePose.Stride, 1f);
+            var pose = PlaguePose.Body(Current, Progress(), moving, phase, Time.time, out float thighL, out float thighR, out float knL, out float knR);
+            bool snap = Current == State.Cane || Current == State.Hop || Current == State.CaneBounced;
+            float k = 1f - Mathf.Exp(-(snap ? 30f : 12f) * dt);
+            posed.spine = Mathf.Lerp(posed.spine, pose.spine, k); posed.chest = Mathf.Lerp(posed.chest, pose.chest, k);
+            posed.head = Mathf.Lerp(posed.head, pose.head, k);
+            posed.armL = Mathf.Lerp(posed.armL, pose.armL, k); posed.elbowL = Mathf.Lerp(posed.elbowL, pose.elbowL, k);
+            posed.armR = Mathf.Lerp(posed.armR, pose.armR, k); posed.elbowR = Mathf.Lerp(posed.elbowR, pose.elbowR, k);
+            posed.lift = Mathf.Lerp(posed.lift, pose.lift, k); posed.lunge = Mathf.Lerp(posed.lunge, pose.lunge, k);
+            legL = Mathf.Lerp(legL, thighL, k); legR = Mathf.Lerp(legR, thighR, k);
+            kneeL = Mathf.Lerp(kneeL, knL, k); kneeR = Mathf.Lerp(kneeR, knR, k);
+            if (visual != null)
+            {
+                visual.localRotation = turn.Step(Facing, dt, 0.45f);
+                visual.localPosition = new Vector3(posed.lunge * Facing, posed.lift, 0f);
+            }
+            // armL/elbowL of the pose are the cane arm (on the camera's side), armR/elbowR the censer arm
+            float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
+            var cArm = side >= 0f ? armRJ : armLJ; var cElbow = side >= 0f ? elbowRJ : elbowLJ;
+            var sArm = side >= 0f ? armLJ : armRJ; var sElbow = side >= 0f ? elbowLJ : elbowRJ;
+            spineJ?.Set(posed.spine); chestJ?.Set(posed.chest); headJ?.Set(posed.head);
+            cArm?.Set(posed.armL); cElbow?.Set(posed.elbowL);
+            sArm?.Set(posed.armR); sElbow?.Set(posed.elbowR);
+            thighLJ?.Set(legL); thighRJ?.Set(legR); kneeLJ?.Set(-kneeL); kneeRJ?.Set(-kneeR);
+            hands?.Apply(1f, 1f, dt);
+            PlaceProps();
+        }
+
+        static Quaternion Lay(Vector3 axis, Vector3 dir) => Quaternion.FromToRotation(axis, dir);
+
+        void PlaceProps()
+        {
+            Vector3 front = new Vector3(Facing, 0f, 0f);
+            if (cane != null)
+            {
+                var hand = CaneHand(out _);
+                if (hand != null)
+                {
+                    // a walking stick on the ground; levelled at the hero to thrust; flung up when it bounces
+                    Vector3 dir = (front * 0.28f + Vector3.down).normalized;
+                    if (Current == State.CaneWindup || Current == State.Cane) dir = (front + Vector3.down * 0.15f).normalized;
+                    if (Current == State.CaneBounced) dir = (Vector3.up + front * 0.4f).normalized;
+                    // (its knob above the fist: the grip is the part's origin, the shaft runs on along its axis)
+                    cane.SetPositionAndRotation(hand.position, Lay(caneAxis, dir));
+                }
+            }
+            if (censer != null && !CenserBroken)
+            {
+                var hand = CenserHand(out _);
+                if (hand != null)
+                {
+                    // hanging on its chain, swaying; swung round as he lets the miasma out
+                    float swing = Mathf.Sin(Time.time * 2.1f) * 12f;
+                    if (Current == State.MiasmaWindup) swing = Mathf.Sin(Progress() * Mathf.PI * 4f) * 75f;
+                    if (Current == State.Miasma) swing = 80f * Facing;
+                    Vector3 down = Quaternion.AngleAxis(swing, Vector3.forward) * Vector3.down;
+                    censer.SetPositionAndRotation(hand.position, Lay(censerAxis, down));
+                }
+            }
+        }
+    }
+
+    /// <summary>A collider round the censer's cage: blows on it are blows on the censer.</summary>
+    public sealed class CenserTarget : MonoBehaviour, IDamageable
+    {
+        public PlagueDoctor Doctor;
+        public bool ReceiveHit(in DamageInfo info) => Doctor != null && Doctor.HitCenser(info);
+    }
+
+    /// <summary>The Plague Doctor's rules, engine independent.</summary>
+    public static class PlagueLogic
+    {
+        public struct Situation
+        {
+            public bool sees, facesHero, caneReady, miasmaReady, vialReady, vanishReady;
+            public float distance, heroAbove;
+        }
+
+        /// <summary>
+        /// What he starts while walking, and (<paramref name="step"/>, -1 back / 0 / 1 on) how he walks if nothing:
+        /// crowded close or got behind - he vanishes; in the cane's reach the thrust; near enough the miasma; further
+        /// the vial; else he keeps the hero between <see cref="PlagueDoctor.PreferNear"/> and <see cref="PlagueDoctor.PreferFar"/>.
+        /// </summary>
+        public static PlagueDoctor.State Choose(in Situation s, out int step)
+        {
+            step = 0;
+            if (!s.sees) return PlagueDoctor.State.Walk;
+            float d = s.distance;
+            if (s.vanishReady && (d < PlagueDoctor.VanishCrowded || (!s.facesHero && d < 4f))) return PlagueDoctor.State.Vanish;
+            if (!s.facesHero) return PlagueDoctor.State.Walk;
+            if (s.caneReady && d < PlagueDoctor.CaneReach && s.heroAbove < 1.5f) return PlagueDoctor.State.CaneWindup;
+            if (s.miasmaReady && d < PlagueDoctor.MiasmaReach) return PlagueDoctor.State.MiasmaWindup;
+            if (s.vialReady && d >= PlagueDoctor.VialNear && d < PlagueDoctor.VialFar) return PlagueDoctor.State.VialWindup;
+            if (d < PlagueDoctor.PreferNear) step = -1;
+            else if (d > PlagueDoctor.PreferFar) step = 1;
+            return PlagueDoctor.State.Walk;
+        }
+
+        /// <summary>How much of a blow he takes: his back and his beaked mask more; reeling from a bounced cane, open.</summary>
+        public static float Share(bool fromFront, bool head, bool open)
+        {
+            float s = fromFront && !open ? 1f : (open ? PlagueDoctor.OpenShare : PlagueDoctor.BackShare);
+            if (head) s *= PlagueDoctor.HeadShare;
+            return s;
+        }
+
+        /// <summary>Struck <see cref="PlagueDoctor.HopHits"/> times within <see cref="PlagueDoctor.HopWindow"/> s.</summary>
+        public static bool Crowded(float[] hitTimes, float now)
+        {
+            foreach (var t in hitTimes) if (now - t > PlagueDoctor.HopWindow) return false;
+            return true;
+        }
+    }
+
+    /// <summary>The Plague Doctor's poses (degrees, + = forward/up). armL/elbowL the cane arm, armR/elbowR the censer arm.</summary>
+    public static class PlaguePose
+    {
+        public const float Stride = 1.5f;
+        static float Ease(float t) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t));
+        static float Snap(float t) { t = Mathf.Clamp01(t); return 1f - (1f - t) * (1f - t) * (1f - t); }
+
+        public static CreaturePose Body(PlagueDoctor.State s, float t, float moving, float phase, float time,
+                                        out float thighL, out float thighR, out float kneeL, out float kneeR)
+        {
+            float step = Mathf.Sin(phase * Mathf.PI * 2f);
+            float plant = Mathf.Abs(step);
+            moving = Mathf.Clamp01(moving);
+            var p = new CreaturePose
+            {
+                spine = 10f + Mathf.Sin(time * 0.9f) * 1.5f, chest = 6f, head = 4f,
+                armL = 28f + step * 10f * moving, elbowL = 38f,
+                armR = 8f - step * 12f * moving, elbowR = 18f,
+                lift = (plant - 0.6f) * 0.06f * moving,
+            };
+            thighL = 26f * step * moving; thighR = -26f * step * moving;
+            kneeL = 28f * Mathf.Max(0f, -step) * moving + 5f; kneeR = 28f * Mathf.Max(0f, step) * moving + 5f;
+            switch (s)
+            {
+                case PlagueDoctor.State.CaneWindup:
+                {
+                    float w = Ease(t * 1.3f);
+                    p.spine = Mathf.Lerp(p.spine, -4f, w); p.armL = Mathf.Lerp(p.armL, 20f, w); p.elbowL = Mathf.Lerp(38f, 95f, w);
+                    p.lunge = -0.18f * w; thighL = Mathf.Lerp(thighL, -10f, w); thighR = Mathf.Lerp(thighR, 18f, w);
+                    break;
+                }
+                case PlagueDoctor.State.Cane:
+                {
+                    float b = Snap(t / 0.7f);
+                    p.spine = Mathf.Lerp(-4f, 22f, b); p.armL = Mathf.Lerp(20f, 88f, b); p.elbowL = Mathf.Lerp(95f, 4f, b);
+                    p.lunge = Mathf.Lerp(-0.18f, 0.65f, b);
+                    thighL = Mathf.Lerp(-10f, 42f, b); kneeL = Mathf.Lerp(5f, 30f, b); thighR = -20f;
+                    break;
+                }
+                case PlagueDoctor.State.CaneBounced:
+                {
+                    // the cane flung up off the shield, he totters back, open
+                    float back = Ease(t * 2.5f), up = Ease((t - 0.7f) / 0.3f);
+                    p.spine = Mathf.Lerp(-16f, 10f, up); p.chest = Mathf.Lerp(-10f, 6f, up); p.head = Mathf.Lerp(-12f, 4f, up);
+                    p.armL = Mathf.Lerp(150f * back, 28f, up); p.elbowL = 30f; p.armR = Mathf.Lerp(-35f, 8f, up);
+                    p.lunge = Mathf.Lerp(-0.3f * back, 0f, up);
+                    break;
+                }
+                case PlagueDoctor.State.MiasmaWindup:
+                    p.spine = 6f; p.armR = 40f + Mathf.Sin(t * Mathf.PI * 4f) * 45f; p.elbowR = 15f; p.head = 0f;
+                    break;
+                case PlagueDoctor.State.Miasma:
+                {
+                    float b = Snap(t);
+                    p.spine = Mathf.Lerp(6f, 18f, b); p.armR = Mathf.Lerp(40f, 115f, b); p.elbowR = 8f; p.lunge = 0.2f * b;
+                    break;
+                }
+                case PlagueDoctor.State.VialWindup:
+                {
+                    float w = Ease(t * 1.3f);
+                    p.spine = Mathf.Lerp(p.spine, -6f, w); p.armL = Mathf.Lerp(p.armL, 150f, w); p.elbowL = Mathf.Lerp(38f, 70f, w); p.lunge = -0.1f * w;
+                    break;
+                }
+                case PlagueDoctor.State.VialThrow:
+                {
+                    float b = Snap(t);
+                    p.spine = Mathf.Lerp(-6f, 16f, b); p.armL = Mathf.Lerp(150f, 70f, b); p.elbowL = Mathf.Lerp(70f, 10f, b); p.lunge = 0.15f * b;
+                    break;
+                }
+                case PlagueDoctor.State.Vanish:
+                {
+                    float w = Ease(t);
+                    p.spine = Mathf.Lerp(p.spine, 38f, w); p.head = Mathf.Lerp(4f, -15f, w); p.armL = 40f; p.armR = 45f; p.elbowR = 70f;
+                    p.lift = -0.5f * w;
+                    thighL = 40f * w; thighR = 30f * w; kneeL = 70f * w; kneeR = 65f * w;
+                    break;
+                }
+                case PlagueDoctor.State.Appear:
+                {
+                    float w = Ease(t);
+                    p.spine = Mathf.Lerp(30f, 10f, w); p.lift = Mathf.Lerp(-0.4f, 0f, w); p.armL = Mathf.Lerp(20f, 28f, w); p.elbowL = Mathf.Lerp(90f, 38f, w);
+                    thighL = Mathf.Lerp(35f, 0f, w); thighR = Mathf.Lerp(25f, 0f, w); kneeL = Mathf.Lerp(60f, 5f, w); kneeR = Mathf.Lerp(55f, 5f, w);
+                    break;
+                }
+                case PlagueDoctor.State.Hop:
+                {
+                    float arc = Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI);
+                    p.spine = -8f; p.head = -6f; p.armL = 50f; p.armR = 60f; p.elbowR = 30f;
+                    p.lift = 0.55f * arc;
+                    thighL = 45f * arc; thighR = 30f * arc; kneeL = 80f * arc; kneeR = 70f * arc;
+                    break;
+                }
+                case PlagueDoctor.State.Recover:
+                {
+                    float w = Ease(t);
+                    p.spine = Mathf.Lerp(18f, p.spine, w); p.lunge = Mathf.Lerp(0.3f, 0f, w);
+                    break;
+                }
+            }
+            return p;
+        }
+    }
+}

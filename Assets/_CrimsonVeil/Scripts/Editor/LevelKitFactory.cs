@@ -403,6 +403,18 @@ namespace CrimsonVeil.EditorTools
             return visual;
         }
 
+        /// <summary>The Plague Doctor, the second boss (v0.120): his rigged model, the coat's hem on SpringBones, his cane
+        /// and censer as parts the script puts in his fists.</summary>
+        public static GameObject PlagueDoctor(Vector3 pos)
+        {
+            var go = Creature("PlagueDoctor", pos);
+            Capsule(go, new Vector3(0f, 1.35f, 0f), 2.7f, 0.42f);
+            if (RiggedCreature(go, "PlagueDoctor", 8f, 2.5f, 5f) == null)
+                CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
+            go.AddComponent<CrimsonVeil.Combat.PlagueDoctor>();
+            return go;
+        }
+
         public static GameObject ShieldMonk(Vector3 pos)
         {
             var go = Creature("ShieldMonk", pos);

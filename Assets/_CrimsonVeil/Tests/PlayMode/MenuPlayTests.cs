@@ -91,10 +91,18 @@ namespace CrimsonVeil.Tests
             yield return null;
             Assert.IsTrue(menu.ChaptersOpen, "Hrát shows the chapters");
             Assert.AreEqual(MainMenu.Chapters.Length, menu.ChapterCards.Count);
-            Assert.AreEqual(2, menu.ChapterCards.Count, "the test room and chapter 1");
+            Assert.AreEqual(3, menu.ChapterCards.Count, "the test room, the Plague Doctor's room and chapter 1");
             foreach (var card in menu.ChapterCards)
                 Assert.IsNotNull(card.GetComponentInChildren<RawImage>().texture, card.name + " shows its chapter's picture");
-            Assert.AreEqual(menu.ChapterCards[1].gameObject, UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject, "chapter 1 chosen first");
+            Assert.AreEqual(menu.ChapterCards[2].gameObject, UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject, "chapter 1 chosen first");
+            // (all three side by side within the picture)
+            foreach (var card in menu.ChapterCards)
+            {
+                var corners = new Vector3[4];
+                ((RectTransform)card.transform).GetWorldCorners(corners);
+                Assert.GreaterOrEqual(corners[0].x, 0f, card.name + " within the picture");
+                Assert.LessOrEqual(corners[2].x, Screen.width, card.name + " within the picture");
+            }
             menu.CloseChapters();
             Assert.IsFalse(menu.ChaptersOpen);
             menu.Play.onClick.Invoke();
@@ -148,6 +156,30 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(0, CrimsonVeil.Combat.HeroProgress.Level(CrimsonVeil.Combat.HeroProgress.Upgrade.Blade), "and the upgrade bought in it");
             Assert.AreEqual(1f, Time.timeScale, "the game runs");
             Assert.IsFalse(InputBindings.GameplayBlocked);
+        }
+
+        [UnityTest]
+        public IEnumerator ThePlagueDoctorsRoom_IsACardOfItsOwn_WithHimAloneInIt()
+        {
+            yield return SceneManager.LoadSceneAsync(MainMenu.MenuScene);
+            yield return null;
+            var menu = Object.FindFirstObjectByType<MainMenu>();
+            menu.OpenChapters();
+            yield return null;
+            menu.ChapterCards[1].onClick.Invoke();
+            float end = Time.realtimeSinceStartup + 30f;
+            while (SceneManager.GetActiveScene().name != MainMenu.PlagueRoomScene && Time.realtimeSinceStartup < end) yield return null;
+            Assert.AreEqual(MainMenu.PlagueRoomScene, SceneManager.GetActiveScene().name);
+            yield return new WaitForSeconds(0.5f);
+            var hero = Object.FindFirstObjectByType<PlayerController>();
+            Assert.IsNotNull(hero, "the hero is there");
+            var creatures = Object.FindObjectsByType<CrimsonVeil.Combat.CreatureBase>(FindObjectsSortMode.None);
+            Assert.AreEqual(1, creatures.Length, "only the Plague Doctor");
+            Assert.IsInstanceOf<CrimsonVeil.Combat.PlagueDoctor>(creatures[0]);
+            Assert.Greater(creatures[0].transform.position.x - hero.transform.position.x, 8f, "across the hall from him");
+            Assert.AreEqual(0, CrimsonVeil.Combat.HeroProgress.ChapterCap, "a test room: it caps nothing");
+            // (back to the title: his hall left loaded, its hero and he would be found by the tests after this one)
+            yield return SceneManager.LoadSceneAsync(MainMenu.MenuScene);
         }
 
         [UnityTest]

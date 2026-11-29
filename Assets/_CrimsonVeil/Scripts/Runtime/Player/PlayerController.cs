@@ -134,12 +134,14 @@ namespace CrimsonVeil.Player
                 return;
             }
             Motor.Grip = CrimsonVeil.Combat.SlickPuddle.GripAt(transform.position);
+            Motor.Pace = CrimsonVeil.Combat.MiasmaCloud.PaceAt(transform.position + Vector3.up * 0.9f);
 
             var state = Motor.State;
             bool attached =state == MotorState.LedgeHang || state == MotorState.Climbing || state == MotorState.Swinging;
             int wall = attached ? 0 : ProbeWall(input.moveX);
             int ledge = 0;
-            if (!attached && !controller.isGrounded && Motor.Velocity.y <= 2f)
+            // (thrown by a blow - torn in on the Butcher's chain - he flies helpless: no lip is caught until it wears off, v0.120)
+            if (!attached && !controller.isGrounded && Motor.Velocity.y <= 2f && !Motor.IsStunned)
             {
                 int dir = Mathf.Abs(input.moveX) > 0.1f ? (input.moveX > 0f ? 1 : -1) : Motor.Facing;
                 if (ProbeLedge(dir, out probedLedgeTop, out probedWallX)) ledge = dir;

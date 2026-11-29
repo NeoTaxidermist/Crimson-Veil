@@ -14,7 +14,25 @@ namespace CrimsonVeil.Combat
         Lash,
         /// <summary>A crushing blow (the Butcher's chop, v0.117): no shield holds it nor turns it - it must be dodged.</summary>
         Crush,
+        /// <summary>Poison eating in (the Plague Doctor's pools, v0.120): no shield holds it off - step out of it.</summary>
+        Poison,
     }
+
+    /// <summary>A boss: the HUD shows his name and his life at the top while he fights the hero (v0.120).</summary>
+    public interface IBoss
+    {
+        string BossName { get; }
+        HealthModel Health { get; }
+        bool IsDead { get; }
+        bool EngagedWithHero { get; }
+        /// <summary>Shares of his life where a new phase of the fight begins (drawn as hooks on the bar).</summary>
+        float[] PhaseMarks { get; }
+        /// <summary>1 at first, then each phase begun.</summary>
+        int Phase { get; }
+    }
+
+    /// <summary>Struck by blades, flown through by arrows (a cloud of miasma, v0.120).</summary>
+    public interface IArrowTransparent { }
 
     public struct DamageInfo
     {

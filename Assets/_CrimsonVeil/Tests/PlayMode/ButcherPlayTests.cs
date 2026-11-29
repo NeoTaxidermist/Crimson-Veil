@@ -40,6 +40,13 @@ namespace CrimsonVeil.Tests
         IEnumerator Arena(float heroX, Action extra = null)
         {
             Time.timeScale = 1f;
+            // (a scene an earlier test loaded - the ruins, a test room - may still stand with its own hero and creatures:
+            // he would be the one found as the target. Cleared first.)
+            foreach (var h in Object.FindObjectsByType<PlayerHealth>(FindObjectsSortMode.None)) Object.Destroy(h.gameObject);
+            foreach (var c in Object.FindObjectsByType<CreatureBase>(FindObjectsSortMode.None)) Object.Destroy(c.gameObject);
+            yield return null;
+            // (nor may a camera an earlier test left far away put him to sleep as out of the picture)
+            DormancyWatch.Enabled = false;
             root = new GameObject("ButcherArena");
             Box("floor", new Vector3(0f, -0.5f, 0f), new Vector3(60f, 1f, 4f));
             Box("wall", new Vector3(16f, 6f, 0f), new Vector3(1f, 12f, 4f));
@@ -69,6 +76,7 @@ namespace CrimsonVeil.Tests
         public void TearDown()
         {
             Time.timeScale = 1f;
+            DormancyWatch.Enabled = true;
             if (player != null) Object.Destroy(player);
             if (butcherGo != null) Object.Destroy(butcherGo);
             if (root != null) Object.Destroy(root);
@@ -175,7 +183,13 @@ namespace CrimsonVeil.Tests
             yield return Arena(6.5f);
             yield return Until(() => butcher.Current == Butcher.State.HookPull, 4f);
             Assert.AreEqual(Butcher.State.HookPull, butcher.Current, "the hook caught him");
-            yield return Wait(0.5f);
+            // (v0.120: torn in he flies helpless - once he caught a lip mid-flight and hung there, the pull lost)
+            float end = Time.time + 0.5f;
+            while (Time.time < end)
+            {
+                Assert.AreNotEqual(MotorState.LedgeHang, controller.Motor.State, "no lip caught while thrown");
+                yield return null;
+            }
             Assert.Less(player.transform.position.x, 4.5f, "and tore him in on the chain");
             yield return Until(() => butcher.Current == Butcher.State.ChopWindup || butcher.Current == Butcher.State.Chop, 2f);
             Assert.IsTrue(butcher.Current == Butcher.State.ChopWindup || butcher.Current == Butcher.State.Chop, "a quick chop follows");

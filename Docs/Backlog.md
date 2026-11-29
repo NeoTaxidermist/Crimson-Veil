@@ -62,13 +62,18 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - *Fáze:* pod 50 % strhne řetěz z opasku a útočí rychleji, z kolejnice nad arénou padají háky. Pod 20 % se v zuřivosti točí se sekáčkem.
   - *Minimální první verze:* sek shora se zaseknutím, mávnutí, hod hákem, odolnost těla a slabá záda, náraz břichem. Zbytek až po hraní.
 
-### Morový doktor – druhý boss · L  [rozhodnuto: model; souboj čeká na výběr mechanik]
+### Morový doktor – druhý boss · M  [rozhodnuto: první verze souboje hotová; havrani a fáze čekají]
+- **v0.120.0:** uživatel řekl „Ano, postav ho ve vlastní testovací místnosti“.
+  - **Hotová první verze:** výpad holí (štít ho odrazí a doktor zůstane otevřený), morová mlha (bere sílu šály a zpomaluje, štít nebo bič ji rozežene), hod lahvičkou s jedovatou louží (šíp ji sestřelí), zmizení a vynoření za hrdinou, odskok po dvou ranách, rozbitná kadidelnice.
+  - **Vlastní místnost:** scéna `PlagueRoom`, třetí karta v menu.
+  - **Ukazatel zdraví:** je teď obecný pro každého bosse (`IBoss`).
+  - **Popis:** `Docs/claude/plague-doctor-boss.md`.
+  - **Zbývá z návrhu:** havrani, fáze (prasklá maska pod 50 %, mlha po celé hale pod 20 %), vlastní zvuky, vyvážení podle hraní.
 - **Co:** model je hotový ve v0.119.0 (`ArtSource/plague_build.py`, `Art/Enemy/PlagueDoctor.fbx`), 2,85 m i s kloboukem.
   - Vysoký, hubený a shrbený, ve voskovaném plášti po kotníky s roztrženým lemem a peleríně s vysokým límcem.
   - Kožená maska s dlouhým zahnutým prošitým zobákem, kulatá karmínová skla v mosazných obroučkách a řemínky.
   - Široký klobouk s karmínovou páskou, dlouhé prsty v rukavicích, opasek s lahvičkami a brašnami, vysoké přezkované boty.
   - Samostatné díly: hůl s lebkou havrana (`Cane`) a kadidelnice na řetízku se žhavým uhlíkem (`Censer`).
-- Prefab, chování a aréna zatím nejsou.
 - **Proč:** uživatel: „Udělej morového doktora“ (2026-11-29). Je to další z jeho seznamu nepřátel.
 - **Návrh útoků a obrany (2026-11-29, můj, poslaný uživateli):** schválně jiný než řezník. Bojuje na dálku a prostorem, ne hrubou silou.
   - *Útoky:*
@@ -88,7 +93,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - mlha je nový efekt: měřit výkon na DELLu, je to průhledná vrstva;
   - odvod šály v mlze sahá do `VeilController.Charge`;
   - aréna ve zkušebně? (řezník tam je, uživatel to chce tak).
-- **Stav:** model hotový, čeká na posouzení a výběr mechanik.
+- **Stav:** první verze souboje je hotová (v0.120.0) a uživatel ji ještě nehrál.
 
 ## Čeká na rozhodnutí uživatele
 

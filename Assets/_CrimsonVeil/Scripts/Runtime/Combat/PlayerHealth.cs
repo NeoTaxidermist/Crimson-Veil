@@ -164,7 +164,7 @@ namespace CrimsonVeil.Combat
             if (Model.IsInvulnerable) return false;
 
             // (a crushing blow - the Butcher's chop - goes through any shield: it must be dodged)
-            bool shieldable = info.kind != DamageKind.Crush;
+            bool shieldable = info.kind != DamageKind.Crush && info.kind != DamageKind.Poison;
             // Parry: the shield raised just as the blow lands turns it back — the attacker reels, the scarf feeds.
             if (shieldable && veil != null && veil.InParryWindow && VeilCombatProfile.FromFront(facing, transform.position.x, attackerX))
             {

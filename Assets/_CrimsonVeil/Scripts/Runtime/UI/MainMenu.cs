@@ -16,7 +16,7 @@ namespace CrimsonVeil.UI
     public sealed class MainMenu : MonoBehaviour
     {
         /// <summary>The first chapter's scene, and the menu's own (both in the build's scene list).</summary>
-        public const string GameScene = "Prototype_Ruins", MenuScene = "MainMenu", TestRoomScene = "TestRoom";
+        public const string GameScene = "Prototype_Ruins", MenuScene = "MainMenu", TestRoomScene = "TestRoom", PlagueRoomScene = "PlagueRoom";
 
         /// <summary>A chapter on the chapter screen.</summary>
         public struct Chapter
@@ -27,7 +27,9 @@ namespace CrimsonVeil.UI
         /// <summary>The chapters, in order: the test room first (every weapon, a place to try things), then the story's.</summary>
         public static readonly Chapter[] Chapters =
         {
-            new Chapter { scene = TestRoomScene, number = "ZKUŠEBNA", title = "Zkušební místnost", line = "Všechny zbraně, hrany, tunel a kruhy pro bič" },
+            new Chapter { scene = TestRoomScene, number = "ZKUŠEBNA", title = "Zkušební místnost", line = "Zbraně, hrany, kruhy pro bič a řezník" },
+            // (v0.120: the Plague Doctor's own room, the user: "postav ho ve vlastní testovací místnosti")
+            new Chapter { scene = PlagueRoomScene, number = "ZKUŠEBNA", title = "Morový doktor", line = "Hala, mlha a druhý boss" },
             new Chapter { scene = GameScene, number = "KAPITOLA 1", title = "Ruiny pod rudým stromem", line = "Hradby, propast a mnich se štítem" },
         };
 
@@ -175,7 +177,7 @@ namespace CrimsonVeil.UI
             var row = MenuKit.Rect("Cards", chapters);
             row.anchorMin = row.anchorMax = new Vector2(0.5f, 0.5f);
             row.anchoredPosition = new Vector2(0f, -10f);
-            row.sizeDelta = new Vector2(1500f, 480f);
+            row.sizeDelta = new Vector2(1800f, 480f);
             var h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             h.spacing = 70f; h.childAlignment = TextAnchor.MiddleCenter;
             h.childControlWidth = false; h.childControlHeight = false;
@@ -186,7 +188,8 @@ namespace CrimsonVeil.UI
 
         Button Card(RectTransform row, Chapter ch)
         {
-            const float w = 620f, hgt = 440f;
+            // (three cards side by side fit the 1920 of the picture: a little narrower than the two once were)
+            float w = Chapters.Length > 2 ? 520f : 620f, hgt = Chapters.Length > 2 ? 400f : 440f;
             var rt = MenuKit.Rect("Card " + ch.scene, row);
             rt.sizeDelta = new Vector2(w, hgt);
             var le = rt.gameObject.AddComponent<LayoutElement>();
@@ -222,13 +225,13 @@ namespace CrimsonVeil.UI
             var si = shade.gameObject.AddComponent<Image>();
             si.color = new Color(0.02f, 0.02f, 0.025f, 0.82f); si.raycastTarget = false;
             var number = MenuKit.Label(picRt, ch.number, 22, new Color(0.9f, 0.18f, 0.18f, 1f), TextAnchor.MiddleLeft, "Number");
-            Place(number.rectTransform, new Vector2(28f, 150f), new Vector2(560f, 30f));
+            Place(number.rectTransform, new Vector2(28f, 150f), new Vector2(w - 60f, 30f));
             var title = MenuKit.Label(picRt, ch.title, 38, MenuKit.Paper, TextAnchor.MiddleLeft, "Name");
             title.fontStyle = FontStyle.Bold;
-            Place(title.rectTransform, new Vector2(28f, 106f), new Vector2(560f, 48f));
+            Place(title.rectTransform, new Vector2(28f, 106f), new Vector2(w - 60f, 48f));
             var line = MenuKit.Label(picRt, ch.line, 22, MenuKit.Dim, TextAnchor.MiddleLeft, "Line");
             cardLines[ch.scene] = line;
-            Place(line.rectTransform, new Vector2(28f, 62f), new Vector2(560f, 30f));
+            Place(line.rectTransform, new Vector2(28f, 62f), new Vector2(w - 60f, 30f));
             rt.gameObject.AddComponent<CardLift>();
             return b;
         }

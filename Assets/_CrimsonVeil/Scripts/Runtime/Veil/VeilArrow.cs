@@ -91,6 +91,8 @@ namespace CrimsonVeil.Veil
                 if (owner != null && h.collider.transform.IsChildOf(owner.transform)) continue;
                 // Pass through triggers that aren't damageable (e.g. checkpoints).
                 if (h.collider.isTrigger && h.collider.GetComponentInParent<IDamageable>() == null) continue;
+                // (a cloud of miasma is struck by a blade, not by an arrow: it flies on through, v0.120)
+                if (h.collider.GetComponent<IArrowTransparent>() != null) continue;
                 if (h.distance < bestDist)
                 {
                     bestDist = h.distance;

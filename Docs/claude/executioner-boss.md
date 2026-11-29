@@ -1,0 +1,47 @@
+---
+name: executioner-boss
+description: The Executioner, the fourth boss (v0.137+) - model, design of his fight (wrath), files and pitfalls
+metadata:
+  type: project
+---
+
+# The Executioner – fourth boss
+
+The user (2026-11-29): "nejdřív zkontroluj ty ostatní bosse a pak hned začni vytvářet ty další". From the user's enemy
+list ("popravčí se sekerou"). In the proposed descent through Dante's circles (my proposal, not confirmed by the user)
+he is the 5th circle, **wrath**.
+
+## Model (v0.137, `ArtSource/executioner_build.py`, `Art/Enemy/Executioner.fbx`)
+- ~2.9 m (SCALE 1.3). Powerful, not fat: V-shaped trunk (chest slabs, a hard belly in three rows, lats, the lash's
+  scars across the back).
+- A **crimson executioner's hood**: close over the skull with a short point flopping back, two almond slits sunk in
+  (a dark patch in each, the eyes glowing), a seam down the back, ending in a shoulder cape falling to points before and
+  behind, short over the arms (raised arms do not poke through it).
+  - Not a tall cone: that reads as another kind of hood (KKK / penitents). Keep it close and rounded.
+  - Slits are not holes: holes come out square face by face. They are a smooth dent (`slit()` in `hood_disp`) with a
+    dark almond patch laid in it via `hood_surf`.
+- Straps crossed over the chest to an iron ring on the breastbone, crossing again on the back (`on_torso`, the
+  trunk's real surface - see the Butcher's close-up pass).
+- Wide studded belt (a ring_loft band), buckle; a kilt of 12 leather strips to the knees on 4 Tatter chains (weights
+  like the Doctor's coat), rivets; a coiled noose on the left hip.
+- Arms, bracers, hands, legs and boots are the Butcher's sections (copied by the generator from `butcher_build.py`).
+- **Axe** (separate object `Axe`, origin at the grip, haft up +z, edge to -y): long haft wound with leather at the
+  grip, iron bands and pommel, a broad crescent blade with a deep beard, an iron eye with rivets and a back spike;
+  crimson on the steel near the edge (blade faces recoloured by a ragged threshold - a fine grid, 64x32, keeps the
+  edge of the stain from stepping).
+
+## Fight design (my proposal; the user asked to start at once)
+Different from the other three: the Butcher is brute force, the Doctor space and mist, the Jester agility and illusion.
+The Executioner is **wrath and judgement**: slow, deliberate, huge reach, and he punishes a hot-headed hero.
+- **Verdict (overhead chop):** long wind-up, cannot be blocked; the axe bites the floor and sticks ~1 s (the window).
+- **Sweep:** a wide low arc at the axe's full reach - jump it; the shield holds it but is pushed back.
+- **Sentence (Rozsudek):** he points the axe; a crimson mark follows the hero for 1.5 s, then locks; 0.6 s later a
+  phantom blade falls on the locked spot. Move after the lock.
+- **Charge:** dragging the axe, he rushes the hero; striking a wall he is stunned (window).
+- **Wrath (defence):** every blow he takes fills his wrath; full, he rages for 6 s (faster, chains two chops). A hero
+  who stops attacking and evades till it burns out finds him spent - kneeling 2 s, taking double.
+- **Phases:** under 50 % phantom blades fall in the arena now and then; under 20 % his wrath never cools below half
+  and he passes two sentences at once.
+
+## Not done yet
+- `Executioner.cs`, prefab (LevelKitFactory/Catalog), his room and menu card, tests, sounds, in-game shots.

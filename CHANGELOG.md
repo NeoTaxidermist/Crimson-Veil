@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.137.0] – 2026-11-29
+### Přidáno
+- **Popravčí, čtvrtý boss: model** (uživatel: „pak hned začni vytvářet ty další“; ze seznamu nepřátel „popravčí se sekerou“). Měří asi 2,9 m. Je silný, ne tlustý:
+  - široká hruď, tvrdé břicho a záda zjizvená od biče;
+  - karmínová kápe popravčího se dvěma zapuštěnými štěrbinami, ve kterých září oči, a s krátkou pelerínou, která vepředu a vzadu končí cípem;
+  - popruhy přes hruď s železným kruhem, široký opasek s cvoky a sukně z kožených pruhů, které se houpou;
+  - na boku stočená oprátka;
+  - velká popravčí sekera s půlměsícovým ostřím a bradou, ocel u ostří od krve.
+- Paže, ruce a nohy jsou převzaté od řezníka (prošly kontrolou zblízka). Souboj zatím není, návrh je v `Docs/claude/executioner-boss.md`.
+
 ## [0.136.0] – 2026-11-29
 ### Opraveno
 - **Řezník a morový doktor zblízka** (uživatel: „nejdřív zkontroluj ty ostatní bosse“; modely budou v cut scénách). Prošel jsem je zblízka ze čtyř stran a opravil, co zblízka neobstálo:

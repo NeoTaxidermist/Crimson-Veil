@@ -100,6 +100,11 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - aréna ve zkušebně? (řezník tam je, uživatel to chce tak).
 - **Stav:** souboj je hotový (v0.120.0, havrani a fáze v0.122.0) a uživatel ho ještě nehrál.
 
+### Popravčí – čtvrtý boss · L  [rozhodnuto: uživatel řekl „hned začni vytvářet ty další“; model hotový, souboj se staví]
+- **v0.137.0:** model (`ArtSource/executioner_build.py`, 2,9 m): karmínová kápě se štěrbinami, popruhy, sukně z pruhů, oprátka, sekera.
+- **Návrh souboje (můj):** hněv. Rozsudek (značka na hrdinovi, pak padá přízračná čepel), sek shora (nedá se vykrýt, sekera uvízne), mávnutí (přeskočit), výpad (o zeď se omráčí). Zuřivost se plní ranami; když hrdina přestane útočit a uhýbá, vyčerpá se a popravčí poklekne. Fáze: pod 50 % padají čepele, pod 20 % dva rozsudky naráz. Podrobně v `Docs/claude/executioner-boss.md`.
+- **Zbývá:** `Executioner.cs`, prefab, místnost a karta v menu, testy, zvuky, snímky.
+
 ### Šašek – třetí boss · L  [rozhodnuto: celý návrh hotový (v0.134.0); zbývá vyvážení]
 - **v0.134.0:** uživatel: „dodělej ty rozpracované věci u bossů“.
   - **Krabička s pérem:** hodí ji hrdinovi k nohám, krabička chrastí a natahuje se (0,7 s), pak z ní vyskočí hlava na péru a vyhodí hrdinu do vzduchu. Jedna rána ji rozbije dřív. Nejvýš dvě naráz.

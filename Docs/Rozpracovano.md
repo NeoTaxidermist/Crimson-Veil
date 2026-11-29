@@ -60,6 +60,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - **Další krok:** uživatel si všechny tři souboje zahraje. Zbývá už jen vyvážení podle hraní.
   - **v0.135.0 – uživatel: „nějak bojuješ s vlasama, nerostou tomu šaškovi z divného místa. Ty modely potřebuju dobré i proto, že tam budou cut scény.“** Vlasy teď rostou zpod okraje kápě (u spánků, za čelistí a na zátylku) místo z chomáčů na tvářích. Ověřeno zblízka v Blenderu ze čtyř stran a ve hře, snímky uživatel dostal. **Pozor do budoucna:** modely bossů se objeví v cut scénách, tak je kontrolovat i zblízka.
   - **v0.136.0 – uživatel: „nejdřív zkontroluj ty ostatní bosse a pak hned začni vytvářet ty další“.** Řezník a doktor prošli kontrolou zblízka a jsou opravení (šle, krev, stehy, vlasy; kápě, otvor, popruhy, rozparek, rukavice, lokty). Snímky uživatel dostal. **Další krok:** popravčí (5. kruh, hněv), pak ent. Rozpis kruhů (9 + finále) je jen můj návrh, uživatel ho nepotvrdil.
+  - **v0.137.0 – popravčí, model:** `ArtSource/executioner_build.py`, 2,9 m, karmínová kápě, sekera. Návrh souboje (hněv: rozsudek, sek, zuřivost, která se vyčerpá) je v `Docs/claude/executioner-boss.md`. **Rozpracováno:** `Executioner.cs`, prefab, místnost, karta v menu, testy a zvuky.
 
 ## Poslední session
 

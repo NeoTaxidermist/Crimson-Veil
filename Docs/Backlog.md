@@ -29,8 +29,8 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ---
 
-### Řezník – souboj s bossem · S  [rozhodnuto: hotový, zůstává jen ve zkušební místnosti; čeká hraní]
-- **2026-11-29:** uživatel chce, aby zůstal jen ve zkušební místnosti („líbí se mi, že má jen testovací místnost“). Otázka umístění je tím uzavřená. Zbývá jen vyvážení po hraní.
+### Řezník – souboj s bossem · S  [rozhodnuto: hotový, ve zkušební místnosti a ve vlastní hale; čeká hraní]
+- **2026-11-29:** uživatel chce, aby zůstal jen ve zkušební místnosti („líbí se mi, že má jen testovací místnost“). Ve v0.145.0 dostal i vlastní halu a kartu „Řezník“ (uživatel: „kde je testovací místnost pro řezníka“). Ve v0.146.0 se do hry vrátilo maso na hácích, které tam kvůli chybě nebylo. Zbývá jen vyvážení po hraní.
 - **Co:** model je z v0.116.0, ve v0.118.0 je vylepšený a větší (3,31 m). První verze souboje je z v0.117.0. **Ve v0.118.0 je hotový celý návrh:**
   - úchop na hák, hod masem s louží, kryt sekáčkem a krmení u visícího masa, které jde useknout;
   - fáze pod 50 % (zuřivost a padající háky) a pod 20 % (roztočení a závrať);

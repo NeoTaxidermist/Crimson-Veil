@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.146.1] – 2026-11-29
+### Změněno
+- Backlog: řezník má vlastní halu a maso na hácích je zpět (záznam byl zastaralý).
+
 ## [0.146.0] – 2026-11-29
 ### Změněno
 - **Kořeny enta, které vyrážejí ze země, jsou nový model** (uživatel: „jsou trapné, vypadají jako trojúhelník“). Místo jednoho zúženého kužele vyrazí svazek kořenů:

@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.158.3] – 2026-11-30
+### Změněno
+- `Docs/Backlog.md`: rozhodnutí uživatele. Klipy z Rokoko zatím nepoužívat kvůli licenci vázané na účet a podmínkám cizích vydavatelů, jen s písemným potvrzením. Dál zdroje s čistou licencí (Mixamo, Quaternius CC0).
+
+### Testy
+- Jen dokumentace.
+
 ## [0.158.2] – 2026-11-30
 ### Změněno
 - `Docs/Backlog.md`: prošlá knihovna Motion Library v Rokoko Studiu (nic nestaženo). Zdarma je 50 bojových klipů od SuperAlloy Interactive (studio Erica Jacobuse): útoky šavlí, bloky, úhyby, zásahy. Klouzání po zdi, bič ani kosa tam nejsou, kopí je jen placené. K tomu co víme o licenci.

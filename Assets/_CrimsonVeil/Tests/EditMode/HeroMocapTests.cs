@@ -276,9 +276,9 @@ namespace CrimsonVeil.Tests
                 s.attackAim = 0f;
                 Assert.AreEqual(HeroMocap.Mask.Full, HeroMocap.Choose(s, 0f, 0).mask, $"{form} level: the whole body");
                 s.attackAim = 60f;
-                Assert.AreEqual(HeroMocap.Mask.Legs, HeroMocap.Choose(s, 0f, 0).mask, $"{form} up: the cut goes where it aims");
+                Assert.AreEqual(HeroMocap.Mask.LegsOnly, HeroMocap.Choose(s, 0f, 0).mask, $"{form} up: the cut goes where it aims");
                 s.attackAim = -45f;
-                Assert.AreEqual(HeroMocap.Mask.Legs, HeroMocap.Choose(s, 0f, 0).mask, $"{form} low");
+                Assert.AreEqual(HeroMocap.Mask.LegsOnly, HeroMocap.Choose(s, 0f, 0).mask, $"{form} low");
                 s.attackAim = HeroMocap.SteepAim - 5f;
                 Assert.AreEqual(HeroMocap.Mask.Full, HeroMocap.Choose(s, 0f, 0).mask, $"{form} a little up is still the capture's");
             }

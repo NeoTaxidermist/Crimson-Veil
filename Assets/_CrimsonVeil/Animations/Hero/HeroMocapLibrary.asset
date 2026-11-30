@@ -178,19 +178,19 @@ MonoBehaviour:
   - key: SlashA
     clip: {fileID: 7400000, guid: 23154e056e32fb545bbfe5f2f6b86191, type: 2}
     loop: 0
-    impact: 0.59090906
+    impact: 0.6153846
     stride: 0
     sync: 0
   - key: SlashB
     clip: {fileID: 7400000, guid: 0772f1a217d25214fa66e128ec119d79, type: 2}
     loop: 0
-    impact: 0.42622948
+    impact: 0.5
     stride: 0
     sync: 0
   - key: SlashC
     clip: {fileID: 7400000, guid: 8c1594ac1379c554b8f8cf9cf28c1b94, type: 2}
     loop: 0
-    impact: 0.5319149
+    impact: 0.33333334
     stride: 0
     sync: 0
   - key: Stab

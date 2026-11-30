@@ -259,6 +259,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
           - **Stav:** čeká na uživatele, zda něco ze seznamu zdarma stáhnout (přes „Add to cart“ ve Studiu) a pro co (údery šálou-mečem, bloky, úhyby, zásahy).
           - **Uživatel: „to mi přijde jako licenční problém“** (licence vázaná na účet, cizí vydavatel s vlastními podmínkami). **Rozhodnutí: Rokoko zatím nepoužívat.** Použít jen po písemném potvrzení od Rokoko a SuperAlloy, že licence je trvalá a platí pro prodávanou hru.
             - Zdroje s čistou licencí: Mixamo (Adobe, bez poplatků, používáme) a Quaternius UAL (CC0, bez účtu a bez podmínek). Na meč tedy dál Mixamo, případně Quaternius (komba SWORD_REGULAR, DASH).
+            - **v0.159.0:** meč je z Quaternius UAL2 Standard (Sword_Regular_A, B, C). V balíku je dál: Sword_Dash, Sword_Heavy_Combo, Sword_Block, Shield_Dash, Shield_OneShot, OverhandThrow, Melee_Hook, ClimbUp_1m, Slide, NinjaJump a Hit_Knockback. Zdroj je na DELLu v `ArtSource/mocap/quaternius`. Čeká na posouzení uživatelem.
       - Poučení pro měření: korutina testu běží po `Update` a před `LateUpdate`, kdy animátor teprve staví pózu. Snímek nebo měření po `yield return null` tak ukazuje pózu z předchozího snímku. Pro přesnost použít `WaitForEndOfFrame`.
   - **Animace všech zbraní** (uživatel 2026-11-30: „budeme potřebovat vylepšit animace všech zbraní… a to taky nevím, kde to seženeme“). [návrh, čeká na volbu]
     - **Teď (z Mixamo):**

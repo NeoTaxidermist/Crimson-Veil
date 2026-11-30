@@ -254,9 +254,11 @@ namespace CrimsonVeil.Player
                 if (s.lowBlow && s.grounded)
                     return s.speed > 0.2f ? Choice.None : new Choice { key = CrouchIdle, weight = 0.7f, mask = Mask.Legs };
                 // standing, the whole body fights; on the move only the waist up (the legs keep going); aimed steeply up
-                // or down only the legs
+                // or down only the legs step - the hips are the game's, which lean back into a blow straight up (the
+                // captured blows are all level: their lunge tipped the hips forward, or their own lean left the game
+                // nothing to add)
                 var mask = s.grounded && s.speed < 2f && !s.sliding ? Mask.Full : Mask.Upper;
-                if (Mathf.Abs(s.attackAim) >= SteepAim && s.attackForm != VeilForm.Shield) mask = Mask.Legs;
+                if (Mathf.Abs(s.attackAim) >= SteepAim && s.attackForm != VeilForm.Shield) mask = Mask.LegsOnly;
                 switch (s.attackForm)
                 {
                     case VeilForm.Sword:
@@ -267,9 +269,7 @@ namespace CrimsonVeil.Player
                         // were chops with a torch, the arm ending low: they only placed the feet, the arm was procedural.)
                         // (on the move the legs keep their gait - below - and the weapon arm is the game's as always)
                         if (mask == Mask.Upper) break;
-                        // (aimed steeply the throw's lunge only steps: the hips are the game's, which lean back into a lash
-                        // straight up - the lunge tipped them forward)
-                        return new Choice { key = k == 0 ? WhipA : k == 1 ? WhipB : WhipC, driven = true, time01 = s.attackT, weight = WhipWeight, mask = mask == Mask.Legs ? Mask.LegsOnly : mask };
+                        return new Choice { key = k == 0 ? WhipA : k == 1 ? WhipB : WhipC, driven = true, time01 = s.attackT, weight = WhipWeight, mask = mask };
                     case VeilForm.Spear:
                         return new Choice { key = k == 0 ? Stab : k == 1 ? SpearB : SpearC, driven = true, time01 = s.attackT, weight = 0.7f, mask = mask };
                     case VeilForm.Shield:

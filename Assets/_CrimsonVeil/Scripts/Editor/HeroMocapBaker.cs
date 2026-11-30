@@ -72,6 +72,21 @@ namespace CrimsonVeil.EditorTools
                 if (path.StartsWith(SourceDir + "/Reference/")) continue;
                 var imp = AssetImporter.GetAtPath(path) as ModelImporter;
                 if (imp == null) continue;
+                // A source on another rig than Mixamo's (Quaternius' universal library, CC0) is a humanoid of its own
+                // bind pose, mapped by Unity's own rules.
+                if (!IsMixamoRig(path))
+                {
+                    if (imp.animationType != ModelImporterAnimationType.Human || imp.avatarSetup != ModelImporterAvatarSetup.CreateFromThisModel
+                        || imp.materialImportMode != ModelImporterMaterialImportMode.None || !imp.importAnimation)
+                    {
+                        imp.animationType = ModelImporterAnimationType.Human;
+                        imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                        imp.materialImportMode = ModelImporterMaterialImportMode.None;
+                        imp.importAnimation = true;
+                        imp.SaveAndReimport(); n++;
+                    }
+                    continue;
+                }
                 string avatarPath = AvatarDir + "/" + path.Substring(SourceDir.Length + 1).Replace('/', '_').Replace(".fbx", ".asset");
                 var avatar = AssetDatabase.LoadAssetAtPath<Avatar>(avatarPath);
                 if (avatar == null)
@@ -93,6 +108,15 @@ namespace CrimsonVeil.EditorTools
                 if (dirty) { imp.SaveAndReimport(); n++; }
             }
             return n;
+        }
+
+        /// <summary>Whether a source model is on Mixamo's rig (its bones are named "mixamorig...").</summary>
+        static bool IsMixamoRig(string path)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (model == null) return true;
+            foreach (var t in model.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("mixamorig")) return true;
+            return false;
         }
 
         /// <summary>The Mixamo rig's T-pose: each bone's local rotation by name, and the humanoid mapping.</summary>
@@ -431,12 +455,20 @@ namespace CrimsonVeil.EditorTools
             imp.SaveAndReimport();
         }
 
-        /// <summary>The first animation clip in a source FBX.</summary>
-        public static AnimationClip SourceClip(string fbxPath)
+        /// <summary>The first animation clip in a source FBX, or the one named <paramref name="clip"/> (a library of many
+        /// clips in one file).</summary>
+        public static AnimationClip SourceClip(string fbxPath, string clip = null)
         {
             foreach (var o in AssetDatabase.LoadAllAssetsAtPath(fbxPath))
-                if (o is AnimationClip c && !c.name.StartsWith("__preview__")) return c;
+                if (o is AnimationClip c && !c.name.StartsWith("__preview__") && (clip == null || c.name == clip)) return c;
             return null;
+        }
+
+        /// <summary>A recipe's source split into its file and the clip in it ("file.fbx#CLIP"; no clip: the first).</summary>
+        static (string file, string clip) SourceOf(string source)
+        {
+            int hash = source.IndexOf('#');
+            return hash < 0 ? (source, null) : (source.Substring(0, hash), source.Substring(hash + 1));
         }
 
         /// <summary>Bakes every entry of the library's recipe (<see cref="HeroMocapRecipe"/>) and writes the library.</summary>
@@ -456,14 +488,15 @@ namespace CrimsonVeil.EditorTools
             if (lib.entries != null) foreach (var e in lib.entries) if (e.clip != null) before[e.key] = e;
             foreach (var r in HeroMocapRecipe.All)
             {
-                if (AssetDatabase.LoadMainAssetAtPath(SourceDir + "/" + r.source) == null)
+                var (file, clipName) = SourceOf(r.source);
+                if (AssetDatabase.LoadMainAssetAtPath(SourceDir + "/" + file) == null)
                 {
                     if (before.TryGetValue(r.key, out var kept)) { entries.Add(kept); log.Append("kept " + r.key + " (no source here)\n"); }
                     else log.Append("missing " + r.source + "\n");
                     continue;
                 }
-                SetClip(SourceDir + "/" + r.source, r.mirror, r.hips != HipsMode.Relative);
-                var src = SourceClip(SourceDir + "/" + r.source);
+                SetClip(SourceDir + "/" + file, r.mirror, r.hips != HipsMode.Relative);
+                var src = SourceClip(SourceDir + "/" + file, clipName);
                 if (src == null) { log.Append("missing " + r.source + "\n"); continue; }
                 var clip = Bake(src, r.key, r.loop, r.hips, r.from, r.to, out float impact, out var m);
                 string outPath = OutDir + "/" + r.key + ".anim";
@@ -504,6 +537,8 @@ namespace CrimsonVeil.EditorTools
 
         const HeroMocapBaker.HipsMode Rel = HeroMocapBaker.HipsMode.Relative, Gnd = HeroMocapBaker.HipsMode.Grounded;
         const string SS = "Sword and Shield Pack/", LB = "Pro Longbow Pack/";
+        /// <summary>A clip of Quaternius' Universal Animation Library 2 (all its clips are in one file).</summary>
+        const string Q = "Quaternius/UAL2_Standard.fbx#Armature|";
 
         public static readonly Item[] All =
         {
@@ -540,9 +575,11 @@ namespace CrimsonVeil.EditorTools
             I(HeroMocap.Mantle, "Braced Hang To Crouch.fbx", hips: Rel),
             I(HeroMocap.Swing, "Swinging.fbx", true, Rel),
             // fighting
-            I(HeroMocap.SlashA, "Stable Sword Inward Slash.fbx", blow: true),
-            I(HeroMocap.SlashB, "Stable Sword Outward Slash.fbx", blow: true),
-            I(HeroMocap.SlashC, SS + "sword and shield slash (3).fbx", blow: true),
+            // the sword: Quaternius' universal library (CC0, no account, no terms - ArtSource/mocap/quaternius): two quick
+            // cuts and a finisher, animated for games (until v0.159 Mixamo's "Stable Sword" slashes)
+            I(HeroMocap.SlashA, Q + "Sword_Regular_A", hips: Gnd, blow: true),
+            I(HeroMocap.SlashB, Q + "Sword_Regular_B", hips: Gnd, blow: true),
+            I(HeroMocap.SlashC, Q + "Sword_Regular_C", hips: Gnd, blow: true),
             I(HeroMocap.Stab, "Bayonet Stab.fbx", blow: true),
             I(HeroMocap.ShieldBash, SS + "sword and shield attack (2).fbx", blow: true),
             // the whip: a lash is a throw in the body (the hand back over the shoulder, the whole body driven through to a

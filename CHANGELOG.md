@@ -5,6 +5,21 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.159.0] – 2026-11-30
+### Změněno
+- **Meč z knihovny Quaternius** (uživatel: „ano, zkus Quaternius“; Rokoko odmítl kvůli licenci vázané na účet). Universal Animation Library 2 je CC0, tedy volné dílo bez účtu a bez podmínek (staženo z itch.io za 0 USD, zdroj mimo git v `ArtSource/mocap/quaternius` i s `License.txt`). Tři údery mečem jsou dynamičtější než seky z Mixamo:
+  1. sek zespodu nahoru z hlubokého výpadu;
+  2. široký sek se zhoupnutím celého těla;
+  3. výskok a sek shora jako zakončení.
+- `HeroMocapBaker`:
+  - umí zdroj s mnoha klipy v jednom souboru (`soubor.fbx#klip`);
+  - kostru, která není z Mixamo, importuje jako humanoida z jejího vlastního modelu.
+
+### Testy
+- PlayMode kategorie Hero a Veil 176/176. EditMode 752/752.
+- Při úderu přímo nahoru se nový klip zakláněl sám a herní záklon neměl co přidat. Při strmém míření teď každý úder bere z klipu jen nohy bez boků (`Mask.LegsOnly`, dřív jen u biče), záklon je herní. Údery mečem mají boky u země (`HipsMode.Grounded`): první sek měl pětinu snímků chodidla 6–12 cm nad zemí, zakončení až 20 cm.
+- Snímky tří úderů mečem před a po v prázdné místnosti (dočasný test, smazaný).
+
 ## [0.158.3] – 2026-11-30
 ### Změněno
 - `Docs/Backlog.md`: rozhodnutí uživatele. Klipy z Rokoko zatím nepoužívat kvůli licenci vázané na účet a podmínkám cizích vydavatelů, jen s písemným potvrzením. Dál zdroje s čistou licencí (Mixamo, Quaternius CC0).

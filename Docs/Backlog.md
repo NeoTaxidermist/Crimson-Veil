@@ -173,7 +173,12 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - Meshy zdarma dává 100 kreditů měsíčně pod CC BY, takže stačí uvést Meshy v titulcích.
   - Tripo zdarma raději ne.
   - Podrobnosti v `aaa-quality-plan.md`.
-- **Čeká na uživatele:** kdo udělá koncepty postav pro image-to-3D (pohled zepředu) a přihlášení na Hugging Face. Mezitím se dá začít se soubojem, úchopem kosy a testovacími nástroji, které nic stahovat nepotřebují.
+- **Doporučený postup bez placení a s čistou licencí** (uživatel 2026-11-30: „licenčně to musí být správně a zároveň za to nechci platit“):
+  - **Nástroj:** TRELLIS.2 (MIT) přes Hugging Face Space s bezplatným účtem, generuje se na grafice zdarma s denním limitem.
+  - **Vstupní obrázky:** jen naše vlastní, tedy rendery našich modelů z Blenderu nebo kresby uživatele. Nic cizího ani z obrázkových AI s nejasnými podmínkami.
+  - **Steam:** při vydání vyplnit povinné ohlášení obsahu vytvořeného s AI. Je zdarma.
+  - **Záloha:** Meshy zdarma, pod CC BY se uvede v titulcích.
+- **Čeká na uživatele:** založit si bezplatný účet na huggingface.co a přihlásit se v prohlížeči v aplikaci Claude, až o to požádám. Mezitím se dá začít se soubojem, úchopem kosy a testovacími nástroji, které nic stahovat nepotřebují.
 - **Co:** uživatel (2026-11-30) je „hluboce nespokojený“ s kvalitou modelů z Blenderu, s pohyby a útoky (držení zbraní, „kosa prochází skrz rukáv“) a se soubojem na obou stranách. Souboj podle něj není zábavný, zásahy nemají skvělý pocit a útoky nejsou předvídatelné ani spravedlivé: „jako když to vyrábělo student“. Chce úroveň AAA včetně hrdiny. Výtka: málo se inspiruju na internetu, všechno vymýšlím sám a řeším drobnosti.
 - **Diagnóza:**
   - Pohyb nepřátel a bossů je počítaný z funkcí, ne animovaný.

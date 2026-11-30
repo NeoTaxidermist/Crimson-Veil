@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.150.5] – 2026-11-30
+### Změněno
+- `Docs/Backlog.md`: postup pro AI základy modelů zdarma a s čistou licencí. TRELLIS.2 (MIT) přes Hugging Face, na vstupu jen naše vlastní obrázky, při vydání ohlášení AI obsahu na Steamu. Záloha je Meshy zdarma s uvedením v titulcích.
+
+### Testy
+- Jen dokumentace, testy se nespouštěly.
+
 ## [0.150.4] – 2026-11-30
 ### Změněno
 - Rozhodnutí uživatele k úrovni AAA (AI základ modelů ano, pohyby ručně, jen nástroje zdarma, začít hrdinou a smrtkou) a ověřené licence nástrojů zdarma (Hunyuan3D v EU nejde, TRELLIS.2 MIT, Meshy zdarma s uvedením autora) zapsané v backlogu a v `Docs/claude/aaa-quality-plan.md`.

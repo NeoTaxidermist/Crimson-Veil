@@ -26,6 +26,9 @@ namespace CrimsonVeil.Combat
         AxeSwing, AxeBite, SentenceToll, PhantomBlade, ExecutionerRage, SpentGasp,
         // (v0.141) the Ent: its groan, a bough swept, its bark split by a blow, a root bursting from the floor
         TreeGroan, BoughSweep, BarkSplit, RootBurst,
+        // (v0.150) the Reaper: his scythe singing through the air, its point hooking, the hourglass turned, his whisper
+        // (fading and coming out of the dark), a soul's wail, the grave bell (a phase, the last reap), the clock's tick
+        ScytheSwing, ScytheHook, HourglassTurn, ReaperWhisper, SoulWail, GraveToll, ClockTick,
     }
 
     /// <summary>Sounds that run on while something lasts.</summary>
@@ -126,6 +129,13 @@ namespace CrimsonVeil.Combat
                 case Cue.BoughSweep: return -24f;
                 case Cue.BarkSplit: return -26f;
                 case Cue.RootBurst: return -21f;
+                case Cue.ScytheSwing: return -25f;
+                case Cue.ScytheHook: return -27f;
+                case Cue.HourglassTurn: return -27f;
+                case Cue.ReaperWhisper: return -28f;
+                case Cue.SoulWail: return -27f;
+                case Cue.GraveToll: return -22f;
+                case Cue.ClockTick: return -31f;
                 default: return -30f;
             }
         }
@@ -233,8 +243,90 @@ namespace CrimsonVeil.Combat
                 case Cue.BoughSweep: return Mix(SoundSynth.Swing(210f + 15f * v, 0.6f, 172, v), SoundSynth.Rush(140f, 0.55f, 173, v), 0.6f);   // (a heavy bough through the air)
                 case Cue.BarkSplit: return Mix(SoundSynth.Crack(174, v), SoundSynth.Thunk(175, v), 0.6f);   // (bark split, wet wood)
                 case Cue.RootBurst: return Mix(Mix(SoundSynth.Land(2.4f, 176, v), SoundSynth.Crack(177, v), 0.6f), SoundSynth.Rush(400f, 0.3f, 178, v), 0.3f);   // (the floor broken from below)
+                case Cue.ScytheSwing: return Mix(SoundSynth.Swing(620f + 25f * v, 0.62f, 192, v), SoundSynth.Clank(2200f + 60f * v, 0.35f, 193, v), 0.16f);   // (a long thin blade singing through the air, a faint ring of steel)
+                case Cue.ScytheHook: return Mix(Mix(SoundSynth.Latch(194, v), SoundSynth.Clank(950f + 30f * v, 0.9f, 195, v), 0.7f), SoundSynth.Rush(1500f, 0.2f, 196, v), 0.3f);   // (the point bites, iron rings)
+                case Cue.HourglassTurn: return Mix(Sand(v), SoundSynth.Pluck(1760f + 40f * v, 0.5f, 197, v), 0.55f);   // (glass knocked, the sand running)
+                case Cue.ReaperWhisper: return Whisper(v);
+                case Cue.SoulWail: return Wail(v);
+                case Cue.GraveToll: return Faded(Pitched(Toll(v), 0.74f, 1.7f), 0.3f);   // (the sentence's bell, deeper: a grave's)
+                case Cue.ClockTick: return Mix(Pitched(SoundSynth.Thunk(198, v), 2.4f - 0.35f * (v % 2), 0.2f), SoundSynth.Clank(3100f - 300f * (v % 2), 0.12f, 199, v), 0.35f);   // (tick - tock: a clock's wooden knock)
                 default: return SoundSynth.Hit(1f, 1, v);
             }
+        }
+
+        /// <summary>The Reaper's whisper: breath through teeth, three syllables without a voice in them, hissing and
+        /// dying away - heard as he fades and as he comes out of the dark.</summary>
+        static float[] Whisper(int v)
+        {
+            int n = (int)(0.95f * SoundSynth.Rate);
+            var noise = SoundSynth.Noise(n, 200 + v);
+            var o = new float[n];
+            float lp = 0f, lp2 = 0f;
+            var r = new System.Random(201 + v);
+            float[] at = { 0.02f, 0.3f + 0.03f * v, 0.58f }, len = { 0.22f, 0.25f, 0.33f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SoundSynth.Rate;
+                // the hiss band: high-passed (the slow average taken off) and softened above
+                lp += (noise[i] - lp) * 0.08f;
+                float hp = noise[i] - lp;
+                lp2 += (hp - lp2) * 0.55f;
+                float env = 0f;
+                for (int k = 0; k < 3; k++)
+                {
+                    float u = (t - at[k]) / len[k];
+                    if (u > 0f && u < 1f) env = Mathf.Max(env, Mathf.Sin(Mathf.PI * u) * (1f - 0.25f * k));
+                }
+                // a breathy "h" formant under the hiss, wavering
+                float formant = 0.35f * Mathf.Sin(2f * Mathf.PI * (900f + 120f * Mathf.Sin(t * 5f)) * t) * (float)(r.NextDouble() * 0.6 + 0.4);
+                o[i] = (lp2 + formant * 0.15f) * env;
+            }
+            return SoundSynth.Normalise(Faded(o, 0.15f));
+        }
+
+        /// <summary>A soul's wail: two thin voices, a fifth apart, rising and falling slow and wavering, a breath under
+        /// them - risen from the floor.</summary>
+        static float[] Wail(int v)
+        {
+            int n = (int)(1.45f * SoundSynth.Rate);
+            var noise = SoundSynth.Noise(n, 210 + v);
+            var o = new float[n];
+            double p1 = 0, p2 = 0;
+            float lp = 0f;
+            float f0 = 190f + 18f * v;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SoundSynth.Rate, u = i / (float)n;
+                float glide = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Min(1f, u * 1.15f))), 1.5f);   // (sin(pi) is a hair below 0: its power was NaN)
+                float vib = 1f + 0.03f * Mathf.Sin(2f * Mathf.PI * 5.3f * t) * Mathf.Min(1f, t / 0.3f);
+                float f = (f0 + 170f * glide) * vib;
+                p1 += 2 * System.Math.PI * f / SoundSynth.Rate;
+                p2 += 2 * System.Math.PI * f * 1.498 / SoundSynth.Rate;
+                lp += (noise[i] - lp) * 0.05f;
+                float voice = (float)(System.Math.Sin(p1) + 0.3 * System.Math.Sin(2 * p1) + 0.45 * System.Math.Sin(p2));
+                float env = Mathf.SmoothStep(0f, 1f, u / 0.25f) * (1f - Mathf.SmoothStep(0.65f, 1f, u));
+                o[i] = (voice * 0.8f + lp * 1.6f) * env;
+            }
+            return SoundSynth.Normalise(o);
+        }
+
+        /// <summary>Sand running down through the hourglass's neck: a fine grainy trickle, thinning as it runs out.</summary>
+        static float[] Sand(int v)
+        {
+            int n = (int)(1.1f * SoundSynth.Rate);
+            var r = new System.Random(220 + v);
+            var o = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float u = i / (float)n;
+                // grains: sparse clicks, ever fewer
+                float density = 0.5f * (1f - u) + 0.05f;
+                float g = r.NextDouble() < density ? (float)(r.NextDouble() * 2.0 - 1.0) : 0f;
+                lp += (g - lp) * 0.35f;
+                o[i] = (g - lp) * Mathf.SmoothStep(0f, 1f, u / 0.05f) * (1f - Mathf.SmoothStep(0.55f, 1f, u));
+            }
+            return SoundSynth.Normalise(o);
         }
 
         /// <summary><paramref name="src"/> played <paramref name="pitch"/> times faster (higher), for <paramref name="seconds"/>.</summary>

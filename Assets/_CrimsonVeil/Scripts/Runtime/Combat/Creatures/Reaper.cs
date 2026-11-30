@@ -133,7 +133,10 @@ namespace CrimsonVeil.Combat
             // the great hourglass runs out
             if (Phase >= 3 && Current != State.FinalWindup && Current != State.Final && Current != State.Toll)
             {
+                float before = countdown;
                 countdown -= dt;
+                // its last ten seconds ticked off aloud
+                if (countdown < 10f && Mathf.CeilToInt(countdown) != Mathf.CeilToInt(before)) GameSound.Play(Cue.ClockTick, 0.6f + 0.04f * (10f - countdown));
                 if (countdown <= 0f) { countdown = 0f; Enter(State.FinalWindup); }
             }
 
@@ -184,7 +187,7 @@ namespace CrimsonVeil.Combat
                     {
                         // the hourglass turned: time slows for the hero
                         ReaperTime.Slow(SlowTime, SlowPace);
-                        GameSound.Play(Cue.SentenceToll, 0.8f);
+                        GameSound.Play(Cue.HourglassTurn);
                         CombatFx.Burst(pos + new Vector3(-Facing * 0.3f, 1.5f, -0.3f), Vector2.up, CombatFx.Crimson, 40, 4f);
                         Enter(State.Recover);
                     }
@@ -204,7 +207,7 @@ namespace CrimsonVeil.Combat
                         turn = new CreatureTurn(Facing);
                         ShowBody(true);
                         CombatFx.Burst(pos + Vector3.up * 1.5f, Vector2.up, CombatFx.Ink, 40, 4f);
-                        GameSound.Play(Cue.DoctorVanish, 0.9f);
+                        GameSound.Play(Cue.ReaperWhisper, 0.9f);
                         quickReap = true;
                         Enter(State.ReapWindup);
                     }
@@ -241,7 +244,7 @@ namespace CrimsonVeil.Combat
                         acted = true;
                         CombatFx.Shake(0.6f);
                         CombatFx.Burst(pos + Vector3.up * 2f, Vector2.up, CombatFx.Crimson, 60, 6f);
-                        GameSound.Play(Cue.SentenceToll);
+                        GameSound.Play(Cue.GraveToll);
                         if (Phase >= 3) countdown = Countdown;
                     }
                     if (stateTime >= TollTime) Enter(State.Float);
@@ -255,7 +258,7 @@ namespace CrimsonVeil.Combat
                         // the last reap: the sand is out - it takes its due wherever the hero stands
                         acted = true;
                         CombatFx.Shake(1f);
-                        GameSound.Play(Cue.AxeSwing);
+                        GameSound.Play(Cue.ScytheSwing);
                         if (HasTarget)
                         {
                             CombatFx.Burst(target.Position + Vector3.up * 1f, Vector2.up, CombatFx.Crimson, 60, 7f);
@@ -326,7 +329,7 @@ namespace CrimsonVeil.Combat
                 if (e != null) { souls.Add(e); e.Died += GiveBreath; }   // (heard at once: slain, a soul is soon gone)
                 CombatFx.Burst(new Vector3(x, g + 0.2f, 0f), Vector2.up, CombatFx.Ink, 30, 4f);
             }
-            GameSound.Play(Cue.Dissolve, 0.8f);
+            GameSound.Play(Cue.SoulWail);
         }
 
         /// <summary>Each soul the hero slays gives him a breath of life back.</summary>
@@ -354,14 +357,14 @@ namespace CrimsonVeil.Combat
             if (s == State.Fade) fadeTimer = FadeCooldown;
             if (s == State.SoulsWindup) soulsTimer = SoulsCooldown;
             if (s == State.ThrowWindup) throwTimer = ThrowCooldown;
-            if (s == State.Reap || s == State.HookWindup || s == State.ThrowWindup) GameSound.Play(Cue.AxeSwing, s == State.Reap ? 1f : 0.6f);
+            if (s == State.Reap || s == State.HookWindup || s == State.ThrowWindup) GameSound.Play(Cue.ScytheSwing, s == State.Reap ? 1f : 0.6f);
             if (s == State.Fade)
             {
                 ShowBody(false);
                 CombatFx.Burst(transform.position + Vector3.up * 1.5f, Vector2.up, CombatFx.Ink, 40, 4f);
-                GameSound.Play(Cue.DoctorVanish);
+                GameSound.Play(Cue.ReaperWhisper);
             }
-            if (s == State.FinalWindup) GameSound.Play(Cue.SentenceToll);
+            if (s == State.FinalWindup) GameSound.Play(Cue.GraveToll);
             Current = s;
             stateTime = 0f;
             struck = false;

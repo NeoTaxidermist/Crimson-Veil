@@ -112,7 +112,7 @@ namespace CrimsonVeil.Combat
                         var pc = t.Health.GetComponent<CrimsonVeil.Player.PlayerController>();
                         if (pc != null && pc.Motor != null) pc.Motor.ApplyKnockback(new Vector2(side * Pull, 4f), 0.35f);
                         CombatFx.Burst(head, Vector2.up, CombatFx.Crimson, 16, 3f);
-                        GameSound.Play(Cue.RopeLatch);
+                        GameSound.Play(Cue.ScytheHook);
                         back = 0f;
                     }
                 }
@@ -171,7 +171,7 @@ namespace CrimsonVeil.Combat
                 v.transform.localPosition = Vector3.zero;
                 v.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
             }
-            GameSound.Play(Cue.AxeSwing, 0.8f);
+            GameSound.Play(Cue.ScytheSwing, 0.8f);
             return s;
         }
 

@@ -104,7 +104,16 @@ Theme: death and time - the hourglass.
   - `LevelKitFactory.Reaper`: capsule h 3, r 0.45, SpringBones on the tatters.
   - `ChapterScenes.BuildReaperRoom`.
   - The card "Smrtka" with `Resources/Chapters/ReaperRoom.jpg`.
-- **Sounds:** borrowed cues for now (AxeSwing, SentenceToll, DoctorVanish, VialBreak, RopeLatch, Parry, Dissolve). His own are not done.
+- **Sounds (v0.150, his own):**
+  - `ScytheSwing`: the reap, the hook's and the throw's wind-up (softer), the last reap.
+  - `ScytheHook`: the hook catching.
+  - `HourglassTurn`: glass and sand.
+  - `ReaperWhisper`: the fade and the emergence.
+  - `SoulWail`: the souls rising.
+  - `GraveToll`: the Toll and the FinalWindup; the sentence's bell pitched to 0.74, cut at 1.7 s.
+  - `ClockTick`: each second of the countdown's last ten, louder as it nears 0; variants 0/1 are tick/tock.
+  - Still borrowed: `VialBreak` (the arrow breaking the hourglass), `Parry` (the hook knocked off).
+  - A curve under `Mathf.Pow` must be clamped at 0: sin(pi) is a hair below zero and the wail came out NaN.
 - **Tests:** `ReaperPlayTests` (9), `ReaperLogicTests` (4), the menu card test.
 
 ## Shared with the other bosses (v0.149)
@@ -117,5 +126,4 @@ Theme: death and time - the hourglass.
 - The ShieldMonk keeps his own (his `Lay` rolls, his `LongAxis` also measures).
 
 ## Not done yet
-- His own sounds.
 - Balance by play.

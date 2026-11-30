@@ -95,6 +95,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - Kostra, úchop a natočení rekvizit v ruce jsou teď společné (`BossRig`, `HeldProp` v `Combat/Creatures/BossRig.cs`).
   - Týká se to řezníka, doktora, šaška, popravčího, enta i smrtky.
   - Chování se nemění.
+- **2026-11-30 (v0.150.0):** uživatel řekl „Ano“ na ozvučení smrtky. Má sedm vlastních zvuků (kosa, hák, hodiny, šepot, duše, hrobový zvon, tikání odpočtu). WAV soubory uživatel dostal. **Další krok:** u bossů už zbývá jen vyvážení podle hraní.
 - **Trvá z dřívějška:**
   - Zprávy commitů začínají `vX.Y.Z:` (hook `commit-msg`) a soubor se zprávou musí být bez BOM.
   - Na Lenovu jsou hooky v `C:\_ClaudeAI\unity\.claude\settings.json`. Když se změní `.claude/settings.json` v repozitáři, je potřeba změnu přenést i sem.

@@ -104,7 +104,8 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **v0.147.0:** model (`ArtSource/reaper_build.py`, asi 3,1 m): vznáší se, kutna s cáry, kápě s karmínovou podšívkou, lebka s uhlíky v očích, kostlivé ruce, přesýpací hodiny s karmínovým pískem a kosa.
 - **Návrh souboje (můj):** sek kosou, přitažení hákem kosy, otočené přesýpací hodiny (zpomalí hrdinu), průchod tmou, vyvolání duší. Je nehmotný, pevný je jen během svých útoků a chvíli po nich. Fáze: pod 50 % prasknou hodiny, pod 20 % se spustí odpočet. Podrobně v `Docs/claude/reaper-boss.md`.
 - **v0.148.0:** souboj hotový podle návrhu (uživatel: „Ano“), místnost `ReaperRoom`, karta v menu, testy.
-- **Zbývá:** vlastní zvuky (zatím půjčené od ostatních bossů) a vyvážení podle hraní.
+- **v0.150.0:** vlastní zvuky (kosa, hák, přesýpací hodiny, šepot, kvílení duší, hrobový zvon, tikání odpočtu).
+- **Zbývá:** vyvážení podle hraní.
 
 ### Ent – pátý boss · L  [rozhodnuto: uživatel řekl „udělej pak i toho enta“; hotový ve v0.141.0, zbývá vyvážení a kontrola zblízka]
 - **v0.141.0:** model, souboj s oběšenci na větvích (nápad uživatele), místnost `EntRoom`, karta v menu, zvuky, testy. Podrobně v `Docs/claude/ent-boss.md`.

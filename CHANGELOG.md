@@ -5,6 +5,18 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.150.0] – 2026-11-30
+### Přidáno
+- **Smrtka má vlastní zvuky** (uživatel: „Ano“), sedm nových, každý ve čtyřech variantách:
+  - sek kosou: dlouhé zahvízdání ostří se slabým zazvoněním oceli;
+  - zaháknutí háku: kousnutí kovu a zazvonění;
+  - otočení přesýpacích hodin: cinknutí skla a sypání písku;
+  - šepot při zmizení a vynoření: dech přes zuby, tři slabiky bez hlasu;
+  - kvílení duší: dva tenké hlasy v kvintě, které stoupají, klesají a chvějí se;
+  - hrobový zvon při změně fáze a před posledním sekem;
+  - tikání hodin v posledních 10 s odpočtu, které postupně sílí.
+- Nahrazují zvuky půjčené od popravčího, doktora a z lana. WAV soubory dostal uživatel.
+
 ## [0.149.0] – 2026-11-30
 ### Změněno
 - **Bossové sdílejí společný základ** (uživatel: „pokračuj“ na návrh sjednotit zkopírovaný kód).

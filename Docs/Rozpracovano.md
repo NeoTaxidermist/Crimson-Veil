@@ -102,7 +102,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - Restart Unity a MCP: `Docs/claude/unity-mcp-restart.md`.
 
 ## Stav
-- Větev `newFeatures`, do `main` se slučuje jen na pokyn uživatele. Naposledy sloučeno 2026-11-28: `alpha_10` je na v0.109.1, `main` posunutý na v0.109.3 (obnovené README a obrázky).
+- Větev `newFeatures`, do `main` se slučuje jen na pokyn uživatele. Naposledy sloučeno 2026-11-30 (uživatel: „otaguj to jako alphu a zamerguj do mainu, pak budeme dál pokračovat nad branchí“). `alpha_11` je na v0.150.1 a `main` je na něj posunutý (fast-forward, 71 commitů: bossové, menu jako galerie, kamera u velkých bossů). Předtím `alpha_10` na v0.109.1. Práce pokračuje na `newFeatures`.
 - Výkon: ~350 fps v okně 1080p na Lenovu (v0.100.0). Na DELLu (Intel UHD) 58 fps v 1080p, 111 v 720p (v0.100.20); ve Full HD na Střední (automaticky) 96 fps na startu a 81 mezi nepřáteli, na Vysoké 82/70 (v0.106.0).
 - **DELL je připravený k vývoji (2026-11-27):** Git 2.56.1, Unity 6000.3.28f1 + IL2CPP (navíc je tam 6000.6.11f1, projekt ho nepoužívá), Visual Studio 2026 s C++ a Windows SDK 10.0.26100, Blender 5.3 s doplňkem MCP od Blender Lab, uv 0.13.10 a Python 3.12.16, Smart App Control vypnuté. MCP for Unity a Blender MCP fungují, keep-awake běží, Remote Control pro nové sessions zapnutý. Úskalí jsou v `Docs/claude/dell-setup-pitfalls.md`.
 

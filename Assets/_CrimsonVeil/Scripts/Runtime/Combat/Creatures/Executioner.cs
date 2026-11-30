@@ -8,7 +8,7 @@ namespace CrimsonVeil.Combat
     /// and he punishes a hot-headed hero: every blow he takes feeds his wrath.
     /// <para><b>Attacks</b> (each with a wind-up and the crimson telegraph):</para>
     /// <list type="bullet">
-    /// <item><b>Verdict</b> (<see cref="State.VerdictWindup"/>): the axe raised high in both hands and brought down before
+    /// <item><b>Verdict</b> (<see cref="State.VerdictWindup"/>): the axe raised high in both rig.Hands and brought down before
     /// him - a <see cref="DamageKind.Crush"/> blow no shield holds. It bites the floor and sticks
     /// (<see cref="State.Stuck"/>): the opening.</item>
     /// <item><b>Sweep</b> (<see cref="State.SweepWindup"/>, quicker): the axe swung through low at its full reach - jump
@@ -73,9 +73,7 @@ namespace CrimsonVeil.Combat
 
         Transform visual, axe;
         Vector3 axeAxis;
-        CrimsonVeil.Core.RigJoint spineJ, chestJ, headJ, armLJ, elbowLJ, armRJ, elbowRJ, thighLJ, kneeLJ, thighRJ, kneeRJ;
-        Transform handL, handR, lowerArmL, lowerArmR, gripL0, gripL3, gripR0, gripR3;
-        CrimsonVeil.Player.HeroHands hands;
+        BossRig rig = BossRig.Empty;
         CreaturePose posed;
         float legL, legR, kneeL, kneeR;
         // (v0.145: not readonly - a struct: Step ran on a copy, his body never turned and he struck facing away)
@@ -89,7 +87,7 @@ namespace CrimsonVeil.Combat
             GetComponent<CapsuleCollider>().isTrigger = true;
             visual = CreatureParts.Find(transform, "Visual");
             axe = visual != null ? CreatureParts.Find(visual, "Axe") : null;
-            if (axe != null) { axe.SetParent(visual, true); axeAxis = LongAxis(axe); }
+            if (axe != null) { axe.SetParent(visual, true); axeAxis = HeldProp.LongAxis(axe, signed: false); }
             if (visual != null)
                 foreach (var r in visual.GetComponentsInChildren<Renderer>(true))
                     foreach (var m in r.sharedMaterials)
@@ -98,52 +96,9 @@ namespace CrimsonVeil.Combat
             lastX = transform.position.x;
         }
 
-        static Vector3 LongAxis(Transform t)
-        {
-            var mf = t.GetComponent<MeshFilter>();
-            if (mf == null || mf.sharedMesh == null) return Vector3.up;
-            var b = mf.sharedMesh.bounds;
-            var e = b.extents;
-            int k = e.x >= e.y && e.x >= e.z ? 0 : (e.y >= e.z ? 1 : 2);
-            var axis = Vector3.zero; axis[k] = 1f;   // (the haft runs on up from the grip: +)
-            return axis;
-        }
-
-        static Quaternion Lay(Vector3 axis, Vector3 dir, Vector3 edgeLocal, Vector3 edgeWorld)
-        {
-            var q = Quaternion.FromToRotation(axis, dir);
-            Vector3 e = q * edgeLocal, want = Vector3.ProjectOnPlane(edgeWorld, dir);
-            if (want.sqrMagnitude > 1e-6f && e.sqrMagnitude > 1e-6f) q = Quaternion.FromToRotation(Vector3.ProjectOnPlane(e, dir), want) * q;
-            return q;
-        }
-
         void SetupRig()
         {
-            var model = visual != null ? CreatureParts.Find(visual, "Model") : null;
-            if (model == null) return;
-            Transform F(string n) => CrimsonVeil.Core.RigJoint.FindDeep(model, n);
-            Vector3 up = model.up, forward = model.forward;
-            Vector3 lateral = Vector3.Cross(up, forward).normalized;
-            CrimsonVeil.Core.RigJoint J(string bone, string child)
-            {
-                var b = F(bone); var c = F(child);
-                return b == null || c == null ? null : CrimsonVeil.Core.RigJoint.Create(b, lateral, () => c.position, forward);
-            }
-            spineJ = J("Spine", "Chest"); chestJ = J("Chest", "Head");
-            var h = F("Head");
-            headJ = h == null ? null : CrimsonVeil.Core.RigJoint.Create(h, lateral, () => h.position + h.up * 0.2f, forward);
-            armLJ = J("UpperArm.L", "LowerArm.L"); armRJ = J("UpperArm.R", "LowerArm.R");
-            elbowLJ = J("LowerArm.L", "Hand.L"); elbowRJ = J("LowerArm.R", "Hand.R");
-            thighLJ = J("UpperLeg.L", "LowerLeg.L"); thighRJ = J("UpperLeg.R", "LowerLeg.R");
-            kneeLJ = J("LowerLeg.L", "Foot.L"); kneeRJ = J("LowerLeg.R", "Foot.R");
-            handL = F("Hand.L"); handR = F("Hand.R"); lowerArmL = F("LowerArm.L"); lowerArmR = F("LowerArm.R");
-            gripL0 = F("Finger.L.0.1"); gripL3 = F("Finger.L.3.1"); gripR0 = F("Finger.R.0.1"); gripR3 = F("Finger.R.3.1");
-            var hips = F("Hips");
-            if (hips != null)
-            {
-                var hh = new CrimsonVeil.Player.HeroHands(model, hips);
-                if (hh.IsReady) hands = hh;
-            }
+            rig = BossRig.Build(visual);
         }
 
         protected override void OnEnable() { base.OnEnable(); Active = this; }
@@ -404,8 +359,8 @@ namespace CrimsonVeil.Combat
         Transform AxeHand(out Transform forearm)
         {
             float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            forearm = side >= 0f ? lowerArmR : lowerArmL;
-            return side >= 0f ? handR : handL;
+            forearm = side >= 0f ? rig.LowerArmR : rig.LowerArmL;
+            return side >= 0f ? rig.HandR : rig.HandL;
         }
 
         float Progress()
@@ -455,20 +410,14 @@ namespace CrimsonVeil.Combat
             }
             // armL/elbowL of the pose are the axe arm (on the camera's side), armR/elbowR the other
             float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            var aArm = side >= 0f ? armRJ : armLJ; var aElbow = side >= 0f ? elbowRJ : elbowLJ;
-            var oArm = side >= 0f ? armLJ : armRJ; var oElbow = side >= 0f ? elbowLJ : elbowRJ;
-            spineJ?.Set(posed.spine); chestJ?.Set(posed.chest); headJ?.Set(posed.head);
+            var aArm = side >= 0f ? rig.ArmR : rig.ArmL; var aElbow = side >= 0f ? rig.ElbowR : rig.ElbowL;
+            var oArm = side >= 0f ? rig.ArmL : rig.ArmR; var oElbow = side >= 0f ? rig.ElbowL : rig.ElbowR;
+            rig.Spine?.Set(posed.spine); rig.Chest?.Set(posed.chest); rig.Head?.Set(posed.head);
             aArm?.Set(posed.armL); aElbow?.Set(posed.elbowL);
             oArm?.Set(posed.armR); oElbow?.Set(posed.elbowR);
-            thighLJ?.Set(legL); thighRJ?.Set(legR); kneeLJ?.Set(-kneeL); kneeRJ?.Set(-kneeR);
-            hands?.Apply(1f, 1f, dt);
+            rig.ThighL?.Set(legL); rig.ThighR?.Set(legR); rig.KneeL?.Set(-kneeL); rig.KneeR?.Set(-kneeR);
+            rig.Hands?.Apply(1f, 1f, dt);
             PlaceAxe();
-        }
-
-        Vector3 Grip(Transform hand)
-        {
-            Transform f0 = hand == handL ? gripL0 : gripR0, f3 = hand == handL ? gripL3 : gripR3;
-            return f0 != null && f3 != null ? Vector3.Lerp(f0.position, f3.position, 0.5f) : hand.position;
         }
 
         void PlaceAxe()
@@ -494,7 +443,7 @@ namespace CrimsonVeil.Combat
                     // at rest, upright before him, its blade up by his shoulder
                     dir = (Vector3.up + front * 0.15f).normalized; edge = front; break;
             }
-            axe.SetPositionAndRotation(Grip(hand), Lay(axeAxis, dir, Vector3.back, edge));
+            axe.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(axeAxis, dir, Vector3.back, edge));
         }
     }
 
@@ -574,7 +523,7 @@ namespace CrimsonVeil.Combat
             {
                 case Executioner.State.VerdictWindup:
                 {
-                    // both hands up, the axe raised high behind his head, rocking back on his heels
+                    // both rig.Hands up, the axe raised high behind his head, rocking back on his heels
                     float w = Ease(t * 1.25f);
                     float tremble = Mathf.Sin(time * 38f) * 2.5f * Ease((t - 0.6f) / 0.3f);
                     p.spine = Mathf.Lerp(p.spine, -16f, w); p.chest = Mathf.Lerp(3f, -10f, w); p.head = Mathf.Lerp(-4f, 12f, w);

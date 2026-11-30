@@ -79,9 +79,7 @@ namespace CrimsonVeil.Combat
 
         Transform visual, scythe;
         Vector3 scytheAxis, bladeAxis = Vector3.back;
-        CrimsonVeil.Core.RigJoint spineJ, chestJ, headJ, armLJ, elbowLJ, armRJ, elbowRJ;
-        Transform handL, handR, lowerArmL, lowerArmR, gripL0, gripL3, gripR0, gripR3;
-        CrimsonVeil.Player.HeroHands hands;
+        BossRig rig = BossRig.Empty;
         CreaturePose posed;
         CreatureTurn turn = new CreatureTurn(-1);
         Renderer[] bodyRenderers;
@@ -94,7 +92,7 @@ namespace CrimsonVeil.Combat
             GetComponent<CapsuleCollider>().isTrigger = true;
             visual = CreatureParts.Find(transform, "Visual");
             scythe = visual != null ? CreatureParts.Find(visual, "Scythe") : null;
-            if (scythe != null) { scythe.SetParent(visual, true); scytheAxis = LongAxis(scythe); bladeAxis = BladeAxis(scythe, scytheAxis); }
+            if (scythe != null) { scythe.SetParent(visual, true); scytheAxis = HeldProp.LongAxis(scythe, signed: false); bladeAxis = HeldProp.BladeAxis(scythe, scytheAxis); }
             if (visual != null)
             {
                 bodyRenderers = visual.GetComponentsInChildren<Renderer>(true);
@@ -106,64 +104,9 @@ namespace CrimsonVeil.Combat
             lastX = transform.position.x;
         }
 
-        static Vector3 LongAxis(Transform t)
-        {
-            var mf = t.GetComponent<MeshFilter>();
-            if (mf == null || mf.sharedMesh == null) return Vector3.up;
-            var e = mf.sharedMesh.bounds.extents;
-            int k = e.x >= e.y && e.x >= e.z ? 0 : (e.y >= e.z ? 1 : 2);
-            var axis = Vector3.zero; axis[k] = 1f;
-            return axis;
-        }
-
-        /// <summary>Where the blade runs out from the snath in the scythe's own axes: its second longest extent, to the side
-        /// its bounds lie. (Not Vector3.back: the import keeps Blender's axes in the mesh - the snath along z - and "back"
-        /// lay along the snath itself, so the blade's turn was never set and it hung edge-on.)</summary>
-        static Vector3 BladeAxis(Transform t, Vector3 snath)
-        {
-            var mf = t.GetComponent<MeshFilter>();
-            if (mf == null || mf.sharedMesh == null) return Vector3.back;
-            var b = mf.sharedMesh.bounds;
-            int best = -1;
-            for (int i = 0; i < 3; i++)
-                if (Mathf.Abs(snath[i]) < 0.5f && (best < 0 || b.extents[i] > b.extents[best])) best = i;
-            var axis = Vector3.zero; axis[best] = b.center[best] < 0f ? -1f : 1f;
-            return axis;
-        }
-
-        static Quaternion Lay(Vector3 axis, Vector3 dir, Vector3 edgeLocal, Vector3 edgeWorld)
-        {
-            var q = Quaternion.FromToRotation(axis, dir);
-            Vector3 e = q * edgeLocal, want = Vector3.ProjectOnPlane(edgeWorld, dir);
-            if (want.sqrMagnitude > 1e-6f && e.sqrMagnitude > 1e-6f) q = Quaternion.FromToRotation(Vector3.ProjectOnPlane(e, dir), want) * q;
-            return q;
-        }
-
         void SetupRig()
         {
-            var model = visual != null ? CreatureParts.Find(visual, "Model") : null;
-            if (model == null) return;
-            Transform F(string n) => CrimsonVeil.Core.RigJoint.FindDeep(model, n);
-            Vector3 up = model.up, forward = model.forward;
-            Vector3 lateral = Vector3.Cross(up, forward).normalized;
-            CrimsonVeil.Core.RigJoint J(string bone, string child)
-            {
-                var b = F(bone); var c = F(child);
-                return b == null || c == null ? null : CrimsonVeil.Core.RigJoint.Create(b, lateral, () => c.position, forward);
-            }
-            spineJ = J("Spine", "Chest"); chestJ = J("Chest", "Neck");
-            var h = F("Head");
-            headJ = h == null ? null : CrimsonVeil.Core.RigJoint.Create(h, lateral, () => h.position + h.up * 0.2f, forward);
-            armLJ = J("UpperArm.L", "LowerArm.L"); armRJ = J("UpperArm.R", "LowerArm.R");
-            elbowLJ = J("LowerArm.L", "Hand.L"); elbowRJ = J("LowerArm.R", "Hand.R");
-            handL = F("Hand.L"); handR = F("Hand.R"); lowerArmL = F("LowerArm.L"); lowerArmR = F("LowerArm.R");
-            gripL0 = F("Finger.L.0.1"); gripL3 = F("Finger.L.3.1"); gripR0 = F("Finger.R.0.1"); gripR3 = F("Finger.R.3.1");
-            var hips = F("Hips");
-            if (hips != null)
-            {
-                var hh = new CrimsonVeil.Player.HeroHands(model, hips);
-                if (hh.IsReady) hands = hh;
-            }
+            rig = BossRig.Build(visual, chestTo: "Neck");
         }
 
         protected override void OnEnable() { base.OnEnable(); Active = this; }
@@ -494,8 +437,8 @@ namespace CrimsonVeil.Combat
         Transform ScytheHand(out Transform forearm)
         {
             float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            forearm = side >= 0f ? lowerArmR : lowerArmL;
-            return side >= 0f ? handR : handL;
+            forearm = side >= 0f ? rig.LowerArmR : rig.LowerArmL;
+            return side >= 0f ? rig.HandR : rig.HandL;
         }
 
         Vector3 HandPoint()
@@ -545,19 +488,13 @@ namespace CrimsonVeil.Combat
                 visual.localPosition = new Vector3(posed.lunge * Facing, Hover + 0.08f * Mathf.Sin(bob * 1.7f) + posed.lift, 0f);
             }
             float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            var aArm = side >= 0f ? armRJ : armLJ; var aElbow = side >= 0f ? elbowRJ : elbowLJ;
-            var oArm = side >= 0f ? armLJ : armRJ; var oElbow = side >= 0f ? elbowLJ : elbowRJ;
-            spineJ?.Set(posed.spine); chestJ?.Set(posed.chest); headJ?.Set(posed.head);
+            var aArm = side >= 0f ? rig.ArmR : rig.ArmL; var aElbow = side >= 0f ? rig.ElbowR : rig.ElbowL;
+            var oArm = side >= 0f ? rig.ArmL : rig.ArmR; var oElbow = side >= 0f ? rig.ElbowL : rig.ElbowR;
+            rig.Spine?.Set(posed.spine); rig.Chest?.Set(posed.chest); rig.Head?.Set(posed.head);
             aArm?.Set(posed.armL); aElbow?.Set(posed.elbowL);
             oArm?.Set(posed.armR); oElbow?.Set(posed.elbowR);
-            hands?.Apply(1f, 1f, dt);
+            rig.Hands?.Apply(1f, 1f, dt);
             PlaceScythe();
-        }
-
-        Vector3 Grip(Transform hand)
-        {
-            Transform f0 = hand == handL ? gripL0 : gripR0, f3 = hand == handL ? gripL3 : gripR3;
-            return f0 != null && f3 != null ? Vector3.Lerp(f0.position, f3.position, 0.5f) : hand.position;
         }
 
         void PlaceScythe()
@@ -583,7 +520,7 @@ namespace CrimsonVeil.Combat
                     // at rest: upright beside him, the blade over his head running forward (as he is drawn)
                     dir = (Vector3.up + front * 0.08f).normalized; edge = front; break;
             }
-            scythe.SetPositionAndRotation(Grip(hand), Lay(scytheAxis, dir, bladeAxis, edge));
+            scythe.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(scytheAxis, dir, bladeAxis, edge));
         }
     }
 

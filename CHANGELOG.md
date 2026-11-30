@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.149.0] – 2026-11-30
+### Změněno
+- **Bossové sdílejí společný základ** (uživatel: „pokračuj“ na návrh sjednotit zkopírovaný kód).
+  - Napojení na kostru, úchop rekvizity v pěsti a natočení zbraně podle jejích os byly šestkrát zkopírované. Teď jsou na jednom místě: `BossRig` a `HeldProp` v `Combat/Creatures/BossRig.cs`.
+  - Týká se to řezníka, morového doktora, šaška, popravčího, enta a smrtky.
+  - Chování se nemění. Rozdíly mezi bossy zůstaly jako volby: osa zbraně se znaménkem nebo bez, hrudník napojený na hlavu nebo na krk, entova hlava na krku.
+  - Asi o 270 řádků méně.
+
 ## [0.148.1] – 2026-11-29
 ### Změněno
 - Předávka (`Docs/Rozpracovano.md`): Lenovo předalo práci (uživatel: „předej práci“). Je tam souhrn dne s bossy, co zbývá a další krok.

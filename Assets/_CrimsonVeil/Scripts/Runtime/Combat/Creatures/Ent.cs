@@ -84,8 +84,7 @@ namespace CrimsonVeil.Combat
         readonly List<Transform> anchors = new List<Transform>();
 
         Transform visual;
-        CrimsonVeil.Core.RigJoint spineJ, chestJ, headJ, armLJ, elbowLJ, armRJ, elbowRJ, thighLJ, kneeLJ, thighRJ, kneeRJ;
-        Transform handL, handR;
+        BossRig rig = BossRig.Empty;
         CreaturePose posed;
         float legL, legR, kneeL, kneeR;
         // (v0.145: not readonly - a struct: Step ran on a copy and its body never turned round)
@@ -133,23 +132,8 @@ namespace CrimsonVeil.Combat
 
         void SetupRig()
         {
-            var model = visual != null ? CreatureParts.Find(visual, "Model") : null;
-            if (model == null) return;
-            Transform F(string n) => CrimsonVeil.Core.RigJoint.FindDeep(model, n);
-            Vector3 up = model.up, forward = model.forward;
-            Vector3 lateral = Vector3.Cross(up, forward).normalized;
-            CrimsonVeil.Core.RigJoint J(string bone, string child)
-            {
-                var b = F(bone); var c = F(child);
-                return b == null || c == null ? null : CrimsonVeil.Core.RigJoint.Create(b, lateral, () => c.position, forward);
-            }
-            spineJ = J("Spine", "Chest"); chestJ = J("Chest", "Neck"); headJ = J("Neck", "Head");
-            armLJ = J("UpperArm.L", "LowerArm.L"); armRJ = J("UpperArm.R", "LowerArm.R");
-            elbowLJ = J("LowerArm.L", "Hand.L"); elbowRJ = J("LowerArm.R", "Hand.R");
-            thighLJ = J("UpperLeg.L", "LowerLeg.L"); thighRJ = J("UpperLeg.R", "LowerLeg.R");
-            kneeLJ = J("LowerLeg.L", "Foot.L"); kneeRJ = J("LowerLeg.R", "Foot.R");
-            handL = F("Hand.L"); handR = F("Hand.R");
-            for (int i = 0; i < 8; i++) { var a = F("Hang." + i); if (a != null) anchors.Add(a); }
+            rig = BossRig.Build(visual, chestTo: "Neck", headOnNeck: true);
+            for (int i = 0; i < 8; i++) { var a = rig.Bone("Hang." + i); if (a != null) anchors.Add(a); }
         }
 
         protected override void OnEnable() { base.OnEnable(); Active = this; CrimsonVeil.CameraSystem.CameraFraming.Join(this); }
@@ -412,12 +396,12 @@ namespace CrimsonVeil.Combat
                 visual.localPosition = new Vector3(posed.lunge * Facing, posed.lift, 0f);
             }
             float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            var fArm = side >= 0f ? armRJ : armLJ; var fElbow = side >= 0f ? elbowRJ : elbowLJ;
-            var bArm = side >= 0f ? armLJ : armRJ; var bElbow = side >= 0f ? elbowLJ : elbowRJ;
-            spineJ?.Set(posed.spine); chestJ?.Set(posed.chest); headJ?.Set(posed.head);
+            var fArm = side >= 0f ? rig.ArmR : rig.ArmL; var fElbow = side >= 0f ? rig.ElbowR : rig.ElbowL;
+            var bArm = side >= 0f ? rig.ArmL : rig.ArmR; var bElbow = side >= 0f ? rig.ElbowL : rig.ElbowR;
+            rig.Spine?.Set(posed.spine); rig.Chest?.Set(posed.chest); rig.Head?.Set(posed.head);
             fArm?.Set(posed.armL); fElbow?.Set(posed.elbowL);
             bArm?.Set(posed.armR); bElbow?.Set(posed.elbowR);
-            thighLJ?.Set(legL); thighRJ?.Set(legR); kneeLJ?.Set(-kneeL); kneeRJ?.Set(-kneeR);
+            rig.ThighL?.Set(legL); rig.ThighR?.Set(legR); rig.KneeL?.Set(-kneeL); rig.KneeR?.Set(-kneeR);
         }
     }
 

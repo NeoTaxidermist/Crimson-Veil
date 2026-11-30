@@ -10,7 +10,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 - Nepracuj, pokud tu stojí, že druhý počítač má rozdělanou necommitnutou práci. Zeptej se uživatele.
 
 ## Teď pracuje
-**Nikdo.** Lenovo předalo práci 2026-11-29 po v0.148.1 (uživatel: „předej práci“). Všechno je commitnuté a pushnuté, DELL může převzít.
+**Lenovo** (session „Crimson Veil – Lenovo“) od 2026-11-30, uživatel napsal „pokračuj“. DELL je volný.
 
 ## Poslední session
 
@@ -91,6 +91,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - Komponenta, kterou editor vloží do scény, musí mít soubor stejného jména jako třída, jinak scéna ztratí odkaz na skript.
   - Rekvizity v ruce se natáčejí podle os vlastní sítě: import nechává v síti osy z Blenderu.
 - **Další krok:** zeptat se uživatele, jestli ozvučit smrtku, nebo jestli si bosse zahraje. Ostatní je v `Docs/Backlog.md`.
+- **2026-11-30 (v0.149.0):** uživatel se ptal na množství kódu: asi 64 400 řádků, z toho testy 18 300. Navrhl jsem sjednotit, co mají bossové zkopírované, a on napsal „pokračuj“.
+  - Kostra, úchop a natočení rekvizit v ruce jsou teď společné (`BossRig`, `HeldProp` v `Combat/Creatures/BossRig.cs`).
+  - Týká se to řezníka, doktora, šaška, popravčího, enta i smrtky.
+  - Chování se nemění.
 - **Trvá z dřívějška:**
   - Zprávy commitů začínají `vX.Y.Z:` (hook `commit-msg`) a soubor se zprávou musí být bez BOM.
   - Na Lenovu jsou hooky v `C:\_ClaudeAI\unity\.claude\settings.json`. Když se změní `.claude/settings.json` v repozitáři, je potřeba změnu přenést i sem.

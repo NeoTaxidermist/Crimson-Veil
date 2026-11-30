@@ -81,9 +81,7 @@ namespace CrimsonVeil.Combat
         Transform visual, marotte, knife;
         Vector3 marotteAxis, knifeAxis;
         Material crimson;
-        CrimsonVeil.Core.RigJoint spineJ, chestJ, headJ, armLJ, elbowLJ, armRJ, elbowRJ, thighLJ, kneeLJ, thighRJ, kneeRJ;
-        Transform handL, handR, gripL0, gripL3, gripR0, gripR3;
-        CrimsonVeil.Player.HeroHands hands;
+        BossRig rig = BossRig.Empty;
         CreaturePose posed;
         float legL, legR, kneeL, kneeR;
         CreatureTurn turn = new CreatureTurn(1);
@@ -98,8 +96,8 @@ namespace CrimsonVeil.Combat
             visual = CreatureParts.Find(transform, "Visual");
             marotte = visual != null ? CreatureParts.Find(visual, "Marotte") : null;
             knife = visual != null ? CreatureParts.Find(visual, "Knife") : null;
-            if (marotte != null) { marotte.SetParent(visual, true); marotteAxis = LongAxis(marotte); }
-            if (knife != null) { knife.SetParent(visual, true); knifeAxis = LongAxis(knife); }
+            if (marotte != null) { marotte.SetParent(visual, true); marotteAxis = HeldProp.LongAxis(marotte); }
+            if (knife != null) { knife.SetParent(visual, true); knifeAxis = HeldProp.LongAxis(knife); }
             if (visual != null)
                 foreach (var r in visual.GetComponentsInChildren<Renderer>(true))
                     foreach (var m in r.sharedMaterials)
@@ -121,45 +119,9 @@ namespace CrimsonVeil.Combat
         protected override void OnEnable() { base.OnEnable(); all.Add(this); }
         protected override void OnDisable() { base.OnDisable(); all.Remove(this); }
 
-        static Vector3 LongAxis(Transform t)
-        {
-            var mf = t.GetComponent<MeshFilter>();
-            if (mf == null || mf.sharedMesh == null) return Vector3.up;
-            var b = mf.sharedMesh.bounds;
-            var e = b.extents;
-            int k = e.x >= e.y && e.x >= e.z ? 0 : (e.y >= e.z ? 1 : 2);
-            var axis = Vector3.zero; axis[k] = b.center[k] < 0f ? -1f : 1f;
-            return axis;
-        }
-
         void SetupRig()
         {
-            var model = visual != null ? CreatureParts.Find(visual, "Model") : null;
-            if (model == null) return;
-            Transform F(string n) => CrimsonVeil.Core.RigJoint.FindDeep(model, n);
-            Vector3 up = model.up, forward = model.forward;
-            Vector3 lateral = Vector3.Cross(up, forward).normalized;
-            CrimsonVeil.Core.RigJoint J(string bone, string child)
-            {
-                var b = F(bone); var c = F(child);
-                return b == null || c == null ? null : CrimsonVeil.Core.RigJoint.Create(b, lateral, () => c.position, forward);
-            }
-            spineJ = J("Spine", "Chest"); chestJ = J("Chest", "Head");
-            var h = F("Head");
-            headJ = h == null ? null : CrimsonVeil.Core.RigJoint.Create(h, lateral, () => h.position + h.up * 0.2f, forward);
-            armLJ = J("UpperArm.L", "LowerArm.L"); armRJ = J("UpperArm.R", "LowerArm.R");
-            elbowLJ = J("LowerArm.L", "Hand.L"); elbowRJ = J("LowerArm.R", "Hand.R");
-            thighLJ = J("UpperLeg.L", "LowerLeg.L"); thighRJ = J("UpperLeg.R", "LowerLeg.R");
-            kneeLJ = J("LowerLeg.L", "Foot.L"); kneeRJ = J("LowerLeg.R", "Foot.R");
-            handL = F("Hand.L"); handR = F("Hand.R");
-            // (the fist's grip: across the middle joints of the first and the last finger)
-            gripL0 = F("Finger.L.0.1"); gripL3 = F("Finger.L.3.1"); gripR0 = F("Finger.R.0.1"); gripR3 = F("Finger.R.3.1");
-            var hips = F("Hips");
-            if (hips != null)
-            {
-                var hh = new CrimsonVeil.Player.HeroHands(model, hips);
-                if (hh.IsReady) hands = hh;
-            }
+            rig = BossRig.Build(visual);
         }
 
         // ------------------------------------------------------------------ the fight
@@ -514,13 +476,13 @@ namespace CrimsonVeil.Combat
         Transform MarotteHand()
         {
             float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            return side >= 0f ? handR : handL;
+            return side >= 0f ? rig.HandR : rig.HandL;
         }
 
         Transform KnifeHand()
         {
             float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            return side >= 0f ? handL : handR;
+            return side >= 0f ? rig.HandL : rig.HandR;
         }
 
         float Progress()
@@ -577,23 +539,21 @@ namespace CrimsonVeil.Combat
                 visual.localPosition = new Vector3(posed.lunge * Facing, posed.lift, 0f) + middle - spin * middle;
             }
             float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            var mArm = side >= 0f ? armRJ : armLJ; var mElbow = side >= 0f ? elbowRJ : elbowLJ;
-            var kArm = side >= 0f ? armLJ : armRJ; var kElbow = side >= 0f ? elbowLJ : elbowRJ;
-            spineJ?.Set(posed.spine); chestJ?.Set(posed.chest); headJ?.Set(posed.head);
+            var mArm = side >= 0f ? rig.ArmR : rig.ArmL; var mElbow = side >= 0f ? rig.ElbowR : rig.ElbowL;
+            var kArm = side >= 0f ? rig.ArmL : rig.ArmR; var kElbow = side >= 0f ? rig.ElbowL : rig.ElbowR;
+            rig.Spine?.Set(posed.spine); rig.Chest?.Set(posed.chest); rig.Head?.Set(posed.head);
             mArm?.Set(posed.armL); mElbow?.Set(posed.elbowL);
             kArm?.Set(posed.armR); kElbow?.Set(posed.elbowR);
-            thighLJ?.Set(legL); thighRJ?.Set(legR); kneeLJ?.Set(-kneeL); kneeRJ?.Set(-kneeR);
-            hands?.Apply(1f, 1f, dt);
+            rig.ThighL?.Set(legL); rig.ThighR?.Set(legR); rig.KneeL?.Set(-kneeL); rig.KneeR?.Set(-kneeR);
+            rig.Hands?.Apply(1f, 1f, dt);
             PlaceProps();
         }
 
-        /// <summary>Where a fist holds a stick: in the middle of the curled fingers (between the first and the last
-        /// finger's middle joints), not at the wrist - from there a prop floated beside the hand.</summary>
+        /// <summary>Where a fist holds a stick (<see cref="BossRig.Grip"/>); false without the hand.</summary>
         bool Grip(Transform hand, out Vector3 at)
         {
-            Transform f0 = hand == handL ? gripL0 : gripR0, f3 = hand == handL ? gripL3 : gripR3;
             if (hand == null) { at = transform.position; return false; }
-            at = f0 != null && f3 != null ? Vector3.Lerp(f0.position, f3.position, 0.5f) : hand.position;
+            at = rig.Grip(hand);
             return true;
         }
 

@@ -127,9 +127,7 @@ namespace CrimsonVeil.Combat
 
         Transform visual, cleaver, hook;
         LineRenderer chainLine;
-        CrimsonVeil.Core.RigJoint spineJ, chestJ, headJ, armLJ, elbowLJ, armRJ, elbowRJ, thighLJ, kneeLJ, thighRJ, kneeRJ;
-        Transform handL, handR, lowerArmL, lowerArmR, gripL0, gripL3, gripR0, gripR3;
-        CrimsonVeil.Player.HeroHands hands;
+        BossRig rig = BossRig.Empty;
         CreaturePose posed;
         float legL, legR, kneeL, kneeR;
         Vector3 cleaverAxis, hookAxis;
@@ -144,8 +142,8 @@ namespace CrimsonVeil.Combat
             visual = CreatureParts.Find(transform, "Visual");
             cleaver = visual != null ? CreatureParts.Find(visual, "Cleaver") : null;
             hook = visual != null ? CreatureParts.Find(visual, "MeatHook") : null;
-            if (cleaver != null) { cleaver.SetParent(visual, true); cleaverAxis = LongAxis(cleaver); }
-            if (hook != null) { hook.SetParent(visual, true); hookAxis = LongAxis(hook); }
+            if (cleaver != null) { cleaver.SetParent(visual, true); cleaverAxis = HeldProp.LongAxis(cleaver); }
+            if (hook != null) { hook.SetParent(visual, true); hookAxis = HeldProp.LongAxis(hook); }
             CarcassTemplate = visual != null ? CreatureParts.Find(visual, "Carcass") : null;
             MeatTemplate = visual != null ? CreatureParts.Find(visual, "MeatChunk") : null;
             if (CarcassTemplate != null) { CarcassTemplate.SetParent(visual, true); CarcassTemplate.gameObject.SetActive(false); }
@@ -168,55 +166,10 @@ namespace CrimsonVeil.Combat
             return m.name.Contains("Crimson") || (c.r > 0.45f && c.g < 0.25f && c.b < 0.25f);
         }
 
-        static Vector3 LongAxis(Transform t)
-        {
-            var mf = t.GetComponent<MeshFilter>();
-            if (mf == null || mf.sharedMesh == null) return Vector3.up;
-            var b = mf.sharedMesh.bounds;
-            var e = b.extents;
-            int k = e.x >= e.y && e.x >= e.z ? 0 : (e.y >= e.z ? 1 : 2);
-            var axis = Vector3.zero; axis[k] = b.center[k] < 0f ? -1f : 1f;
-            return axis;
-        }
-
-        static Quaternion Lay(Vector3 axis, Vector3 dir, Vector3 edgeLocal, Vector3 edgeWorld)
-        {
-            var q = Quaternion.FromToRotation(axis, dir);
-            // turned round its length so its edge faces edgeWorld (as near as it can, square to the length)
-            Vector3 e = q * edgeLocal, want = Vector3.ProjectOnPlane(edgeWorld, dir);
-            if (want.sqrMagnitude > 1e-6f && e.sqrMagnitude > 1e-6f) q = Quaternion.FromToRotation(Vector3.ProjectOnPlane(e, dir), want) * q;
-            return q;
-        }
-
         void SetupRig()
         {
-            var model = visual != null ? CreatureParts.Find(visual, "Model") : null;
-            if (model == null) return;
-            Transform F(string n) => CrimsonVeil.Core.RigJoint.FindDeep(model, n);
-            Vector3 up = model.up, forward = model.forward;
-            Vector3 lateral = Vector3.Cross(up, forward).normalized;
-            CrimsonVeil.Core.RigJoint J(string bone, string child)
-            {
-                var b = F(bone); var c = F(child);
-                return b == null || c == null ? null : CrimsonVeil.Core.RigJoint.Create(b, lateral, () => c.position, forward);
-            }
-            spineJ = J("Spine", "Chest"); chestJ = J("Chest", "Head");
-            var h = F("Head");
-            headJ = h == null ? null : CrimsonVeil.Core.RigJoint.Create(h, lateral, () => h.position + h.up * 0.2f, forward);
-            armLJ = J("UpperArm.L", "LowerArm.L"); armRJ = J("UpperArm.R", "LowerArm.R");
-            elbowLJ = J("LowerArm.L", "Hand.L"); elbowRJ = J("LowerArm.R", "Hand.R");
-            thighLJ = J("UpperLeg.L", "LowerLeg.L"); thighRJ = J("UpperLeg.R", "LowerLeg.R");
-            kneeLJ = J("LowerLeg.L", "Foot.L"); kneeRJ = J("LowerLeg.R", "Foot.R");
-            handL = F("Hand.L"); handR = F("Hand.R"); lowerArmL = F("LowerArm.L"); lowerArmR = F("LowerArm.R");
-            // (the fist's grip: between the first and the last finger's middle joints)
-            beltChain = F("Tatter.3.0");   // (the outer chain on his hip, a hook at its end)
-            gripL0 = F("Finger.L.0.1"); gripL3 = F("Finger.L.3.1"); gripR0 = F("Finger.R.0.1"); gripR3 = F("Finger.R.3.1");
-            var hips = F("Hips");
-            if (hips != null)
-            {
-                var hh = new CrimsonVeil.Player.HeroHands(model, hips);
-                if (hh.IsReady) hands = hh;
-            }
+            rig = BossRig.Build(visual);
+            beltChain = rig.Bone("Tatter.3.0");   // (the outer chain on his hip, a hook at its end)
         }
 
         void SetupChain()
@@ -798,15 +751,15 @@ namespace CrimsonVeil.Combat
         Transform CleaverHand(out Transform forearm)
         {
             float side = Current == State.Spin ? spinSide : visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            forearm = side >= 0f ? lowerArmR : lowerArmL;
-            return side >= 0f ? handR : handL;
+            forearm = side >= 0f ? rig.LowerArmR : rig.LowerArmL;
+            return side >= 0f ? rig.HandR : rig.HandL;
         }
 
         Transform HookHand(out Transform forearm)
         {
             float side = Current == State.Spin ? spinSide : visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            forearm = side >= 0f ? lowerArmL : lowerArmR;
-            return side >= 0f ? handL : handR;
+            forearm = side >= 0f ? rig.LowerArmL : rig.LowerArmR;
+            return side >= 0f ? rig.HandL : rig.HandR;
         }
 
         float Progress()
@@ -877,21 +830,14 @@ namespace CrimsonVeil.Combat
             }
             // armL/elbowL of the pose are the cleaver arm (on the camera's side), armR/elbowR the hook arm
             float side = Current == State.Spin ? spinSide : visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            var cArm = side >= 0f ? armRJ : armLJ; var cElbow = side >= 0f ? elbowRJ : elbowLJ;
-            var hArm = side >= 0f ? armLJ : armRJ; var hElbow = side >= 0f ? elbowLJ : elbowRJ;
-            spineJ?.Set(posed.spine); chestJ?.Set(posed.chest); headJ?.Set(posed.head);
+            var cArm = side >= 0f ? rig.ArmR : rig.ArmL; var cElbow = side >= 0f ? rig.ElbowR : rig.ElbowL;
+            var hArm = side >= 0f ? rig.ArmL : rig.ArmR; var hElbow = side >= 0f ? rig.ElbowL : rig.ElbowR;
+            rig.Spine?.Set(posed.spine); rig.Chest?.Set(posed.chest); rig.Head?.Set(posed.head);
             cArm?.Set(posed.armL); cElbow?.Set(posed.elbowL);
             hArm?.Set(posed.armR); hElbow?.Set(posed.elbowR);
-            thighLJ?.Set(legL); thighRJ?.Set(legR); kneeLJ?.Set(-kneeL); kneeRJ?.Set(-kneeR);
-            hands?.Apply(1f, 1f, dt);
+            rig.ThighL?.Set(legL); rig.ThighR?.Set(legR); rig.KneeL?.Set(-kneeL); rig.KneeR?.Set(-kneeR);
+            rig.Hands?.Apply(1f, 1f, dt);
             PlaceWeapons();
-        }
-
-        /// <summary>Where a fist holds the cleaver's or the hook's grip: in the curled fingers, not at the wrist (v0.127).</summary>
-        Vector3 Grip(Transform hand)
-        {
-            Transform f0 = hand == handL ? gripL0 : gripR0, f3 = hand == handL ? gripL3 : gripR3;
-            return f0 != null && f3 != null ? Vector3.Lerp(f0.position, f3.position, 0.5f) : hand.position;
         }
 
         void PlaceWeapons()
@@ -908,7 +854,7 @@ namespace CrimsonVeil.Combat
                     if (Current == State.Stuck) edge = Vector3.down;
                     if (Current == State.Guard) edge = Vector3.up;
                     if (Current == State.Spin || Current == State.SpinWindup) edge = front;
-                    cleaver.SetPositionAndRotation(Grip(hand), Lay(cleaverAxis, along, Vector3.back, edge));
+                    cleaver.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(cleaverAxis, along, Vector3.back, edge));
                 }
             }
             if (hook != null)
@@ -919,15 +865,15 @@ namespace CrimsonVeil.Combat
                 if (HookOut)
                 {
                     Vector3 run = hookAt - hand.position;
-                    hook.SetPositionAndRotation(hookAt, Lay(hookAxis, run.sqrMagnitude > 1e-4f ? -run.normalized : Vector3.up, Vector3.back, front));
+                    hook.SetPositionAndRotation(hookAt, HeldProp.Lay(hookAxis, run.sqrMagnitude > 1e-4f ? -run.normalized : Vector3.up, Vector3.back, front));
                     chainLine.enabled = true;
                     chainLine.SetPosition(0, hand.position);
                     chainLine.SetPosition(1, hookAt);
                 }
                 else
                 {
-                    hook.SetPositionAndRotation(Grip(hand), Lay(hookAxis, along, Vector3.back, front));
-                    hookAt = Grip(hand);
+                    hook.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(hookAxis, along, Vector3.back, front));
+                    hookAt = rig.Grip(hand);
                     chainLine.enabled = false;
                 }
             }
@@ -1187,7 +1133,7 @@ namespace CrimsonVeil.Combat
                     break;
                 case Butcher.State.Feed:
                 {
-                    // bent over the hanging meat, tearing at it with both hands
+                    // bent over the hanging meat, tearing at it with both rig.Hands
                     float tear = Mathf.Sin(time * 9f);
                     p.spine = 26f + tear * 4f; p.chest = 10f; p.head = -16f + tear * 6f;
                     p.armL = 78f + tear * 10f; p.elbowL = 70f; p.armR = 84f - tear * 10f; p.elbowR = 75f;

@@ -107,6 +107,15 @@ Theme: death and time - the hourglass.
 - **Sounds:** borrowed cues for now (AxeSwing, SentenceToll, DoctorVanish, VialBreak, RopeLatch, Parry, Dissolve). His own are not done.
 - **Tests:** `ReaperPlayTests` (9), `ReaperLogicTests` (4), the menu card test.
 
+## Shared with the other bosses (v0.149)
+- `BossRig` (`Combat/Creatures/BossRig.cs`):
+  - `Build(visual, chestTo, headOnNeck)` gives the joints, hands, forearms, grip fingers and HeroHands.
+  - `Bone(name)` finds any other bone.
+  - `Grip(hand)` is where a fist holds a prop.
+- `HeldProp`: `LongAxis(t, signed)`, `BladeAxis`, `Lay`.
+- A new boss uses these instead of copying `SetupRig`/`LongAxis`/`Lay`/`Grip` from another (six copies until v0.149).
+- The ShieldMonk keeps his own (his `Lay` rolls, his `LongAxis` also measures).
+
 ## Not done yet
 - His own sounds.
 - Balance by play.

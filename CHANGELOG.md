@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.157.3] – 2026-11-30
+### Změněno
+- `Docs/Backlog.md`: rešerše animací zbraní zdarma s licencemi a návrh postupu. Bič a kosa nejsou zdarma nikde, proto je navrženo vlastní ruční animování v Blenderu na naší kostře, s podkladem z Mixamo a Quaternius (CC0).
+
+### Testy
+- Jen dokumentace.
+
 ## [0.157.2] – 2026-11-30
 ### Změněno
 - `Docs/Backlog.md`: rešerše animací klouzání po zdi zdarma mimo Mixamo (uisco, Rokoko, ActorCore, Quaternius, KayKit) s licencemi. Zatím nic staženo, čeká na volbu uživatele.

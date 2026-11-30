@@ -240,6 +240,33 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
         - Zbývající cesty: video uživatele a zdarma převod videa na pohyb (uživatel to dřív nabídl), nebo ruční póza v Blenderu na naší kostře.
         - **Stav:** čeká na volbu uživatele.
       - Poučení pro měření: korutina testu běží po `Update` a před `LateUpdate`, kdy animátor teprve staví pózu. Snímek nebo měření po `yield return null` tak ukazuje pózu z předchozího snímku. Pro přesnost použít `WaitForEndOfFrame`.
+  - **Animace všech zbraní** (uživatel 2026-11-30: „budeme potřebovat vylepšit animace všech zbraní… a to taky nevím, kde to seženeme“). [návrh, čeká na volbu]
+    - **Teď (z Mixamo):**
+      - Meč: Stable Sword Inward/Outward Slash a sword and shield slash.
+      - Kopí: Bayonet Stab a Stabbing.
+      - Bič: Standing Torch Melee Attack, tedy útoky pochodní, ne bičem.
+      - Štít: sword and shield bash a block.
+      - Luk: Longbow pack.
+      - Kosa smrtky: zatím nic.
+    - **Rešerše zdrojů zdarma s čistou licencí:**
+      - **Quaternius Universal Animation Library 2** (CC0): mečová komba (SWORD_REGULAR_A, COMBO, DASH a další), štít, univerzální kostra kompatibilní s Mixamo. Zdarma je „Standard“ se 42 pohyby, plná verze stojí 14,99 USD (ze stránky nejasné, jestli i Standard). https://quaternius.itch.io/universal-animation-library-2
+      - **Mixamo:** další balíky, které ještě nepoužíváme (Great Sword Pack, celé Sword And Shield, Pro Melee Axe). Bič a kosa tam nejsou.
+      - **Nejisté licence:**
+        - Kevin Iglesias Human Melee FREE: 5 útoků včetně kopí a obouruční zbraně, licence na stránce není.
+        - GameDev Hero Spear (170 klipů kopí): 14,99 USD, licence neověřena.
+        - MoCap Online T.C. Sword: zdarma, „malé komerční projekty“.
+        - ActorCore: pro hry nutná licence pro hromadnou distribuci.
+      - **Bič a kosa nejsou zdarma nikde.** Velká studia je animují sama, to je běžná praxe.
+      - **Natáčení:**
+        - Rokoko Vision zdarma: 30 s zpracování za měsíc, export FBX, ale komerční použití výstupu není v podmínkách výslovně povolené (zeptat se Rokoko).
+        - Cascadeur zdarma je jen nekomerční a bez exportu FBX. Indie (příjem do 100 000 USD/rok) je placený.
+    - **Návrh postupu:** podklad těla z mocapu s čistou licencí (Mixamo, Quaternius). Údery, které jsou jen naše (bič, kosa, proměny šály), postavit ručně v Blenderu na naší kostře podle zásad herní animace (nápřah, zásah, dokončení; časování podle návrhu souboje: varování, aktivní fáze, zotavení). Ověřovat stejně jako zdi: po snímcích přes herní kameru. Začít jednou zbraní jako vzorkem.
+    - Zdroje:
+      - https://cascadeur.com/plans
+      - https://rokoko.com/pricing/
+      - https://kevdev.itch.io/human-melee-animatons-free
+      - https://gamedev-hero.itch.io/spear-combat-animation-v1-unreal-enginefbx
+      - https://mocaponline.com/blogs/mocap-news/tc-sword-animations
   - **Zbývá:**
     - Tenká světlá čára přes sukni při pokrčených kolenou (natažený cípek sukně).
     - Posouzení uživatelem ve hře.

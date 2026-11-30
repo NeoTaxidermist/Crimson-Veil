@@ -93,7 +93,9 @@ namespace CrimsonVeil.Player
                 FlipFacing = Motor.Facing;
                 squash = new Vector3(0.9f, 1.1f, 0.9f);
             };
-            Motor.WallJumped += () => squash = new Vector3(0.8f, 1.22f, 0.8f);
+            // (kicking off a wall he turns his back on it at once: turned round smoothly, he swung through facing the
+            // camera, arms still up from the wall - for a few frames he seemed to jump at the player, v0.154)
+            Motor.WallJumped += () => { squash = new Vector3(0.8f, 1.22f, 0.8f); snapTurn = true; };
             Motor.Landed += () => squash = new Vector3(1.18f, 0.84f, 1.18f);
             Motor.Dashed += () => squash = new Vector3(1.25f, 0.85f, 1f);
             Motor.LedgeGrabbed += OnLedgeGrabbed;
@@ -430,6 +432,8 @@ namespace CrimsonVeil.Player
         }
 
         int bodyFacing = 1;
+        /// <summary>The body turns to the game's facing at once this frame (off a wall), not smoothly.</summary>
+        bool snapTurn;
         float lastMoveX;
         /// <summary>On the whip: the way of the last arrow he pumped with (0: none yet) - he turns that way as he swings
         /// that way, even with the arrow let go before the swing came round.</summary>
@@ -457,7 +461,8 @@ namespace CrimsonVeil.Player
             }
             wasSwinging = Motor.IsSwinging;
             float targetYaw = bodyFacing > 0 ? 90f : -90f;
-            yaw = Mathf.LerpAngle(yaw, targetYaw, MovementMath.Damp(turnSharpness, dt));
+            yaw = snapTurn ? targetYaw : Mathf.LerpAngle(yaw, targetYaw, MovementMath.Damp(turnSharpness, dt));
+            snapTurn = false;
             // On the whip the whole body hangs along it, pivoting round the hands.
             float targetRoll = Motor.IsSwinging ? Motor.SwingAngle * Mathf.Rad2Deg : 0f;
             roll = Mathf.LerpAngle(roll, targetRoll, MovementMath.Damp(Motor.IsSwinging ? 20f : 10f, dt));

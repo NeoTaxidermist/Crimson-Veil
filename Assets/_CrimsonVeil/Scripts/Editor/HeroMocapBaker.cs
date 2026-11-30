@@ -450,8 +450,18 @@ namespace CrimsonVeil.EditorTools
             if (lib == null) { lib = ScriptableObject.CreateInstance<HeroMocapLibrary>(); AssetDatabase.CreateAsset(lib, LibraryPath); }
             var entries = new List<HeroMocapLibrary.Entry>();
             var log = new System.Text.StringBuilder();
+            // (the sources live outside git, on the computer they were downloaded on: one whose source is not here keeps
+            // the clip baked before - the library is not emptied of everything this computer has no source for)
+            var before = new Dictionary<string, HeroMocapLibrary.Entry>();
+            if (lib.entries != null) foreach (var e in lib.entries) if (e.clip != null) before[e.key] = e;
             foreach (var r in HeroMocapRecipe.All)
             {
+                if (AssetDatabase.LoadMainAssetAtPath(SourceDir + "/" + r.source) == null)
+                {
+                    if (before.TryGetValue(r.key, out var kept)) { entries.Add(kept); log.Append("kept " + r.key + " (no source here)\n"); }
+                    else log.Append("missing " + r.source + "\n");
+                    continue;
+                }
                 SetClip(SourceDir + "/" + r.source, r.mirror, r.hips != HipsMode.Relative);
                 var src = SourceClip(SourceDir + "/" + r.source);
                 if (src == null) { log.Append("missing " + r.source + "\n"); continue; }
@@ -522,7 +532,10 @@ namespace CrimsonVeil.EditorTools
             I(HeroMocap.Fall, "Falling Idle.fbx", true, Rel),
             I(HeroMocap.Flip, "Running Forward Flip.fbx", hips: Rel, from: 0.3f, to: 0.82f),
             I(HeroMocap.WallJump, "Jump From Wall.fbx", hips: Rel, from: 0.1f),
-            I(HeroMocap.HangIdle, "Hanging Idle.fbx", true),
+            // the braced hang (feet against the wall), not the free hang ("Hanging Idle.fbx", until v0.153)
+            I(HeroMocap.HangIdle, "Braced Hanging Idle.fbx", true),
+            // crouched on the wall: the first moments of the jump off it, before the push
+            I(HeroMocap.WallSlide, "Jump From Wall.fbx", true, Rel, from: 0f, to: 0.1f),
             I(HeroMocap.HangCatch, "Jumping To Hanging.fbx", hips: Rel, from: 0.18f, to: 0.6f),
             I(HeroMocap.Mantle, "Climbing.fbx", hips: Rel),
             I(HeroMocap.Swing, "Swinging.fbx", true, Rel),

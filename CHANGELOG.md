@@ -5,6 +5,19 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.154.0] – 2026-11-30
+### Změněno
+- **Vis na hraně je opřený** (uživatel: „nemá ty ruce nějak daleko nad hlavou? a neměl by se u toho opírat třeba nohou a kolenem?“). Místo volného visu (natažené ruce, nohy volně) hrdina visí s pokrčenými koleny a chodidly opřenými o zeď, jak se v praxi rozlišuje „braced hang“ a „free hang“. Pohyb je z Mixamo („Hanging Idle“, varianta „Hanging By Hands Against Wall“), váha 0,9 místo 0,6. Chycení hrany má váhu 0,8.
+- **Klouzání po zdi** (uživatel: „příšerné … noha obráceně a mezery“): místo pózy z kódu (koleno nahoře, chodidlo dozadu, mezera ke zdi) je hrdina přikrčený na zdi a ruce i nohy má na kameni. Je to začátek pohybu „Jump From Wall“ (nový klíč `WallSlide`), takže klouzání plynule přechází v odraz.
+- **Odraz od zdi** (uživatel: „divný“):
+  - Pohyb už neotáčí boky ke kameře (maska `NoHipsTurn`).
+  - Tělo se otočí od zdi okamžitě, ne plynule přes kameru: hrdina se na pár snímků zdál skákat čelem k hráči.
+- `HeroMocapBaker`: klipy, jejichž zdroj na počítači není (zdroje Mixamo jsou mimo git), ponechá upečené z dřívějška. Dřív by je z knihovny vypustil.
+- Zdroje z Mixamo staženy na DELLu přes účet uživatele: X Bot (reference T-pózy), opřený vis, „Braced Hang To Crouch“ (zatím nezapojené) a „Jump From Wall“.
+
+### Testy
+- EditMode 752/752 (`HeroMocapTests`: klouzání je teď z pohybu z Mixamo, odraz bez natočení boků, `WallSlide` v knihovně), PlayMode 254/254 (celý). Vis, klouzání a odraz nafocené ve hře po snímcích (30 fps).
+
 ## [0.153.1] – 2026-11-30
 ### Změněno
 - `Docs/Backlog.md`: hodnocení nového hrdiny uživatelem (vis na hraně, odraz a klouzání po zdi jsou špatně), co je na snímcích ze hry, jak to řeší praxe a které pohyby k tomu Mixamo nabízí („Braced Hang“, „Jump From Wall“ a další).

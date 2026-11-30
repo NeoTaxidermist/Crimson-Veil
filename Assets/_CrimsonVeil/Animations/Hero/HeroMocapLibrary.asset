@@ -151,6 +151,12 @@ MonoBehaviour:
     impact: 0
     stride: 0
     sync: 0
+  - key: WallSlide
+    clip: {fileID: 7400000, guid: a5c3d688bd5536b4988634ce326c6a4f, type: 2}
+    loop: 1
+    impact: 0
+    stride: 0
+    sync: 0
   - key: HangCatch
     clip: {fileID: 7400000, guid: e27449b21741d2049b89d70e7a439276, type: 2}
     loop: 0

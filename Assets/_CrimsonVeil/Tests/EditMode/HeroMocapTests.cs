@@ -115,8 +115,14 @@ namespace CrimsonVeil.Tests
             var takeOff = HeroMocap.Choose(new HeroState { verticalVelocity = 12f, somersault = 0.05f }, c).body;
             Assert.Greater(takeOff.weight, 0.6f, "the take-off and the opening to land are the clip's");
             c.sinceWallJump = 0.2f;
-            Assert.AreEqual(HeroMocap.WallJump, HeroMocap.Choose(new HeroState { verticalVelocity = 10f, somersault = -1f }, c).body.key);
-            Assert.IsTrue(HeroMocap.Choose(new HeroState { wallSliding = true, verticalVelocity = -2f, somersault = -1f }, c).body.IsNone, "the wall slide is procedural");
+            var kick = HeroMocap.Choose(new HeroState { verticalVelocity = 10f, somersault = -1f }, c).body;
+            Assert.AreEqual(HeroMocap.WallJump, kick.key);
+            Assert.AreEqual(HeroMocap.Mask.NoHipsTurn, kick.mask, "the game turns him from the wall: the clip turned him to the camera");
+            // the wall slide: crouched on the wall, hands and feet on the stone (the captured jump's start, v0.154) - the
+            // procedural slide had a knee up, a foot turned back and a gap to the wall
+            var slide = HeroMocap.Choose(new HeroState { wallSliding = true, verticalVelocity = -2f, somersault = -1f }, c).body;
+            Assert.AreEqual(HeroMocap.WallSlide, slide.key);
+            Assert.GreaterOrEqual(slide.weight, 0.85f);
         }
 
         [Test]
@@ -563,7 +569,7 @@ namespace CrimsonVeil.Tests
             // (the Mixamo sources stay outside git; the motion baked onto our hero is ours to keep)
             var lib = AssetDatabase.LoadAssetAtPath<HeroMocapLibrary>(LibraryPath);
             Assert.IsNotNull(lib, "the library is in the project");
-            foreach (var key in new[] { HeroMocap.Idle, HeroMocap.HangIdle, HeroMocap.Mantle, HeroMocap.SlashA, HeroMocap.SlashB,
+            foreach (var key in new[] { HeroMocap.Idle, HeroMocap.HangIdle, HeroMocap.WallSlide, HeroMocap.Mantle, HeroMocap.SlashA, HeroMocap.SlashB,
                                         HeroMocap.Stab, HeroMocap.Talk, HeroMocap.Sad, HeroMocap.Nod, HeroMocap.InjuredIdle, HeroMocap.LookAround,
                                         HeroMocap.Walk, HeroMocap.Run, HeroMocap.Sprint, HeroMocap.CrouchIdle, HeroMocap.Slide, HeroMocap.Dash,
                                         HeroMocap.HardLanding, HeroMocap.LandRoll, HeroMocap.Fall, HeroMocap.Flip, HeroMocap.WallJump,
@@ -572,7 +578,8 @@ namespace CrimsonVeil.Tests
                                         HeroMocap.GetUp })
             {
                 Assert.IsTrue(lib.TryGet(key, out var e), key);
-                Assert.Greater(e.clip.length, key == HeroMocap.JumpUp ? 0.1f : 0.4f, key);
+                // (the rise and the wall slide are short: a moment of the jump, the crouch on the wall held as a pose)
+                Assert.Greater(e.clip.length, key == HeroMocap.JumpUp || key == HeroMocap.WallSlide ? 0.1f : 0.4f, key);
                 Assert.IsFalse(e.clip.humanMotion, key + " is baked onto the hero's own bones, not humanoid muscles");
                 var paths = new System.Collections.Generic.HashSet<string>();
                 foreach (var b in AnimationUtility.GetCurveBindings(e.clip)) paths.Add(b.path.Substring(b.path.LastIndexOf('/') + 1));

@@ -39,9 +39,9 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     1. Materiály: tři sloty jako dřív (Ink, Crimson, Pale podle barvy textury: karmín, kůže, zbytek) a Silhouette shader s volitelnou texturou, aby byl vidět detail.
     2. Export FBX místo `Assets/_CrimsonVeil/Art/Hero/Hero.fbx`.
     3. Opravit materiály v prefabu, upravit testy (`HeroModelTests`, `HeroFaceTests` počítají se 3 submeshi) a stupně detailu.
-- **Uživatel nového hrdinu posoudil:** „super práce“, ale vis na hraně, odraz a klouzání po zdi jsou špatně (podrobně v backlogu). Rozpracováno:
-  - plán s pohyby z Mixamo (braced hang, jump from wall) čeká na přihlášení uživatele do Mixamo v Chromu na DELLu;
-  - dočasný test na snímky `Assets/_CrimsonVeil/Tests/PlayMode/TempMoveShots.cs` je necommitnutý (smazat před commitem).
+- **Uživatel nového hrdinu posoudil:** „super práce“, ale vis na hraně, odraz a klouzání po zdi jsou špatně (podrobně v backlogu).
+  - **v0.154.0:** opřený vis a klouzání z Mixamo, odraz bez otočky přes kameru. Uživatel je v Chromu na DELLu přihlášený do Mixamo (účet Adobe), postava v Mixamo je nastavená na X Bot.
+  - Dočasný test na snímky `TempMoveShots.cs` je smazaný. Kopie pro další použití je v historii verze v0.154.0 (CHANGELOG ho popisuje).
 - **Další krok (původní):** uživatel posoudí nového hrdinu ve hře. Pak smrtka v TRELLIS (až se obnoví denní limit), úchopy kosy a souboj smrtky, stupně detailu (LOD) pro nižší úrovně kvality.
 
 ### DELL – 2026-11-27 (session „Crimson Veil – DELL“)

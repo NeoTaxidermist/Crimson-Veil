@@ -25,7 +25,8 @@ namespace CrimsonVeil.Player
                             Slide = "Slide", Dash = "Dash", Roll = "Roll", HardLanding = "HardLanding", LandRoll = "LandRoll";
         // in the air, on the lip, on the whip
         public const string JumpUp = "JumpUp", Fall = "Fall", Flip = "Flip", WallJump = "WallJump",
-                            HangIdle = "HangIdle", HangCatch = "HangCatch", Mantle = "Mantle", Swing = "Swing";
+                            HangIdle = "HangIdle", HangCatch = "HangCatch", Mantle = "Mantle", Swing = "Swing",
+                            WallSlide = "WallSlide";
         // fighting
         public const string SlashA = "SlashA", SlashB = "SlashB", SlashC = "SlashC", Stab = "Stab", ShieldBash = "ShieldBash",
                             BlockIdle = "BlockIdle", Block = "Block", BowDraw = "BowDraw", BowAim = "BowAim", BowShot = "BowShot",
@@ -158,6 +159,8 @@ namespace CrimsonVeil.Player
         /// cut where it aims; only the legs are the capture's (the captured cuts are all level).
         /// </summary>
         public const float SteepAim = 35f;
+        /// <summary>How much of the captured braced hang and wall slide shows over the procedural pose.</summary>
+        public const float HangIdleWeight = 0.9f, WallSlideWeight = 0.9f;
         public const float HardLandingTime = 0.75f, LandRollTime = 1.2f, WallJumpTime = 0.55f, HangCatchTime = 0.45f,
                            HurtTime = 0.55f, BlockTime = 0.5f, GetUpTime = 2.5f,
                            StaggerTime = 0.8f, TurnTime = 0.6f, StopTime = 0.8f;
@@ -223,8 +226,10 @@ namespace CrimsonVeil.Player
             if (s.hanging)
             {
                 if (armed) return Choice.None;   // one hand on the lip and the weapon in the other: that pose is procedural
-                if (c.sinceHangStart < HangCatchTime) return new Choice { key = HangCatch, bySeconds = true, seconds = c.sinceHangStart, weight = 0.7f };
-                return new Choice { key = HangIdle, weight = 0.6f };
+                // (a braced hang, the feet against the wall, as climbers and games hang - the free hang it was, arms
+                // straight over the head and the legs dangling, the user found nobody would hang like that, v0.154)
+                if (c.sinceHangStart < HangCatchTime) return new Choice { key = HangCatch, bySeconds = true, seconds = c.sinceHangStart, weight = 0.8f };
+                return new Choice { key = HangIdle, weight = HangIdleWeight };
             }
             if (s.swinging) return new Choice { key = Swing, driven = true, time01 = SwingClipTime(c.swingPhase), weight = 0.75f * SwingWeight(c.swingAmplitude), mask = Mask.LegsOnly };   // (the captured swinger's arms swap hands on the rope)
 
@@ -272,10 +277,15 @@ namespace CrimsonVeil.Player
 
             if (!s.grounded)
             {
-                if (s.wallSliding) return Choice.None;
+                // sliding down a wall: crouched against it, the hands and the feet on the stone (the start of the captured
+                // jump off a wall, so the slide runs straight into the kick off it) - the procedural one had a knee up, the
+                // foot turned back and a gap between him and the stone (v0.154)
+                if (s.wallSliding) return new Choice { key = WallSlide, weight = WallSlideWeight, mask = gear };
                 if (Somersault.Active(s.somersault))
                     return new Choice { key = Flip, driven = true, time01 = s.somersault, weight = 0.85f * (1f - Somersault.Tuck(s.somersault)), mask = Mask.NoHipsTurn };   // (the captured flip is laid out: through the middle he tucks into a ball, the procedural tuck)
-                if (c.sinceWallJump < WallJumpTime) return new Choice { key = WallJump, bySeconds = true, seconds = c.sinceWallJump, weight = 0.7f, mask = gear };
+                // (the game turns the body away from the wall: the captured jump turns its hips round to the camera, which
+                // read as facing the player for the first tenths - the limbs only, v0.154)
+                if (c.sinceWallJump < WallJumpTime) return new Choice { key = WallJump, bySeconds = true, seconds = c.sinceWallJump, weight = 0.8f, mask = armed ? gear : Mask.NoHipsTurn };
                 if (s.verticalVelocity > 0.5f)
                     return new Choice { key = JumpUp, driven = true, time01 = 1f - Mathf.Clamp01(s.verticalVelocity / Mathf.Max(1f, c.jumpSpeed)), weight = 0.7f, mask = gear };
                 return new Choice { key = Fall, weight = 0.75f, mask = gear };

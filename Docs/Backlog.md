@@ -204,6 +204,16 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
     - klouzání po zdi samotné v Mixamo není, poslouží první snímek „Jump From Wall“ s IK rukou a chodidla na zdi.
   - **Postup:** uživatel se přihlásí do Mixamo v Chromu → stáhnout X Bot (reference T-pózy pro `HeroMocapBaker`) a uvedené pohyby → upéct jako `HangIdle`, `HangCatch`, `Mantle`, `WallJump` a nově klouzání.
   - **Pozor:** zdrojové FBX Mixamo jsou mimo git a jsou jen na Lenovu (`ArtSource/mocap`). Na DELLu se upečou jen nové pohyby.
+  - **v0.154.0 hotovo:**
+    - Vis = Mixamo „Hanging Idle (Hanging By Hands Against Wall)“, tedy opřený vis, váha 0,9.
+    - Klouzání = začátek „Jump From Wall“ (přikrčení na zdi), váha 0,9.
+    - Odraz bez natočení boků z pohybu a s okamžitou otočkou od zdi.
+    - Pekárna ponechá klipy, jejichž zdroj na počítači není.
+    - Na DELLu jsou v `ArtSource/mocap` (mimo git): `X Bot.fbx` (mixamo/), `Braced Hanging Idle.fbx`, `Braced Hang To Crouch.fbx`, `Jump From Wall.fbx`.
+  - **Zbývá:**
+    - Vylezení z opřeného visu („Braced Hang To Crouch“ je stažené, zatím nezapojené: vylezení je svázané s testy rukou na hraně).
+    - Tenká světlá čára přes sukni při pokrčených kolenou (natažený cípek sukně).
+    - Posouzení uživatelem ve hře.
 - **v0.153.0 – hrdina hotový ve hře:** AI model na stávající kostře (`ArtSource/hero_ai_fit.py`, 147 tisíc trojúhelníků jako Ultra) s texturou pod tuší (Silhouette `_ALBEDO_ON`). Všechny testy prošly. Zbývá: smrtka stejným postupem, stupně detailu (LOD) pro Střední a Nízkou, posouzení uživatelem ve hře.
 - **Hugging Face:** uživatel je přihlášený v Chromu na DELLu (Claude in Chrome, „Browser 1“, 2026-11-30).
 - **ChatGPT Plus:** uživatel ho platí (asi 500 Kč měsíčně) a nabídl ho. Použití je na koncepty postav (pohled zepředu, z boku a zezadu v A-póze, čisté pozadí) jako vstup pro TRELLIS.2 a na referenční obrázky póz. Podle podmínek OpenAI výstup patří uživateli a smí se použít komerčně: https://openai.com/policies/terms-of-use/ . Původní „jen naše obrázky“ tím rozšířeno. Mezitím se dá začít se soubojem, úchopem kosy a testovacími nástroji, které nic stahovat nepotřebují.

@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.150.6] – 2026-11-30
+### Změněno
+- `Docs/Backlog.md`: uživatel je přihlášený na Hugging Face v Chromu na DELLu a ChatGPT Plus poslouží na koncepty postav pro tvorbu 3D modelů z obrázků (výstup patří uživateli podle podmínek OpenAI).
+
+### Testy
+- Jen dokumentace, testy se nespouštěly.
+
 ## [0.150.5] – 2026-11-30
 ### Změněno
 - `Docs/Backlog.md`: postup pro AI základy modelů zdarma a s čistou licencí. TRELLIS.2 (MIT) přes Hugging Face, na vstupu jen naše vlastní obrázky, při vydání ohlášení AI obsahu na Steamu. Záloha je Meshy zdarma s uvedením v titulcích.

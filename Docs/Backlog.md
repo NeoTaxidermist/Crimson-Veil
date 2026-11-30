@@ -178,7 +178,8 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - **Vstupní obrázky:** jen naše vlastní, tedy rendery našich modelů z Blenderu nebo kresby uživatele. Nic cizího ani z obrázkových AI s nejasnými podmínkami.
   - **Steam:** při vydání vyplnit povinné ohlášení obsahu vytvořeného s AI. Je zdarma.
   - **Záloha:** Meshy zdarma, pod CC BY se uvede v titulcích.
-- **Čeká na uživatele:** založit si bezplatný účet na huggingface.co a přihlásit se v prohlížeči v aplikaci Claude, až o to požádám. Mezitím se dá začít se soubojem, úchopem kosy a testovacími nástroji, které nic stahovat nepotřebují.
+- **Hugging Face:** uživatel je přihlášený v Chromu na DELLu (Claude in Chrome, „Browser 1“, 2026-11-30).
+- **ChatGPT Plus:** uživatel ho platí (asi 500 Kč měsíčně) a nabídl ho. Použití je na koncepty postav (pohled zepředu, z boku a zezadu v A-póze, čisté pozadí) jako vstup pro TRELLIS.2 a na referenční obrázky póz. Podle podmínek OpenAI výstup patří uživateli a smí se použít komerčně: https://openai.com/policies/terms-of-use/ . Původní „jen naše obrázky“ tím rozšířeno. Mezitím se dá začít se soubojem, úchopem kosy a testovacími nástroji, které nic stahovat nepotřebují.
 - **Co:** uživatel (2026-11-30) je „hluboce nespokojený“ s kvalitou modelů z Blenderu, s pohyby a útoky (držení zbraní, „kosa prochází skrz rukáv“) a se soubojem na obou stranách. Souboj podle něj není zábavný, zásahy nemají skvělý pocit a útoky nejsou předvídatelné ani spravedlivé: „jako když to vyrábělo student“. Chce úroveň AAA včetně hrdiny. Výtka: málo se inspiruju na internetu, všechno vymýšlím sám a řeším drobnosti.
 - **Diagnóza:**
   - Pohyb nepřátel a bossů je počítaný z funkcí, ne animovaný.

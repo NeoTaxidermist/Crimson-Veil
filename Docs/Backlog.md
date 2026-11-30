@@ -231,6 +231,14 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
           - https://docs.unity3d.com/Manual/TargetMatching.html
           - https://coda.io/@aurora-devs/documentation-replicated-traversal-system/traversal-5
           - https://forums.unrealengine.com/t/my-character-moves-back-when-i-am-playing-root-motion/677424
+      - **Uživatel k póze klouzání:** „nemá někdo takové animace, co jsou free? Přece Mixamo není jediné.“ Rešerše 2026-11-30 (zatím nic staženo):
+        - **uisco „Wall Slide Animation UE4 Mannequin“** (itch.io, cena dle volby, tedy i 0): právě klouzání po zdi, jeden FBX pro kostru UE4 Mannequin. Na stránce **chybí licence**, použít jde jen s písemným svolením autora. https://uisco.itch.io/wallslideanimationue4mannequin
+        - **Rokoko Motion Library:** asi 150 pohybů zdarma, licence povoluje komerční použití. Je potřeba účet Rokoko (zdarma) a v knihovně ověřit, jestli tam je klouzání nebo držení na zdi. https://rokoko.com/pricing/
+        - **ActorCore (Reallusion), pohyby zdarma:** komerčně ano, ale pro hry je nutné zažádat o bezplatnou licenci pro hromadnou distribuci („Mass Distribution License“). Klouzání nepotvrzeno.
+        - **Quaternius Universal Animation Library 1 a 2** (CC0, bez uvedení autora): mají šplh nahoru (`CLIMB_UP_1M`) a skluz po zemi, klouzání po zdi nepotvrzeno. Plný seznam je až ve zdrojové verzi (14,99 USD).
+        - **KayKit** (CC0): šplhání zatím nemá.
+        - Zbývající cesty: video uživatele a zdarma převod videa na pohyb (uživatel to dřív nabídl), nebo ruční póza v Blenderu na naší kostře.
+        - **Stav:** čeká na volbu uživatele.
       - Poučení pro měření: korutina testu běží po `Update` a před `LateUpdate`, kdy animátor teprve staví pózu. Snímek nebo měření po `yield return null` tak ukazuje pózu z předchozího snímku. Pro přesnost použít `WaitForEndOfFrame`.
   - **Zbývá:**
     - Tenká světlá čára přes sukni při pokrčených kolenou (natažený cípek sukně).

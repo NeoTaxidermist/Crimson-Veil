@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.157.2] – 2026-11-30
+### Změněno
+- `Docs/Backlog.md`: rešerše animací klouzání po zdi zdarma mimo Mixamo (uisco, Rokoko, ActorCore, Quaternius, KayKit) s licencemi. Zatím nic staženo, čeká na volbu uživatele.
+
+### Testy
+- Jen dokumentace.
+
 ## [0.157.1] – 2026-11-30
 ### Změněno
 - `Docs/Backlog.md`: po běhu testů přes MCP zůstává v editoru otevřená prázdná dočasná scéna a Play pak nic nespustí. Zapsán návrh, jak to po testech vracet automaticky.

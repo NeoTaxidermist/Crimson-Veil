@@ -55,6 +55,8 @@ namespace CrimsonVeil.Tests
         public void SetUp()
         {
             Time.timeScale = 1f;
+            // (the fixture lives on between its tests: the hang's lower wall top hid the hands of every test after it)
+            wallTop = 16f; hairApart = false;
             root = new GameObject("WallRoom");
             Box("floor", new Vector3(0f, -0.5f, 0f), new Vector3(80f, 1f, 4f));
             // a wall on each side: the right one's face at x 10, the left one's at x -10 (each 4 m thick, 16 m high)
@@ -161,6 +163,7 @@ namespace CrimsonVeil.Tests
                 // (once the pose has come round from the jump into the slide: it takes a few tenths of a second)
                 if (Time.time - slideStart > SlideSettle)
                 {
+                    if (-wall > offWall) offWallAt = $"y {Pos.y:F2}, {Time.time - slideStart:F2} s into the slide, attach {controller.Motor.AttachSide}, grounded {controller.Motor.IsGrounded}, hips {Wall - Bone("Hips").position.x * side:F2} m off, nearest skin on {rightBone} at {rightY - Pos.y:F2} m";
                     offWall = Mathf.Max(offWall, -wall);
                     hipsOffWall = Mathf.Max(hipsOffWall, Wall - Bone("Hips").position.x * side);
                 }
@@ -190,9 +193,12 @@ namespace CrimsonVeil.Tests
         int hangFrames;
         const float HangSettle = 0.5f;
 
-        /// <summary>How long (s) the body takes to come round from the jump into the wall slide's pose.</summary>
-        const float SlideSettle = 0.35f;
+        /// <summary>How long (s) after the touch the body is measured against the wall: from its first frames (a touch
+        /// between wall jumps is short; until v0.157 he hung 0.3-0.4 m in front of the wall for its first five frames,
+        /// and this test, waiting 0.35 s, never saw it).</summary>
+        const float SlideSettle = 0.04f;
         float slideStart;
+        string offWallAt = "-";
 
         /// <summary>Sliding down the wall: how far the nearest of the body was from its face at worst (m).</summary>
         float offWall;
@@ -333,7 +339,7 @@ namespace CrimsonVeil.Tests
             yield return Watch(0.9f, "sliding down it");
             Assert.Greater(slideFrames, 10, "slid down it a while");
             AssertOut("sliding down a wall");
-            Assert.Less(offWall, 0.05f, $"the braced hands and foot on the stone (the nearest of the body was {offWall:F2} m off the wall; without them 0.10 m, the hips 0.3 m back)");
+            Assert.Less(offWall, 0.05f, $"the braced hands and foot on the stone (the nearest of the body was {offWall:F2} m off the wall at {offWallAt}; without them 0.10 m, the hips 0.3 m back)");
             Assert.Less(hipsOffWall, 0.4f, $"close to the wall, not crouched in the air in front of it (the hips were {hipsOffWall:F2} m off its face; until v0.155 0.5 m)");
         }
 

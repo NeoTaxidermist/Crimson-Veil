@@ -159,8 +159,9 @@ namespace CrimsonVeil.Player
         /// cut where it aims; only the legs are the capture's (the captured cuts are all level).
         /// </summary>
         public const float SteepAim = 35f;
-        /// <summary>How much of the captured braced hang and wall slide shows over the procedural pose.</summary>
-        public const float HangIdleWeight = 0.9f, WallSlideWeight = 0.9f;
+        /// <summary>How much of the captured braced hang, its catch and the wall slide shows over the procedural pose: all
+        /// of it - the body is aligned to the wall by the clip's own contacts, a blend with another pose would miss them.</summary>
+        public const float HangIdleWeight = 1f, WallSlideWeight = 1f, HangCatchWeight = 1f;
         public const float HardLandingTime = 0.75f, LandRollTime = 1.2f, WallJumpTime = 0.55f, HangCatchTime = 0.45f,
                            HurtTime = 0.55f, BlockTime = 0.5f, GetUpTime = 2.5f,
                            StaggerTime = 0.8f, TurnTime = 0.6f, StopTime = 0.8f;
@@ -228,7 +229,7 @@ namespace CrimsonVeil.Player
                 if (armed) return Choice.None;   // one hand on the lip and the weapon in the other: that pose is procedural
                 // (a braced hang, the feet against the wall, as climbers and games hang - the free hang it was, arms
                 // straight over the head and the legs dangling, the user found nobody would hang like that, v0.154)
-                if (c.sinceHangStart < HangCatchTime) return new Choice { key = HangCatch, bySeconds = true, seconds = c.sinceHangStart, weight = 0.8f };
+                if (c.sinceHangStart < HangCatchTime) return new Choice { key = HangCatch, bySeconds = true, seconds = c.sinceHangStart, weight = HangCatchWeight };
                 return new Choice { key = HangIdle, weight = HangIdleWeight };
             }
             if (s.swinging) return new Choice { key = Swing, driven = true, time01 = SwingClipTime(c.swingPhase), weight = 0.75f * SwingWeight(c.swingAmplitude), mask = Mask.LegsOnly };   // (the captured swinger's arms swap hands on the rope)

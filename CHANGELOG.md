@@ -5,6 +5,28 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.157.0] – 2026-11-30
+### Změněno
+- **Nová koncepce kontaktu se zdí a hranou** (uživatel: „vyřeš to koncepčně, hledej na netu“). V praxi o poloze těla u zdi rozhoduje animace, ne kapsle: kořen postavy se zarovná tak, aby kontakty z pózy dopadly na zeď nebo hranu (Unreal Motion Warping, Unity `MatchTarget`). Dřív polohu určovala kapsle a o tělo se přetahovaly čtyři vrstvy oprav (odtlačení od zdi, dorovnání na konci snímku, IK dlaní a chodidel, přitahování), takže se jednou objevila mezera a jindy něco v kameni.
+- **Vis:** tělo se zarovná podle rukou z pózy (Mixamo „Braced Hanging Idle“). Ruce jsou na hraně a tělo visí tak, jak ho drží úchop, ne podle kapsle. Chodidla stojí na zdi pod boky.
+- **Klouzání:** póza se staví přímo vůči zdi. Boky jsou 0,3 m od kamene, vzdálenější dlaň nad ramenem, bližší u hrudi, chodidla na zdi. Trup, hlava s obličejem a vlasy i oděv přitom zůstanou mimo kámen. Všechno platí hned od prvního snímku dotyku: dřív hrdina prvních 5 snímků (0,15 s) visel 0,3–0,4 m před zdí, a při rychlých odrazech v šachtě to byla většina doteku (video uživatele).
+- Dlaně i chodidla se na kámen dorovnávají podle kůže, ne podle kostí. Dlaně jsou na zdi otevřené, dřív konečky pokrčených prstů zajely do kamene.
+- Při visu a klouzání se tělo od zdi už neodtlačuje (`KeepOffWalls`). Pohyby z Mixamo pro vis, chycení a klouzání mají plnou váhu.
+- Samotný klip „Jump From Wall“ jako póza pro klouzání nesedí: zarovnaný podle svých kontaktů držel boky 0,65 m od zdi a ruce tlačily zeď od sebe. Proto se póza klouzání staví vůči zdi kódem.
+
+### Opraveno
+- `HeroBodyWallPlayTests`:
+  - Klouzání se měří od prvních snímků dotyku (dřív až po 0,35 s, takže test mezeru na začátku nikdy neviděl).
+  - Výška zdi z testu visu (4,2 m) zůstávala nastavená i pro další testy a skrývala jim ruce. Teď se nastavuje znovu pro každý test.
+
+### Testy
+- EditMode 752/752.
+- `HeroBodyWallPlayTests` a `LedgeHoldPlayTests` 25/25 s přísnějším měřením.
+- PlayMode celý 254/254.
+- Měřeno dočasným testem v testovací místnosti (smazaný):
+  - šachta odrazy po snímcích na obou zdech: od prvního snímku dotyku je nejbližší kůže 0–2 cm od zdi, na obrazovce ±3 cm, boky 0,30–0,33 m (dřív v prvních snímcích 0,6 m);
+  - vis: chodidla 0,5 a 0,8 m pod boky na zdi.
+
 ## [0.156.2] – 2026-11-30
 ### Změněno
 - `Docs/Backlog.md`: příčina „někdy dobré, někdy ne“ z videa uživatele. Při rychlých odrazech hrdina prvních 5 snímků po dotyku visel 0,3–0,4 m před zdí. Uživatel chce řešení koncepčně, proto přidávám rešerši z praxe a návrh nové koncepce: polohu těla u zdi určí animace zarovnáním kořene, ne kapsle (Motion Warping, `MatchTarget`).

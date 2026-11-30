@@ -220,7 +220,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
       - **Video uživatele (šachta v testovací místnosti) a v0.157.0:** při rychlých odrazech hrdina prvních 5 snímků po dotyku visel 0,3–0,4 m před zdí, protože tělo šlo ke zdi 0,2 s. Teď jde ke zdi hned, dlaně a chodidla za 0,1 s. Kamera příčinou nebyla. Čeká na vyzkoušení uživatelem.
       - **Uživatel:** „vyřeš to koncepčně, hledej na netu. Jak to, že s tím máme problém jen my?“ Rešerše: v praxi rozhoduje o poloze těla u zdi animace a ne kapsle. Používá se zarovnání kořene podle cíle (Unreal Motion Warping, Unity `Animator.MatchTarget`): kořen postavy se posune tak, aby ruka nebo chodidlo z klipu dopadly na hranu či zeď. IK pak jen dolaďuje. Kolize, které tělo vytlačují, se během zavěšení vypínají (menší kapsle).
         - My to máme obráceně: polohu určí kapsle (poloměr) a animace visí volně. Pak se o ni přetahují čtyři vrstvy oprav (`KeepOffWalls`, `WallTouchUp`, IK dlaní a chodidel, nové přitažení s pojistkou trupu). Každá oprava rozbije něco jiného: mezera, vlasy ve zdi, nohy do žáby.
-        - **Návrh nové koncepce (stav: [návrh], čeká na souhlas):**
+        - **Nová koncepce (uživatel: „Ano, přestavěj“, hotovo ve v0.157.0; čeká na vyzkoušení uživatelem). Původní návrh:**
           1. Při pečení klipů z Mixamo (HangIdle, HangCatch, WallSlide, Mantle) změřit, kde v klipu je zeď vůči bokům (kontakty dlaní a chodidel).
           2. Při zavěšení (vis, klouzání, výlez) postavit kreslené tělo k reálné zdi podle tohoto měření, zarovnáním kořene (warping), ne podle kapsle.
           3. `KeepOffWalls` a `WallTouchUp` při zavěšení vypnout.

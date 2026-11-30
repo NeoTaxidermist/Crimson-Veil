@@ -10,7 +10,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 - Nepracuj, pokud tu stojí, že druhý počítač má rozdělanou necommitnutou práci. Zeptej se uživatele.
 
 ## Teď pracuje
-**Lenovo** (session „Crimson Veil – Lenovo“) od 2026-11-30, uživatel napsal „pokračuj“. DELL je volný.
+**Nikdo.** Lenovo předalo práci 2026-11-30 po v0.150.2 (uživatel: „díky, předej práci“). Všechno je commitnuté a pushnuté, DELL může převzít.
 
 ## Poslední session
 
@@ -68,7 +68,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - Uživatel vyzkouší úrovně kvality ve hře (menu → Nastavení → Obraz → Kvalita obrazu).
   - Cíl výkonu pro slabou grafiku podle uživatele „zatím nech být“.
 
-### Lenovo – 2026-11-29 (session „Crimson Veil – Lenovo“), předáno po v0.148.1
+### Lenovo – 2026-11-29 a 2026-11-30 (session „Crimson Veil – Lenovo“), předáno po v0.150.2
 - **O čem jsme mluvili:** celý den bossové. Modely dělám v Blenderu skripty `ArtSource/<boss>_build.py`, souboje jsou v `Combat/Creatures/<Boss>.cs`. Každý boss má vlastní halu (`ChapterScenes.Build<Boss>Room`) a kartu v menu.
 - **Bossové, všichni s modelem, soubojem, halou, kartou a testy:**
   - **Řezník** (v0.116–v0.118): je ve zkušební místnosti i ve vlastní hale (v0.145). Maso na hácích bylo ve hře neviditelné, opraveno ve v0.146: `ButcherCarcass` je ve vlastním souboru.
@@ -83,19 +83,23 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - Výběr kapitol v menu je galerie (v0.139).
 - **Hotovo a ověřené:** všechny testy prošly (752 EditMode, 254 PlayMode). Občas selže `HeroMoveSetPlayTests.TheHair_KeepsItsStyle…`; samostatně projde, je nestabilní. Snímky každého bosse ze hry uživatel dostal.
 - **Nehotovo:**
-  - Smrtka má zatím půjčené zvuky. Poslední otázka uživateli byla, jestli ji ozvučit, nebo si ji napřed zahraje. Neodpověděl a napsal „předej práci“.
   - Žádný souboj s bossem uživatel nehrál. Vyvážení všech šesti je odhad.
+  - README, obrázky a GIFy v `main` jsou pořád z doby `alpha_10`. Ptal jsem se, jestli je obnovit, a uživatel neodpověděl. Zeptal se, kolik je v `main` commitů (315), a napsal „předej práci“.
 - **Rozdělané:** nic. Necommitnuté jsou jen soubory od Unity (`Assets/Settings/Mobile_RPAsset.asset`, `Assets/Resources.meta`, `Assets/_Recovery`, `Assets/InitTestScene*.unity`), které se necommitují.
 - **Úskalí z dneška (podrobně v `Docs/claude/*-boss.md`):**
   - Snímky ze hry dělám dočasným PlayMode testem do RenderTexture 1920×1080. Je potřeba `DormancyWatch.Enabled = false`, jinak tvorové mimo záběr hlavní kamery „spí“ ve výchozí póze.
   - Komponenta, kterou editor vloží do scény, musí mít soubor stejného jména jako třída, jinak scéna ztratí odkaz na skript.
   - Rekvizity v ruce se natáčejí podle os vlastní sítě: import nechává v síti osy z Blenderu.
-- **Další krok:** zeptat se uživatele, jestli ozvučit smrtku, nebo jestli si bosse zahraje. Ostatní je v `Docs/Backlog.md`.
 - **2026-11-30 (v0.149.0):** uživatel se ptal na množství kódu: asi 64 400 řádků, z toho testy 18 300. Navrhl jsem sjednotit, co mají bossové zkopírované, a on napsal „pokračuj“.
   - Kostra, úchop a natočení rekvizit v ruce jsou teď společné (`BossRig`, `HeldProp` v `Combat/Creatures/BossRig.cs`).
   - Týká se to řezníka, doktora, šaška, popravčího, enta i smrtky.
   - Chování se nemění.
-- **2026-11-30 (v0.150.0):** uživatel řekl „Ano“ na ozvučení smrtky. Má sedm vlastních zvuků (kosa, hák, hodiny, šepot, duše, hrobový zvon, tikání odpočtu). WAV soubory uživatel dostal. **Další krok:** u bossů už zbývá jen vyvážení podle hraní.
+- **2026-11-30 (v0.150.0):** uživatel řekl „Ano“ na ozvučení smrtky. Má sedm vlastních zvuků (kosa, hák, hodiny, šepot, duše, hrobový zvon, tikání odpočtu). WAV soubory uživatel dostal.
+- **2026-11-30 (v0.150.1):** milník `alpha_11` (uživatel: „otaguj to jako alphu a zamerguj do mainu, pak budeme dál pokračovat nad branchí“). `main` je posunutý na v0.150.1 a má 315 commitů. Práce pokračuje na `newFeatures`.
+- **Další krok:**
+  - Zeptat se, jestli obnovit README a obrázky v `main`.
+  - U bossů zbývá jen vyvážení podle hraní.
+  - Ostatní je v `Docs/Backlog.md`.
 - **Trvá z dřívějška:**
   - Zprávy commitů začínají `vX.Y.Z:` (hook `commit-msg`) a soubor se zprávou musí být bez BOM.
   - Na Lenovu jsou hooky v `C:\_ClaudeAI\unity\.claude\settings.json`. Když se změní `.claude/settings.json` v repozitáři, je potřeba změnu přenést i sem.

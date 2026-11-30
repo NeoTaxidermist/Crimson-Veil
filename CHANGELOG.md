@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.150.2] – 2026-11-30
+### Změněno
+- Předávka (`Docs/Rozpracovano.md`): Lenovo předalo práci (uživatel: „díky, předej práci“).
+
 ## [0.150.1] – 2026-11-30
 ### Změněno
 - Milník `alpha_11` (uživatel: „otaguj to jako alphu a zamerguj do mainu“).

@@ -161,7 +161,19 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Čeká na rozhodnutí uživatele
 
-### Modely, animace a souboj na úrovni AAA  [rozhodnuto: uživatel to chce; způsob čeká na rozhodnutí] · L (týdny)
+### Modely, animace a souboj na úrovni AAA  [rozhodnuto, rozpracováno na DELL] · L (týdny)
+- **Rozhodnutí uživatele (2026-11-30):**
+  - **AI základ modelů:** ano („Ano, AI základ“). Pravidlo „všechno skriptem“ tím padá pro základ postav, dopracování do tušového stylu dělám já.
+  - **Pohyby:** „Animuj ručně. Ale pokud by to bylo nutné, natočím video.“ Klíčové pózy v Blenderu podle referencí; mocap jen když ruční nestačí.
+  - **Rozpočet:** jen zdarma (žádný Cascadeur ani placené kredity).
+  - **Začátek:** vzorový kus, hrdina a smrtka.
+- **Zdarma dostupné AI 3D:**
+  - Hunyuan3D licence vylučuje EU, takže nejde použít.
+  - Microsoft TRELLIS.2 má licenci MIT. Běží přes Hugging Face Space v prohlížeči, uživatel se musí přihlásit.
+  - Meshy zdarma dává 100 kreditů měsíčně pod CC BY, takže stačí uvést Meshy v titulcích.
+  - Tripo zdarma raději ne.
+  - Podrobnosti v `aaa-quality-plan.md`.
+- **Čeká na uživatele:** kdo udělá koncepty postav pro image-to-3D (pohled zepředu) a přihlášení na Hugging Face. Mezitím se dá začít se soubojem, úchopem kosy a testovacími nástroji, které nic stahovat nepotřebují.
 - **Co:** uživatel (2026-11-30) je „hluboce nespokojený“ s kvalitou modelů z Blenderu, s pohyby a útoky (držení zbraní, „kosa prochází skrz rukáv“) a se soubojem na obou stranách. Souboj podle něj není zábavný, zásahy nemají skvělý pocit a útoky nejsou předvídatelné ani spravedlivé: „jako když to vyrábělo student“. Chce úroveň AAA včetně hrdiny. Výtka: málo se inspiruju na internetu, všechno vymýšlím sám a řeším drobnosti.
 - **Diagnóza:**
   - Pohyb nepřátel a bossů je počítaný z funkcí, ne animovaný.

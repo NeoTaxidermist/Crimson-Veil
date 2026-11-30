@@ -27,4 +27,14 @@ metadata:
 4. Combat: attack data (startup/active/recovery, telegraph, damage, cancel windows) as assets; one telegraph language (held wind-up pose + glint + sound, heavy >= 0.5 s); attack tokens; hitboxes from the weapon mesh; hit stop on both sides; directional reactions; punish windows after heavy attacks.
 5. Tools for testing: contact sheets of every attack (frame strips from several sides), automatic prop-vs-body clipping check per frame, hitbox/phase debug overlay, playtest telemetry (which attack hit the hero, how long its tell was).
 
-**Waiting on the user:** AI-generated base meshes vs the no-stock rule ([[crimson-veil-no-stock-art]]); whether they will act motions on video; budget for paid tools (Cascadeur, Tripo/Rodin credits); downloads only after approval.
+**User's answers (2026-11-30):** AI base meshes YES; motion: "animate by hand, I'll film video if really needed"; budget: FREE ONLY; start: vertical slice hero + reaper.
+
+**Free AI 3D options checked (2026-11-30):**
+- **Hunyuan3D: NOT usable** - its licence territory excludes the EU, UK and South Korea (user is in CZ). https://huggingface.co/tencent/Hunyuan3D-2/blob/main/LICENSE
+- **Microsoft TRELLIS.2 (4B): MIT licence**, image -> mesh with PBR; needs ~24 GB VRAM locally (neither DELL Intel UHD nor Lenovo RTX 2060 6 GB) -> use a free Hugging Face Space in the browser (user signs in to HF for the GPU quota). https://huggingface.co/microsoft/TRELLIS.2-4B
+- **Meshy free:** 100 credits/month, CC BY 4.0 = commercial use WITH attribution (credit Meshy). https://docs.meshy.ai/en/webapp/pricing , https://help.meshy.ai/en/articles/9992001-can-i-use-my-generated-assets-for-commercial-projects
+- **Tripo free:** sources conflict on commercial use -> treat as not allowed. https://www.costbench.com/software/ai-3d-generation/tripo-ai/free-plan/
+- Unity MCP `generate_model` supports tripo/meshy/fal but none is configured (bring-your-own-key).
+- Image-to-3D needs a clean concept image per character (front/three-quarter, arms away from body). We have only `ArtSource/ref/hero_concept.jpg` (side silhouette).
+
+**Waiting on the user (original list):** AI-generated base meshes vs the no-stock rule ([[crimson-veil-no-stock-art]]); whether they will act motions on video; budget for paid tools (Cascadeur, Tripo/Rodin credits); downloads only after approval.

@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.150.4] – 2026-11-30
+### Změněno
+- Rozhodnutí uživatele k úrovni AAA (AI základ modelů ano, pohyby ručně, jen nástroje zdarma, začít hrdinou a smrtkou) a ověřené licence nástrojů zdarma (Hunyuan3D v EU nejde, TRELLIS.2 MIT, Meshy zdarma s uvedením autora) zapsané v backlogu a v `Docs/claude/aaa-quality-plan.md`.
+
+### Testy
+- Jen dokumentace, testy se nespouštěly.
+
 ## [0.150.3] – 2026-11-30
 ### Změněno
 - DELL převzal práci. Uživatel chce modely, animace a souboj na úrovni AAA. Průzkum se zdroji, diagnóza a navržený postup jsou v `Docs/claude/aaa-quality-plan.md` a v backlogu. Způsob výroby čeká na rozhodnutí uživatele.

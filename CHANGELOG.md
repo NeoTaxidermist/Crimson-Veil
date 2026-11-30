@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.160.1] – 2026-11-30
+### Změněno
+- Předávka na konci dne. `Docs/Backlog.md`: dva úkoly na zítra od uživatele, každý s rozborem a návrhem: úder bičem nahoru je po v0.160.0 špatný; u všech útoků dočasně vykreslovat obrys zásahové zóny. `Docs/Rozpracovano.md`: co je hotové, co je na řadě, kde leží zdroje pohybů.
+
+### Testy
+- Jen dokumentace.
+
 ## [0.160.0] – 2026-11-30
 ### Změněno
 - **Úder bičem je předvídatelný** (uživatel: „útok bičem je nepředvídatelný a pokaždé úplně jiný“).

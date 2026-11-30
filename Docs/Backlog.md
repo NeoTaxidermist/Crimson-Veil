@@ -362,6 +362,22 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Návrh:** jeden společný bake, stupně detailu (LOD) pro nižší úrovně, předehřátí shaderu při načítání. Ve v0.153 už `SetupContacts` bere jen vzorek 30 tisíc vrcholů.
 - **Dopady:** načítání úrovní, respawn, testy (bossové ujeli kus cesty během dlouhého prvního snímku, testy arén mají proto `Time.maximumDeltaTime` 1/30 s).
 
+### Úder bičem nahoru po v0.160.0 · S  [rozhodnuto: na zítra]
+- **Co:** uživatel 2026-11-30 večer: „vypadá to dobře, ale teď není dobrý útok bičem nahoru“.
+- **Pravděpodobná příčina:** pevná dráha biče (`VeilWeaponPose.WhipBlowTurn`) bere nápřah jako `aim + WhipBack` (150°). Při míření nahoru (aim ~90°) leží bič při nápřahu dole za bokem a letí pod rukou nahoru, takže chybí přirozený švih. Do v0.159 to řešil `WhipLashTurn` z předloktí (pro strmé míření je tělo herní, `Mask.LegsOnly`).
+- **Návrh:** pro strmé míření (|aim| ≥ `HeroMocap.SteepAim`) nápřah z druhé strany, nebo nechat vést předloktí jako u úderu z dřepu. Ověřit po snímcích a testem `StrikingUp_HeLooksAlongTheBlow…`.
+
+### Dočasné vykreslení zásahových zón všech útoků · M  [rozhodnuto: na zítra]
+- **Co:** uživatel 2026-11-30: „u všech útoků budu chtít dočasně vykreslovat obrys toho, co je v zásahové zóně“.
+- **Kde:**
+  - Hrdina: `Combat/VeilCombat.cs` dělá zásahy ze simulovaných článků šály (`OverlapCapsuleNonAlloc` po segmentech, poloměr podle zbraně) v aktivní části úderu.
+  - Nepřátelé a bossové mají vlastní zásahy (např. `*Props.cs` s `HitRadius`, `HitHalfWidth`).
+- **Návrh:**
+  - Ladicí vrstva přepínaná klávesou: obrysy kapslí a kruhů, které daný snímek skutečně testují. Barevně: zásah / nezásah / mimo aktivní okno.
+  - Kreslit ve hře (LineRenderer nebo GL) i v sestavené hře, nejen Gizmos v editoru.
+  - Krátce nechat dosvítit, ať je vidět i rychlé prásknutí.
+- **Dopady:** předvídatelnost souboje (zásahové zóny z dat útoku jsou další krok, viz bič v položce AAA).
+
 ### Po běhu testů zůstane v editoru dočasná scéna · S  [návrh]
 - **Co:** po spuštění PlayMode testů přes MCP zůstane v editoru otevřená prázdná `Assets/InitTestScene*.unity` a Play pak nic nespustí (uživatel 2026-11-30: „teď mi nejde v editoru hra spustit“).
 - **Teď:** po testech ručně otevřít zpátky `TestRoom.unity` a dočasnou scénu smazat (nikdy necommitovat).

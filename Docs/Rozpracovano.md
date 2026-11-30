@@ -10,7 +10,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 - Nepracuj, pokud tu stojí, že druhý počítač má rozdělanou necommitnutou práci. Zeptej se uživatele.
 
 ## Teď pracuje
-**DELL** (od 2026-11-30, převzal po v0.150.2). Uživatel je „hluboce nespokojený“ s kvalitou modelů, animací a soubojem a chce úroveň AAA. Probíhá průzkum a návrh plánu, viz sekce DELL níže.
+Nikdo (DELL předal 2026-11-30 večer po v0.160.0, vše pushnuté). Práce na úrovni AAA pokračuje, viz sekce DELL níže a backlog.
 
 ## Poslední session
 
@@ -50,7 +50,18 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - **v0.158.0:** bič je z hodů Mixamo (švih celým tělem). Uživatel se taky přihlásil do Rokoko v Chromu: projít jejich knihovnu zdarma (klouzání po zdi, bič), viz backlog u položky AAA.
   - **v0.158.2:** Rokoko Studio (nainstalované na DELLu) prošlé přes ovládání počítače, nic nestaženo. Zdarma je 50 bojových klipů SuperAlloy (Eric Jacobus): šavle, bloky, úhyby, zásahy. Klouzání po zdi, bič a kosa nejsou, kopí jen placené. Seznam a licence jsou v backlogu u AAA. **Další krok:** uživatel rozhodne, co z toho stáhnout.
   - **Uživatel po v0.156.0:** „někdy dobré, někdy ne… nedělá to natáčení kamery?“ Poslal video ze šachty. Příčina: při rychlých odrazech hrdina prvních 5 snímků po dotyku visel 0,3–0,4 m před zdí. Uživatel chtěl řešení koncepčně a podle praxe a schválil přestavbu. **Hotovo ve v0.157.0:** tělo se staví podle kontaktů pózy (vis podle rukou na hraně, klouzání ve vlastním rámci zdi), ne podle kapsle. Odtlačování od zdi je při zavěšení vypnuté, dlaně a chodidla se dorovnávají podle kůže. Podrobnosti jsou v CHANGELOGu a v `Docs/claude/aaa-quality-plan.md`. **Další krok:** uživatel vyzkouší šachtu a hranu v testovací místnosti.
-  - **Další krok:** uživatel vyzkouší vis, klouzání a výlez v testovací místnosti. Pak tenká čára přes sukni, smrtka v TRELLIS, úchopy kosy.
+  - **Předáno 2026-11-30 večer (v0.160.0).**
+    - Hotovo: zeď a hrana podle nové koncepce (v0.157), výlez (v0.156), bič z hodů a s pevnou dráhou (v0.158 a v0.160), meč z Quaternius CC0 (v0.159).
+    - Rokoko uživatel odmítl kvůli licenci.
+    - Uživatel: bič a meč „vypadá to dobře“.
+    - **Na zítra podle uživatele:**
+      1. Úder bičem nahoru je po v0.160.0 špatný.
+      2. U všech útoků dočasně vykreslovat obrys zásahové zóny.
+
+      Obojí je v backlogu s rozborem a návrhem.
+    - Dál: tenká čára přes sukni, smrtka v TRELLIS, úchopy kosy.
+    - Zdroje mimo git, jen na DELLu: `ArtSource/mocap` (Mixamo hody, Braced Hang…, Jump From Wall) a `ArtSource/mocap/quaternius` (UAL2, CC0). Do Unity se kopírují do `Assets/_CrimsonVeil/Art/Mocap`. Na Lenovu je pekárna ponechá upečené.
+    - Po bězích testů přes MCP zkontrolovat, že v editoru je otevřená `TestRoom.unity`, a smazat `Assets/InitTestScene*` (viz backlog).
   - Dočasný test na snímky `Tests/PlayMode/TempRoomShots.cs` (kategorie TempShots, vis a klouzání v testovací místnosti) se před commitem maže a do gitu nešel. Co dělá, popisuje CHANGELOG u v0.155.0.
 - **Další krok (původní):** uživatel posoudí nového hrdinu ve hře. Pak smrtka v TRELLIS (až se obnoví denní limit), úchopy kosy a souboj smrtky, stupně detailu (LOD) pro nižší úrovně kvality.
 

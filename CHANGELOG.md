@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.151.0] – 2026-11-30
+### Přidáno
+- Koncepty pro nové modely hrdiny a smrtky (pohled zepředu, z boku a zezadu v A-póze, na čistém pozadí). Vygenerované v ChatGPT uživatele podle key artu: `ArtSource/ref/hero_turnaround.png`, `ArtSource/ref/reaper_turnaround.png`. Poslouží jako vstup pro 3D základ (TRELLIS.2) a jako předloha.
+
+### Testy
+- Jen obrázky a dokumentace, testy se nespouštěly.
+
 ## [0.150.6] – 2026-11-30
 ### Změněno
 - `Docs/Backlog.md`: uživatel je přihlášený na Hugging Face v Chromu na DELLu a ChatGPT Plus poslouží na koncepty postav pro tvorbu 3D modelů z obrázků (výstup patří uživateli podle podmínek OpenAI).

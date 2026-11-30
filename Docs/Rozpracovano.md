@@ -16,8 +16,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 
 ### DELL – 2026-11-30 (session „Crimson Veil – DELL“), převzato po v0.150.2
 - **O čem jsme mluvili:** uživatel je hluboce nespokojený s modely, animacemi a soubojem a chce úroveň AAA (viz backlog „Modely, animace a souboj na úrovni AAA“ a `Docs/claude/aaa-quality-plan.md`). Udělal jsem průzkum (AI 3D, mocap z videa, předvídatelnost útoků, pocit ze zásahu) a navrhl postup.
-- **Rozdělané:** nic v kódu. Čeká se na rozhodnutí uživatele (AI základy modelů, natáčení pohybů na video, placené nástroje, stahování).
-- **Další krok:** podle odpovědí. Doporučený začátek je vzorový kus: hrdina a smrtka na úrovni AAA.
+- **Rozhodnuto:** AI základ modelů ano, pohyby ručně (video jen v nouzi), jen nástroje zdarma, začít hrdinou a smrtkou. Uživatel je v Chromu na DELLu (rozšíření Claude in Chrome, „Browser 1“) přihlášený na Hugging Face a v ChatGPT, který si platí.
+- **Hotovo:** koncepty v ChatGPT (pohled zepředu, z boku a zezadu, A-póza): `ArtSource/ref/hero_turnaround.png` a `ArtSource/ref/reaper_turnaround.png`.
+- **TRELLIS.2 přes API:** `C:\Dev\CrimsonVeil-tools\trellis\gen.py` (venv s `gradio_client`, mimo repozitář). Bez tokenu Hugging Face hlásí vyčerpaný limit GPU, takže je potřeba token uživatele (proměnná `HF_TOKEN`), nebo generovat přes web v Chromu.
+- **Další krok:** 3D základ hrdiny a smrtky z přední části konceptů → úprava v Blenderu → kostra → úchopy kosy.
 
 ### DELL – 2026-11-27 (session „Crimson Veil – DELL“)
 - **O čem jsme mluvili:** příprava DELLu na vývoj podle `Docs/NovyPocitac.md`. Pak proč je hra v editoru rozmazaná a jak zajistit, aby se práce automaticky předávala mezi počítači. Pak převzetí práce od Lenova (hook SessionStart stáhl v0.100.14–18) a měření výkonu na DELLu.

@@ -212,8 +212,8 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
     - Na DELLu jsou v `ArtSource/mocap` (mimo git): `X Bot.fbx` (mixamo/), `Braced Hanging Idle.fbx`, `Braced Hang To Crouch.fbx`, `Jump From Wall.fbx`.
   - **Uživatel po v0.154.0 (testovací místnost):** „reálně i to, co jsi udělal, prostě nefunguje, vidět klouzám před zdí… když zůstanu jen viset, tak tam nějak divně složí nohy. To si ze mě děláš legraci… udělej to pořádně“. Má se řešit i vylezení („ano obojí“).
     - **v0.155.0:** příčiny změřené v testovací místnosti. Ve visu kód jen odtlačoval chodidla od kamene a házel kolena do strany, takže kolena skončila ve výšce boků. Při klouzání koleno nebo špička v kameni odsunula celé tělo od zdi. Nově: ve visu chodidla na zdi (vzdálenější noha pokrčená, bližší níž), bez zdi pod hranou nohy volně dolů. Při klouzání se tělo přitáhne ke zdi (boky 0,3 m), dlaně leží na kameni (vzdálenější výš) a obě chodidla jsou na zdi. Čeká na posouzení uživatelem.
+    - **v0.156.0:** vylezení z opřeného visu je z Mixamo „Braced Hang To Crouch“, chodidla při něm šlapou po zdi.
   - **Zbývá:**
-    - Vylezení z opřeného visu („Braced Hang To Crouch“ je stažené, zatím nezapojené: vylezení je svázané s testy rukou na hraně).
     - Tenká světlá čára přes sukni při pokrčených kolenou (natažený cípek sukně).
     - Posouzení uživatelem ve hře.
 - **v0.153.0 – hrdina hotový ve hře:** AI model na stávající kostře (`ArtSource/hero_ai_fit.py`, 147 tisíc trojúhelníků jako Ultra) s texturou pod tuší (Silhouette `_ALBEDO_ON`). Všechny testy prošly. Zbývá: smrtka stejným postupem, stupně detailu (LOD) pro Střední a Nízkou, posouzení uživatelem ve hře.
@@ -272,6 +272,12 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Co:** první vytvoření nového hrdiny v editoru trvá ~4,8 s (načtení sítě 176 tisíc vrcholů, kompilace shaderu), každé další ~0,16 s (`Awake`: dvakrát `BakeMesh` celé sítě v `HeroAnimator.SetupContacts` a `SetupBodyPoints`).
 - **Návrh:** jeden společný bake, stupně detailu (LOD) pro nižší úrovně, předehřátí shaderu při načítání. Ve v0.153 už `SetupContacts` bere jen vzorek 30 tisíc vrcholů.
 - **Dopady:** načítání úrovní, respawn, testy (bossové ujeli kus cesty během dlouhého prvního snímku, testy arén mají proto `Time.maximumDeltaTime` 1/30 s).
+
+### Nestabilní test šplhání šachtou · S  [návrh]
+- **Co:** `TraversalPlayTests.Shaft_CanBeClimbedByAlternatingWallJumps` padl v celém PlayMode na DELLu (v0.156.0): vystoupal 6,42 m, test chce víc než 7 m. Samostatně prochází a změny ve v0.156.0 jsou jen vizuální.
+- **Pravděpodobná příčina:** délka snímků v dlouhém běhu (stejně jako u arén bossů, viz zadrhnutí výše).
+- **Návrh:** omezit v testu `Time.maximumDeltaTime`, nebo měřit s `Time.captureFramerate`.
+- **Dopady:** falešné pády celého PlayMode.
 
 ## Mohlo by se (nápady a možnosti)
 

@@ -5,6 +5,23 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.156.0] – 2026-11-30
+### Změněno
+- **Vylezení z opřeného visu** (uživatel: „ano obojí“, tedy i vylezení). Výlez nad hranu je nově pohyb z Mixamo „Braced Hang To Crouch“ místo „Climbing“:
+  - začíná s chodidly na zdi, jako nový vis;
+  - končí v podřepu nahoře.
+  
+  Dřív hrdina zvedal koleno vysoko a nohy měl ve vzduchu.
+- Při výlezu šlapou chodidla po zdi, dokud nedojdou k hraně. Drží se na ní do 30 % výlezu a pustí ji do 65 % (`HeroAnimator.ClimbFeetOnWall`). Chodidlo, které došlo k horní ploše, už zeď nehledá.
+- `FeetOnWall` bere váhu a horní mez zdi (vis, klouzání i výlez sdílejí jeden kód).
+- `Docs/claude/aaa-quality-plan.md`: poučení k IK na zdi, pořadí po `KeepOffWalls` a měření v testovací místnosti.
+
+### Testy
+- EditMode 752/752.
+- PlayMode kategorie Hero: 136/140. Padaly 4 testy klouzání a salta u zdi: nekonečná horní mez dávala chodidlům váhu 0 a špička byla 24 cm ve zdi. Po opravě `HeroBodyWallPlayTests` a `LedgeHoldPlayTests` 25/25.
+- PlayMode celý 254/255. Jediný pád `TraversalPlayTests.Shaft_CanBeClimbedByAlternatingWallJumps` (výška 6,42 m místo víc než 7 m) samostatně prochází. Test mění pohyb a ne vzhled, takže jde o nestabilitu v dlouhém běhu (zapsáno v backlogu).
+- Snímky výlezu po snímcích z testovací místnosti (dočasný `TempRoomShots`, před commitem smazaný).
+
 ## [0.155.0] – 2026-11-30
 ### Opraveno
 - **Vis na hraně a klouzání po zdi doopravdy u zdi** (uživatel po v0.154.0 v testovací místnosti: „vidět klouzám před zdí… když zůstanu jen viset, divně složí nohy… udělej to pořádně“). Měřeno v `TestRoom.unity`:

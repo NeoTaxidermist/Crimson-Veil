@@ -46,4 +46,11 @@ metadata:
 - Old-mesh tests replaced: nose/hair-count -> skin face+hands and the Ultra budget (100-160k tris, UVs); enemies' "as fine as the hero" pinned to the scripted hero's 45000 verts; HeroFace only requires the jaw to move skin (eyes are painted).
 - Reaper next: same pipeline (`reaper_front.png` ready), but a hovering robe + scythe; its rig is BossRig-based.
 
+**Hang, wall slide and climb against the wall (v0.155-v0.156, DELL):**
+- Mixamo poses alone do not touch our walls: the game's capsule and hang point decide where the body is. Contact is IK on top: `HeroAnimator.FeetOnWall` (soles on the face found by raycast, knees forward and a little out, then the foot moved as it is until its SKIN - contact points - is ToesOffFace off the stone), `BraceOnWall` (body pulled to 0.3 m, palms flat via the Palm frame), `LegsDown` (no wall under the lip).
+- Order matters: wall contact AFTER `KeepOffWalls`. Before it, one knee/toe the pose put in the stone pushed the whole body 0.5 m off the wall. WallTouchUp skips WallSlide.
+- `Mathf.InverseLerp(inf - a, inf - b, x)` is 0 (a == b at infinity): guard infinite limits.
+- Measure in the user's own place: a temp PlayMode test loads `TestRoom.unity` in play mode (EditorSceneManager.LoadSceneAsyncInPlayMode), swaps in ScriptedInput, logs bone dx from the wall face and the deepest baked-skin vertex, and renders Camera.main + side cameras (Time.captureFramerate 30 for frame-exact climb strips). The band-based `SkinInWall` overstates; bake the mesh for the truth.
+- Climb: Mantle = Mixamo "Braced Hang To Crouch" (matches the braced hang); the feet stay on the face until 30-65 % of the climb (`ClimbFeetOnWall`).
+
 **Waiting on the user (original list):** AI-generated base meshes vs the no-stock rule ([[crimson-veil-no-stock-art]]); whether they will act motions on video; budget for paid tools (Cascadeur, Tripo/Rodin credits); downloads only after approval.

@@ -537,7 +537,7 @@ namespace CrimsonVeil.EditorTools
             // crouched on the wall: the first moments of the jump off it, before the push
             I(HeroMocap.WallSlide, "Jump From Wall.fbx", true, Rel, from: 0f, to: 0.1f),
             I(HeroMocap.HangCatch, "Jumping To Hanging.fbx", hips: Rel, from: 0.18f, to: 0.6f),
-            I(HeroMocap.Mantle, "Climbing.fbx", hips: Rel),
+            I(HeroMocap.Mantle, "Braced Hang To Crouch.fbx", hips: Rel),
             I(HeroMocap.Swing, "Swinging.fbx", true, Rel),
             // fighting
             I(HeroMocap.SlashA, "Stable Sword Inward Slash.fbx", blow: true),

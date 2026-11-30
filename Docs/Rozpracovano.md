@@ -44,7 +44,8 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - Dočasný test na snímky `TempMoveShots.cs` je smazaný. Kopie pro další použití je v historii verze v0.154.0 (CHANGELOG ho popisuje).
 - **Uživatel po v0.154.0 v testovací místnosti:** „vidět klouzám před zdí… když zůstanu jen viset, divně složí nohy… udělej to pořádně“, a k tomu vylezení z opřeného visu („ano obojí“).
   - **Hotovo ve v0.155.0:** změřeno v `TestRoom.unity`. Ve visu měl hrdina kolena ve výšce boků (žabí nohy), při klouzání byl 0,5 m před zdí. Teď jsou ve visu chodidla na zdi pod boky (vzdálenější noha pokrčená), při klouzání je tělo u zdi a dlaně i chodidla jsou na kameni (`HeroAnimator.FeetOnWall`, `BraceOnWall`, `LegsDown`). V `HeroBodyWallPlayTests` jsou nové kontroly.
-  - **Další krok:** vylezení z opřeného visu („Braced Hang To Crouch“ do receptu `Mantle`, svázané s testy `LedgeHoldPlayTests`).
+  - **Hotovo ve v0.156.0:** vylezení z opřeného visu (`Mantle` = Mixamo „Braced Hang To Crouch“, chodidla šlapou po zdi do 30–65 % výlezu). Zdroj je jen na DELLu v `ArtSource/mocap` (mimo git), upečený klip je v gitu.
+  - **Další krok:** uživatel vyzkouší vis, klouzání a výlez v testovací místnosti. Pak tenká čára přes sukni, smrtka v TRELLIS, úchopy kosy.
   - Dočasný test na snímky `Tests/PlayMode/TempRoomShots.cs` (kategorie TempShots, vis a klouzání v testovací místnosti) se před commitem maže a do gitu nešel. Co dělá, popisuje CHANGELOG u v0.155.0.
 - **Další krok (původní):** uživatel posoudí nového hrdinu ve hře. Pak smrtka v TRELLIS (až se obnoví denní limit), úchopy kosy a souboj smrtky, stupně detailu (LOD) pro nižší úrovně kvality.
 

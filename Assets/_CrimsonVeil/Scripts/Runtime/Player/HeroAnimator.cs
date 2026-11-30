@@ -248,7 +248,7 @@ namespace CrimsonVeil.Player
             var lip = player.LipPoint;
             if (weight <= 0f)
             {
-                LegsAtTheLip(lip, dir, s.climbing);
+                LegsAtTheLip(lip, dir, s.climbing, climb);
                 return;
             }
             // hanging with a weapon cast, the right hand has let go of the lip to wield it
@@ -268,7 +268,7 @@ namespace CrimsonVeil.Player
             pull *= weight;
             if (pull.sqrMagnitude > 0f) hips.position += pull;
             LipPull = pull.magnitude;
-            LegsAtTheLip(lip, dir, s.climbing);
+            LegsAtTheLip(lip, dir, s.climbing, climb);
             float press = HeroPoseSolver.LipPress(climb);
             HandsOffLip = Reach(upperArmL, lowerArmL, handL, lip, off, dir, weight, press);
             float offRight = Reach(upperArmR, lowerArmR, handR, lip, off, dir, right, press);
@@ -393,7 +393,7 @@ namespace CrimsonVeil.Player
         /// climb sets his place on the top while the body is still low over the hands: a foot that came over the lip hung
         /// under its top, in the stone - or, the body lifted clear of it, he rose over the ledge with nothing under him.)
         /// </summary>
-        void LegsAtTheLip(Vector3 lip, int dir, bool climbing)
+        void LegsAtTheLip(Vector3 lip, int dir, bool climbing, float climb)
         {
             if (footfalls[0] == null || footfalls[1] == null) return;
             if (!climbing)
@@ -401,10 +401,18 @@ namespace CrimsonVeil.Player
                 // Hanging: with a wall under the lip the soles are set on it (a braced hang), with none the legs hang
                 // down from the hips.
                 float wall = WallFace(new Vector3(hips.position.x - dir * 0.3f, hips.position.y - HangWallDepth, hips.position.z), dir, HangWallReach);
-                if (!float.IsNaN(wall)) FeetOnWall(wall, dir, HangFootHigh, HangFootLow);
+                if (!float.IsNaN(wall)) FeetOnWall(wall, dir, HangFootHigh, HangFootLow, cling, lip.y);
                 else LegsDown();
                 for (int k = 0; k < 2; k++) KneeOutOfTheStone(footfalls[k], lip, dir);
                 return;
+            }
+            // Pulling up from the braced hang the feet walk up the wall, on its face, until they come over the top (the
+            // pose's feet only roughly reached it: from the side they stepped in the air in front of it)
+            float early = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(ClimbFeetOnWall.x, ClimbFeetOnWall.y, climb));
+            if (early > 0f)
+            {
+                float wall = WallFace(new Vector3(hips.position.x - dir * 0.3f, lip.y - 0.35f, hips.position.z), dir, HangWallReach);
+                if (!float.IsNaN(wall)) FeetOnWall(wall, dir, float.NaN, float.NaN, early, lip.y);
             }
             for (int k = 0; k < 2; k++)
             {
@@ -1293,7 +1301,7 @@ namespace CrimsonVeil.Player
             BraceHandOnWall(upperArmL, lowerArmL, handL, palmL, face, side, away, shoulder + (leftFar ? SlideHandHigh : SlideHandLow), cling);
             BraceHandOnWall(upperArmR, lowerArmR, handR, palmR, face, side, away, shoulder + (leftFar ? SlideHandLow : SlideHandHigh), cling);
             // the soles against the stone, the far leg drawn up and the near one lower, the knees out to the sides
-            FeetOnWall(face, side, SlideFootHigh, SlideFootLow);
+            FeetOnWall(face, side, SlideFootHigh, SlideFootLow, cling);
             SkinIntoWalls(out float right, out float left);
             SkinInWall = Mathf.Max(right, left);
         }
@@ -1305,6 +1313,10 @@ namespace CrimsonVeil.Player
         /// <summary>Hanging on a lip with a wall under it: how far under the hips the far and the near sole are set on the
         /// wall (a braced hang - from the side the legs bent, the knees out, the toes on the stone).</summary>
         public const float HangFootHigh = 0.5f, HangFootLow = 0.82f;
+
+        /// <summary>Climbing over a lip, the feet are on the wall's face until this share of the climb (x) and let go
+        /// of it by this share (y).</summary>
+        public static readonly Vector2 ClimbFeetOnWall = new Vector2(0.3f, 0.65f);
 
         /// <summary>How far (m) under the hips the wall under a lip is looked for (where the feet go), and how far out.</summary>
         const float HangWallDepth = 0.65f, HangWallReach = 1f;
@@ -1352,7 +1364,7 @@ namespace CrimsonVeil.Player
         /// back out of the stone, the knee thrown aside: the knees came up to the hips, the feet dangled in front of
         /// the wall, the legs folded like a frog's.)
         /// </summary>
-        void FeetOnWall(float face, int dir, float high, float low)
+        void FeetOnWall(float face, int dir, float high, float low, float weight, float top = float.PositiveInfinity)
         {
             if (footfalls == null || footfalls[0] == null || footfalls[1] == null) return;
             bool firstFar = footfalls[0].foot.position.z > footfalls[1].foot.position.z;
@@ -1361,18 +1373,22 @@ namespace CrimsonVeil.Player
                 var f = footfalls[k];
                 if (f.upper == null || f.lower == null || f.foot == null || f.ball == null) continue;
                 bool far = (k == 0) == firstFar;
+                // (a foot come up to the top of the wall is no longer on its face)
+                float w = float.IsInfinity(top) ? weight : weight * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(top - 0.04f, top - 0.2f, f.foot.position.y));
+                if (w <= 0f) continue;
                 float z = f.upper.position.z >= hips.position.z ? 1f : -1f;
                 Vector3 hip = f.upper.position;
-                var target = new Vector3(face - dir * 0.14f, hips.position.y - (far ? high : low), hip.z + z * 0.05f);
+                float y = float.IsNaN(high) ? f.foot.position.y : hips.position.y - (far ? high : low);
+                var target = new Vector3(face - dir * 0.14f, y, hip.z + z * 0.05f);
                 Vector3 mid = 0.5f * (hip + target);
                 Vector3 pole = mid + new Vector3(dir * 0.1f, 0.1f, z * 0.6f);
                 // the foot pointed at the stone, a little down: the ball of the foot on it
                 Vector3 toes = new Vector3(dir, -0.45f, 0f).normalized;
                 Vector3 start = f.foot.position;
-                LimbReach.Solve(f.upper, f.lower, f.foot, Vector3.Lerp(start, target, cling), pole, 1f);
+                LimbReach.Solve(f.upper, f.lower, f.foot, Vector3.Lerp(start, target, w), pole, 1f);
                 Vector3 along = f.ball.position - f.foot.position;
                 if (along.sqrMagnitude > 1e-6f)
-                    f.foot.rotation = Quaternion.Slerp(f.foot.rotation, Quaternion.FromToRotation(along, toes) * f.foot.rotation, cling);
+                    f.foot.rotation = Quaternion.Slerp(f.foot.rotation, Quaternion.FromToRotation(along, toes) * f.foot.rotation, w);
                 if (f.footPoints < 0 || f.toePoints < 0) continue;
                 // (by the skin: the toes reach past their bone) up to the stone, not into it nor short of it - the foot
                 // moved as it is, turned as it is
@@ -1381,7 +1397,7 @@ namespace CrimsonVeil.Player
                     float ahead = Mathf.Max(FurthestOf(f.footPoints, dir), FurthestOf(f.toePoints, dir));
                     if (float.IsInfinity(ahead)) break;
                     float gap = face * dir - ToesOffFace - ahead;
-                    if (gap > 0f) gap *= cling;   // (out of the stone at once; onto it as he takes hold)
+                    if (gap > 0f) gap *= w;   // (out of the stone at once; onto it as he takes hold)
                     if (Mathf.Abs(gap) < 0.003f) break;
                     Quaternion kept = f.foot.rotation;
                     LimbReach.Solve(f.upper, f.lower, f.foot, f.foot.position + new Vector3(dir * gap, 0f, 0f), pole, 1f);

@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.158.1] – 2026-11-30
+### Změněno
+- `Docs/Backlog.md`: co nabízí Rokoko. Knihovna je jen v aplikaci Rokoko Studio, balíky zdarma na webu (souboje, zbraně, Eric Jacobus z God of War) jsou za formulářem s e-mailem. Čeká na uživatele.
+
+### Testy
+- Jen dokumentace.
+
 ## [0.158.0] – 2026-11-30
 ### Změněno
 - **Bič je švih celým tělem** (uživatel: „takže bič jako neseženeme?“ a „ano, zkus“ k náhradě z hodů). Hotové animace biče zdarma nejsou nikde. Tělo ale při práskání bičem dělá totéž co při hodu, takže tři údery bičem jsou z hodů z Mixamo (staženo na DELLu, zdroje mimo git):

@@ -239,6 +239,13 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
         - **KayKit** (CC0): šplhání zatím nemá.
         - Zbývající cesty: video uživatele a zdarma převod videa na pohyb (uživatel to dřív nabídl), nebo ruční póza v Blenderu na naší kostře.
         - **Stav:** čeká na volbu uživatele.
+        - **Rokoko (uživatel přihlášený v Chromu na DELLu, 2026-11-30):** knihovna Motion Library se prochází jen v desktopové aplikaci Rokoko Studio (zdarma, nutná instalace). Na webu jsou i balíky zdarma (https://www.rokoko.com/free-resources), každý za formulářem s e-mailem:
+          - „10 free motion assets from Eric Jacobus“: kaskadér a herec pohybů Kratose z God of War, zaměřený na souboj;
+          - „10 free fight and weapon animations“;
+          - „263 Rokoko motion capture assets“;
+          - „13 free fight animations“ a „6 free martial arts animations“.
+
+          Seznam klipů stránky neukazují. Klouzání po zdi ani bič zatím nepotvrzeny. Čeká na uživatele: buď vyplní e-mail ve formuláři sám (osobní údaje zadává uživatel), nebo povolí instalaci Rokoko Studio.
       - Poučení pro měření: korutina testu běží po `Update` a před `LateUpdate`, kdy animátor teprve staví pózu. Snímek nebo měření po `yield return null` tak ukazuje pózu z předchozího snímku. Pro přesnost použít `WaitForEndOfFrame`.
   - **Animace všech zbraní** (uživatel 2026-11-30: „budeme potřebovat vylepšit animace všech zbraní… a to taky nevím, kde to seženeme“). [návrh, čeká na volbu]
     - **Teď (z Mixamo):**

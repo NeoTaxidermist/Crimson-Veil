@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.157.1] – 2026-11-30
+### Změněno
+- `Docs/Backlog.md`: po běhu testů přes MCP zůstává v editoru otevřená prázdná dočasná scéna a Play pak nic nespustí. Zapsán návrh, jak to po testech vracet automaticky.
+
+### Testy
+- Jen dokumentace.
+
 ## [0.157.0] – 2026-11-30
 ### Změněno
 - **Nová koncepce kontaktu se zdí a hranou** (uživatel: „vyřeš to koncepčně, hledej na netu“). V praxi o poloze těla u zdi rozhoduje animace, ne kapsle: kořen postavy se zarovná tak, aby kontakty z pózy dopadly na zeď nebo hranu (Unreal Motion Warping, Unity `MatchTarget`). Dřív polohu určovala kapsle a o tělo se přetahovaly čtyři vrstvy oprav (odtlačení od zdi, dorovnání na konci snímku, IK dlaní a chodidel, přitahování), takže se jednou objevila mezera a jindy něco v kameni.

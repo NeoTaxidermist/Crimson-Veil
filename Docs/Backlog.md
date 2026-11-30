@@ -292,6 +292,12 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Návrh:** jeden společný bake, stupně detailu (LOD) pro nižší úrovně, předehřátí shaderu při načítání. Ve v0.153 už `SetupContacts` bere jen vzorek 30 tisíc vrcholů.
 - **Dopady:** načítání úrovní, respawn, testy (bossové ujeli kus cesty během dlouhého prvního snímku, testy arén mají proto `Time.maximumDeltaTime` 1/30 s).
 
+### Po běhu testů zůstane v editoru dočasná scéna · S  [návrh]
+- **Co:** po spuštění PlayMode testů přes MCP zůstane v editoru otevřená prázdná `Assets/InitTestScene*.unity` a Play pak nic nespustí (uživatel 2026-11-30: „teď mi nejde v editoru hra spustit“).
+- **Teď:** po testech ručně otevřít zpátky `TestRoom.unity` a dočasnou scénu smazat (nikdy necommitovat).
+- **Návrh:** po každém běhu testů automaticky vrátit předchozí scénu, třeba editorovým skriptem na `TestRunnerApi` callback `RunFinished`.
+- **Dopady:** uživatel hraje v editoru mezi mými testy.
+
 ### Nestabilní test šplhání šachtou · S  [návrh]
 - **Co:** `TraversalPlayTests.Shaft_CanBeClimbedByAlternatingWallJumps` padl v celém PlayMode na DELLu (v0.156.0): vystoupal 6,42 m, test chce víc než 7 m. Samostatně prochází a změny ve v0.156.0 jsou jen vizuální.
 - **Pravděpodobná příčina:** délka snímků v dlouhém běhu (stejně jako u arén bossů, viz zadrhnutí výše).

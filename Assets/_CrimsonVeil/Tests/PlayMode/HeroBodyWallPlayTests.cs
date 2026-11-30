@@ -159,9 +159,36 @@ namespace CrimsonVeil.Tests
             {
                 if (slideFrames++ == 0) slideStart = Time.time;
                 // (once the pose has come round from the jump into the slide: it takes a few tenths of a second)
-                if (Time.time - slideStart > SlideSettle) offWall = Mathf.Max(offWall, -wall);
+                if (Time.time - slideStart > SlideSettle)
+                {
+                    offWall = Mathf.Max(offWall, -wall);
+                    hipsOffWall = Mathf.Max(hipsOffWall, Wall - Bone("Hips").position.x * side);
+                }
+            }
+            if (controller.Motor.State == MotorState.LedgeHang)
+            {
+                if (hangFrames++ == 0) hangStart = Time.time;
+                if (Time.time - hangStart > HangSettle)
+                {
+                    float hipsY = Bone("Hips").position.y;
+                    feetUnderHips = Mathf.Min(feetUnderHips, Mathf.Min(hipsY - Bone("Foot.L").position.y, hipsY - Bone("Foot.R").position.y));
+                }
             }
         }
+
+        /// <summary>The rig's bone of that name (found once).</summary>
+        Transform Bone(string name)
+        {
+            if (!bones.TryGetValue(name, out var t) || t == null) bones[name] = t = RigJoint.FindDeep(player.transform, name);
+            return t;
+        }
+        readonly System.Collections.Generic.Dictionary<string, Transform> bones = new System.Collections.Generic.Dictionary<string, Transform>();
+
+        /// <summary>Sliding down the wall: how far the hips were from its face at worst (m). Hanging on the lip: how far
+        /// under the hips the higher foot was at the least (m).</summary>
+        float hipsOffWall, feetUnderHips = 99f, hangStart;
+        int hangFrames;
+        const float HangSettle = 0.5f;
 
         /// <summary>How long (s) the body takes to come round from the jump into the wall slide's pose.</summary>
         const float SlideSettle = 0.35f;
@@ -191,7 +218,7 @@ namespace CrimsonVeil.Tests
             controller.Teleport(at);
             input.moveX = 0f; input.aimY = 0f; input.stand = false;
             yield return Watch(0.5f, "settling");
-            intoWall = 0f; intoFloor = 0f; worst = "-"; worstFloor = "-"; offWall = 0f; slideFrames = 0; hairIntoWall = 0f;
+            intoWall = 0f; intoFloor = 0f; worst = "-"; worstFloor = "-"; offWall = 0f; slideFrames = 0; hairIntoWall = 0f; hipsOffWall = 0f; feetUnderHips = 99f; hangFrames = 0;
         }
 
         void AssertOut(string what)
@@ -307,6 +334,7 @@ namespace CrimsonVeil.Tests
             Assert.Greater(slideFrames, 10, "slid down it a while");
             AssertOut("sliding down a wall");
             Assert.Less(offWall, 0.05f, $"the braced hands and foot on the stone (the nearest of the body was {offWall:F2} m off the wall; without them 0.10 m, the hips 0.3 m back)");
+            Assert.Less(hipsOffWall, 0.4f, $"close to the wall, not crouched in the air in front of it (the hips were {hipsOffWall:F2} m off its face; until v0.155 0.5 m)");
         }
 
         [UnityTest] public IEnumerator HangingOnALip_AndClimbing_Right() { side = 1; return HangingOnALip_AndClimbing(); }
@@ -328,6 +356,7 @@ namespace CrimsonVeil.Tests
             yield return Watch(1f, "hanging");
             // (climbing over the top the body goes over the block: only the hang and the way up its face count)
             AssertOut("hanging on the lip");
+            Assert.Greater(feetUnderHips, 0.42f, $"hanging on the lip the legs hang under him, the feet on the wall (the higher foot was {feetUnderHips:F2} m under the hips; until v0.155 the legs folded up like a frog's, 0.35 m)");
             Assert.Less(hairIntoWall, HairTolerance, $"hanging on the lip: the hair swung {hairIntoWall:F2} m into the wall");
         }
     }

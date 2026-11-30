@@ -5,6 +5,25 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.155.0] – 2026-11-30
+### Opraveno
+- **Vis na hraně a klouzání po zdi doopravdy u zdi** (uživatel po v0.154.0 v testovací místnosti: „vidět klouzám před zdí… když zůstanu jen viset, divně složí nohy… udělej to pořádně“). Měřeno v `TestRoom.unity`:
+  - Ve visu měl hrdina kolena jen 15 cm pod boky a roztažená do stran („žabí nohy“), chodidla visela ve vzduchu. Kód chodidla jen odtlačoval od kamene a koleno házel do strany.
+  - Při klouzání byly boky 0,5 m od zdi a ruce ve vzduchu. Koleno nebo špička, které pohyb poslal do kamene, odsunuly ze zdi celé tělo.
+- **Vis:** chodidla stojí na zdi pod hranou (`HeroAnimator.FeetOnWall`). Vzdálenější noha je pokrčená 0,5 m pod boky, bližší 0,82 m pod nimi, kolena míří lehce do stran jako u lezce a špička se dotkne kamene podle kůže boty. Bez zdi pod hranou visí nohy volně dolů (`LegsDown`).
+- **Klouzání:** `BraceOnWall` běží až po odsunutí těla ze zdi a přitáhne tělo k ní (boky 0,3 m od kamene). Vzdálenější dlaň je nad ramenem, bližší u hrudi a obě leží celou plochou na kameni, prsty nahoru. Obě chodidla jsou na zdi.
+- Ruce i chodidla se na zeď dostanou plynule za 0,2 s od chycení (`cling`).
+
+### Testy
+- `HeroBodyWallPlayTests` má nové kontroly:
+  - při klouzání jsou boky do 0,4 m od zdi (dřív 0,5 m);
+  - ve visu jsou obě chodidla aspoň 0,42 m pod boky (dřív 0,35 m).
+- Proběhlo:
+  - EditMode 752/752;
+  - PlayMode kategorie Hero 140/140;
+  - `HeroBodyWallPlayTests` s novými kontrolami 18/18;
+  - snímky z testovací místnosti dočasným testem `TempRoomShots` (vis na bloku s hranou ve 4,2 m, klouzání v šachtě; herní kamera, bok, zezadu, výpis kostí a nejhlubší kůže ve zdi). Test je před commitem smazaný.
+
 ## [0.154.0] – 2026-11-30
 ### Změněno
 - **Vis na hraně je opřený** (uživatel: „nemá ty ruce nějak daleko nad hlavou? a neměl by se u toho opírat třeba nohou a kolenem?“). Místo volného visu (natažené ruce, nohy volně) hrdina visí s pokrčenými koleny a chodidly opřenými o zeď, jak se v praxi rozlišuje „braced hang“ a „free hang“. Pohyb je z Mixamo („Hanging Idle“, varianta „Hanging By Hands Against Wall“), váha 0,9 místo 0,6. Chycení hrany má váhu 0,8.

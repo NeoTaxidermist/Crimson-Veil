@@ -42,6 +42,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 - **Uživatel nového hrdinu posoudil:** „super práce“, ale vis na hraně, odraz a klouzání po zdi jsou špatně (podrobně v backlogu).
   - **v0.154.0:** opřený vis a klouzání z Mixamo, odraz bez otočky přes kameru. Uživatel je v Chromu na DELLu přihlášený do Mixamo (účet Adobe), postava v Mixamo je nastavená na X Bot.
   - Dočasný test na snímky `TempMoveShots.cs` je smazaný. Kopie pro další použití je v historii verze v0.154.0 (CHANGELOG ho popisuje).
+- **Uživatel po v0.154.0 v testovací místnosti:** „vidět klouzám před zdí… když zůstanu jen viset, divně složí nohy… udělej to pořádně“, a k tomu vylezení z opřeného visu („ano obojí“).
+  - **Hotovo ve v0.155.0:** změřeno v `TestRoom.unity`. Ve visu měl hrdina kolena ve výšce boků (žabí nohy), při klouzání byl 0,5 m před zdí. Teď jsou ve visu chodidla na zdi pod boky (vzdálenější noha pokrčená), při klouzání je tělo u zdi a dlaně i chodidla jsou na kameni (`HeroAnimator.FeetOnWall`, `BraceOnWall`, `LegsDown`). V `HeroBodyWallPlayTests` jsou nové kontroly.
+  - **Další krok:** vylezení z opřeného visu („Braced Hang To Crouch“ do receptu `Mantle`, svázané s testy `LedgeHoldPlayTests`).
+  - Dočasný test na snímky `Tests/PlayMode/TempRoomShots.cs` (kategorie TempShots, vis a klouzání v testovací místnosti) se před commitem maže a do gitu nešel. Co dělá, popisuje CHANGELOG u v0.155.0.
 - **Další krok (původní):** uživatel posoudí nového hrdinu ve hře. Pak smrtka v TRELLIS (až se obnoví denní limit), úchopy kosy a souboj smrtky, stupně detailu (LOD) pro nižší úrovně kvality.
 
 ### DELL – 2026-11-27 (session „Crimson Veil – DELL“)

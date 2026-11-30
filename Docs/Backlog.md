@@ -210,6 +210,8 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
     - Odraz bez natočení boků z pohybu a s okamžitou otočkou od zdi.
     - Pekárna ponechá klipy, jejichž zdroj na počítači není.
     - Na DELLu jsou v `ArtSource/mocap` (mimo git): `X Bot.fbx` (mixamo/), `Braced Hanging Idle.fbx`, `Braced Hang To Crouch.fbx`, `Jump From Wall.fbx`.
+  - **Uživatel po v0.154.0 (testovací místnost):** „reálně i to, co jsi udělal, prostě nefunguje, vidět klouzám před zdí… když zůstanu jen viset, tak tam nějak divně složí nohy. To si ze mě děláš legraci… udělej to pořádně“. Má se řešit i vylezení („ano obojí“).
+    - **v0.155.0:** příčiny změřené v testovací místnosti. Ve visu kód jen odtlačoval chodidla od kamene a házel kolena do strany, takže kolena skončila ve výšce boků. Při klouzání koleno nebo špička v kameni odsunula celé tělo od zdi. Nově: ve visu chodidla na zdi (vzdálenější noha pokrčená, bližší níž), bez zdi pod hranou nohy volně dolů. Při klouzání se tělo přitáhne ke zdi (boky 0,3 m), dlaně leží na kameni (vzdálenější výš) a obě chodidla jsou na zdi. Čeká na posouzení uživatelem.
   - **Zbývá:**
     - Vylezení z opřeného visu („Braced Hang To Crouch“ je stažené, zatím nezapojené: vylezení je svázané s testy rukou na hraně).
     - Tenká světlá čára přes sukni při pokrčených kolenou (natažený cípek sukně).

@@ -187,6 +187,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - Bezplatný limit je asi 3 modely denně (každý ~40–80 s GPU).
   - **Hrdina v1:** `ArtSource/ai/hero_v1.glb`, 294 tisíc trojúhelníků, náhled `hero_v1_sheet.png`.
   - **Smrtka:** čeká na obnovení limitu (vstup `C:\Dev\CrimsonVeil-tools\trellis\reaper_front.png` = levá třetina `reaper_turnaround.png`).
+- **v0.153.0 – hrdina hotový ve hře:** AI model na stávající kostře (`ArtSource/hero_ai_fit.py`, 147 tisíc trojúhelníků jako Ultra) s texturou pod tuší (Silhouette `_ALBEDO_ON`). Všechny testy prošly. Zbývá: smrtka stejným postupem, stupně detailu (LOD) pro Střední a Nízkou, posouzení uživatelem ve hře.
 - **Hugging Face:** uživatel je přihlášený v Chromu na DELLu (Claude in Chrome, „Browser 1“, 2026-11-30).
 - **ChatGPT Plus:** uživatel ho platí (asi 500 Kč měsíčně) a nabídl ho. Použití je na koncepty postav (pohled zepředu, z boku a zezadu v A-póze, čisté pozadí) jako vstup pro TRELLIS.2 a na referenční obrázky póz. Podle podmínek OpenAI výstup patří uživateli a smí se použít komerčně: https://openai.com/policies/terms-of-use/ . Původní „jen naše obrázky“ tím rozšířeno. Mezitím se dá začít se soubojem, úchopem kosy a testovacími nástroji, které nic stahovat nepotřebují.
 - **Co:** uživatel (2026-11-30) je „hluboce nespokojený“ s kvalitou modelů z Blenderu, s pohyby a útoky (držení zbraní, „kosa prochází skrz rukáv“) a se soubojem na obou stranách. Souboj podle něj není zábavný, zásahy nemají skvělý pocit a útoky nejsou předvídatelné ani spravedlivé: „jako když to vyrábělo student“. Chce úroveň AAA včetně hrdiny. Výtka: málo se inspiruju na internetu, všechno vymýšlím sám a řeším drobnosti.
@@ -235,6 +236,13 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Odkazy:** `Docs/claude/crimson-veil-anim-artifact.md`.
 
 ---
+
+## Mělo by se (otevřené chyby a dluhy)
+
+### Zadrhnutí při prvním objevení hrdiny · S  [návrh]
+- **Co:** první vytvoření nového hrdiny v editoru trvá ~4,8 s (načtení sítě 176 tisíc vrcholů, kompilace shaderu), každé další ~0,16 s (`Awake`: dvakrát `BakeMesh` celé sítě v `HeroAnimator.SetupContacts` a `SetupBodyPoints`).
+- **Návrh:** jeden společný bake, stupně detailu (LOD) pro nižší úrovně, předehřátí shaderu při načítání. Ve v0.153 už `SetupContacts` bere jen vzorek 30 tisíc vrcholů.
+- **Dopady:** načítání úrovní, respawn, testy (bossové ujeli kus cesty během dlouhého prvního snímku, testy arén mají proto `Time.maximumDeltaTime` 1/30 s).
 
 ## Mohlo by se (nápady a možnosti)
 

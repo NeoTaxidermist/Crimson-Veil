@@ -81,10 +81,10 @@ namespace CrimsonVeil.EditorTools
                 banner = Tinted(Wind(Sil("BannerCrimson", sil, new Color(0.66f, 0.015f, 0.03f), 0.3f, 0.6f), 1.6f, true)),
                 crimson = Sil("RuinCrimson", sil, new Color(0.7f, 0.02f, 0.035f), 0.25f, 0.6f),
                 // (hardly any mist: it greyed the collar beside the scarf, which has none)
-                heroCrimson = InkStreaks(Sil("HeroCrimson", sil, HeroCrimson, 0.03f, 0.6f)),
+                heroCrimson = Albedo(InkStreaks(Sil("HeroCrimson", sil, HeroCrimson, 0.03f, 0.6f)), HeroAlbedoPath, HeroAlbedoMix),
                 leaf = Clip(Wind(Sil("LeafCrimson", sil, new Color(0.78f, 0.02f, 0.035f), 0.2f, 0.7f), 0.6f, false), maple),
-                hero = HeroLook(Sil("HeroInk", sil, new Color(0.012f, 0.012f, 0.014f), 0.12f, 0.15f)),
-                heroPale = HeroLook(Sil("HeroPale", sil, new Color(0.012f, 0.012f, 0.014f), 0.12f, 0.05f)),
+                hero = Albedo(HeroLook(Sil("HeroInk", sil, new Color(0.012f, 0.012f, 0.014f), 0.12f, 0.15f)), HeroAlbedoPath, HeroAlbedoMix),
+                heroPale = Albedo(HeroLook(Sil("HeroPale", sil, new Color(0.012f, 0.012f, 0.014f), 0.12f, 0.05f)), HeroAlbedoPath, HeroAlbedoMix),
                 // Creatures: dark grey, modelled by the moonlight, with a pale rim so they read on any background.
                 wraith = Creature(Sil("WraithInk", sil, new Color(0.075f, 0.075f, 0.082f), 0.15f, 0.3f), 0.8f, 0.55f, 3f, 0.6f),
                 shadowInk = Creature(Sil("ShadowInk", sil, new Color(0.006f, 0.006f, 0.008f), 0.15f, 0.25f), 0f, 0.22f, 4f, 0f),
@@ -124,6 +124,22 @@ namespace CrimsonVeil.EditorTools
             m.SetFloat("_MistStrength", mist);
             m.SetFloat("_GrainStrength", grain);
             m.SetFloat("_EdgeLight", color.grayscale > 0.15f && color.r - color.g < 0.1f ? 0.03f : 0f);
+            return m;
+        }
+
+        /// <summary>The hero's generated texture (ArtSource/hero_ai_fit.py writes it): his leather, buckles, folds and skin.</summary>
+        public const string HeroAlbedoPath = Root + "/Art/Hero/HeroAlbedo.png";
+        public const float HeroAlbedoMix = 1f;
+
+        /// <summary>The character's own texture under the ink (Silhouette's _ALBEDO_ON); no texture there - left flat.</summary>
+        static Material Albedo(Material m, string texturePath, float mix, float gain = 1f)
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            if (tex == null) return m;
+            m.SetTexture("_AlbedoMap", tex);
+            m.SetFloat("_AlbedoMix", mix);
+            m.SetFloat("_AlbedoGain", gain);
+            m.EnableKeyword("_ALBEDO_ON");
             return m;
         }
 

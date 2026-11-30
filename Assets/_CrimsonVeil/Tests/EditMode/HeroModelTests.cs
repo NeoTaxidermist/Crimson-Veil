@@ -173,7 +173,7 @@ namespace CrimsonVeil.Tests
         {
             var smr = Hero().GetComponentInChildren<SkinnedMeshRenderer>();
             var mesh = smr.sharedMesh;
-            Assert.AreEqual(3, mesh.subMeshCount, "ink body + crimson scarf, chest trim and sash + the eyes' whites and the teeth");
+            Assert.AreEqual(3, mesh.subMeshCount, "ink body + crimson scarf and belt cord + skin (face and hands)");
             var crimson = mesh.GetSubMesh(1).bounds;
             Assert.Less(crimson.size.magnitude, mesh.bounds.size.magnitude * 0.6f, "crimson only as accents");
             var ink = new Material(Shader.Find("Hidden/InternalErrorShader"));
@@ -207,34 +207,28 @@ namespace CrimsonVeil.Tests
         {
             var red = Points(1);
             Assert.IsTrue(red.Any(p => p.h > 1.0f && p.h < 1.12f), "the buckle's inset and the sash knot at the waist");
-            Assert.IsFalse(red.Any(p => p.h > 1.18f && p.h < 1.32f), "no crimson ring round the chest any more");
+            Assert.IsFalse(red.Any(p => p.h > 1.24f && p.h < 1.36f), "no crimson ring round the chest (only the scarf at the neck and the cord at the belt)");
         }
 
         [Test]
-        public void Head_IsASculptedFace_WithANoseAndRoundCheeks()
+        public void Head_HasASkinFace_AndHands()
         {
-            var mesh = Hero().GetComponentInChildren<SkinnedMeshRenderer>().sharedMesh;
-            var b = mesh.bounds;
-            int up = b.size.y >= b.size.z ? 1 : 2, depth = 3 - up;
-            var nose = mesh.vertices.Where(v => v[up] - b.min[up] > 1.66f && v[up] - b.min[up] < 1.68f).ToArray();
-            // the face is on one side of the depth axis: the nose stands out there, not behind
-            float best = float.MinValue;
-            foreach (float s in new[] { 1f, -1f })
-            {
-                float mid = nose.Where(v => Mathf.Abs(v.x) < 0.006f).Max(v => s * v[depth]);
-                float side = nose.Where(v => Mathf.Abs(v.x) > 0.03f && Mathf.Abs(v.x) < 0.036f).Max(v => s * v[depth]);
-                best = Mathf.Max(best, mid - side);
-            }
-            Assert.Greater(best, 0.012f, "the nose stands out of the face (the old traced head was a flat slab)");
-            float width = nose.Max(v => v.x) - nose.Min(v => v.x);
-            Assert.That(width, Is.InRange(0.13f, 0.2f), "a head's width at the cheekbones (with the ears)");
+            // the generated model (ArtSource/hero_ai_fit.py): its skin - the face and the hands - is the third submesh
+            var pale = Points(2);
+            Assert.IsTrue(pale.Any(p => p.h > 1.55f && p.h < 1.75f), "the face");
+            Assert.IsTrue(pale.Any(p => p.h > 0.8f && p.h < 1.05f && Mathf.Abs(p.x) > 0.25f), "the hands");
+            Assert.IsFalse(pale.Any(p => p.h < 0.6f), "no skin on the legs and boots");
         }
 
         [Test]
-        public void Hair_IsOneMassWithAFewLocks_NotAHedgehog()
+        public void IsDetailedForUltra_YetWithinItsBudget()
         {
+            // the full-detail (Ultra) body: AAA detail, but one hero and the scarf must still run at the target frame rate
             var mesh = Hero().GetComponentInChildren<SkinnedMeshRenderer>().sharedMesh;
-            Assert.Less(mesh.vertexCount, 45000, "the hair is a smooth mass and some fifty locks (hundreds of strands blew it up)");
+            int tris = 0;
+            for (int s = 0; s < mesh.subMeshCount; s++) tris += (int)mesh.GetSubMesh(s).indexCount / 3;
+            Assert.That(tris, Is.InRange(100000, 160000), "triangles of the Ultra body");
+            Assert.AreEqual(mesh.vertexCount, mesh.uv.Length, "texture coordinates on every vertex (the generated texture shows his leather and folds)");
         }
 
         [Test]

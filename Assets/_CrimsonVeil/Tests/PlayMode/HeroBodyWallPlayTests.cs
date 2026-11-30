@@ -110,14 +110,14 @@ namespace CrimsonVeil.Tests
                         if (hairApart && by.StartsWith("Hair")) hairRight = Mathf.Max(hairRight, side * w.x);
                         else if (side * w.x > right) { right = side * w.x; rightY = w.y; rightBone = by; }
                     }
-                    if (w.y < low) low = w.y;
+                    if (w.y < low) { low = w.y; lowBone = i < bone.Length ? bone[i] : "?"; }
                 }
             }
         }
 
         float intoWall, intoFloor;
         float wallTop = 16f, rightY;
-        string worst, rightBone = "-";
+        string worst, rightBone = "-", lowBone = "-", worstFloor = "-";
         /// <summary>On a lip the hair is judged apart from the body (<see cref="HairTolerance"/>): how far into the wall it went.</summary>
         bool hairApart;
         float hairRight = -99f, hairIntoWall;
@@ -154,7 +154,7 @@ namespace CrimsonVeil.Tests
             // (into the floor only where the floor is: out in front of the wall)
             float floor = -low;
             if (wall > intoWall) { intoWall = wall; worst = $"{(side > 0 ? "right" : "left")} wall, {phase} at x {Pos.x:F2} y {Pos.y:F2} state {controller.Motor.State}, the deepest point {rightY - Pos.y:F2} m over the feet, on {rightBone}"; }
-            if (floor > intoFloor) intoFloor = floor;
+            if (floor > intoFloor) { intoFloor = floor; worstFloor = $"{phase}, state {controller.Motor.State}, on {lowBone}"; }
             if (controller.Motor.State == MotorState.WallSlide)
             {
                 if (slideFrames++ == 0) slideStart = Time.time;
@@ -191,14 +191,14 @@ namespace CrimsonVeil.Tests
             controller.Teleport(at);
             input.moveX = 0f; input.aimY = 0f; input.stand = false;
             yield return Watch(0.5f, "settling");
-            intoWall = 0f; intoFloor = 0f; worst = "-"; offWall = 0f; slideFrames = 0; hairIntoWall = 0f;
+            intoWall = 0f; intoFloor = 0f; worst = "-"; worstFloor = "-"; offWall = 0f; slideFrames = 0; hairIntoWall = 0f;
         }
 
         void AssertOut(string what)
         {
             Debug.Log($"[body vs wall] {what}: into wall {intoWall:F3} m ({worst}), into floor {intoFloor:F3} m");
             Assert.Less(intoWall, Tolerance, $"{what}: the body went {intoWall:F2} m into the wall ({worst})");
-            Assert.Less(intoFloor, Tolerance, $"{what}: the body went {intoFloor:F2} m into the floor");
+            Assert.Less(intoFloor, Tolerance, $"{what}: the body went {intoFloor:F2} m into the floor ({worstFloor})");
         }
 
         [UnityTest] public IEnumerator Walking_AndRunning_IntoAWall_Right() { side = 1; return Walking_AndRunning_IntoAWall(); }

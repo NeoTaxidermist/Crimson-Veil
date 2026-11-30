@@ -62,6 +62,9 @@ namespace CrimsonVeil.Tests
             player.transform.SetParent(null, true);
             jesterGo.transform.SetParent(null, true);
             Object.Destroy(holder);
+            // (the frame the hero and the boss appear in is long - loading the hero's skin, his first pose: 0.3 s on the DELL -
+            // and with the usual cap on a frame the boss walked 0.5-0.7 m in it before the test began: capped short for it)
+            Time.maximumDeltaTime = 1f / 30f;
             player.SetActive(true);
             jesterGo.SetActive(true);
             veil = player.GetComponent<VeilController>();
@@ -70,6 +73,7 @@ namespace CrimsonVeil.Tests
             jester = jesterGo.GetComponent<Jester>();
             Hold("knivesTimer", "flipTimer", "stabTimer", "laughTimer", "splitTimer", "boxTimer", "mockTimer");
             yield return null;
+            Time.maximumDeltaTime = 1f / 3f;
         }
 
         [TearDown]

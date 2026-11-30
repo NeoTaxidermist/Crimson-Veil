@@ -765,8 +765,10 @@ namespace CrimsonVeil.Player
         {
             // hooked: the wrist down the face, so the knuckles come to the corner and the fingers curl over onto the top
             // (until v0.107 the palm lay flat on the top, the wrist 5 cm over it)
-            var grip = new Vector2(-0.045f, -0.07f);
-            var flat = new Vector2(0.08f, 0.05f);
+            var grip = new Vector2(-0.068f, -0.07f);   // (v0.153: 2.3 cm further off the face for the thicker gloved hand)
+            // (v0.153: the wrist 7.5 cm over the top - the generated hero's gloved hand and bracer are some 2 cm thicker
+            // than the scripted one's, whose palm sat in the stone at 5 cm)
+            var flat = new Vector2(0.08f, 0.075f);
             return Vector2.Lerp(grip, flat, LipPress(t));
         }
 

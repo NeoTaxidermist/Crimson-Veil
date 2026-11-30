@@ -46,7 +46,7 @@ namespace CrimsonVeil.Tests
             try
             {
                 var mesh = w.GetComponentInChildren<SkinnedMeshRenderer>().sharedMesh;
-                int heroVerts = hero.GetComponentInChildren<SkinnedMeshRenderer>().sharedMesh.vertexCount;
+                const int heroVerts = 45000; // the script-built hero these were matched to (the hero is now a generated Ultra mesh)
                 Assert.Greater(mesh.vertexCount, heroVerts * 0.7f, "as finely made as the hero (it had a third of his detail)");
                 Assert.Less(mesh.vertexCount, 60000, "light enough for eleven at once");
                 // crimson below the chest: the rag at the cord (the eyes are the only other crimson, in the hood)

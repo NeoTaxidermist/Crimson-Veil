@@ -5,6 +5,30 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.153.0] – 2026-11-30
+### Změněno
+- **Nový hrdina na úrovni AAA** (uživatel chce modely na úrovni AAA, „pokračuj hned“). Model vznikl z konceptu v ChatGPT přes TRELLIS.2 a hra ho dostala na stávající kostru, takže všechny pohyby, pohyby z Mixamo, ruce, šála a testy fungují dál. 147 tisíc trojúhelníků (úroveň Ultra).
+  - **Skript `ArtSource/hero_ai_fit.py`:** svaření švů textury, zjednodušení sítě, kostra do A-pózy modelu podle změřených kloubů, přenos vah ze starého těla. Opravy vah:
+    - ruce jen ve „válci“ kolem paže, vnitřek rukávu patří paži;
+    - dlaň a prsty se váží podle polohy napříč dlaní a po délce ruky;
+    - srostlé plochy mezi prstem a sukní se mažou;
+    - šňůra visí na obou řetízcích `Sash`.
+  - Pak inverzní skinning zpět do klidové pózy, tři sloty materiálu podle barvy textury (inkoust, karmín, kůže) a export FBX.
+  - **`Silhouette.shader`:** volitelná textura postavy pod tuší (`_ALBEDO_ON`, `_AlbedoMap`, `_AlbedoMix`, `_AlbedoGain`). Zrno, mlha, okraje i karmín zůstávají, pod nimi je vidět kůže, přezky a záhyby. Materiály hrdiny ji mají zapnutou.
+- **Ruka v rukavici je asi o 2 cm silnější:** úchop hrany je o 2,3 cm dál od stěny a položená dlaň o 2,5 cm výš (`HeroPoseSolver.LipHandOffset`).
+- **Objemnější ramena:** paže patří ke kontaktním kostem s podlahou, takže při kotoulu nárameník nezajede do země (`HeroAnimator.ContactBones`).
+- **Start hrdiny:** `HeroAnimator` při startu prochází jen vzorek 30 tisíc vrcholů místo celé sítě (první snímek byl zlomek sekundy dlouhý).
+- **Testy upravené pro nový model:**
+  - výška nosu a počet vrcholů vlasů → kůže obličeje a rukou a rozpočet Ultra (100–160 tisíc trojúhelníků, UV);
+  - obličej vyžaduje jen čelist (oči jsou namalované);
+  - nepřátelé se měří proti velikosti starého skriptovaného hrdiny (45 000 vrcholů);
+  - pás se hlídá výš, na hrudi.
+- **Testy arén řezníka, popravčího a šaška** omezují délku prvního snímku (`Time.maximumDeltaTime` 1/30 s). Na DELLu boss během dlouhého prvního snímku ujel 0,5–0,7 m a testy padaly, řezník a popravčí i se starým hrdinou.
+- `HeroBodyWallPlayTests` hlásí i kost, která zajela nejhlouběji do podlahy.
+
+### Testy
+- EditMode 752/752, PlayMode 254/254 (celý). Hrdina vyfocený ve hře ze čtyř stran.
+
 ## [0.152.1] – 2026-11-30
 ### Přidáno
 - `ArtSource/hero_ai_fit.py`: posadí AI model hrdiny na stávající kostru (237 kostí, stejná jména), aniž se změní klidová póza. Kostra se nastaví do A-pózy modelu, váhy se přenesou ze starého těla a opraví u rukou, rukávů a prstů srostlých se sukní, pak se síť inverzním skinningem vrátí do klidové pózy. Výsledek je v `ArtSource/HeroAI.blend` (150 tisíc trojúhelníků), ve hře zatím není.

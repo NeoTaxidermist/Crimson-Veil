@@ -8,6 +8,9 @@ Shader "CrimsonVeil/Silhouette"
         [NoScaleOffset] _MainTex ("Shape (alpha)", 2D) = "white" {}
         [HideInInspector][NoScaleOffset] _CVNoise ("Ink Grain (baked, set on the shader)", 2D) = "gray" {}
         [HideInInspector][NoScaleOffset] _CVCracks ("Stone Cracks (baked distance, set on the shader)", 2D) = "white" {}
+        [NoScaleOffset] _AlbedoMap ("Albedo Detail (the generated character texture)", 2D) = "grey" {}
+        _AlbedoMix ("Albedo Detail Mix (0 flat ink .. 1 the texture)", Range(0, 1)) = 0
+        _AlbedoGain ("Albedo Detail Gain", Range(0, 2)) = 1
         [Toggle] _AlphaClip ("Alpha Clip", Float) = 0
         _Cutoff ("Cutoff", Range(0, 1)) = 0.5
         _GrainScale ("Ink Grain Scale", Float) = 0.6
@@ -46,6 +49,10 @@ Shader "CrimsonVeil/Silhouette"
 
         TEXTURE2D(_MainTex);
         SAMPLER(sampler_MainTex);
+        // The character's own texture (AI base meshes come painted): leather, buckles, folds and skin read inside the
+        // ink, which still lays its grain, mist, rim and form light over it. Only materials with _ALBEDO_ON read it.
+        TEXTURE2D(_AlbedoMap);
+        SAMPLER(sampler_AlbedoMap);
         // The grain, baked (NoiseTextureBaker): five octaves of value noise spanning 32 lattice cells, tiling.
         TEXTURE2D(_CVNoise);
         SAMPLER(sampler_CVNoise);
@@ -60,6 +67,8 @@ Shader "CrimsonVeil/Silhouette"
 
         CBUFFER_START(UnityPerMaterial)
             half4 _BaseColor;
+            float _AlbedoMix;
+            float _AlbedoGain;
             float _AlphaClip;
             float _Cutoff;
             float _GrainScale;
@@ -135,6 +144,7 @@ Shader "CrimsonVeil/Silhouette"
             #pragma fragment frag
             #pragma multi_compile_fog
             #pragma shader_feature_local _ALPHACLIP_ON
+            #pragma shader_feature_local _ALBEDO_ON
 
             struct Varyings
             {
@@ -166,6 +176,10 @@ Shader "CrimsonVeil/Silhouette"
                 float2 p = i.positionWS.xy * _GrainScale + i.positionWS.z * 0.37;
                 float grain = FbmT(p) + 0.35 * FbmT(p * 6.0 + float2(11.3, 5.9));
                 half3 col = _BaseColor.rgb * (1.0 + (grain - 0.65) * _GrainStrength * 2.0);
+                #if defined(_ALBEDO_ON)
+                    half3 albedo = SAMPLE_TEXTURE2D(_AlbedoMap, sampler_AlbedoMap, i.uv).rgb * _AlbedoGain;
+                    col = lerp(col, albedo * (1.0 + (grain - 0.65) * _GrainStrength * 2.0), _AlbedoMix);
+                #endif
                 // Per-vertex tone (masonry): each dressed stone its own shade, the mortar behind them darker.
                 // Meshes without vertex colours read as white here, i.e. unchanged.
                 col *= lerp(1.0, i.tint.rgb, _VertexTint);

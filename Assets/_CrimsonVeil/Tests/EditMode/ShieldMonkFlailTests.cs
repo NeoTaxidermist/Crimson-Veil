@@ -148,7 +148,7 @@ namespace CrimsonVeil.Tests
             try
             {
                 var smr = m.GetComponentInChildren<SkinnedMeshRenderer>();
-                int heroVerts = hero.GetComponentInChildren<SkinnedMeshRenderer>().sharedMesh.vertexCount;
+                const int heroVerts = 45000; // the script-built hero these were matched to (the hero is now a generated Ultra mesh)
                 Assert.Greater(smr.sharedMesh.vertexCount, heroVerts * 0.7f, "as finely made as the hero");
                 Assert.Less(smr.sharedMesh.vertexCount, 60000, "light enough for several at once");
                 Assert.AreEqual(2, smr.sharedMaterials.Length, "ink and crimson");

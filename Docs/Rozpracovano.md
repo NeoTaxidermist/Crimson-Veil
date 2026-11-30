@@ -22,7 +22,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - **Hrdina v1 hotový:** `ArtSource/ai/hero_v1.glb` (294 tisíc trojúhelníků), náhled poslaný uživateli.
   - **Smrtka:** čeká na denní limit GPU.
 - **Uživatel chce i úroveň Ultra** (backlog).
-- **Rozpracováno (uživatel: „pokračuj hned“):** nový hrdina na stávající kostře `HeroRig`, skript `ArtSource/hero_ai_fit.py`, výsledek `ArtSource/HeroAI.blend` (síť „Hero“, stará síť je skrytá jako „HeroOld“).
+- **Hotovo ve v0.153.0 (uživatel: „pokračuj hned“):** nový hrdina je ve hře (`Assets/_CrimsonVeil/Art/Hero/Hero.fbx`, textura `HeroAlbedo.png`). Postup a úskalí jsou v `Docs/claude/aaa-quality-plan.md`, níže je stav před dokončením.
+  - Úpravy hry kvůli silnější ruce a objemnějšímu tělu: úchop hrany (`HeroPoseSolver.LipHandOffset`), ramena jako kontaktní kosti s podlahou (`HeroAnimator.ContactBones`) a vzorek 30 tisíc vrcholů při startu.
+  - Testy bossů omezují délku prvního snímku. Na DELLu kvůli tomu padali řezník, popravčí a šašek.
+- **Původní stav (pro kontext):** nový hrdina na stávající kostře `HeroRig`, skript `ArtSource/hero_ai_fit.py`, výsledek `ArtSource/HeroAI.blend` (síť „Hero“, stará síť je skrytá jako „HeroOld“).
   - **Postup ve skriptu:**
     1. Model se zmenší na 1,88 m a postaví na zem.
     2. Kostra se nastaví do A-pózy modelu podle změřených kloubů `JOINTS` (pravá ruka je měřená zvlášť).
@@ -36,7 +39,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     1. Materiály: tři sloty jako dřív (Ink, Crimson, Pale podle barvy textury: karmín, kůže, zbytek) a Silhouette shader s volitelnou texturou, aby byl vidět detail.
     2. Export FBX místo `Assets/_CrimsonVeil/Art/Hero/Hero.fbx`.
     3. Opravit materiály v prefabu, upravit testy (`HeroModelTests`, `HeroFaceTests` počítají se 3 submeshi) a stupně detailu.
-- **Další krok:** dokončit hrdinu podle bodů výše. Pak smrtka v TRELLIS (až se obnoví limit), úchopy kosy a souboj smrtky.
+- **Další krok:** uživatel posoudí nového hrdinu ve hře. Pak smrtka v TRELLIS (až se obnoví denní limit), úchopy kosy a souboj smrtky, stupně detailu (LOD) pro nižší úrovně kvality.
 
 ### DELL – 2026-11-27 (session „Crimson Veil – DELL“)
 - **O čem jsme mluvili:** příprava DELLu na vývoj podle `Docs/NovyPocitac.md`. Pak proč je hra v editoru rozmazaná a jak zajistit, aby se práce automaticky předávala mezi počítači. Pak převzetí práce od Lenova (hook SessionStart stáhl v0.100.14–18) a měření výkonu na DELLu.

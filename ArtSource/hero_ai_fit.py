@@ -47,6 +47,11 @@ co = np.array([v.co for v in new.data.vertices])
 hips = co[np.abs(co[:, 2] - 0.95) < 0.02]
 new.data.transform(Matrix.Translation((-float(hips[:, 0].mean()), 0, -float(co[:, 2].min()))))
 new.name = new.data.name = "HeroAI"
+# the generated mesh is split along every texture seam: weld it (UVs live per face corner, so the texture stays), else
+# every texture island counts as a separate piece of surface
+bm = bmesh.new(); bm.from_mesh(new.data)
+bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+bm.to_mesh(new.data); bm.free()
 
 # ---- decimate to the Ultra budget
 tris = sum(len(p.vertices) - 2 for p in new.data.polygons)
@@ -185,17 +190,45 @@ for side, sgn in (("L", 1), ("R", -1)):
         for j in adj[i]:
             if j in zone and j not in hand:
                 hand.add(j); stack.append(j)
+    # The fingers as a hand rig does it: which finger by where the vertex lies ACROSS the palm (between the four finger
+    # roots), which joint by how far it lies ALONG the hand (past that finger's knuckle, middle and end joints), so each
+    # finger curls whole even though the old bones lie only roughly in the new fingers. The thumb keeps its own bones.
+    W = J["wrist"]
+    heads = {k: [segs[f"Finger.{side}.{k}.{j}"][0] for j in range(3)] for k in range(4)}
+    lat = heads[3][0] - heads[0][0]; lat = (lat - axis * lat.dot(axis)).normalized()
+    f_lat = [((heads[k][0] - W).dot(lat)) for k in range(4)]
+    f_along = [[(h - W).dot(axis) for h in heads[k]] for k in range(4)]
+    thumbs = [f"Thumb.{side}.{j}" for j in range(3)]
+    def put(vi, pairs):
+        for n, w in pairs:
+            if w > 0: new.vertex_groups[n].add([vi], w, 'ADD')
     for vi in hand:
         v = new.data.vertices[vi]
         p = rwi0 @ v.co
-        t = (p - J["wrist"]).dot(axis)
+        t = (p - W).dot(axis)
         for ge in list(v.groups): new.vertex_groups[ge.group].remove([v.index])
-        d = sorted((seg_dist(p, *segs[n]), n) for n in bones)
-        (d0, n0), (d1, n1) = d[0], d[1]
-        w0 = 1.0 / max(d0, 1e-4) ** 2; w1 = 1.0 / max(d1, 1e-4) ** 2
+        dth = min((seg_dist(p, *segs[n]), n) for n in thumbs)
+        if dth[0] < 0.03:
+            put(vi, [(dth[1], 1.0)])
+        else:
+            l = (p - W).dot(lat)
+            k = min(range(4), key=lambda i: abs(l - f_lat[i]))
+            a0, a1, a2 = f_along[k]
+            names3 = [f"Finger.{side}.{k}.{j}" for j in range(3)]
+            def blend(x, at, lo, hi, width=0.012):   # soft step across a joint
+                s = min(1.0, max(0.0, (x - (at - width)) / (2 * width)))
+                return [(lo, 1 - s), (hi, s)]
+            if t < a0:
+                sk = min(1.0, max(0.0, (t - (a0 - 0.02)) / 0.02))
+                put(vi, [(f"Hand.{side}", 1 - sk * 0.5), (names3[0], sk * 0.5)])
+            elif t < a1:
+                put(vi, blend(t, a1, names3[0], names3[1]))
+            elif t < a2:
+                put(vi, blend(t, a2, names3[1], names3[2]))
+            else:
+                put(vi, [(names3[2], 1.0)])
         if t < 0.03:   # the wrist itself bends with the forearm too
-            new.vertex_groups[f"LowerArm.{side}"].add([v.index], 0.5 * (0.03 - t) / 0.03, 'REPLACE')
-        new.vertex_groups[n0].add([v.index], w0 / (w0 + w1), 'ADD'); new.vertex_groups[n1].add([v.index], w1 / (w0 + w1), 'ADD')
+            new.vertex_groups[f"LowerArm.{side}"].add([v.index], 0.5 * (0.03 - t) / 0.03, 'ADD')
         hand_fixed += 1
 
 # ---- 3d. where the generated surface fused a fingertip with the skirt it touched (the AI remesh joins touching
@@ -235,11 +268,138 @@ for pb in rig.pose.bones:
     pb.matrix_basis = Matrix.Identity(4)
 bpy.context.view_layer.update()
 
+# ---- tidy: tiny loose islands (left over where bridging faces were cut) go
+bm = bmesh.new(); bm.from_mesh(new.data); bm.verts.ensure_lookup_table()
+seen = set(); loose = []
+for v0 in bm.verts:
+    if v0.index in seen: continue
+    comp = []; stack = [v0]; seen.add(v0.index)
+    while stack:
+        v = stack.pop(); comp.append(v)
+        for e in v.link_edges:
+            o = e.other_vert(v)
+            if o.index not in seen: seen.add(o.index); stack.append(o)
+    if len(comp) < 40: loose.extend(comp)
+bmesh.ops.delete(bm, geom=loose, context='VERTS')
+bm.to_mesh(new.data); bm.free()
+
+# ---- material slots as the old hero (the game and its tests rely on them): 0 ink, 1 crimson, 2 pale (skin),
+# chosen per face from the generated texture's colour; the texture itself is kept for the shader's detail
+img = None
+for n in new.data.materials[0].node_tree.nodes:
+    if n.type == 'TEX_IMAGE' and n.image is not None:
+        img = n.image; break
+W, H = img.size
+px = np.array(img.pixels[:], dtype=np.float32).reshape(H, W, 4)
+img.filepath_raw = ROOT + r"\Assets\_CrimsonVeil\Art\Hero\HeroAlbedo.png"; img.file_format = 'PNG'; img.save()
+uv = new.data.uv_layers.active.data
+slot = []
+for f in new.data.polygons:
+    u = sum(uv[li].uv.x for li in f.loop_indices) / f.loop_total; v = sum(uv[li].uv.y for li in f.loop_indices) / f.loop_total
+    r, g, b, _ = px[min(H - 1, max(0, int(v * H))), min(W - 1, max(0, int(u * W)))]
+    if r > 0.12 and r > 2.2 * g and r > 2.2 * b:
+        slot.append(1)                                   # crimson: the scarf, the cord
+    elif r > 0.35 and g > 0.22 and b > 0.16 and r > g > b and r - b > 0.12:
+        slot.append(2)                                   # skin
+    else:
+        slot.append(0)
+# crimson only where it forms a piece (the scarf, the cord): stray reddish specks on the boots and leather back to ink
+edge_faces = {}
+for f in new.data.polygons:
+    if slot[f.index] != 1: continue
+    for ek in f.edge_keys:
+        edge_faces.setdefault(ek, []).append(f.index)
+nbr = {}
+for fs in edge_faces.values():
+    for a in fs:
+        for b in fs:
+            if a != b: nbr.setdefault(a, set()).add(b)
+seen = set()
+for f in new.data.polygons:
+    if slot[f.index] != 1 or f.index in seen: continue
+    comp = [f.index]; seen.add(f.index); k = 0
+    while k < len(comp):
+        for o in nbr.get(comp[k], ()):
+            if o not in seen: seen.add(o); comp.append(o)
+        k += 1
+    if len(comp) < 60:
+        for i in comp: slot[i] = 0
+# the sash bones swing the crimson cord only: the old, longer sash ends had handed their weights to the tunic beside the
+# new cord, which then swung into the floor in a roll (those bones are unposed in the A-pose, so this changes no shape)
+cord = set()
+for f in new.data.polygons:
+    if slot[f.index] == 1: cord.update(f.vertices)
+sash = {g.index for g in new.vertex_groups if g.name.startswith("Sash.")}
+hips = new.vertex_groups["Hips"]
+for v in new.data.vertices:
+    if v.index in cord: continue
+    lost = 0.0
+    for ge in list(v.groups):
+        if ge.group in sash:
+            lost += ge.weight; new.vertex_groups[ge.group].remove([v.index])
+    if lost > 0: hips.add([v.index], lost, 'ADD')
+# ... and the cord hangs along the whole chain: the nearer of the two sash chains, by height down its three links
+chains = []
+for c in (0, 1):
+    names_c = [f"Sash.{c}.{k}" for k in range(3)]
+    if all(n in rig.data.bones for n in names_c):
+        chains.append([(rig.data.bones[n].head_local.copy(), rig.data.bones[n].tail_local.copy(), n) for n in names_c])
+pelvis = {"Hips"} | {g.name for g in new.vertex_groups if g.name.startswith(("Sash.", "UpperLeg.", "Cloth.", "Spine"))}
+pelvis_ids = {new.vertex_groups[n].index for n in pelvis if n in new.vertex_groups}
+top = max(ch[0][0].z for ch in chains)
+hang = []
+for vi in cord:
+    v = new.data.vertices[vi]
+    if not v.groups or names[max(v.groups, key=lambda g: g.weight).group] not in pelvis:
+        continue   # crimson higher up (the scarf) keeps its weights
+    p = rwi0 @ v.co
+    if p.z > top + 0.03:
+        continue   # the knot at the belt stays with the hips
+    hang.append((vi, p))
+cord_hung = len(hang)
+if hang:
+    # its two strands, one per chain (split across at the middle of the cord), each hung along its three links over
+    # the cord's own length
+    xs = sorted(p.x for _, p in hang); xmid = xs[len(xs) // 2]
+    zt = max(p.z for _, p in hang); zb = min(p.z for _, p in hang)
+    outer = 0 if chains[0][0][0].x > chains[1][0][0].x else 1
+    for vi, p in hang:
+        chain = chains[outer] if p.x >= xmid else chains[1 - outer]
+        v = new.data.vertices[vi]
+        for ge in list(v.groups):
+            if ge.group in pelvis_ids: new.vertex_groups[ge.group].remove([v.index])
+        f = min(2.0, max(0.0, (zt - p.z) / max(1e-4, zt - zb) * 2.0))
+        k = int(min(f, 1.999)); w = f - k
+        new.vertex_groups[chain[k][2]].add([vi], 1.0 - w, 'ADD')
+        if w > 0: new.vertex_groups[chain[k + 1][2]].add([vi], w, 'ADD')
+new.data.materials.clear()
+for nm in ("HeroInk", "HeroCrimson", "HeroPale"):
+    m = bpy.data.materials.get(nm) or bpy.data.materials.new(nm)
+    new.data.materials.append(m)
+new.data.polygons.foreach_set("material_index", slot)
+counts = [slot.count(i) for i in range(3)]
+# the FBX exporter orders a mesh's materials by where each is first used: sort the faces by slot so Unity gets
+# ink, crimson, pale in that order (the prefab and the tests read them by index)
+bm = bmesh.new(); bm.from_mesh(new.data)
+bm.faces.sort(key=lambda f: f.material_index); bm.faces.index_update()
+bm.to_mesh(new.data); bm.free()
+
 # ---- bind to the rig in place of the old body
 old.hide_set(True); old.hide_render = True; old.name = "HeroOld"; old.data.name = "HeroOld"
 new.parent = rig
 am = new.modifiers.new("Armature", 'ARMATURE'); am.object = rig
 new.name = "Hero"; new.data.name = "Hero"
 bpy.ops.wm.save_as_mainfile(filepath=ROOT + r"\ArtSource\HeroAI.blend")
+
+# ---- export to the game in place of the old hero (same settings as hero_build.py)
+if globals().get("EXPORT", True):
+    win = bpy.context.window_manager.windows[0]
+    for o in bpy.context.scene.objects:
+        o.select_set(o in (rig, new))
+    with bpy.context.temp_override(window=win, screen=win.screen, active_object=rig, selected_objects=[rig, new]):
+        bpy.ops.export_scene.fbx(filepath=ROOT + r"\Assets\_CrimsonVeil\Art\Hero\Hero.fbx", use_selection=True,
+                                 object_types={'ARMATURE', 'MESH'}, add_leaf_bones=False, primary_bone_axis='Y',
+                                 secondary_bone_axis='X', axis_forward='-Z', axis_up='Y', apply_scale_options='FBX_SCALE_ALL',
+                                 bake_anim=False, mesh_smooth_type='FACE', use_armature_deform_only=True, path_mode='STRIP')
 result = {"tris": sum(len(p.vertices) - 2 for p in new.data.polygons), "verts": len(new.data.vertices), "unweighted": unweighted,
-          "scale": round(float(s), 4), "arm_weights_moved": moved, "hand_verts": hand_fixed, "sleeve_core": core_fixed, "edges_cut": len(cut)}
+          "scale": round(float(s), 4), "arm_weights_moved": moved, "hand_verts": hand_fixed, "sleeve_core": core_fixed, "edges_cut": len(cut), "loose_removed": len(loose), "slots_ink_crimson_skin": counts, "cord_hung": cord_hung}

@@ -601,10 +601,13 @@ namespace CrimsonVeil.Player
 
         // --- ground contact -------------------------------------------------------------------------------------
 
-        /// <summary>The bones whose skin can touch the floor: the soles, heels and toes, the shins and knees, the hands.</summary>
-        static readonly string[] ContactBones = { "Foot.L", "Foot.R", "Toe.L", "Toe.R", "LowerLeg.L", "LowerLeg.R", "Hand.L", "Hand.R" };
+        /// <summary>The bones whose skin can touch the floor: the soles, heels and toes, the shins and knees, the hands, and the
+        /// shoulders (rolled over in a roll: the generated hero's pauldrons went 6 cm into the floor, v0.153).</summary>
+        static readonly string[] ContactBones = { "Foot.L", "Foot.R", "Toe.L", "Toe.R", "LowerLeg.L", "LowerLeg.R", "Hand.L", "Hand.R", "UpperArm.L", "UpperArm.R" };
         /// <summary>Points of the skin per contact bone, in the bone's own space (the vertices it carries most).</summary>
         const int PointsPerBone = 96;
+        /// <summary>How many of the skin's vertices are looked at to find each contact bone's points (an even spread).</summary>
+        const int ContactSample = 30000;
         Transform[] contactBones;
         Vector3[][] contactPoints;
         float groundOffset;
@@ -639,16 +642,20 @@ namespace CrimsonVeil.Player
                 string side = ContactBones[c].EndsWith(".L") ? "L" : "R";
                 Transform next = ContactBones[c].StartsWith("Foot") ? F("Toe." + side)
                                : ContactBones[c].StartsWith("LowerLeg") ? F("Foot." + side)
-                               : ContactBones[c].StartsWith("Hand") ? F("Finger." + side + ".1.0") : null;
+                               : ContactBones[c].StartsWith("Hand") ? F("Finger." + side + ".1.0")
+                               : ContactBones[c].StartsWith("UpperArm") ? F("LowerArm." + side) : null;
                 from[c] = b.position;
                 to[c] = next != null ? next.position : b.position + (b.position - b.parent.position).normalized * 0.1f;
                 if (ContactBones[c].StartsWith("Hand") && next != null) to[c] = next.position + (next.position - b.position) * 0.8f;
             }
             var mine = new List<Vector3>[ContactBones.Length];
             for (int c = 0; c < mine.Length; c++) mine[c] = new List<Vector3>();
-            foreach (var lv in local)
+            // (a sample of the skin: every vertex of the generated hero - 176 thousand - against every contact bone made
+            // the frame he appears a fraction of a second long, and everything near him lurched by that much)
+            int every = Mathf.Max(1, local.Count / ContactSample);
+            for (int vi = 0; vi < local.Count; vi += every)
             {
-                var w = toWorld.MultiplyPoint3x4(lv);
+                var w = toWorld.MultiplyPoint3x4(local[vi]);
                 int best = -1; float bestD = 0.16f;   // (only the skin near a contact bone)
                 for (int c = 0; c < ContactBones.Length; c++)
                 {

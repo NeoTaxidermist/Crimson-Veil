@@ -257,6 +257,9 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
         - MoCap Online T.C. Sword: zdarma, „malé komerční projekty“.
         - ActorCore: pro hry nutná licence pro hromadnou distribuci.
       - **Bič a kosa nejsou zdarma nikde.** Velká studia je animují sama, to je běžná praxe.
+      - **Bič zvlášť** (uživatel: „takže bič jako neseženeme?“): jediný nalezený balík je placený („Frank Whip“, Unity Asset Store, 114 animací, https://marketplace.unity.com/packages/3d/animations/frank-whip-female-222508). Zdarma žádný.
+        - Náhrada: tělo při švihu bičem dělá totéž co hod nebo nadhoz (nápřah přes rameno, prudký švih, švihnutí zápěstím). Mixamo má hody (třeba „Throw“, nadhoz, nahození prutu) s čistou licencí. Bič samotný už simulujeme (šála), takže stačí pohyb těla z hodu a práskání zápěstím v našem časování.
+        - Případně uživatel natočí švih (s provazem nebo ručníkem) a převede se z videa.
       - **Natáčení:**
         - Rokoko Vision zdarma: 30 s zpracování za měsíc, export FBX, ale komerční použití výstupu není v podmínkách výslovně povolené (zeptat se Rokoko).
         - Cascadeur zdarma je jen nekomerční a bez exportu FBX. Indie (příjem do 100 000 USD/rok) je placený.

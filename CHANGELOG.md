@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.157.4] – 2026-11-30
+### Změněno
+- `Docs/Backlog.md`: bič. Jediný nalezený balík je placený. Náhrada zdarma: pohyb těla z hodů v Mixamo (švih bičem je v těle stejný pohyb), bič samotný už simulujeme.
+
+### Testy
+- Jen dokumentace.
+
 ## [0.157.3] – 2026-11-30
 ### Změněno
 - `Docs/Backlog.md`: rešerše animací zbraní zdarma s licencemi a návrh postupu. Bič a kosa nejsou zdarma nikde, proto je navrženo vlastní ruční animování v Blenderu na naší kostře, s podkladem z Mixamo a Quaternius (CC0).

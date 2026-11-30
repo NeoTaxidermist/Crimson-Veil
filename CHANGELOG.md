@@ -5,6 +5,22 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.158.0] – 2026-11-30
+### Změněno
+- **Bič je švih celým tělem** (uživatel: „takže bič jako neseženeme?“ a „ano, zkus“ k náhradě z hodů). Hotové animace biče zdarma nejsou nikde. Tělo ale při práskání bičem dělá totéž co při hodu, takže tři údery bičem jsou z hodů z Mixamo (staženo na DELLu, zdroje mimo git):
+  1. hod brankáře přes rameno s výpadem vpřed;
+  2. boční hod frisbee;
+  3. nadhoz s velkým výpadem jako zakončení.
+- Ve stoji a při vodorovném míření hýbe hod celým tělem (váha 0,85, `HeroMocap.WhipWeight`). Při strmém míření a v pohybu zůstává paže herní jako dřív.
+- Dřív byly údery bičem údery pochodní, které jen stavěly nohy: paže končila dole a bič vypadal jako kyj.
+- Klipy jsou zkrácené kolem úderu (`HeroMocapBaker`).
+
+### Testy
+- `HeroMocapTests`: bič ve stoji hýbe celým tělem, při strmém míření jen nohama (bez boků).
+- EditMode 752/752.
+- PlayMode kategorie Hero a Veil 175/176. Při úderu bičem přímo nahoru výpad z hodu nakláněl boky dopředu a přebil záklon trupu. Při strmém míření teď z klipu jdou jen nohy bez boků (`Mask.LegsOnly`) a test potom prošel samostatně.
+- Snímky všech tří úderů po snímcích v prázdné místnosti (dočasný test, smazaný).
+
 ## [0.157.4] – 2026-11-30
 ### Změněno
 - `Docs/Backlog.md`: bič. Jediný nalezený balík je placený. Náhrada zdarma: pohyb těla z hodů v Mixamo (švih bičem je v těle stejný pohyb), bič samotný už simulujeme.

@@ -285,18 +285,23 @@ namespace CrimsonVeil.Tests
         }
 
         [Test]
-        public void TheWhip_IsThrownByTheGamesArm_TheCaptureOnlyPlacesTheFeet()
+        public void TheWhip_IsThrownByTheWholeBody_LevelStanding_AimedSteeplyByTheGamesArm()
         {
-            // The captured "whip" blows are chops with a torch: the arm ends low and the lash was laid on the floor.
-            // The lash needs the hand driven forward and stopped at arm's length - that is the procedural arm's.
+            // A lash is a throw in the body: standing and level the captured throw moves all of him; aimed steeply up
+            // or down the arm is the game's (the throws are all level), the capture only places the feet.
             var s = Ground();
             s.attacking = true; s.attackT = 0.3f; s.attackForm = VeilForm.Whip;
-            foreach (float aim in new[] { 0f, 60f, -45f })
+            s.attackAim = 0f;
+            var level = HeroMocap.Choose(s, 0f, 0);
+            Assert.AreEqual(HeroMocap.WhipA, level.key);
+            Assert.AreEqual(HeroMocap.Mask.Full, level.mask, "level: the whole body throws");
+            Assert.GreaterOrEqual(level.weight, 0.8f);
+            foreach (float aim in new[] { 60f, -45f })
             {
                 s.attackAim = aim;
                 var standing = HeroMocap.Choose(s, 0f, 0);
                 Assert.AreEqual(HeroMocap.WhipA, standing.key, "the capture still steps into the blow");
-                Assert.AreEqual(HeroMocap.Mask.Legs, standing.mask, $"aim {aim}: the legs only");
+                Assert.AreEqual(HeroMocap.Mask.LegsOnly, standing.mask, $"aim {aim}: the legs only, the hips the game's");
             }
             s.attackAim = 0f;
             s.speed = 5f;

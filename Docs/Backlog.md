@@ -260,6 +260,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
       - **Bič zvlášť** (uživatel: „takže bič jako neseženeme?“): jediný nalezený balík je placený („Frank Whip“, Unity Asset Store, 114 animací, https://marketplace.unity.com/packages/3d/animations/frank-whip-female-222508). Zdarma žádný.
         - Náhrada: tělo při švihu bičem dělá totéž co hod nebo nadhoz (nápřah přes rameno, prudký švih, švihnutí zápěstím). Mixamo má hody (třeba „Throw“, nadhoz, nahození prutu) s čistou licencí. Bič samotný už simulujeme (šála), takže stačí pohyb těla z hodu a práskání zápěstím v našem časování.
         - Případně uživatel natočí švih (s provazem nebo ručníkem) a převede se z videa.
+        - **v0.158.0:** zkusil jsem to (uživatel: „ano, zkus“). Bič je z hodů Mixamo: Goalkeeper Overhand Throw, Frisbee Throw a Baseball Pitching. Zdroje jsou na DELLu v `ArtSource/mocap`, upečené klipy v gitu. Po úderu bič chvíli leží na zemi, protože paže po hodu klesá. Čeká na posouzení uživatelem.
       - **Natáčení:**
         - Rokoko Vision zdarma: 30 s zpracování za měsíc, export FBX, ale komerční použití výstupu není v podmínkách výslovně povolené (zeptat se Rokoko).
         - Cascadeur zdarma je jen nekomerční a bez exportu FBX. Indie (příjem do 100 000 USD/rok) je placený.

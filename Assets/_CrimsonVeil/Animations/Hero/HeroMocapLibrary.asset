@@ -208,19 +208,19 @@ MonoBehaviour:
   - key: WhipA
     clip: {fileID: 7400000, guid: 865a41c684150544295de9c2e2f51edd, type: 2}
     loop: 0
-    impact: 0.4615385
+    impact: 0.57754004
     stride: 0
     sync: 0
   - key: WhipB
     clip: {fileID: 7400000, guid: 5c4b96c063a95c44bb4c408530b7bb90, type: 2}
     loop: 0
-    impact: 0.17391305
+    impact: 0.54834044
     stride: 0
     sync: 0
   - key: WhipC
     clip: {fileID: 7400000, guid: c7d0bba840d5df747b20a21c9ba99d05, type: 2}
     loop: 0
-    impact: 0.24489795
+    impact: 0.6567796
     stride: 0
     sync: 0
   - key: SpearB

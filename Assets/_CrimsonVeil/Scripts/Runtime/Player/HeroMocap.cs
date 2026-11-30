@@ -162,6 +162,8 @@ namespace CrimsonVeil.Player
         /// <summary>How much of the captured braced hang, its catch and the wall slide shows over the procedural pose: all
         /// of it - the body is aligned to the wall by the clip's own contacts, a blend with another pose would miss them.</summary>
         public const float HangIdleWeight = 1f, WallSlideWeight = 1f, HangCatchWeight = 1f;
+        /// <summary>How much of a captured throw shows in a lash of the whip, standing.</summary>
+        public const float WhipWeight = 0.85f;
         public const float HardLandingTime = 0.75f, LandRollTime = 1.2f, WallJumpTime = 0.55f, HangCatchTime = 0.45f,
                            HurtTime = 0.55f, BlockTime = 0.5f, GetUpTime = 2.5f,
                            StaggerTime = 0.8f, TurnTime = 0.6f, StopTime = 0.8f;
@@ -260,13 +262,14 @@ namespace CrimsonVeil.Player
                     case VeilForm.Sword:
                         return new Choice { key = k == 0 ? SlashA : k == 1 ? SlashB : SlashC, driven = true, time01 = s.attackT, weight = 0.7f, mask = mask };
                     case VeilForm.Whip:
-                        // The lash is thrown by the procedural arm and trunk (hand back over the shoulder, driven
-                        // forward, stopped at arm's length: the stop is what cracks a whip); the captured blows - chops
-                        // with a torch, the arm ending low - only place the feet. (Under them the whip's handle was
-                        // swung down and the lash laid on the floor.)
+                        // Standing, the lash is thrown by the whole body as a throw is (the captured throws: the hand
+                        // back over the shoulder, driven through, the body behind it). (Until v0.158 the captured blows
+                        // were chops with a torch, the arm ending low: they only placed the feet, the arm was procedural.)
                         // (on the move the legs keep their gait - below - and the weapon arm is the game's as always)
                         if (mask == Mask.Upper) break;
-                        return new Choice { key = k == 0 ? WhipA : k == 1 ? WhipB : WhipC, driven = true, time01 = s.attackT, weight = 0.7f, mask = Mask.Legs };
+                        // (aimed steeply the throw's lunge only steps: the hips are the game's, which lean back into a lash
+                        // straight up - the lunge tipped them forward)
+                        return new Choice { key = k == 0 ? WhipA : k == 1 ? WhipB : WhipC, driven = true, time01 = s.attackT, weight = WhipWeight, mask = mask == Mask.Legs ? Mask.LegsOnly : mask };
                     case VeilForm.Spear:
                         return new Choice { key = k == 0 ? Stab : k == 1 ? SpearB : SpearC, driven = true, time01 = s.attackT, weight = 0.7f, mask = mask };
                     case VeilForm.Shield:

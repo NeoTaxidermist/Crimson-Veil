@@ -545,10 +545,12 @@ namespace CrimsonVeil.EditorTools
             I(HeroMocap.SlashC, SS + "sword and shield slash (3).fbx", blow: true),
             I(HeroMocap.Stab, "Bayonet Stab.fbx", blow: true),
             I(HeroMocap.ShieldBash, SS + "sword and shield attack (2).fbx", blow: true),
-            // the whip: one-handed torch blows (over the shoulder, overhead, low), trimmed to the blow
-            I(HeroMocap.WhipA, "Standing Torch Melee Attack 01.fbx", from: 0.1f, to: 0.75f, blow: true),
-            I(HeroMocap.WhipB, "Standing Torch Melee Attack 04.fbx", from: 0.1f, to: 0.7f, blow: true),
-            I(HeroMocap.WhipC, "Standing Torch Melee Attack 02.fbx", from: 0.1f, to: 0.8f, blow: true),
+            // the whip: a lash is a throw in the body (the hand back over the shoulder, the whole body driven through to a
+            // stop at arm's length): a goalkeeper's overhand throw, a sidearm frisbee throw, a pitch with its wind-up as the finisher.
+            // (Until v0.158 one-handed torch chops: the arm ended low and the lash looked like a club.)
+            I(HeroMocap.WhipA, "Goalkeeper Overhand Throw.fbx", from: 0.25f, to: 0.8f, blow: true),
+            I(HeroMocap.WhipB, "Frisbee Throw.fbx", from: 0.2f, to: 0.55f, blow: true),
+            I(HeroMocap.WhipC, "Baseball Pitching.fbx", from: 0.15f, to: 0.55f, blow: true),
             // the spear's combo after the bayonet thrust
             I(HeroMocap.SpearB, "Stabbing 1.fbx", from: 0.1f, to: 0.75f, blow: true),
             I(HeroMocap.SpearC, "Stabbing 3.fbx", from: 0.1f, to: 0.75f, blow: true),

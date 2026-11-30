@@ -5,6 +5,18 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.156.1] – 2026-11-30
+### Změněno
+- `Docs/Backlog.md` a `Docs/Rozpracovano.md`: uživatel hlásí, že vis a klouzání vypadají „někdy dobře a někdy ne“. Měřil jsem po snímcích přes herní kameru:
+  - mezera na obrazovce je v klidu ±5 cm;
+  - kamera se neotáčí, jen posouvá s perspektivou: hrdina je v půlce 4 m hlubokých zdí;
+  - skok ke hraně se chytí pokaždé, když se skok drží.
+  
+  Čeká se, kde a kdy to uživatel vidí.
+
+### Testy
+- Jen dokumentace. Měření dočasným testem `TempRoomShots`, který není v commitu.
+
 ## [0.156.0] – 2026-11-30
 ### Změněno
 - **Vylezení z opřeného visu** (uživatel: „ano obojí“, tedy i vylezení). Výlez nad hranu je nově pohyb z Mixamo „Braced Hang To Crouch“ místo „Climbing“:

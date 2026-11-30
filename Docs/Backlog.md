@@ -213,6 +213,11 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - **Uživatel po v0.154.0 (testovací místnost):** „reálně i to, co jsi udělal, prostě nefunguje, vidět klouzám před zdí… když zůstanu jen viset, tak tam nějak divně složí nohy. To si ze mě děláš legraci… udělej to pořádně“. Má se řešit i vylezení („ano obojí“).
     - **v0.155.0:** příčiny změřené v testovací místnosti. Ve visu kód jen odtlačoval chodidla od kamene a házel kolena do strany, takže kolena skončila ve výšce boků. Při klouzání koleno nebo špička v kameni odsunula celé tělo od zdi. Nově: ve visu chodidla na zdi (vzdálenější noha pokrčená, bližší níž), bez zdi pod hranou nohy volně dolů. Při klouzání se tělo přitáhne ke zdi (boky 0,3 m), dlaně leží na kameni (vzdálenější výš) a obě chodidla jsou na zdi. Čeká na posouzení uživatelem.
     - **v0.156.0:** vylezení z opřeného visu je z Mixamo „Braced Hang To Crouch“, chodidla při něm šlapou po zdi.
+    - **Uživatel po v0.156.0:** „jako kdyby to někdy bylo dobré a někdy ne. Nedělá to lehké natáčení kamery? A ty pak žiješ ve fikci, že je všechno v pohodě?“ Oprávněná výtka: do té doby jsem ověřoval jen pár statických snímků z vlastních kamer na jednom místě.
+      - **Změřeno (v0.156.1):** po snímcích přes herní kameru v `TestRoom` (vis i klouzání): mezera mezi kůží hrdiny a hranou zdi na obrazovce je v klidu ±5 cm.
+      - **Kamera** (`CameraFollow25D`) se neotáčí, jen se posouvá: předstih 2,2 m v pohybu, zpoždění, perspektiva (FOV 32°, 15 m). Zdi v testovací místnosti jsou 4 m hluboké a hrdina je v jejich půlce. Kamera posunutá o 1 m do strany posune přední hranu zdi proti hrdinovi o ~0,15 m. Kamera za zdí ho tak částečně zakryje, kamera před zdí ukáže boční stěnu bloku. Vypadá to jako natočení.
+      - Skok ke hraně se chytí pokaždé, když se skok drží. Krátký stisk na hranu ve 4,2 m nedosáhne a hrdina sklouzne po zdi (to je správně).
+      - **Otevřené:** kde a kdy přesně to uživatel vidí špatně (místo, chvíle, snímek obrazovky). Možná řešení podle příčiny: kamera při visu a klouzání bez předstihu, hrdina blíž přední hraně zdí, užší objektiv.
   - **Zbývá:**
     - Tenká světlá čára přes sukni při pokrčených kolenou (natažený cípek sukně).
     - Posouzení uživatelem ve hře.

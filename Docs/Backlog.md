@@ -217,7 +217,21 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
       - **Změřeno (v0.156.1):** po snímcích přes herní kameru v `TestRoom` (vis i klouzání): mezera mezi kůží hrdiny a hranou zdi na obrazovce je v klidu ±5 cm.
       - **Kamera** (`CameraFollow25D`) se neotáčí, jen se posouvá: předstih 2,2 m v pohybu, zpoždění, perspektiva (FOV 32°, 15 m). Zdi v testovací místnosti jsou 4 m hluboké a hrdina je v jejich půlce. Kamera posunutá o 1 m do strany posune přední hranu zdi proti hrdinovi o ~0,15 m. Kamera za zdí ho tak částečně zakryje, kamera před zdí ukáže boční stěnu bloku. Vypadá to jako natočení.
       - Skok ke hraně se chytí pokaždé, když se skok drží. Krátký stisk na hranu ve 4,2 m nedosáhne a hrdina sklouzne po zdi (to je správně).
-      - **Otevřené:** kde a kdy přesně to uživatel vidí špatně (místo, chvíle, snímek obrazovky). Možná řešení podle příčiny: kamera při visu a klouzání bez předstihu, hrdina blíž přední hraně zdí, užší objektiv.
+      - **Video uživatele (šachta v testovací místnosti) a v0.157.0:** při rychlých odrazech hrdina prvních 5 snímků po dotyku visel 0,3–0,4 m před zdí, protože tělo šlo ke zdi 0,2 s. Teď jde ke zdi hned, dlaně a chodidla za 0,1 s. Kamera příčinou nebyla. Čeká na vyzkoušení uživatelem.
+      - **Uživatel:** „vyřeš to koncepčně, hledej na netu. Jak to, že s tím máme problém jen my?“ Rešerše: v praxi rozhoduje o poloze těla u zdi animace a ne kapsle. Používá se zarovnání kořene podle cíle (Unreal Motion Warping, Unity `Animator.MatchTarget`): kořen postavy se posune tak, aby ruka nebo chodidlo z klipu dopadly na hranu či zeď. IK pak jen dolaďuje. Kolize, které tělo vytlačují, se během zavěšení vypínají (menší kapsle).
+        - My to máme obráceně: polohu určí kapsle (poloměr) a animace visí volně. Pak se o ni přetahují čtyři vrstvy oprav (`KeepOffWalls`, `WallTouchUp`, IK dlaní a chodidel, nové přitažení s pojistkou trupu). Každá oprava rozbije něco jiného: mezera, vlasy ve zdi, nohy do žáby.
+        - **Návrh nové koncepce (stav: [návrh], čeká na souhlas):**
+          1. Při pečení klipů z Mixamo (HangIdle, HangCatch, WallSlide, Mantle) změřit, kde v klipu je zeď vůči bokům (kontakty dlaní a chodidel).
+          2. Při zavěšení (vis, klouzání, výlez) postavit kreslené tělo k reálné zdi podle tohoto měření, zarovnáním kořene (warping), ne podle kapsle.
+          3. `KeepOffWalls` a `WallTouchUp` při zavěšení vypnout.
+          4. IK jen jako doladění v řádu centimetrů.
+          5. Přechod do zavěšení: krátké okno zarovnání (asi 0,1 s) jako ve Motion Warping.
+        - Zdroje:
+          - https://dev.epicgames.com/documentation/unreal-engine/motion-warping-in-unreal-engine
+          - https://docs.unity3d.com/Manual/TargetMatching.html
+          - https://coda.io/@aurora-devs/documentation-replicated-traversal-system/traversal-5
+          - https://forums.unrealengine.com/t/my-character-moves-back-when-i-am-playing-root-motion/677424
+      - Poučení pro měření: korutina testu běží po `Update` a před `LateUpdate`, kdy animátor teprve staví pózu. Snímek nebo měření po `yield return null` tak ukazuje pózu z předchozího snímku. Pro přesnost použít `WaitForEndOfFrame`.
   - **Zbývá:**
     - Tenká světlá čára přes sukni při pokrčených kolenou (natažený cípek sukně).
     - Posouzení uživatelem ve hře.

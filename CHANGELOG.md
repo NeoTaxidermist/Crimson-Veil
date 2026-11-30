@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.156.2] – 2026-11-30
+### Změněno
+- `Docs/Backlog.md`: příčina „někdy dobré, někdy ne“ z videa uživatele. Při rychlých odrazech hrdina prvních 5 snímků po dotyku visel 0,3–0,4 m před zdí. Uživatel chce řešení koncepčně, proto přidávám rešerši z praxe a návrh nové koncepce: polohu těla u zdi určí animace zarovnáním kořene, ne kapsle (Motion Warping, `MatchTarget`).
+- Rozpracovaná oprava (tělo ke zdi hned, dlaně bez průniku) zůstává necommitovaná, čeká na rozhodnutí o koncepci.
+
+### Testy
+- Jen dokumentace.
+
 ## [0.156.1] – 2026-11-30
 ### Změněno
 - `Docs/Backlog.md` a `Docs/Rozpracovano.md`: uživatel hlásí, že vis a klouzání vypadají „někdy dobře a někdy ne“. Měřil jsem po snímcích přes herní kameru:

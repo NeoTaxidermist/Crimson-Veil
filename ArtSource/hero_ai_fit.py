@@ -1,0 +1,245 @@
+# Puts the AI base mesh of the hero (ArtSource/ai/hero_v1.glb, TRELLIS.2 from ArtSource/ref/hero_turnaround.png) on the
+# existing rig (Hero.blend, HeroRig: 237 bones the game poses by name) without changing the rig's rest pose:
+#   1. the mesh is scaled to the hero's height and stood on the ground;
+#   2. the rig is POSED into the mesh's A-pose (each limb bone turned onto the mesh's limb, joints measured on
+#      orthographic renders: see JOINTS);
+#   3. the old body, deformed into the same pose, hands its bone weights to the new mesh (nearest surface);
+#   4. every vertex is taken back through its own weighted bone matrices (inverse skinning), so in the rig's rest
+#      pose the new mesh stands as the old one did and every animation of the game works on it unchanged.
+#   exec(open(r"C:\Dev\CrimsonVeil\ArtSource\hero_ai_fit.py").read())
+import bpy, bmesh, math
+import numpy as np
+from mathutils import Vector, Matrix
+
+ROOT = r"C:\Dev\CrimsonVeil"
+GLB = ROOT + r"\ArtSource\ai\hero_v1.glb"
+HEIGHT = 1.88          # top of the hair, as the old hero (1.90)
+LOD0_TRIS = 150000     # Ultra; lower levels are decimated from this in Unity/export
+# Joints of the new mesh in its A-pose (rig space: x = his left, z up), measured on front/side renders.
+JOINTS = {
+    "L": {"shoulder": (0.22, 0.0, 1.48), "elbow": (0.35, 0.03, 1.21), "wrist": (0.412, 0.0, 1.02), "tip": (0.432, -0.03, 0.866),
+          "hip": (0.09, 0.0, 0.95), "knee": (0.175, -0.03, 0.52), "ankle": (0.21, 0.02, 0.11)},
+}
+JOINTS["R"] = {k: (-x, y, z) for k, (x, y, z) in JOINTS["L"].items()}
+# the mesh is not mirror-symmetric: his right arm hangs closer to the body (measured separately)
+JOINTS["R"].update({"shoulder": (-0.21, 0.0, 1.47), "elbow": (-0.306, 0.03, 1.22), "wrist": (-0.37, 0.0, 1.04), "tip": (-0.39, -0.03, 0.88)})
+
+bpy.ops.wm.open_mainfile(filepath=ROOT + r"\ArtSource\Hero.blend")
+rig = bpy.data.objects["HeroRig"]
+old = bpy.data.objects["Hero"]
+
+# ---- 1. import, scale, stand on the ground
+before = set(bpy.data.objects)
+bpy.ops.import_scene.gltf(filepath=GLB)
+imported = [o for o in bpy.data.objects if o not in before]
+new = [o for o in imported if o.type == 'MESH'][0]
+bpy.context.view_layer.update()
+mw = new.matrix_world.copy()
+for o in imported:
+    if o is not new: bpy.data.objects.remove(o, do_unlink=True)
+new.parent = None
+new.data.transform(mw)
+new.matrix_world = Matrix.Identity(4)
+co = np.array([v.co for v in new.data.vertices])
+s = HEIGHT / (co[:, 2].max() - co[:, 2].min())
+new.data.transform(Matrix.Scale(s, 4))
+co = np.array([v.co for v in new.data.vertices])
+hips = co[np.abs(co[:, 2] - 0.95) < 0.02]
+new.data.transform(Matrix.Translation((-float(hips[:, 0].mean()), 0, -float(co[:, 2].min()))))
+new.name = new.data.name = "HeroAI"
+
+# ---- decimate to the Ultra budget
+tris = sum(len(p.vertices) - 2 for p in new.data.polygons)
+if tris > LOD0_TRIS:
+    dm = new.modifiers.new("Dec", 'DECIMATE'); dm.ratio = LOD0_TRIS / tris
+    bpy.context.view_layer.objects.active = new
+    with bpy.context.temp_override(object=new, active_object=new):
+        bpy.ops.object.modifier_apply(modifier=dm.name)
+
+# ---- 2. pose the rig into the mesh's A-pose
+def aim(bone, target_head_to_tail_dir):
+    pb = rig.pose.bones[bone]
+    bpy.context.view_layer.update()
+    head = pb.head.copy()                         # posed head (parents already aimed)
+    rest = pb.bone.matrix_local.copy()
+    rest_dir = (pb.bone.tail_local - pb.bone.head_local).normalized()
+    q = rest_dir.rotation_difference(Vector(target_head_to_tail_dir).normalized())
+    rot = q.to_matrix().to_4x4() @ Matrix(rest.to_3x3()).to_4x4()
+    pb.matrix = Matrix.Translation(head) @ rot
+    bpy.context.view_layer.update()
+
+for side in ("L", "R"):
+    J = {k: Vector(v) for k, v in JOINTS[side].items()}
+    aim(f"UpperArm.{side}", J["elbow"] - J["shoulder"])
+    aim(f"LowerArm.{side}", J["wrist"] - J["elbow"])
+    aim(f"Hand.{side}", J["tip"] - J["wrist"])
+    aim(f"UpperLeg.{side}", J["knee"] - J["hip"])
+    aim(f"LowerLeg.{side}", J["ankle"] - J["knee"])
+bpy.context.view_layer.update()
+
+# ---- 3. bone weights from the old body in the same pose
+dg = bpy.context.evaluated_depsgraph_get()
+posed_old = bpy.data.objects.new("OldPosed", bpy.data.meshes.new_from_object(old.evaluated_get(dg)))
+posed_old.matrix_world = old.matrix_world.copy()
+bpy.context.scene.collection.objects.link(posed_old)
+for g in old.vertex_groups: posed_old.vertex_groups.new(name=g.name)
+# new_from_object keeps no groups: copy them by vertex index (same topology as the old mesh)
+for v in old.data.vertices:
+    for ge in v.groups:
+        posed_old.vertex_groups[ge.group].add([v.index], ge.weight, 'REPLACE')
+for g in old.vertex_groups: new.vertex_groups.new(name=g.name)
+dt = new.modifiers.new("WT", 'DATA_TRANSFER')
+dt.object = posed_old; dt.use_vert_data = True; dt.data_types_verts = {'VGROUP_WEIGHTS'}
+dt.vert_mapping = 'POLYINTERP_NEAREST'; dt.layers_vgroup_select_src = 'ALL'; dt.layers_vgroup_select_dst = 'NAME'
+bpy.context.view_layer.objects.active = new
+with bpy.context.temp_override(object=new, active_object=new):
+    bpy.ops.object.modifier_apply(modifier=dt.name)
+bpy.data.objects.remove(posed_old, do_unlink=True)
+
+# ---- 3b. arm weights only inside the arm: in the A-pose the hands hang beside the tunic's skirt, and the nearest old
+# surface to a skirt panel was the old hand - raising the arm then dragged a long strip of skirt with it. A vertex may
+# keep weights of an arm's bones only within a tube round that arm's posed bones; whatever it loses goes to the
+# nearest other bone.
+names = [g.name for g in new.vertex_groups]
+rwi0 = rig.matrix_world.inverted()
+
+def seg_dist(p, a, b):
+    ab = b - a; t = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-9)))
+    return (a + ab * t - p).length
+
+def arm_side(n):
+    if n.startswith(("UpperArm.", "LowerArm.", "Hand.")): return n[-1]
+    if n.startswith(("Finger.", "Thumb.")): return n.split(".")[1]
+    return None
+segs = {pb.name: (pb.head.copy(), pb.tail.copy()) for pb in rig.pose.bones}
+# the tube follows the MEASURED limb of the new mesh (the old finger bones do not lie in the new fingers)
+tube = {}
+for side in ("L", "R"):
+    J = {k: Vector(v) for k, v in JOINTS[side].items()}
+    tip = J["tip"] + (J["tip"] - J["wrist"]).normalized() * 0.03
+    tube[side] = [(J["shoulder"], J["elbow"], 0.12), (J["elbow"], J["wrist"], 0.10), (J["wrist"], tip, 0.08)]
+others = [n for n in segs if arm_side(n) is None and not n.startswith(("Hair.", "Eye.", "Lid.", "Brow.", "Jaw"))]
+moved = 0
+for v in new.data.vertices:
+    p = rwi0 @ v.co
+    drop = []
+    for ge in v.groups:
+        sd = arm_side(names[ge.group])
+        if sd and ge.weight > 0 and not any(seg_dist(p, a, b) < r for a, b, r in tube[sd]):
+            drop.append(ge.group)
+    if not drop: continue
+    lost = sum(new.vertex_groups[g].weight(v.index) for g in drop)
+    for g in drop: new.vertex_groups[g].remove([v.index])
+    best = min(others, key=lambda n: seg_dist(p, *segs[n]))
+    new.vertex_groups[best].add([v.index], lost, 'ADD')
+    moved += 1
+
+# ---- 3b'. the other way round: the new sleeves are bulkier than the old arms, so the inside of a sleeve was nearest
+# the old chest and kept chest weights (the sleeve opened like a bell when the arm rose). Inside the arm's core (past
+# the shoulder) a vertex belongs to the arm only: upper arm or forearm, whichever segment is nearer.
+core_fixed = 0
+for side in ("L", "R"):
+    J = {k: Vector(v) for k, v in JOINTS[side].items()}
+    ua, la = f"UpperArm.{side}", f"LowerArm.{side}"
+    up_len = (J["elbow"] - J["shoulder"]).length
+    for v in new.data.vertices:
+        p = rwi0 @ v.co
+        du = seg_dist(p, J["shoulder"], J["elbow"]); dl = seg_dist(p, J["elbow"], J["wrist"])
+        tu = (p - J["shoulder"]).dot((J["elbow"] - J["shoulder"]).normalized()) / up_len
+        if not ((du < 0.08 and tu > 0.25) or dl < 0.09):
+            continue
+        if any(arm_side(names[ge.group]) == side and ge.weight > 0.5 for ge in v.groups):
+            continue   # already the arm's
+        for ge in list(v.groups):
+            if arm_side(names[ge.group]) != side: new.vertex_groups[ge.group].remove([v.index])
+        if dl < du:
+            k = min(1.0, max(0.0, (p - J["elbow"]).length / 0.06))   # blend across the elbow
+            new.vertex_groups[la].add([v.index], k, 'REPLACE'); new.vertex_groups[ua].add([v.index], 1 - k, 'REPLACE')
+        else:
+            new.vertex_groups[ua].add([v.index], 1.0, 'REPLACE')
+        core_fixed += 1
+
+# ---- 3c. the hands: the old fingers do not lie in the new ones, so whatever is past the wrist and out beyond the skirt
+# (|x| > HAND_X) is weighted afresh to the hand and finger bones alone, by distance to their posed segments.
+HAND_X_SURE, HAND_X_MIN = 0.34, 0.26   # surely the hand / the least a curled fingertip reaches in
+hand_fixed = 0
+adj = [[] for _ in new.data.vertices]
+for e in new.data.edges:
+    a, b = e.vertices; adj[a].append(b); adj[b].append(a)
+for side, sgn in (("L", 1), ("R", -1)):
+    J = {k: Vector(v) for k, v in JOINTS[side].items()}
+    axis = (J["tip"] - J["wrist"]); L = axis.length; axis.normalize()
+    bones = [n for n in segs if n in (f"Hand.{side}",) or n.startswith((f"Finger.{side}.", f"Thumb.{side}."))]
+    # the hand zone, then only what is joined (through the zone) to vertices that are surely the hand: a fingertip curled
+    # in towards the skirt stays the hand's, the skirt beside it (a gap away) does not
+    zone = set()
+    for v in new.data.vertices:
+        p = rwi0 @ v.co
+        t = (p - J["wrist"]).dot(axis)
+        if p.x * sgn >= HAND_X_MIN and -0.01 <= t <= L + 0.05 and (p - (J["wrist"] + axis * t)).length <= 0.12:
+            zone.add(v.index)
+    seeds = [i for i in zone if (rwi0 @ new.data.vertices[i].co).x * sgn >= HAND_X_SURE]
+    hand = set(seeds); stack = list(seeds)
+    while stack:
+        i = stack.pop()
+        for j in adj[i]:
+            if j in zone and j not in hand:
+                hand.add(j); stack.append(j)
+    for vi in hand:
+        v = new.data.vertices[vi]
+        p = rwi0 @ v.co
+        t = (p - J["wrist"]).dot(axis)
+        for ge in list(v.groups): new.vertex_groups[ge.group].remove([v.index])
+        d = sorted((seg_dist(p, *segs[n]), n) for n in bones)
+        (d0, n0), (d1, n1) = d[0], d[1]
+        w0 = 1.0 / max(d0, 1e-4) ** 2; w1 = 1.0 / max(d1, 1e-4) ** 2
+        if t < 0.03:   # the wrist itself bends with the forearm too
+            new.vertex_groups[f"LowerArm.{side}"].add([v.index], 0.5 * (0.03 - t) / 0.03, 'REPLACE')
+        new.vertex_groups[n0].add([v.index], w0 / (w0 + w1), 'ADD'); new.vertex_groups[n1].add([v.index], w1 / (w0 + w1), 'ADD')
+        hand_fixed += 1
+
+# ---- 3d. where the generated surface fused a fingertip with the skirt it touched (the AI remesh joins touching
+# surfaces), the edge between them stretched into a strip once the arm moved: cut every edge between a vertex of an arm
+# and one that belongs to neither that arm nor the body above the waist.
+def dominant(v):
+    return names[max(v.groups, key=lambda g: g.weight).group] if v.groups else None
+UPPER = ("Shoulder.", "UpperChest", "Chest", "Neck", "Head", "Spine")
+cut = []   # faces bridging an arm and the lower body (deleted: a few tiny holes where a fingertip touched the skirt)
+dom = [dominant(v) for v in new.data.vertices]
+for f in new.data.polygons:
+    ds = [dom[i] for i in f.vertices]
+    arm = any(d and arm_side(d) for d in ds)
+    low = any(d and arm_side(d) is None and not d.startswith(UPPER) for d in ds)
+    if arm and low:
+        cut.append(f.index)
+if cut:
+    bm = bmesh.new(); bm.from_mesh(new.data); bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in cut], context='FACES_ONLY')
+    bm.to_mesh(new.data); bm.free()
+
+# ---- 4. inverse skinning: back into the rig's rest pose
+skin = {n: rig.pose.bones[n].matrix @ rig.pose.bones[n].bone.matrix_local.inverted() for n in names if n in rig.pose.bones}
+rw, rwi = rig.matrix_world, rig.matrix_world.inverted()
+unweighted = 0
+for v in new.data.vertices:
+    acc = Matrix(((0, 0, 0, 0),) * 4); tot = 0.0
+    for ge in v.groups:
+        n = names[ge.group]
+        if ge.weight > 0 and n in skin:
+            acc += skin[n] * ge.weight; tot += ge.weight
+    if tot <= 1e-6:
+        unweighted += 1; continue
+    M = acc * (1.0 / tot)
+    v.co = rw @ (M.inverted() @ (rwi @ v.co))
+for pb in rig.pose.bones:
+    pb.matrix_basis = Matrix.Identity(4)
+bpy.context.view_layer.update()
+
+# ---- bind to the rig in place of the old body
+old.hide_set(True); old.hide_render = True; old.name = "HeroOld"; old.data.name = "HeroOld"
+new.parent = rig
+am = new.modifiers.new("Armature", 'ARMATURE'); am.object = rig
+new.name = "Hero"; new.data.name = "Hero"
+bpy.ops.wm.save_as_mainfile(filepath=ROOT + r"\ArtSource\HeroAI.blend")
+result = {"tris": sum(len(p.vertices) - 2 for p in new.data.polygons), "verts": len(new.data.vertices), "unweighted": unweighted,
+          "scale": round(float(s), 4), "arm_weights_moved": moved, "hand_verts": hand_fixed, "sleeve_core": core_fixed, "edges_cut": len(cut)}

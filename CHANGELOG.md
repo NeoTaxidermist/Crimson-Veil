@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.152.1] – 2026-11-30
+### Přidáno
+- `ArtSource/hero_ai_fit.py`: posadí AI model hrdiny na stávající kostru (237 kostí, stejná jména), aniž se změní klidová póza. Kostra se nastaví do A-pózy modelu, váhy se přenesou ze starého těla a opraví u rukou, rukávů a prstů srostlých se sukní, pak se síť inverzním skinningem vrátí do klidové pózy. Výsledek je v `ArtSource/HeroAI.blend` (150 tisíc trojúhelníků), ve hře zatím není.
+
+### Testy
+- Jen zdrojové soubory modelu, testy se nespouštěly. Deformace je ověřená na renderech v klidové a testovací póze.
+
 ## [0.152.0] – 2026-11-30
 ### Přidáno
 - `Tools/trellis_gen.py`: obrázek → 3D model přes bezplatnou Hugging Face Space microsoft/TRELLIS.2 (licence MIT) s tokenem uživatele (`HF_TOKEN`).

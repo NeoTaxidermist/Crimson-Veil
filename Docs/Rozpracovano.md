@@ -18,8 +18,14 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 - **O čem jsme mluvili:** uživatel je hluboce nespokojený s modely, animacemi a soubojem a chce úroveň AAA (viz backlog „Modely, animace a souboj na úrovni AAA“ a `Docs/claude/aaa-quality-plan.md`). Udělal jsem průzkum (AI 3D, mocap z videa, předvídatelnost útoků, pocit ze zásahu) a navrhl postup.
 - **Rozhodnuto:** AI základ modelů ano, pohyby ručně (video jen v nouzi), jen nástroje zdarma, začít hrdinou a smrtkou. Uživatel je v Chromu na DELLu (rozšíření Claude in Chrome, „Browser 1“) přihlášený na Hugging Face a v ChatGPT, který si platí.
 - **Hotovo:** koncepty v ChatGPT (pohled zepředu, z boku a zezadu, A-póza): `ArtSource/ref/hero_turnaround.png` a `ArtSource/ref/reaper_turnaround.png`.
-- **TRELLIS.2 přes API:** `C:\Dev\CrimsonVeil-tools\trellis\gen.py` (venv s `gradio_client`, mimo repozitář). Bez tokenu Hugging Face hlásí vyčerpaný limit GPU, takže je potřeba token uživatele (proměnná `HF_TOKEN`), nebo generovat přes web v Chromu.
-- **Další krok:** 3D základ hrdiny a smrtky z přední části konceptů → úprava v Blenderu → kostra → úchopy kosy.
+- **TRELLIS.2 přes API funguje:** `Tools/trellis_gen.py` (kopie v `C:\Dev\CrimsonVeil-tools\trellis\gen.py` s venv). Token je v `HF_TOKEN` (HKCU\Environment na DELLu); na Lenovu by si ho uživatel musel uložit taky.
+  - **Hrdina v1 hotový:** `ArtSource/ai/hero_v1.glb` (294 tisíc trojúhelníků), náhled poslaný uživateli.
+  - **Smrtka:** čeká na denní limit GPU.
+- **Uživatel chce i úroveň Ultra** (backlog).
+- **Další krok:**
+  1. Smrtka v TRELLIS, až se obnoví limit.
+  2. Hrdina v Blenderu: měřítko 1,75 m, tušový materiál, čistší síť, stupně detailu (LOD), kostra kompatibilní s Mixamo/Humanoid.
+  3. Úchopy kosy, testovací nástroje a souboj smrtky.
 
 ### DELL – 2026-11-27 (session „Crimson Veil – DELL“)
 - **O čem jsme mluvili:** příprava DELLu na vývoj podle `Docs/NovyPocitac.md`. Pak proč je hra v editoru rozmazaná a jak zajistit, aby se práce automaticky předávala mezi počítači. Pak převzetí práce od Lenova (hook SessionStart stáhl v0.100.14–18) a měření výkonu na DELLu.

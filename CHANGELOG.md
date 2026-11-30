@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.152.0] – 2026-11-30
+### Přidáno
+- `Tools/trellis_gen.py`: obrázek → 3D model přes bezplatnou Hugging Face Space microsoft/TRELLIS.2 (licence MIT) s tokenem uživatele (`HF_TOKEN`).
+- První 3D základ nového hrdiny z konceptu: `ArtSource/ai/hero_v1.glb` (294 tisíc trojúhelníků) a náhled ze čtyř stran `ArtSource/ai/hero_v1_sheet.png`. Zatím bez úprav, kostry a tušového materiálu.
+
+### Změněno
+- `Docs/Backlog.md`: uživatel chce i úroveň kvality „Ultra“ pro silnější počítače. Modely se proto staví v plném detailu se stupni detailu pro nižší úrovně.
+
+### Testy
+- Jen nástroj, modely a dokumentace, testy se nespouštěly.
+
 ## [0.151.0] – 2026-11-30
 ### Přidáno
 - Koncepty pro nové modely hrdiny a smrtky (pohled zepředu, z boku a zezadu v A-póze, na čistém pozadí). Vygenerované v ChatGPT uživatele podle key artu: `ArtSource/ref/hero_turnaround.png`, `ArtSource/ref/reaper_turnaround.png`. Poslouží jako vstup pro 3D základ (TRELLIS.2) a jako předloha.

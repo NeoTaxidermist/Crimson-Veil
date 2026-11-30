@@ -5,6 +5,22 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.160.0] – 2026-11-30
+### Změněno
+- **Úder bičem je předvídatelný** (uživatel: „útok bičem je nepředvídatelný a pokaždé úplně jiný“).
+  - Dřív se dráha biče odvozovala z toho, jak se v posledních chvílích točilo předloktí. Ruku teď vedou tři různé hody z Mixamo a po hodu paže klesá za bok, takže bič letěl pokaždé jinudy a po prásknutí padal na zem za hrdinu.
+  - Teď má bič při úderu pevnou dráhu podle průběhu úderu a míření, jako by ji nastavil animátor (`VeilWeaponPose.WhipBlowTurn`): při nápřahu leží za zády, při hodu letí přes hlavu, od hodu míří vpřed a vlna po něm doběhne do prásknutí. Pak klesne před hrdinou.
+  - Ruka bič dál nese rukojetí. Všechny tři údery kombinace mají stejný bič, liší se jen tělo.
+- Změřeno: šest stejných úderů ze stejného postoje.
+  - Dřív: špička 0,1–0,4 m od sebe, na konci až 1,85 m; po úderu ležel bič za hrdinou.
+  - Teď: bič leží rovně vpřed (asi 3,6 m) a na konci se špičky liší o 4–6 cm.
+  - Během letu se liší ještě o 0,2–0,4 m kvůli tělu a ruce z hodu.
+
+### Testy
+- EditMode 752/752.
+- PlayMode celý 253/254. Úder bičem z dřepu nezasáhl nízký předmět na zemi, protože pevná dráha nemíří dolů. Z dřepu teď bič vede předloktí jako dřív (míří k zemi). Ten test pak prošel samostatně.
+- Měření a snímky dočasným testem v prázdné místnosti (smazaný).
+
 ## [0.159.1] – 2026-11-30
 ### Změněno
 - `Docs/Backlog.md`: uživateli vadí pohyb samotného biče. Rešerše: hotový bič zdarma není, jen obecná lana (Verlet). Hry bič při úderu animují a fyziku nechávají na dohru. Čeká se, co přesně vypadá divně.

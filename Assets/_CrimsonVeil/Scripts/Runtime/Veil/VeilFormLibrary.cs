@@ -617,6 +617,21 @@ namespace CrimsonVeil.Veil
         }
 
         /// <summary>
+        /// The turn (degrees) the lash takes up at attack progress <paramref name="t"/> of a blow, written out as an
+        /// animator would key it, the same every time: laid out behind him (<see cref="WhipBack"/> off the
+        /// <paramref name="aim"/>) through the wind-up, thrown over the top during the throw, along the aim from then on
+        /// - the loop rolls down it and cracks, the lash is held there and let fall ahead of him. (Taken from the
+        /// forearm, as until v0.160, the lash went wherever the captured arm went - three different throws, a follow-through
+        /// that swung the hand down behind the hip: every blow flew another way, and the cracked lash fell behind him.)
+        /// </summary>
+        public static float WhipBlowTurn(float t, float aim)
+        {
+            if (t < WhipWoundAt) return aim + WhipBack;
+            float thrown = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WhipWoundAt, WhipThrownAt, t));
+            return Mathf.LerpAngle(aim + WhipBack, aim, thrown);
+        }
+
+        /// <summary>
         /// How far (0..1) the wrist lays the sword's blade level along the thrust from the crouch at attack progress
         /// <paramref name="t"/>: from the draw-back to the end of the reach, then the blade comes back up into the guard.
         /// </summary>

@@ -290,6 +290,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
             Na fóru Unity se řeší, že takové lano se o všechno zamotá a zasekne (https://discussions.unity.com/t/best-way-to-make-a-whip/671726). Hry proto bič při úderu animují (řetěz kostí s klíčovými pózami, vlna jde od rukojeti ke špičce se zpožděním) a fyziku nechávají jen na dohru.
           - Náš bič (`VeilController`/`VeilWeaponPose`: `WhipChain` se zpožděním po délce, `WhipSlack` pád volného biče, `WhipCoil` stočení) je v principu to samé, ale vrstev je víc.
           - **Čeká na uživatele:** co přesně vypadá divně. Možnosti: po úderu leží bič na zemi do pravého úhlu, ve nápřahu dělá smyčky, je moc tuhý nebo gumový. Případně pošle video.
+          - **Uživatel: „útok bičem je nepředvídatelný a pokaždé úplně jiný“ → v0.160.0:** dráha biče při úderu je pevná podle průběhu úderu a míření (`WhipBlowTurn`), nezávislá na ruce z hodu. Zásahy se dál počítají ze simulovaných článků, ty teď ale letí pořád stejně. Případný další krok: zásahová zóna z dat útoku (pevná výseč v okně prásknutí) místo článků.
         - **v0.158.0:** zkusil jsem to (uživatel: „ano, zkus“). Bič je z hodů Mixamo: Goalkeeper Overhand Throw, Frisbee Throw a Baseball Pitching. Zdroje jsou na DELLu v `ArtSource/mocap`, upečené klipy v gitu. Po úderu bič chvíli leží na zemi, protože paže po hodu klesá. Čeká na posouzení uživatelem.
       - **Natáčení:**
         - Rokoko Vision zdarma: 30 s zpracování za měsíc, export FBX, ale komerční použití výstupu není v podmínkách výslovně povolené (zeptat se Rokoko).

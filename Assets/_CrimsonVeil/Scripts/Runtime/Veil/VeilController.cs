@@ -1446,7 +1446,11 @@ namespace CrimsonVeil.Veil
             Simulation.WeaponPlane = hand != null ? VeilSimulation.WeaponPlaneFor(PalmPoint(hand).z, a.z) : float.NaN;
             Vector2 grip = VeilFormLibrary.Hand + handDelta;
             // (the whip's lash takes up what is recorded here a moment later, all down its length: WhipChain)
-            RecordTurn(time, ShapeForm == VeilForm.Whip ? VeilWeaponPose.WhipLashTurn(t, forearmTurn, aimTilt) : forearmTurn);
+            // (in a blow the lash flies its own written way, the same every time: VeilWeaponPose.WhipBlowTurn; from the
+            // crouch it is still laid low along the floor by the arm, which strikes down there)
+            RecordTurn(time, ShapeForm == VeilForm.Whip
+                ? (t >= 0f && !LowBlow ? VeilWeaponPose.WhipBlowTurn(t, aimTilt) : VeilWeaponPose.WhipLashTurn(t, forearmTurn, aimTilt))
+                : forearmTurn);
 
             var targets = Simulation.Targets;
             int n = Simulation.Count;

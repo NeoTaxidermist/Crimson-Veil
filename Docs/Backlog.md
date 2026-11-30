@@ -245,7 +245,18 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
           - „263 Rokoko motion capture assets“;
           - „13 free fight animations“ a „6 free martial arts animations“.
 
-          Seznam klipů stránky neukazují. Klouzání po zdi ani bič zatím nepotvrzeny. Čeká na uživatele: buď vyplní e-mail ve formuláři sám (osobní údaje zadává uživatel), nebo povolí instalaci Rokoko Studio.
+          Seznam klipů stránky neukazují.
+        - **Rokoko Studio prošlé na DELLu (2026-11-30, nic nestaženo, nic v košíku):** knihovna je ve Studiu pod „Motion Library“. Filtry (cena, vydavatel) a řazení v aplikaci nereagují, hledá se jen podle názvu klipu (ne podle vydavatele „Eric Jacobus“). Klipy zdarma mají místo ceny „Free“.
+          - **Zdarma: 50 klipů od SuperAlloy Interactive** (studio Erica Jacobuse; že jde o jeho balík, je jen odhad podle vydavatele). Najdou se hledáním „SuperAlloy“, jsou to položky 273–322 z 322 (dřívější jsou za 3 USD). Všechno muž, 120 fps.
+            - Útoky šavlí/mečem (12): Attack Saber Jump (2×), Saber Combo 1, Spinning saber attack, Horizontal attack Forward / Reverse, Vertical attack Downward / Upward 2, Diagonal Attack Forward / Forward 2 / Reverse / Reverse 2.
+            - Obrana (2): Block an incoming attack, Block stance. Kopy (2): Spinning kick attack forward, Spinning leg sweep attack. Úhyby (4): Dodge with a back flip / forward roll / right roll / left roll.
+            - Zásahy a pády (8): Hit reactions, Hit reactions with translation (delší), Hit reaction backflip, React to kick, React Fly back 2, React to sword attack, Fall reaction to a low attack, Death All 4 Directions.
+            - „Síla“ (6): Force Push, Force Push 2, Force Throw, Force Throw 2, Force stance, React Force Throw. Postoje (5): Idle Combat Relaxed, Idle Combat Ready, Taunting opponent / 2 / 3.
+            - Pohyb se zbraní (11): Run with weapon, Run with weapon 2, Jog with weapon, Slow walk with weapon, Walk slow with weapon, Run medium, Normal run 2, Normal Run, Normal walk slow, Looking right side walk, Jog 2.
+          - **Klouzání po zdi:** není. Nejblíž placené SuperAlloy po 3 USD: Climb down Wall Casual Loop, Climb down Wall Injured Loop, Climb Wall Injured Loop, Climb Idle Wall Casual Loop.
+          - **Bič:** není. **Kosa:** není (náhradou by byly útoky holí od The Mocap Crew po 20 USD: Female Staff Strong / Casual / Weak Attack). **Kopí:** 5 klipů, vše placené (Cinemotion po 6 USD: Spear 1, Spear kick, Hit by spear #2). **Meč:** kromě 12 zdarma výše 43 klipů za 3–8 USD.
+          - **Licence:** detail klipu ve Studiu licenci neuvádí. Ceník Rokoko: použití v jakémkoli projektu včetně komerčního (https://www.rokoko.com/pricing). Podmínky Rokoko Vision (2022) navíc říkají: licence platí jen po dobu existence účtu, klipy jiných vydavatelů (SuperAlloy je jeden z nich) mohou mít vlastní podmínky, samotné klipy se nesmí šířit (https://support.rokoko.com/hc/en-us/articles/29449288418065-Rokoko-Vision-Terms-of-Use). Samostatný licenční text Motion Library jsem nenašel. Před vydáním hry se zeptat Rokoko, jestli licence platí i po zrušení účtu.
+          - **Stav:** čeká na uživatele, zda něco ze seznamu zdarma stáhnout (přes „Add to cart“ ve Studiu) a pro co (údery šálou-mečem, bloky, úhyby, zásahy).
       - Poučení pro měření: korutina testu běží po `Update` a před `LateUpdate`, kdy animátor teprve staví pózu. Snímek nebo měření po `yield return null` tak ukazuje pózu z předchozího snímku. Pro přesnost použít `WaitForEndOfFrame`.
   - **Animace všech zbraní** (uživatel 2026-11-30: „budeme potřebovat vylepšit animace všech zbraní… a to taky nevím, kde to seženeme“). [návrh, čeká na volbu]
     - **Teď (z Mixamo):**

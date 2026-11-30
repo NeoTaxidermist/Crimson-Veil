@@ -39,7 +39,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     1. Materiály: tři sloty jako dřív (Ink, Crimson, Pale podle barvy textury: karmín, kůže, zbytek) a Silhouette shader s volitelnou texturou, aby byl vidět detail.
     2. Export FBX místo `Assets/_CrimsonVeil/Art/Hero/Hero.fbx`.
     3. Opravit materiály v prefabu, upravit testy (`HeroModelTests`, `HeroFaceTests` počítají se 3 submeshi) a stupně detailu.
-- **Další krok:** uživatel posoudí nového hrdinu ve hře. Pak smrtka v TRELLIS (až se obnoví denní limit), úchopy kosy a souboj smrtky, stupně detailu (LOD) pro nižší úrovně kvality.
+- **Uživatel nového hrdinu posoudil:** „super práce“, ale vis na hraně, odraz a klouzání po zdi jsou špatně (podrobně v backlogu). Rozpracováno:
+  - plán s pohyby z Mixamo (braced hang, jump from wall) čeká na přihlášení uživatele do Mixamo v Chromu na DELLu;
+  - dočasný test na snímky `Assets/_CrimsonVeil/Tests/PlayMode/TempMoveShots.cs` je necommitnutý (smazat před commitem).
+- **Další krok (původní):** uživatel posoudí nového hrdinu ve hře. Pak smrtka v TRELLIS (až se obnoví denní limit), úchopy kosy a souboj smrtky, stupně detailu (LOD) pro nižší úrovně kvality.
 
 ### DELL – 2026-11-27 (session „Crimson Veil – DELL“)
 - **O čem jsme mluvili:** příprava DELLu na vývoj podle `Docs/NovyPocitac.md`. Pak proč je hra v editoru rozmazaná a jak zajistit, aby se práce automaticky předávala mezi počítači. Pak převzetí práce od Lenova (hook SessionStart stáhl v0.100.14–18) a měření výkonu na DELLu.

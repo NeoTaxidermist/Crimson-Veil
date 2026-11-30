@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.153.1] – 2026-11-30
+### Změněno
+- `Docs/Backlog.md`: hodnocení nového hrdiny uživatelem (vis na hraně, odraz a klouzání po zdi jsou špatně), co je na snímcích ze hry, jak to řeší praxe a které pohyby k tomu Mixamo nabízí („Braced Hang“, „Jump From Wall“ a další).
+
+### Testy
+- Jen dokumentace, testy se nespouštěly.
+
 ## [0.153.0] – 2026-11-30
 ### Změněno
 - **Nový hrdina na úrovni AAA** (uživatel chce modely na úrovni AAA, „pokračuj hned“). Model vznikl z konceptu v ChatGPT přes TRELLIS.2 a hra ho dostala na stávající kostru, takže všechny pohyby, pohyby z Mixamo, ruce, šála a testy fungují dál. 147 tisíc trojúhelníků (úroveň Ultra).

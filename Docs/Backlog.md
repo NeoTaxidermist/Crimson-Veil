@@ -187,6 +187,23 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - Bezplatný limit je asi 3 modely denně (každý ~40–80 s GPU).
   - **Hrdina v1:** `ArtSource/ai/hero_v1.glb`, 294 tisíc trojúhelníků, náhled `hero_v1_sheet.png`.
   - **Smrtka:** čeká na obnovení limitu (vstup `C:\Dev\CrimsonVeil-tools\trellis\reaper_front.png` = levá třetina `reaper_turnaround.png`).
+- **Posouzení nového hrdiny uživatelem (2026-11-30):** „super práce, ale“:
+  - **Vis na římse:** „nemá ty ruce nějak daleko nad hlavou? a neměl by se u toho opírat třeba nohou a kolenem? takhle přece nikdo normální na zdi nevisí“.
+  - **Odraz ode zdi:** „je divný“.
+  - **Klouzání po zdi dolů:** „příšerné … je tam dokonce i noha obráceně a jsou tam prostě mezery“.
+  - Uživatel: „to má taky někdo na netu určitě zpracované dobře“.
+  - Rozpracováno na DELLu.
+  - **Zjištěno (snímky ze hry):**
+    - Vis je „free hang“ (Mixamo `HangIdle` = mrtvý vis, ruce natažené nad hlavou, nohy volně).
+    - Klouzání je čelem ke zdi ~30 cm od ní, koleno nahoře a chodidlo míří dozadu.
+    - Odraz se otočí ke kameře a skrčí nohy, nohama se od zdi neodrazí.
+  - **Praxe:** „braced hang“ = nohy opřené o zeď, „free hang“ = volně (https://forums.unrealengine.com/t/advanced-climbing-system/51566/60, https://mocaponline.com/blogs/mocap-news/climbing-animation-games-guide). Klouzání: ruce na zdi, nohy tlačí do zdi, pomalý sjezd jako tření, při odrazu ruce pustí (https://mocaponline.com/blogs/mocap-news/platformer-animation-guide).
+  - **Mixamo má (ověřeno 2026-11-30):**
+    - pro vis: „Braced Hang“, „Jumping To Hanging“, „Braced Hang To Crouch“ (vylezení), „Braced Hang Drop“, „Free Hang To Braced“, shimmy a hop;
+    - pro zeď: „Jump From Wall“ (z přikrčení na zdi odraz), „Wall Run To Jump Pose“;
+    - klouzání po zdi samotné v Mixamo není, poslouží první snímek „Jump From Wall“ s IK rukou a chodidla na zdi.
+  - **Postup:** uživatel se přihlásí do Mixamo v Chromu → stáhnout X Bot (reference T-pózy pro `HeroMocapBaker`) a uvedené pohyby → upéct jako `HangIdle`, `HangCatch`, `Mantle`, `WallJump` a nově klouzání.
+  - **Pozor:** zdrojové FBX Mixamo jsou mimo git a jsou jen na Lenovu (`ArtSource/mocap`). Na DELLu se upečou jen nové pohyby.
 - **v0.153.0 – hrdina hotový ve hře:** AI model na stávající kostře (`ArtSource/hero_ai_fit.py`, 147 tisíc trojúhelníků jako Ultra) s texturou pod tuší (Silhouette `_ALBEDO_ON`). Všechny testy prošly. Zbývá: smrtka stejným postupem, stupně detailu (LOD) pro Střední a Nízkou, posouzení uživatelem ve hře.
 - **Hugging Face:** uživatel je přihlášený v Chromu na DELLu (Claude in Chrome, „Browser 1“, 2026-11-30).
 - **ChatGPT Plus:** uživatel ho platí (asi 500 Kč měsíčně) a nabídl ho. Použití je na koncepty postav (pohled zepředu, z boku a zezadu v A-póze, čisté pozadí) jako vstup pro TRELLIS.2 a na referenční obrázky póz. Podle podmínek OpenAI výstup patří uživateli a smí se použít komerčně: https://openai.com/policies/terms-of-use/ . Původní „jen naše obrázky“ tím rozšířeno. Mezitím se dá začít se soubojem, úchopem kosy a testovacími nástroji, které nic stahovat nepotřebují.

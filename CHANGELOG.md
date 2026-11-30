@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.159.1] – 2026-11-30
+### Změněno
+- `Docs/Backlog.md`: uživateli vadí pohyb samotného biče. Rešerše: hotový bič zdarma není, jen obecná lana (Verlet). Hry bič při úderu animují a fyziku nechávají na dohru. Čeká se, co přesně vypadá divně.
+
+### Testy
+- Jen dokumentace.
+
 ## [0.159.0] – 2026-11-30
 ### Změněno
 - **Meč z knihovny Quaternius** (uživatel: „ano, zkus Quaternius“; Rokoko odmítl kvůli licenci vázané na účet). Universal Animation Library 2 je CC0, tedy volné dílo bez účtu a bez podmínek (staženo z itch.io za 0 USD, zdroj mimo git v `ArtSource/mocap/quaternius` i s `License.txt`). Tři údery mečem jsou dynamičtější než seky z Mixamo:

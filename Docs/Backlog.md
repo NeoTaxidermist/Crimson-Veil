@@ -281,6 +281,15 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
       - **Bič zvlášť** (uživatel: „takže bič jako neseženeme?“): jediný nalezený balík je placený („Frank Whip“, Unity Asset Store, 114 animací, https://marketplace.unity.com/packages/3d/animations/frank-whip-female-222508). Zdarma žádný.
         - Náhrada: tělo při švihu bičem dělá totéž co hod nebo nadhoz (nápřah přes rameno, prudký švih, švihnutí zápěstím). Mixamo má hody (třeba „Throw“, nadhoz, nahození prutu) s čistou licencí. Bič samotný už simulujeme (šála), takže stačí pohyb těla z hodu a práskání zápěstím v našem časování.
         - Případně uživatel natočí švih (s provazem nebo ručníkem) a převede se z videa.
+        - **Uživatel po v0.159.0:** „je to dobré, já mám ale problém s pohybem samotného biče, ten se chová divně. To někdo určitě musí mít free.“
+          - Rešerše 2026-11-30: hotové řešení biče zdarma jsem nenašel. Existují jen obecná lana (Verlet):
+            - https://github.com/alirezaft/UnityVerletRope
+            - https://github.com/mattatz/unity-verlet-simulator (MIT)
+            - https://github.com/NoxWings/Cable-Component
+
+            Na fóru Unity se řeší, že takové lano se o všechno zamotá a zasekne (https://discussions.unity.com/t/best-way-to-make-a-whip/671726). Hry proto bič při úderu animují (řetěz kostí s klíčovými pózami, vlna jde od rukojeti ke špičce se zpožděním) a fyziku nechávají jen na dohru.
+          - Náš bič (`VeilController`/`VeilWeaponPose`: `WhipChain` se zpožděním po délce, `WhipSlack` pád volného biče, `WhipCoil` stočení) je v principu to samé, ale vrstev je víc.
+          - **Čeká na uživatele:** co přesně vypadá divně. Možnosti: po úderu leží bič na zemi do pravého úhlu, ve nápřahu dělá smyčky, je moc tuhý nebo gumový. Případně pošle video.
         - **v0.158.0:** zkusil jsem to (uživatel: „ano, zkus“). Bič je z hodů Mixamo: Goalkeeper Overhand Throw, Frisbee Throw a Baseball Pitching. Zdroje jsou na DELLu v `ArtSource/mocap`, upečené klipy v gitu. Po úderu bič chvíli leží na zemi, protože paže po hodu klesá. Čeká na posouzení uživatelem.
       - **Natáčení:**
         - Rokoko Vision zdarma: 30 s zpracování za měsíc, export FBX, ale komerční použití výstupu není v podmínkách výslovně povolené (zeptat se Rokoko).

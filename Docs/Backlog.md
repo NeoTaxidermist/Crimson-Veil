@@ -161,6 +161,28 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Čeká na rozhodnutí uživatele
 
+### Modely, animace a souboj na úrovni AAA  [rozhodnuto: uživatel to chce; způsob čeká na rozhodnutí] · L (týdny)
+- **Co:** uživatel (2026-11-30) je „hluboce nespokojený“ s kvalitou modelů z Blenderu, s pohyby a útoky (držení zbraní, „kosa prochází skrz rukáv“) a se soubojem na obou stranách. Souboj podle něj není zábavný, zásahy nemají skvělý pocit a útoky nejsou předvídatelné ani spravedlivé: „jako když to vyrábělo student“. Chce úroveň AAA včetně hrdiny. Výtka: málo se inspiruju na internetu, všechno vymýšlím sám a řeším drobnosti.
+- **Diagnóza:**
+  - Pohyb nepřátel a bossů je počítaný z funkcí, ne animovaný.
+  - Zbraně jsou v pěstech na pevném odsazení, bez úchopů a kontroly průniku.
+  - Modely jsou slepené skriptem z trubek a koulí.
+  - Souboj nemá společná data útoků ani omezení, kolik nepřátel útočí naráz.
+  - Lepší model AI to nevyřeší, problém je ve způsobu výroby.
+- **Navržený postup:**
+  1. Nejdřív jeden vzorový kus na úrovni AAA, tedy hrdina a smrtka.
+  2. Modely: koncept → AI image-to-3D základ → úprava v Blenderu → pořádná kostra a úchopy zbraní.
+  3. Pohyby: uživatel natočí pohyb na mobil → mocap (Rokoko Vision / Move.ai) → čištění → IK obou rukou na zbrani.
+  4. Souboj: data útoků (nápřah, aktivní fáze, zotavení), jednotný jazyk varování, žetony útoků, zásahy podle skutečné zbraně, hitstop na obou stranách, reakce podle směru.
+  5. Testovací nástroje: pásy snímků každého útoku, automatická kontrola průniku zbraně tělem, ladicí zobrazení zásahových oblastí, záznam z hraní.
+- **Čeká na uživatele:**
+  - AI generované základy modelů (pravidlo „žádné hotové postavy“),
+  - jestli bude hrát pohyby na video,
+  - rozpočet na placené nástroje,
+  - schválení stahování.
+- **Dopady:** všechny modely a pohyby postav, `CreatureAnimation`, `BossRig`, `HeldProp`, testy pohybové sady a bossů, výkon (nové sítě, animace), cutscény.
+- **Odkazy:** `Docs/claude/aaa-quality-plan.md` (průzkum se zdroji), `combat-feel.md`, `crimson-veil-no-stock-art.md`.
+
 ### Výkon na slabé grafice (Intel UHD: 58 fps v 1080p) – vyřešeno ve v0.106.0, čeká na vyzkoušení uživatelem  [rozhodnuto] · M
 - **Co:** změřeno na DELLu ve v0.100.20. Hra je tam omezená pixely: 1080p 17,1 ms (58 fps), 720p 9,0 ms (111), 540p 6,4 ms (156). Na Lenovu (RTX 2060) je to ~350 fps.
 - **v0.106.0 – vyřešeno:** uživatel řekl „vyhledej si na netu, jak se tyhle nastavení kvality obecně řeší, a vyřeš to“. Hra má tři úrovně (Nízká, Střední, Vysoká) a při prvním spuštění se vybere podle grafické karty: DELL dostane Střední, 96 fps na startu, 81 mezi nepřáteli. Praskliny v kamenech jsou předpečené pro všechny úrovně. **v0.107.0:** přidaná kvalita „Vlastní“ s jednotlivými položkami (SSAO, vyhlazování, rozlišení vykreslování, stíny). Uživatel o ni požádal 2026-11-28. Na DELLu se zatím neměřila.

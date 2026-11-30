@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.150.3] – 2026-11-30
+### Změněno
+- DELL převzal práci. Uživatel chce modely, animace a souboj na úrovni AAA. Průzkum se zdroji, diagnóza a navržený postup jsou v `Docs/claude/aaa-quality-plan.md` a v backlogu. Způsob výroby čeká na rozhodnutí uživatele.
+
+### Testy
+- Jen dokumentace, testy se nespouštěly.
+
 ## [0.150.2] – 2026-11-30
 ### Změněno
 - Předávka (`Docs/Rozpracovano.md`): Lenovo předalo práci (uživatel: „díky, předej práci“).

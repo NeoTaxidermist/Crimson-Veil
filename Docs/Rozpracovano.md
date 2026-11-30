@@ -10,9 +10,14 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 - Nepracuj, pokud tu stojí, že druhý počítač má rozdělanou necommitnutou práci. Zeptej se uživatele.
 
 ## Teď pracuje
-**Nikdo.** Lenovo předalo práci 2026-11-30 po v0.150.2 (uživatel: „díky, předej práci“). Všechno je commitnuté a pushnuté, DELL může převzít.
+**DELL** (od 2026-11-30, převzal po v0.150.2). Uživatel je „hluboce nespokojený“ s kvalitou modelů, animací a soubojem a chce úroveň AAA. Probíhá průzkum a návrh plánu, viz sekce DELL níže.
 
 ## Poslední session
+
+### DELL – 2026-11-30 (session „Crimson Veil – DELL“), převzato po v0.150.2
+- **O čem jsme mluvili:** uživatel je hluboce nespokojený s modely, animacemi a soubojem a chce úroveň AAA (viz backlog „Modely, animace a souboj na úrovni AAA“ a `Docs/claude/aaa-quality-plan.md`). Udělal jsem průzkum (AI 3D, mocap z videa, předvídatelnost útoků, pocit ze zásahu) a navrhl postup.
+- **Rozdělané:** nic v kódu. Čeká se na rozhodnutí uživatele (AI základy modelů, natáčení pohybů na video, placené nástroje, stahování).
+- **Další krok:** podle odpovědí. Doporučený začátek je vzorový kus: hrdina a smrtka na úrovni AAA.
 
 ### DELL – 2026-11-27 (session „Crimson Veil – DELL“)
 - **O čem jsme mluvili:** příprava DELLu na vývoj podle `Docs/NovyPocitac.md`. Pak proč je hra v editoru rozmazaná a jak zajistit, aby se práce automaticky předávala mezi počítači. Pak převzetí práce od Lenova (hook SessionStart stáhl v0.100.14–18) a měření výkonu na DELLu.

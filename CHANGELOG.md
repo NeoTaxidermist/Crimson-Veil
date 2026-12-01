@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.179.1] – 2026-12-01
+### Opraveno
+- Nové barvy šály z v0.179.0 (`_WashDensity` 0,85, `_StrokeWine` 0,35, `_StrokeBright` 0,5) nebyly uložené v `Veil.mat` ani v `LevelKitMaterials`, měl je jen otevřený editor. Teď jsou uložené v obou. Na podílu odstínů se skoro nic nezměnilo: tmavého vína je pořád méně než na konceptu (20 % proti 29 %).
+
+### Testy
+- EditMode 756/756.
+
 ## [0.179.0] – 2026-12-01
 ### Změněno
 - **Šála podle proměřeného konceptu** (uživatel: „proporcionálně porovnej naši šálu se šálou z konceptu: šířka, délka, zaoblení, ty esíčka, detaily a sloučku konců, správné barvy“). Obě šály jsou změřené v násobcích výšky hrdiny (skript na snímky, porovnání ve stejném měřítku):

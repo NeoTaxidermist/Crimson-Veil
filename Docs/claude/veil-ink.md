@@ -19,6 +19,8 @@ Uživatel chce šálu „prostě jako na obrázku“. Každou změnu porovnávej
 ## Shader `Veil` – tuš
 - `_InkWash` = volná šála plochá, bez lesku. **Pozor:** po přejmenování vlastnosti měl materiál hodnotu 0 a vzhled
   se vůbec nekreslil. Nové vlastnosti vždy nastav v `Veil.mat` i v `LevelKitMaterials.VeilMat`.
+- **Hodnoty materiálu přes `execute_code` ukládej `AssetDatabase.SaveAssetIfDirty` + `ForceReserializeAssets` a ověř je
+  v souboru.** `SetFloat` + `SaveAssets` je jednou nechal jen v paměti a refresh je vrátil.
 - `_StrokeTex` = `Art/Veil/VeilStroke.png` (tahy štětce z ChatGPT, `ArtSource/ref/veil/veil_stroke_v1.png`, bílé
   pozadí převedené na průhlednost). Řádek podle šířky pramene (`StrokeRow`): 0 široký, 1 užší, 2 vlasové tahy.
 - **Závěrečný filtr `InkGrade` převádí do šedi všechno, co není výrazně rudé.** Řídká tmavá tuš přes šedý papír

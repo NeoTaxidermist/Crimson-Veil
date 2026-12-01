@@ -94,15 +94,15 @@ Material:
     - _SrcBlend: 5
     - _SrcBlendAlpha: 1
     - _StrokeAmount: 1
-    - _StrokeBright: 0.35
+    - _StrokeBright: 0.5
     - _StrokeContrast: 1.35
     - _StrokeFlow: 0.04
     - _StrokeHeart: 0.25
-    - _StrokeWine: 0.45
+    - _StrokeWine: 0.35
     - _Surface: 1
     - _Volume: 1
     - _Wash: 1
-    - _WashDensity: 1
+    - _WashDensity: 0.85
     - _WeaponHeat: 0.25
     - _WeaponInk: 1
     - _WeaponStroke: 0.3

@@ -35,6 +35,8 @@ namespace CrimsonVeil.Veil
             /// <summary>End curl: length (m), number of turns, winding direction.</summary>
             public float curlLength, curlTurns, curlSign;
             public Color tint;
+            /// <summary>Drawn on the spine only: no cloth of its own in the simulation (VeilStrands.Def.pinned).</summary>
+            public bool drawnOnly;
         }
 
         /// <summary>The band itself among <see cref="Strands"/> (the scarf's centre line); the rest are simulated (VeilStrands).</summary>
@@ -87,6 +89,12 @@ namespace CrimsonVeil.Veil
                 curlLength = 0.25f, curlTurns = 0.7f, curlSign = 1f, tint = new Color(1.15f, 1.05f, 1.05f) },
             new Strand { start = 0.35f, end = 0.52f, width = 0.1f, side = 2.0f, spread = 1.2f, phase = 0.9f, alpha = 0.85f, seed = 0.97f,
                 curlLength = 0.25f, curlTurns = 0.6f, curlSign = -1f, tint = new Color(1.2f, 1.1f, 1.1f) },
+            // Light translucent washes round the sheaf (the concept: pale red veils the paper shows through, above and
+            // below the dense crimson).
+            new Strand { start = 0.15f, end = 0.97f, width = 1.0f, side = -0.5f, spread = 0.8f, phase = 2.7f, alpha = 0.22f, seed = 0.52f,
+                curlLength = 0.5f, curlTurns = 0.6f, curlSign = 1f, tint = new Color(1.3f, 1.2f, 1.2f), drawnOnly = true },
+            new Strand { start = 0.2f, end = 0.9f, width = 0.95f, side = 0.6f, spread = 0.9f, phase = 4.6f, alpha = 0.2f, seed = 0.27f,
+                curlLength = 0.5f, curlTurns = 0.6f, curlSign = -1f, tint = new Color(1.3f, 1.2f, 1.2f), drawnOnly = true },
         };
 
         VeilController veil;
@@ -150,6 +158,8 @@ namespace CrimsonVeil.Veil
         public const float InkFanReach = 0.32f, InkFanWiden = 0.7f, InkSwellWiden = 0.25f;
         /// <summary>The share of its whorl a broad wash keeps on the spine: a short tapering point.</summary>
         public const float WashTipLength = 0.3f;
+        /// <summary>How much farther a hairline stroke waves on the spine than a broad wash.</summary>
+        public const float HairSweep = 1.6f;
         /// <summary>The share of its own length over which a layer peels off the band into its place in the sheaf.</summary>
         public const float PeelOff = 0.45f;
         /// <summary>How much the tongues follow the band instead of their own cloth while wound round the body.</summary>
@@ -828,7 +838,8 @@ namespace CrimsonVeil.Veil
 
                 // A simulated strand's course (VeilStrands) at the drawn samples, once: where it runs and which way.
                 int si = s < MainStrand ? s : s - 1;
-                bool simulated = strands != null && !main && weaponness < 0.999f;
+                // (a drawn-only wash has no cloth, VeilStrands.FromDrawing: they come last in Strands, past the cloth's)
+                bool simulated = strands != null && !main && !st.drawnOnly && si < strands.Count && weaponness < 0.999f;
                 // A tongue runs only part of the scarf on as many samples as the band: every other one is enough, the
                 // ones between are laid half way (FillBetween).
                 // (not on the shield's ring: its braided tongues, 9 m round, between every other sample ran straight
@@ -884,7 +895,10 @@ namespace CrimsonVeil.Veil
                     // short bit climbed from it to its place in one steep wedge, a spike over the swell)
                     float bu = branch && st.end - st.start < VeilStrands.TornBit ? Mathf.Lerp(u, 1f, spineWeight) : u;
                     if (branch)
-                        off = (BranchOffset(bu, st.side, tendrilSpread * Mathf.Lerp(0.5f, 1f, vit)) + wave * 0.14f * st.spread * bu) * loose;
+                        // (a hairline stroke sweeps in long arcs round the sheaf, as the concept's: on the spine it waves
+                        // three times as far as a broad wash)
+                        off = (BranchOffset(bu, st.side, tendrilSpread * Mathf.Lerp(0.5f, 1f, vit))
+                               + wave * 0.14f * st.spread * bu * (st.width < 0.2f ? Mathf.Lerp(1f, HairSweep, spineWeight) : 1f)) * loose;
                     else
                         off = (st.side + wave * 0.35f * st.spread * f) * w * loose * Mathf.SmoothStep(0f, 1f, f * 3f);
                     // Mirror-true: a positive side is below the band whichever way it streams (the normal points

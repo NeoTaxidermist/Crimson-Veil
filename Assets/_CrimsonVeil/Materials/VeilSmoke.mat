@@ -39,7 +39,11 @@ Material:
     - _LightAmount: 0.15
     - _SolidDepth: 0
     - _StrokeAmount: 0
+    - _StrokeBright: 0.35
+    - _StrokeContrast: 1.35
     - _StrokeFlow: 0.04
+    - _StrokeHeart: 0.25
+    - _StrokeWine: 0.45
     - _Volume: 0
     - _WashDensity: 1
     - _WeaponHeat: 0.25

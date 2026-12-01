@@ -324,6 +324,9 @@ Shader "CrimsonVeil/Veil"
                         sc *= 1.0 - _StrokeHeart * heart;
                         // (a deep ink keeps its density: thinned, it read grey over the paper - InkGrade)
                         sa = max(sa, sa * (1.0 + 0.6 * (1.0 - smoothstep(0.84, 0.97, lum))));
+                        // thin ink is light ink here too: the stroke's thin, dark fringes read as a grey rim over the
+                        // paper (InkGrade) - where it thins out it turns a light translucent red, as the concept's washes
+                        sc = lerp(_WashLight.rgb * float3(1.0, 1.6, 1.6), sc, smoothstep(0.3, 0.8, saturate(sa)));
                         wc = lerp(wc, sc, _StrokeAmount);
                         wa = lerp(wa, saturate(sa), _StrokeAmount);
                     }

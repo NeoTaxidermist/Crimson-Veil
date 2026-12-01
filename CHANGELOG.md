@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.177.0] – 2026-12-01
+### Změněno
+- **Šála: světlé průsvitné vrstvy, bez šedého lemu, vlasové oblouky** (uživatel: „pokračuj“):
+  - **Šedý lem:** řídká tuš namalovaného tahu je teď světlá průsvitná rudá. Tmavé tenké okraje tahu přes šedý papír závěrečný filtr převáděl do šedi.
+  - **Světlé průsvitné vrstvy** kolem svazku, nad ním i pod ním (dva nové pásy, průhlednost 0,2). Jako na konceptu přes ně prosvítá pozadí. Kreslí se jen na kostře (`Strand.drawnOnly`) a vlastní látku v simulaci nemají. Jako látka se třely o ostatní pramínky a přehýbaly je, protože se s nimi i jinak rozložila hloubka svazku.
+  - **Vlasové tahy** se na kostře vlní 1,6× víc (`HairSweep`) a tvoří oblouky kolem svazku.
+- Opraveno: materiál `VeilSmoke` má uložené výchozí hodnoty nových vlastností shaderu.
+
+### Testy
+- EditMode 756/756 (test počtu pramínků s látkou počítá s vrstvami jen ke kreslení), PlayMode kategorie Veil 69/69. Porovnání vedle konceptu poslané uživateli.
+
 ## [0.176.0] – 2026-12-01
 ### Změněno
 - **Horní pramen drží u svazku** (uživatel: „ten horní pramen se nějak moc odlepuje od zbytku a tím to kazí dojem“). Oblouk horních vrstev (`InkFan`) je asi poloviční.

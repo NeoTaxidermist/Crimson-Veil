@@ -32,7 +32,13 @@ namespace CrimsonVeil.Tests
         public void EveryStrandButTheBand_IsSimulated_RootedOnTheBandOffTheNeck()
         {
             var (sim, strands) = Make();
-            Assert.AreEqual(VeilRenderer.Strands.Length - 1, strands.Count, "every tongue of the drawing, the band is the scarf itself");
+            int cloth = 0;
+            foreach (var st in VeilRenderer.Strands) if (!st.drawnOnly) cloth++;
+            Assert.AreEqual(cloth - 1, strands.Count, "every tongue of the drawing, the band is the scarf itself (the drawn-only washes have no cloth)");
+            for (int s = 0; s < VeilRenderer.Strands.Length; s++)
+                if (VeilRenderer.Strands[s].drawnOnly)
+                    for (int t = s + 1; t < VeilRenderer.Strands.Length; t++)
+                        Assert.IsTrue(VeilRenderer.Strands[t].drawnOnly, "the drawn-only washes come last, past the cloth's strands");
             Run(sim, strands, 120);
             for (int s = 0; s < strands.Count; s++)
             {

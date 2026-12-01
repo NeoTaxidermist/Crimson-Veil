@@ -99,9 +99,13 @@ namespace CrimsonVeil.Veil
         {
             var all = VeilRenderer.Strands;
             var list = new System.Collections.Generic.List<Def>();
+            int cloth = 0;
+            foreach (var a in all) if (!a.drawnOnly) cloth++;
             for (int s = 0; s < all.Length; s++)
             {
-                if (s == VeilRenderer.MainStrand) continue;
+                // (the band is the scarf itself; a drawn-only wash has no cloth of its own: as cloth, two more broad
+                // washes crowded the bundle and rubbed the others into folds)
+                if (s == VeilRenderer.MainStrand || all[s].drawnOnly) continue;
                 var st = all[s];
                 bool torn = st.end - st.start < TornBit;
                 list.Add(new Def
@@ -111,7 +115,9 @@ namespace CrimsonVeil.Veil
                     // over themselves wherever another strand rubbed them)
                     start = torn ? MinStart : Mathf.Max(MinStart, st.start), end = torn ? 1f : st.end,
                     side = Mathf.Clamp(st.side, -MaxSide, MaxSide), spread = st.spread, phase = st.phase,
-                    depth = DepthOf(s, all.Length),
+                    // (the fan in depth spread over the cloth's strands alone - counted with the drawn-only washes, it
+                    // was laid out anew and two strands folded)
+                    depth = DepthOf(s, cloth),
                 });
             }
             return list.ToArray();

@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.172.1] – 2026-12-01
+### Změněno
+- Předávka: Lenovo převzalo práci od DELLu po v0.172.0 (uživatel: „převezmi práci“). Kód hry se neměnil.
+
 ## [0.172.0] – 2026-12-01
 ### Přidáno
 - **Druhý počítač umí ChatGPT i TRELLIS** (uživatel: „a tím myslím i to, že druhý počítač bude schopný volat ChatGPT a TRELLIS“):

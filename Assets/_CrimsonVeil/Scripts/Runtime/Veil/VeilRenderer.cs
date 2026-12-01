@@ -23,7 +23,7 @@ namespace CrimsonVeil.Veil
         [Tooltip("Points in each end curl.")]
         [SerializeField, Range(6, 40)] int curlPoints = 34;
         [Tooltip("Global multiplier of the curl size.")]
-        [SerializeField] float curlScale = 1.1f;
+        [SerializeField] float curlScale = 1.8f;
         [Tooltip("How far (m) the tendrils fan away from the main ribbon at their ends.")]
         [SerializeField] float tendrilSpread = 0.38f;
 
@@ -122,6 +122,23 @@ namespace CrimsonVeil.Veil
         /// <summary>How many times the painted stroke repeats along a strand: about once per 0.8 of the scarf for a full
         /// band, more often along a thin one (the stroke keeps the proportions it was painted with).</summary>
         public static float StrokeRepeats(Strand st) => Mathf.Clamp((st.end - st.start) * 1.25f / Mathf.Max(st.width, 0.1f), 1f, 6f);
+
+        /// <summary>How far (m) a loose layer on side <paramref name="side"/> (+ below the band) opens out from it at
+        /// <paramref name="f"/> along the scarf: nothing off the neck, growing to the tail, the layers above climbing a
+        /// little higher than those below sink (the concept's sheaf rises into its upper whorls).</summary>
+        public static float InkFan(float f, float side) =>
+            side * InkFanReach * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 1f, f)) * (side < 0f ? 1.25f : 1f);
+
+        public const float InkFanReach = 0.32f, InkFanWiden = 1.3f;
+
+        /// <summary>The concept's S (m, + up) drawn over the loose scarf at <paramref name="f"/> along it: a shallow dip
+        /// behind the shoulder, a high swell past the middle, down again before the whorls.</summary>
+        public static float InkS(float f) =>
+            InkSHeight * (-0.35f * Bump(f, 0.25f, 0.14f) + Bump(f, 0.62f, 0.17f) - 0.5f * Bump(f, 0.9f, 0.1f));
+
+        static float Bump(float x, float c, float w) { float d = (x - c) / w; return Mathf.Exp(-d * d); }
+
+        public const float InkSHeight = 0.32f;
 
         /// <summary>How much the tongues follow the band instead of their own cloth while wound round the body.</summary>
         public const float SwirlFollowBand = 0.75f;
@@ -735,6 +752,12 @@ namespace CrimsonVeil.Veil
                     if (hardAt[i] > 0.999f) laid = centre[i];
                 }
             }
+            // The concept's one big S (InkS) over the loose cloth: a dip behind the shoulder, a high swell, down again
+            // into the whorls (the cloth's own S, held by its physics, stayed nearly level). Laid on the line before its
+            // frame is taken, so the band turns with the swell instead of being sheared into a tent.
+            float inkSWeight = 1f - sim.SwirlWeight;
+            for (int i = 0; i < samples; i++)
+                centre[i].y += InkS((float)i / (samples - 1)) * (1f - hardAt[i]) * inkSWeight;
             // (its frame goes with the rippled line: left as it was, the band's width stood askew to its course)
             for (int i = 0; i < samples; i++)
             {
@@ -785,7 +808,11 @@ namespace CrimsonVeil.Veil
                     for (int i = 0; i < samples; i++)
                     {
                         if (Skipped(i, step, samples)) continue;
-                        simPt[i] = strands.At(si, Mathf.InverseLerp(defStart, defEnd, Mathf.Lerp(start, end, (float)i / (samples - 1))));
+                        float fs = Mathf.Lerp(start, end, (float)i / (samples - 1));
+                        simPt[i] = strands.At(si, Mathf.InverseLerp(defStart, defEnd, fs));
+                        // (it flies the band's S too, InkS)
+                        int hi = Mathf.Clamp(Mathf.RoundToInt(fs * (samples - 1)), 0, samples - 1);
+                        simPt[i].y += InkS(fs) * (1f - hardAt[hi]) * inkSWeight;
                     }
                     for (int i = 0; i < samples; i++)
                     {
@@ -879,6 +906,15 @@ namespace CrimsonVeil.Veil
                             }
                         }
                     }
+                    // The concept's sheaf (veil_forms_v1): towards the tail the layers open out above and below the band
+                    // like a brush stroke splitting into its washes. (Their cloth keeps its length and winds round the
+                    // band, so on its own the sheaf stayed one slim band.)
+                    if (branch && loose > 0f)
+                    {
+                        Vector3 bandN = Vector3.Lerp(normalAt[i0], normalAt[i0 + 1], fr).normalized;
+                        float fan = InkFan(f, st.side) * loose * Mathf.Lerp(1f, TurnLayers, turnSlim) * (1f - SwirlFollowBand * Mathf.Max(sim.SwirlWeight, ringFollow));
+                        c += bandN * (fan * Mathf.Clamp(-bandN.y * 4f, -1f, 1f));
+                    }
 
                     // The shield's ring burns: tongues of flame lick outwards off it and its body flickers.
                     float lick = 0f, burn = 1f, set = 0f;
@@ -901,6 +937,11 @@ namespace CrimsonVeil.Veil
                     // Tendrils emerge from the ribbon: thin where they split, then full.
                     float sw = w * Mathf.Lerp(st.width * LooseInkWidth, main ? 1f : 0.3f, hard) * burn;
                     if (!main) sw *= (1f + 1.6f * set) * (1f - 0.3f * lick); // bold tongues, broad brush strokes
+                    // (opened out into the concept's sheaf, InkFan, the layers widen with it: each wash broadens towards
+                    // the tail so they still overlap into one mass, not a fan of separate ribbons)
+                    // (and narrows again before its end: kept broad to the end it was cut off square into a flag where
+                    // its thin curl began)
+                    if (branch) sw *= 1f + InkFanWiden * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.6f, f)) * (1f - Mathf.SmoothStep(0.6f, 1f, u)) * loose;
                     if (branch) sw *= Mathf.Lerp(TongueWidth(u), Mathf.Lerp(0.25f, 0.51f, Mathf.SmoothStep(0f, 1f, u)), hard);
                     // a tongue grows out of the band from nothing (no square-cut start where it branches off)
                     if (branch) sw *= Mathf.Lerp(Mathf.SmoothStep(0f, 1f, u / 0.22f), 1f, hard);
@@ -1381,9 +1422,11 @@ namespace CrimsonVeil.Veil
             => Mathf.Lerp(0.45f, 1f, Mathf.SmoothStep(0f, 1f, u / 0.35f)) * Mathf.Lerp(1f, 0.65f, Mathf.SmoothStep(0f, 1f, (u - 0.55f) / 0.45f));
 
         /// <summary>A loose end's tip: its width (of the stroke's) and opacity where it ends - a hairline fading out.</summary>
-        public const float TipWidth = 0.04f, TipAlpha = 0.3f;
-        /// <summary>How fast a loose end narrows into its line of smoke (the power of its taper: under 1, fast).</summary>
-        public const float SmokeTaper = 0.4f;
+        public const float TipWidth = 0.04f, TipAlpha = 0.45f;
+        /// <summary>How fast a loose end narrows into its line of smoke (the power of its taper: under 1, fast).
+        /// (The concept's whorls, veil_forms_v1, are strokes of ink that thin only as they wind in: narrowed within
+        /// their first third, 0.4, they read as faint hairlines.)</summary>
+        public const float SmokeTaper = 1.2f;
 
         /// <summary>How much of the loose scarf is drawn at fraction <paramref name="t"/>: none of the wrap round the neck
         /// (up to <paramref name="wrapEnd"/>), then it grows out of the back of the neck.</summary>

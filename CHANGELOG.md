@@ -5,6 +5,18 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.174.0] – 2026-12-01
+### Změněno
+- **Tvar šály podle konceptu** (uživatel: „rozhodně pokračuj, současný stav má k dokonalosti daleko“). Všechno jen ve vykreslování (`VeilRenderer`), simulace látky zůstává:
+  - **Vlna S** (`InkS`): kreslená čára šály dostane velkou vlnu konceptu (pokles za ramenem, vysoký oblouk, dolů do spirál). Přidává se ke střední čáře dřív, než se z ní spočítá natočení, takže se pásy otáčejí s vlnou a nelámou se do „stanu“. Simulované vrstvy dostávají stejnou vlnu.
+  - **Rozevřený svazek** (`InkFan`): vrstvy se ke konci rozestupují nad šálu a pod ni, horní o čtvrtinu víc. Fyzikální vrstvy samy zůstávaly v úzkém pásu, protože mají pevnou délku a vinou se kolem šály.
+  - Vrstvy se ke konci rozšiřují (`InkFanWiden`) a před svým koncem zase zužují. Bez toho končily hranatým „praporkem“.
+  - Vrstvy pevněji drží svůj tvar (`VeilStrands.HoldTail` 28 → 55) a nevlají každá jinam.
+  - **Spirály:** delší konce (`curlScale` 1,8), celá otáčka, pomalejší zužování (`SmokeTaper` 1,2) a sytější konec (`TipAlpha` 0,45). Konce jsou teď tahy tuše, ne slabé vlasové čáry.
+
+### Testy
+- EditMode 753/753 (test zužování konce upravený podle nového konceptu), PlayMode kategorie Veil 69/69. Porovnání vedle konceptu poslané uživateli.
+
 ## [0.173.0] – 2026-12-01
 ### Změněno
 - **Šála jako namalovaná tuš podle konceptu** (`ArtSource/ref/veil/veil_forms_v1.png`, uživatel: „ať to prostě vypadá takhle“). Rozpracované: styl a barva jsou blíž konceptu, tvar (velká vlna S, rozevřené vrstvy) zatím ne.

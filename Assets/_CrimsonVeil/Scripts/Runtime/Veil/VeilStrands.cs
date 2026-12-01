@@ -27,7 +27,8 @@ namespace CrimsonVeil.Veil
         /// rather than winding into a tangle), how fast (rad/s) the fan sways round the band and how far (rad).</summary>
         public const float BraidTurns = 0.15f, BraidSpeed = 0.35f, BraidSway = 0.3f;
         /// <summary>Pull (1/s²) towards its place in the bundle, at the root and at the tail (the tail swirls freely).</summary>
-        public const float HoldRoot = 60f, HoldTail = 28f;
+        // (the concept's layers all run the one flowing S: held loosely at the tail they waved each its own way)
+        public const float HoldRoot = 60f, HoldTail = 55f;
         /// <summary>Air drag (1/s) and gravity's share on a strand.</summary>
         public const float Drag = 5f, GravityScale = 0.06f;
         /// <summary>How close (m) two strands come before they push apart (they rub, slide round each other).</summary>

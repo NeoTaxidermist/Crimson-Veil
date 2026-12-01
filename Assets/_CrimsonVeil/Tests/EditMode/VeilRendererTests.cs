@@ -170,7 +170,8 @@ namespace CrimsonVeil.Tests
             Assert.IsTrue(up && down);
             // of a thin line of smoke, not a broad stroke wound up (that made a ball of wool)
             Assert.Less(VeilRenderer.TipWidth, 0.05f, "narrowing to a thin line");
-            Assert.Less(VeilRenderer.SmokeTaper, 0.6f, "within its first stretch");
+            // (the concept, veil_forms_v1: a stroke of ink thinning as it winds in, not a hairline from its first third)
+            Assert.That(VeilRenderer.SmokeTaper, Is.InRange(0.8f, 1.6f), "thinning as it winds in");
             Assert.Less(VeilRenderer.TipAlpha, 0.5f, "fading into smoke");
             // a tongue swells out of the band and narrows towards its tip
             Assert.Greater(VeilRenderer.TongueWidth(0.4f), VeilRenderer.TongueWidth(0f) * 1.8f);

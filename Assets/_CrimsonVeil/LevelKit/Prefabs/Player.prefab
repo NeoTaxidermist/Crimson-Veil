@@ -280,7 +280,7 @@ MonoBehaviour:
   smoothing: 3
   flutterTwist: 0.08
   curlPoints: 34
-  curlScale: 1.1
+  curlScale: 1.8
   tendrilSpread: 0.38
 --- !u!114 &5389534785771705521
 MonoBehaviour:

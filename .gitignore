@@ -62,3 +62,5 @@ __pycache__/
 # TRELLIS tools: the Python environment and the cropped inputs (Tools/trellis/setup.ps1, crop_front.py)
 Tools/trellis/.venv/
 Tools/trellis/work/
+# Veil look shots and comparisons (Tools/veil)
+Tools/veil/work/

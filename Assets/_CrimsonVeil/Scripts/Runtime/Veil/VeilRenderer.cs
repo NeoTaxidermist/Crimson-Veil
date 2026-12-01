@@ -91,9 +91,9 @@ namespace CrimsonVeil.Veil
                 curlLength = 0.25f, curlTurns = 0.6f, curlSign = -1f, tint = new Color(1.2f, 1.1f, 1.1f) },
             // Light translucent washes round the sheaf (the concept: pale red veils the paper shows through, above and
             // below the dense crimson).
-            new Strand { start = 0.15f, end = 0.97f, width = 1.0f, side = -0.5f, spread = 0.8f, phase = 2.7f, alpha = 0.22f, seed = 0.52f,
+            new Strand { start = 0.15f, end = 0.97f, width = 1.0f, side = -0.7f, spread = 0.8f, phase = 2.7f, alpha = 0.32f, seed = 0.52f,
                 curlLength = 0.5f, curlTurns = 0.6f, curlSign = 1f, tint = new Color(1.3f, 1.2f, 1.2f), drawnOnly = true },
-            new Strand { start = 0.2f, end = 0.9f, width = 0.95f, side = 0.6f, spread = 0.9f, phase = 4.6f, alpha = 0.2f, seed = 0.27f,
+            new Strand { start = 0.2f, end = 0.9f, width = 0.95f, side = 0.6f, spread = 0.9f, phase = 4.6f, alpha = 0.24f, seed = 0.27f,
                 curlLength = 0.5f, curlTurns = 0.6f, curlSign = -1f, tint = new Color(1.3f, 1.2f, 1.2f), drawnOnly = true },
         };
 
@@ -132,7 +132,7 @@ namespace CrimsonVeil.Veil
 
         /// <summary>The loose scarf's strokes are broad washes of ink (ArtSource/ref/veil/veil_forms_v1.png): every strand a
         /// third wider than the slim bands of the cloth it was, so the layers merge into one wide flowing stroke.</summary>
-        public const float LooseInkWidth = 1.25f;
+        public const float LooseInkWidth = 1.1f;
 
         /// <summary>The row of the painted ink strokes (Art/Veil/VeilStroke.png, from ArtSource/ref/veil/veil_stroke_v1.png) a
         /// strand of this width is drawn with: 0 the wide layered wash, 1 the narrower ribbon, 2 the bundle of hairline
@@ -157,11 +157,11 @@ namespace CrimsonVeil.Veil
             return side * InkFanReach * (0.45f * ramp + 0.4f * Mathf.Exp(-d * d));
         }
 
-        public const float InkFanReach = 0.32f, InkFanWiden = 0.7f, InkSwellWiden = 0.25f;
+        public const float InkFanReach = 0.22f, InkFanWiden = 0.7f, InkSwellWiden = 0.25f;
         /// <summary>The share of its whorl a broad wash keeps on the spine: a short tapering point.</summary>
         public const float WashTipLength = 0.3f;
         /// <summary>How much farther a hairline stroke waves on the spine than a broad wash.</summary>
-        public const float HairSweep = 1.6f;
+        public const float HairSweep = 0.9f;
         /// <summary>The share of its own length over which a layer peels off the band into its place in the sheaf.</summary>
         public const float PeelOff = 0.45f;
         /// <summary>How much the tongues follow the band instead of their own cloth while wound round the body.</summary>
@@ -320,11 +320,13 @@ namespace CrimsonVeil.Veil
         public static float InkScarfWidth(float d)
         {
             if (d < 0f) d = 0f;
-            if (d < 2f) return Mathf.Lerp(InkNeckWidth, 0.4f, Mathf.SmoothStep(0f, 1f, d / 2f));
-            return Mathf.Lerp(0.4f, 0.32f, Mathf.SmoothStep(0f, 1f, (d - 2f) / 1.5f));
+            if (d < 2f) return Mathf.Lerp(InkNeckWidth, 0.4f, Mathf.SmoothStep(0f, 1f, d / 1.6f));
+            // (the concept's band thins before its whorls into the strokes that wind them: kept broad to the end it
+            // finished in a heavy dark lump)
+            return Mathf.Lerp(0.4f, InkTailWidth, Mathf.SmoothStep(0f, 1f, (d - 2f) / 1.3f));
         }
 
-        public const float InkNeckWidth = 0.3f;
+        public const float InkNeckWidth = 0.3f, InkTailWidth = 0.17f;
 
         public static float ScarfWidth(float d)
         {

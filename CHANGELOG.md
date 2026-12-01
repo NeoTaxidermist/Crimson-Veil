@@ -5,6 +5,20 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.179.0] – 2026-12-01
+### Změněno
+- **Šála podle proměřeného konceptu** (uživatel: „proporcionálně porovnej naši šálu se šálou z konceptu: šířka, délka, zaoblení, ty esíčka, detaily a sloučku konců, správné barvy“). Obě šály jsou změřené v násobcích výšky hrdiny (skript na snímky, porovnání ve stejném měřítku):
+  - **Délka:** 2,35 → 2,03 výšky hrdiny (koncept 1,91). Šála má zase 3,5 m (4,2 m od v0.174.0 bylo moc).
+  - **Svislý rozsah:** 1,39 → 1,04 (koncept 0,80). Vlasové tahy nelétají tak vysoko (`HairSweep` 0,9), vrstvy se rozevírají méně (`InkFanReach` 0,22) a pásy jsou užší (`LooseInkWidth` 1,1).
+  - **Konec:** dřív sahal do 0,15 výšky hrdiny nad zemí, teď do 0,30 (koncept 0,27). Profil S má hlubší pokles ve 40 %, vrchol v 60 % a mělčí konec.
+  - **Konec šály:** hlavní pás se před spirálami zužuje (`InkTailWidth` 0,17 m), takže konec tvoří tenké tahy do spirál. Dřív končil těžkým tmavým chomáčem.
+  - **Barvy:** víc průsvitnosti (`_WashDensity` 0,85), tmavší víno (`_StrokeWine` 0,35), světlejší horní vrstvy (`_StrokeBright` 0,5) a výraznější světlé průsvitné plochy.
+
+### Testy
+- EditMode 756/756, PlayMode kategorie Veil 69/69. `InTheLowTunnel_TheShieldsRingDrawsIn_AndABlowUpStaysLow` projde v celé kategorii, sám padá dál (1,56 m, limit 1,5 m). Závisí na tom, co běželo před ním, ne na délce šály.
+- Nové `Tools/veil/`: měření šály proti konceptu (`measure.ps1`), porovnání ve stejném měřítku (`cmpscaled.ps1`), detail krku (`neck.ps1`) a šablona dočasného testu na snímky. Postup je v `Docs/claude/veil-ink.md`.
+- Porovnání ve stejném měřítku poslané uživateli.
+
 ## [0.178.1] – 2026-12-01
 ### Opraveno
 - **Šála napojená na límec pořádně, bez zlomu a úzkého hrdla** (uživatel: „místo toho, abys šálu zvedl a připojil pořádně, jsi ji zalomil, udělal tam zlom a nechal ji takhle tenkou u krku a nízko“). Ve v0.178.0 byla zvednutá jen kostra od svého kořene a kousek látky před ním zůstal dole, takže šála vyskočila do zlomu:

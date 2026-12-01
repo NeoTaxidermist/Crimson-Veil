@@ -1,0 +1,43 @@
+# Šála jako tuš podle konceptu (větev `newVeil`, v0.172.2–v0.179.0)
+
+Cílový vzhled: `ArtSource/ref/veil/veil_forms_v1.png` (koncept z ChatGPT, panel 1 = šála v klidu; další panely = zbraně).
+Uživatel chce šálu „prostě jako na obrázku“. Každou změnu porovnávej **ve stejném měřítku** a vyjmenuj, co ještě nesedí.
+
+## Jak je šála postavená
+- **Kostra (`Veil/VeilSpine.cs`):** volná šála se kreslí na pomalu se vlnící esovité ose (profil změřený na konceptu).
+  Kořen je u límce (`CollarLift`), látka k němu stoupá plynule (`CollarRise`). Na hrdinu reaguje jen jemně (zpoždění
+  konce při skoku, zploštění v běhu). Fyzika (`VeilSimulation`) šálu jen kotví u krku a převezme ji v saltu, otočce,
+  pádu (`FallFade` podle rychlosti hrdiny), u zdi a při proměně ve zbraň (`spineWeight` ve `VeilRenderer`).
+- **Prameny:** na kostře se nepoužívá jejich fyzika. Kolem osy se pomalu ovíjejí (`WrapAngle`, jen v obraze,
+  hloubka 0) a svazek se svisle rozevírá (`InkFan`, horní vrstvy do oblouku kolem 60 % délky). Od pásu se odlupují
+  postupně (`PeelOff`). Široké vrstvy končí špičkou (`WashTipLength`), do spirál se stáčí pás a tenké tahy.
+- **Jen ke kreslení (`Strand.drawnOnly`):** světlé průsvitné vrstvy nemají látku v simulaci. Jako látka se třely o
+  ostatní a přehýbaly je. Musí být na konci `VeilRenderer.Strands`.
+- **Útržky** (pramen kratší než `VeilStrands.TornBit`) plují rovnou ve své výšce. V simulaci jsou celým pramenem.
+- **Šířka:** `InkScarfWidth` (široká hned za límcem, zúžená před spirálami). Starý `ScarfWidth` platí jen pro fyziku.
+
+## Shader `Veil` – tuš
+- `_InkWash` = volná šála plochá, bez lesku. **Pozor:** po přejmenování vlastnosti měl materiál hodnotu 0 a vzhled
+  se vůbec nekreslil. Nové vlastnosti vždy nastav v `Veil.mat` i v `LevelKitMaterials.VeilMat`.
+- `_StrokeTex` = `Art/Veil/VeilStroke.png` (tahy štětce z ChatGPT, `ArtSource/ref/veil/veil_stroke_v1.png`, bílé
+  pozadí převedené na průhlednost). Řádek podle šířky pramene (`StrokeRow`): 0 široký, 1 užší, 2 vlasové tahy.
+- **Závěrečný filtr `InkGrade` převádí do šedi všechno, co není výrazně rudé.** Řídká tmavá tuš přes šedý papír
+  proto zešedne. Pravidlo zní: řídká tuš je světlá a růžová, tmavé víno jen tam, kde je tuš hustá. `_RedRamp` je 0,3.
+- Při míchání starého a nového vzhledu se do výsledku dostala NaN, proto se při plné tuši starý výpočet nemíchá vůbec.
+- Průsvitné vrstvy se kreslí odzadu dopředu po kouscích. Každá změna hloubky nebo pořadí dělá rovný šev, proto má
+  tuš na kostře stálou hloubku.
+
+## Měření a snímky (`Tools/veil/`)
+- `TempVeilShots.cs.txt`: dočasný PlayMode test. Zkopíruj ho jako `Assets/_CrimsonVeil/Tests/PlayMode/TempVeilShots.cs`,
+  nastav `Tag` a spusť. Vyfotí šálu ve stoje a v chůzi a zbraně z boku na šedém pozadí do `Tools/veil/work/shots`.
+  **Necommitovat.**
+- `measure.ps1`: změří šálu v násobcích výšky hrdiny: délku, svislý rozsah, střed a tloušťku v desetinách délky,
+  barvy (tmavá/střední/světlá). Koncept: `-X0 0 -Y0 0 -X1 715 -Y1 340 -HeroX0 420 -HeroX1 560 -FloorY 322`.
+  Hra: `-X1 1200 -Y1 430 -HeroX0 650 -HeroX1 760 -FloorY 458`.
+- `cmpscaled.ps1`: koncept a hra vedle sebe se stejně vysokým hrdinou. `neck.ps1` je detail krku.
+- Koncept (v0.179.0): délka 1,91, svislý rozsah 0,80, horní okraj 1,07, spodní 0,27, odstíny 29/34/37 %.
+
+## Ještě nesedí (v0.179.0)
+- Konec má méně spirál než koncept (tam jsou dvě velké a háčky). Kapky tuše chybí: jako krátké pásy vypadaly jako
+  šmouhy, potřebovaly by vlastní kreslení.
+- Zbraně (koncept panely 2–6) zatím nezačaté.

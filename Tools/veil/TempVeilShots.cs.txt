@@ -1,0 +1,163 @@
+using System;
+using System.Collections;
+using System.IO;
+using CrimsonVeil.Combat;
+using CrimsonVeil.Player;
+using CrimsonVeil.Veil;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace CrimsonVeil.Tests
+{
+    /// <summary>TEMPORARY (do not commit): side-view shots of the scarf and every weapon form on a flat grey ground,
+    /// to compare with ArtSource/ref/veil/veil_forms_v1.png.</summary>
+    public class TempVeilShots
+    {
+        public static string Dir = System.IO.Path.GetFullPath("Tools/veil/work/shots");
+        public static string Tag = "m2";
+        const string Prefabs = "Assets/_CrimsonVeil/LevelKit/Prefabs/";
+        GameObject root, holder, player, camGo;
+        ScriptedInput input;
+        VeilController veil;
+        Camera cam;
+        RenderTexture rt;
+
+        [SetUp]
+        public void SetUp()
+        {
+            Time.timeScale = 1f;
+            DormancyWatch.Enabled = false;
+            root = new GameObject("ShotRoom");
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floor.transform.SetParent(root.transform);
+            floor.transform.position = new Vector3(0f, -0.5f, 0f);
+            floor.transform.localScale = new Vector3(400f, 1f, 4f);
+            holder = new GameObject("Holder");
+            holder.SetActive(false);
+            player = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "Player.prefab"), holder.transform);
+            Object.DestroyImmediate(player.GetComponent<PlayerInputReader>());
+            input = player.AddComponent<ScriptedInput>();
+            player.GetComponent<PlayerController>().InputSource = input;
+            player.transform.position = new Vector3(0f, 0.05f, 0f);
+            player.transform.SetParent(null, true);
+            Object.Destroy(holder);
+            player.SetActive(true);
+            veil = player.GetComponent<VeilController>();
+            foreach (VeilForm f in Enum.GetValues(typeof(VeilForm))) if (f != VeilForm.Flow) veil.Unlock(f);
+            camGo = new GameObject("ShotCam");
+            cam = camGo.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.86f, 0.86f, 0.86f);
+            cam.fieldOfView = 30f;
+            cam.enabled = false;
+            rt = new RenderTexture(1200, 600, 24, RenderTextureFormat.ARGB32);
+            rt.antiAliasing = 4;
+            cam.targetTexture = rt;
+            Directory.CreateDirectory(Dir);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            DormancyWatch.Enabled = true;
+            Object.Destroy(player);
+            Object.Destroy(root);
+            Object.Destroy(camGo);
+            rt.Release();
+        }
+
+        static IEnumerator Wait(float s)
+        {
+            float end = Time.time + s;
+            while (Time.time < end) yield return null;
+        }
+
+        void Shot(string name)
+        {
+            var p = player.transform.position;
+            camGo.transform.position = new Vector3(p.x - 0.6f, p.y + 1.1f, -7.5f);
+            camGo.transform.rotation = Quaternion.identity;
+            cam.Render();
+            var prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+            tex.Apply();
+            RenderTexture.active = prev;
+            File.WriteAllBytes(Path.Combine(Dir, $"{Tag}_{name}.png"), tex.EncodeToPNG());
+            Object.Destroy(tex);
+        }
+
+        public static float WidthScale = 1f, Twist = 0.08f, CurlScale = 1.4f;
+
+        [UnityTest]
+        public IEnumerator Shots()
+        {
+            var vr = player.GetComponent<VeilRenderer>();
+            typeof(VeilRenderer).GetField("flutterTwist", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(vr, Twist);
+            typeof(VeilRenderer).GetField("curlScale", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(vr, CurlScale);
+            var saved = (VeilRenderer.Strand[])VeilRenderer.Strands.Clone();
+            for (int i = 0; i < VeilRenderer.Strands.Length; i++) VeilRenderer.Strands[i].width *= WidthScale;
+            try { yield return Body(); }
+            finally { System.Array.Copy(saved, VeilRenderer.Strands, saved.Length); }
+        }
+
+        IEnumerator Body()
+        {
+            var vr0 = player.GetComponent<VeilRenderer>();
+            yield return Wait(0.5f);
+            input.moveX = 0.45f;
+            yield return Wait(1.6f);
+            Shot("1_flow_walk");
+            input.moveX = 0f;
+            yield return Wait(1.2f);
+            Shot("1_flow_idle");
+            yield return Wait(0.7f); Shot("1_flow_idleB"); yield return Wait(0.9f); Shot("1_flow_idleC");
+            { var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; Debug.Log($"[neck] anchor={veil.Anchor.position} p0={veil.Simulation.Positions[0]} p3={veil.Simulation.Positions[3]} p4={veil.Simulation.Positions[4]} bones={string.Join(" ", System.Linq.Enumerable.Select(System.Linq.Enumerable.Where(player.GetComponentsInChildren<Transform>(), t => t.name == "Head" || t.name == "Neck" || t.name == "Chest" || t.name.Contains("Collar")), t => t.name + t.position.ToString("F2")))}"); Debug.Log($"[spine] w={typeof(VeilRenderer).GetField("spineWeight", bf).GetValue(vr0)} turnSlim={typeof(VeilRenderer).GetField("turnSlim", bf).GetValue(vr0)} swirl={veil.Simulation.SwirlWeight} hard={veil.Hardness} vy={veil.Simulation.AnchorVelocity.y} tilt={veil.Simulation.TrailTilt}"); }
+            for (int k = 0; k < VeilRenderer.Strands.Length; k++) { if (k >= 0) continue; float a0 = VeilRenderer.Strands[k].alpha; VeilRenderer.Strands[k].alpha = 0f; yield return null; yield return null; Shot("0_hide" + k); VeilRenderer.Strands[k].alpha = a0; }
+            {
+                var pos = veil.Simulation.Positions; var a = veil.Anchor.position; var sbh = new System.Text.StringBuilder("[shape] ");
+                for (int i = 0; i < veil.Simulation.Count; i += 3) sbh.Append($"({a.x - pos[i].x:F2},{pos[i].y - a.y:F2}) ");
+                sbh.Append($" rest@1.2={VeilRestShape.Height(1.2f, Time.time):F2} @2={VeilRestShape.Height(2f, Time.time):F2} @2.8={VeilRestShape.Height(2.8f, Time.time):F2}");
+                Debug.Log(sbh.ToString());
+            }
+
+            foreach (var f in new[] { VeilForm.Sword, VeilForm.Whip, VeilForm.Spear })
+            {
+                veil.SetForm(f);
+                yield return Wait(0.9f);
+                Shot($"{(int)f + 1}_{f}_held");
+                Assert.IsTrue(veil.Attack(), $"{f} attacks");
+                for (int k = 1; k <= 3; k++)
+                {
+                    yield return Wait(0.09f);
+                    Shot($"{(int)f + 1}_{f}_blow{k}");
+                }
+                yield return Wait(0.9f);
+                veil.SetForm(VeilForm.Flow);
+                yield return Wait(0.6f);
+            }
+
+            input.held = VeilForm.Shield;
+            input.cast = VeilForm.Shield;
+            yield return Wait(1.0f);
+            Shot("5_Shield_held");
+            input.held = null;
+            yield return Wait(0.8f);
+
+            veil.SetForm(VeilForm.Bow);
+            yield return Wait(0.9f);
+            Shot("6_Bow_held");
+            input.held = VeilForm.Bow;
+            input.cast = VeilForm.Bow;
+            yield return Wait(0.6f);
+            Shot("6_Bow_draw");
+            input.held = null;
+            yield return Wait(0.1f);
+            Shot("6_Bow_loose");
+        }
+    }
+}

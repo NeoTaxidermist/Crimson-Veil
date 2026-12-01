@@ -206,7 +206,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.Veil.VeilController
   settings:
     nodeCount: 35
-    length: 4.2
+    length: 3.5
     constraintIterations: 14
     damping: 0.985
     airDrag: 4.5

@@ -5,6 +5,18 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.171.1] – 2026-12-01
+### Opraveno
+- **Ent: přerušená ruka a vznášející se kousky** (uživatel poslal video: „ten model má přerušenou ruku a některé věci se tam jako artefakty jen vznášejí“).
+  - **Hloubka paží:** paže enta jdou šikmo dopředu a konečky drápů jsou 1,6 m před kmenem. Klouby jsem ale měřil jen zepředu, takže hloubka byla špatně. Předloktí zůstalo na trupu a při pohybu odletěly jen ruce. Klouby jsou teď změřené i z boku.
+  - **Šířka paže:** poloměr je 0,8 m, aby k paži patřila celá silná větev i s drápy.
+  - **Rameno** (`shoulder_blend` v `ai_fit.py`): paže přechází do hrudi postupně. Tvrdý šev se při zvednutí paže natahoval do plochých plátů.
+  - **Malé samostatné kousky** (`stick_pieces`): konečky drápů, úlomky kůry a listy pod 400 vrcholů se hýbou s plochou, u které leží (váhy nejbližšího vrcholu hlavní sítě). Dřív zůstávaly viset na místě.
+- Kontrola v Blenderu s pohnutými pažemi a ve hře při máchnutí větví (snímek `ArtSource/ai/ent2_game.png`).
+
+### Testy
+- EditMode 753/753, PlayMode `EntPlayTests` a `MenuPlayTests` 21/21.
+
 ## [0.171.0] – 2026-12-01
 ### Změněno
 - **Oprátky enta se houpou** (uživatel: „a udělej ty oprátky ohebnější“). Každá oprátka visí na vlastním řetězu tří kostí `Tatter.N.0–2` (horní lano, dolní lano, uzel se smyčkou) z kosti své větve. Továrna houpe všechny řetězy `Tatter` na SpringBones, takže lana se kývají a ohýbají a při náklonu koruny visí dál dolů. Lano má víc dílků, aby se mohlo ohnout.

@@ -369,8 +369,18 @@ for sd in ("L", "R"):
             p = vco[i]
             if du < min(dl, dh):
                 k = max(0.0, min(1.0, 0.5 + (du - dl) / (2 * blend_w) if dl < 9 else 0.0))
-                setw(i, [(f"{ARM[0]}.{sd}", 1 - k * 0), (f"{ARM[1]}.{sd}", 0)] if dl - du > blend_w else
-                        [(f"{ARM[0]}.{sd}", 0.5 + (dl - du) / (2 * blend_w)), (f"{ARM[1]}.{sd}", 0.5 - (dl - du) / (2 * blend_w))])
+                pairs = ([(f"{ARM[0]}.{sd}", 1.0), (f"{ARM[1]}.{sd}", 0)] if dl - du > blend_w else
+                         [(f"{ARM[0]}.{sd}", 0.5 + (dl - du) / (2 * blend_w)), (f"{ARM[1]}.{sd}", 0.5 - (dl - du) / (2 * blend_w))])
+                # (v0.171.1) near the shoulder the arm hands over to the chest gradually: a hard seam there stretched into
+                # flat plates between arm and chest as the arm rose
+                sb = C.get("shoulder_blend", 0.0)
+                if sb > 0:
+                    up_ = j["elbow"] - j["shoulder"]
+                    tt = (p - j["shoulder"]).dot(up_.normalized()) / max(up_.length, 1e-6)
+                    w_ = max(0.0, min(1.0, tt / sb))
+                    trunk_b = C.get("shoulder_bone", "Chest")
+                    pairs = [(n_, w0 * w_) for n_, w0 in pairs] + [(trunk_b, 1.0 - w_)]
+                setw(i, pairs)
             elif dl < dh:
                 setw(i, [(f"{ARM[1]}.{sd}", 1.0)])
             else:
@@ -455,6 +465,38 @@ for i, v in enumerate(new.data.vertices):
         except RuntimeError: w0 = 0.0
         g.add([i], w0 + lost, 'REPLACE'); freed += 1
 stats["freed"] = freed
+
+# ---- 3c'. small separate pieces (a claw tip, a shard of bark, a leaf generated apart) go wholly with the surface they
+# lie by: each takes the weights of the nearest vertex of the big pieces (v0.171.1, the user: "některé věci se tam jako
+# artefakty jen vznášejí" - they stayed where they were while the arm or the bough moved away)
+if C.get("stick_pieces", 0) and not MEASURE:
+    from mathutils.kdtree import KDTree
+    if "piece" not in globals() or len(piece) != len(vco):
+        piece = np.full(len(vco), -1, np.int64); piece_size = {}
+        for s0 in range(len(vco)):
+            if piece[s0] >= 0: continue
+            st, n_ = [s0], 0; piece[s0] = s0
+            while st:
+                i = st.pop(); n_ += 1
+                for k in adj[i]:
+                    if piece[k] < 0: piece[k] = s0; st.append(k)
+            piece_size[s0] = n_
+    small = C["stick_pieces"]
+    big_idx = [i for i in range(len(vco)) if piece_size[piece[i]] >= small]
+    kd = KDTree(len(big_idx))
+    for k_, i in enumerate(big_idx): kd.insert(vco[i], k_)
+    kd.balance()
+    stuck = 0
+    for root_, size_ in piece_size.items():
+        if size_ >= small: continue
+        members = np.where(piece == root_)[0]
+        c_ = sum((vco[i] for i in members), Vector()) / len(members)
+        src_ = big_idx[kd.find(c_)[1]]
+        wts_ = [(names[ge.group], ge.weight) for ge in new.data.vertices[src_].groups]
+        for i in members:
+            setw(int(i), wts_); limb[i] = limb[src_]
+        stuck += 1
+    stats["pieces_stuck"] = stuck
 
 # ---- 3d. cut the faces joining an arm to anything below the shoulders, and a leg to the other leg
 low_z = min(J[sd]["shoulder"].z for sd in ("L", "R") if "shoulder" in J[sd]) - 0.1 * HEIGHT / 3 if any("elbow" in J[s_] for s_ in J) else -9

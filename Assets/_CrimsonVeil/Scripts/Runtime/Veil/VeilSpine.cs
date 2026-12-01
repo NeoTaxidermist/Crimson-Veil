@@ -58,8 +58,20 @@ namespace CrimsonVeil.Veil
 
         public const float FallFrom = 6f, FallFull = 12f;
 
-        /// <summary>The concept's S at <paramref name="s"/>: a smooth curve through <see cref="Profile"/>.</summary>
+        /// <summary>The concept's S at <paramref name="s"/>: a smooth curve through <see cref="Profile"/>, its bends
+        /// rounded over <see cref="Round"/> of the spine.</summary>
+        // (the curve alone turned from its steep rise into the crest within a few cm: the band drew a sharp peak there,
+        // one of the user's "strange breaks")
         public static float ProfileAt(float s)
+        {
+            s = Mathf.Clamp01(s);
+            float r = Round * Mathf.Clamp01(Mathf.Min(s, 1f - s) / Round); // (none at the ends: rooted at the neck)
+            return (CurveAt(s - r) + 2f * CurveAt(s - r * 0.5f) + 2f * CurveAt(s) + 2f * CurveAt(s + r * 0.5f) + CurveAt(s + r)) / 8f;
+        }
+
+        public const float Round = 0.08f;
+
+        static float CurveAt(float s)
         {
             int last = Profile.Length - 1;
             float f = Mathf.Clamp01(s) * last;

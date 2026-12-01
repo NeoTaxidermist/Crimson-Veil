@@ -29,6 +29,18 @@ Uživatel chce šálu „prostě jako na obrázku“. Každou změnu porovnávej
 - Průsvitné vrstvy se kreslí odzadu dopředu po kouscích. Každá změna hloubky nebo pořadí dělá rovný šev, proto má
   tuš na kostře stálou hloubku.
 
+## Plynulost (v0.179.3): co dělalo zlomy
+Hledání: zmrazit čas (`Time.timeScale = 0`), pak fotit každý pramen zvlášť. Ostatní prameny se schovají šířkou
+0,0001, protože `alpha` se na volné látce nepoužívá (`OpaqueLoose` = 1). Pak vypsat body podezřelého pramene
+(`vertices`, `centreBase`, `perStrand` přes reflexi) a hledat skok. Pozor: `MainStrand` je 1, pramen 0 je tmavá spodní
+vrstva a **není to odbočka** (`branch = start > 0`).
+- Všechno, co omezuje odsazení nebo vlnění podle ohybu pásu (`InnerOffset`, `WithinBend`), dělá na kostře v ohybech
+  esa hrboly. Na kostře to proto neplatí (`spineWeight`). Platí to i pro prameny, které začínají u krku.
+- `ClampFolds` musí měřit ohyb přes víc vzorků a se znaménkem, jinak drobný zlom zúží pás do zubu.
+- Přetáčení pásu na hranu (`twistAt`) na kostře nepatří.
+- Textura `VeilStroke.png` se neopakuje bez švu. V shaderu se proto prolínají dvě kopie posunuté o půl opakování.
+  Zrcadlení nefunguje, dělá zuby ve tvaru V.
+
 ## Měření a snímky (`Tools/veil/`)
 - `TempVeilShots.cs.txt`: dočasný PlayMode test. Zkopíruj ho jako `Assets/_CrimsonVeil/Tests/PlayMode/TempVeilShots.cs`,
   nastav `Tag` a spusť. Vyfotí šálu ve stoje a v chůzi a zbraně z boku na šedém pozadí do `Tools/veil/work/shots`.

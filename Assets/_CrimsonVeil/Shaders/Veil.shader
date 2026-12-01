@@ -310,7 +310,14 @@ Shader "CrimsonVeil/Veil"
                         float reps = max(i.stroke.y, 1.0);
                         float2 suv = float2(i.uv.x / 0.9 * reps + seed * 0.37 - _Time.y * _StrokeFlow,
                                             (i.stroke.x + 0.03 + saturate(i.uv.y) * 0.94) / 3.0);
-                        half4 sk = SAMPLE_TEXTURE2D(_StrokeTex, sampler_StrokeTex, suv);
+                        // (the painted stroke doesn't tile: repeated as it is, its edges jumped where it began again - a
+                        // straight cut across the band, one of the user's "strange breaks"; mirrored, its waves folded
+                        // into V notches. So two copies half a repeat apart are blended, each faded out where it begins
+                        // again; sampled with the unwrapped coordinate's gradients, so the wrap leaves no mip seam.)
+                        float2 sdx = ddx(suv), sdy = ddy(suv);
+                        float twin = smoothstep(0.55, 0.95, abs(frac(suv.x) * 2.0 - 1.0));
+                        half4 sk = lerp(SAMPLE_TEXTURE2D_GRAD(_StrokeTex, sampler_StrokeTex, float2(frac(suv.x), suv.y), sdx, sdy),
+                                        SAMPLE_TEXTURE2D_GRAD(_StrokeTex, sampler_StrokeTex, float2(frac(suv.x + 0.5), suv.y), sdx, sdy), twin);
                         float sa = sk.a * saturate(i.color.a * 1.25) * _WashDensity;
                         sa *= 1.0 - smoothstep(0.8, 1.0, along + (dens - 0.5) * 0.15);         // thins out at its tip
                         // Shades as the concept paints them (the user: "add better shades"): the painted stroke's own

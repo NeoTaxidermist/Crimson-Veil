@@ -5,6 +5,22 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.179.3] – 2026-12-01
+### Opraveno
+- **Zlomy v plynulosti šály** (uživatel: „proč jsi u těchhle změn zase pokazil plynulost šály, vidíš tam ty divná přerušení?“). Každý pramen jsem vyfotil zvlášť ve zmrazeném okamžiku a vypsal jeho body. Příčin bylo několik:
+  - **Schod ve spodní vrstvě:** tmavá spodní vrstva začíná u krku, proto se nepočítala jako odbočka. Na kostře na ni dál platilo omezení odsazení v ohybu pásu (`InnerOffset`). V každém ohybu esa se proto přitáhla k pásu do hrbolu se špičkou. Na kostře teď neplatí pro žádnou vrstvu.
+  - **Pojistka proti přehybu (`ClampFolds`) škrtila pásy:** zužovala už při polovině poloměru ohybu a ohyb měřila jen na dvou vzorcích, takže drobný zlom četla jako ostrý ohyb. Teď zužuje až u skutečné meze (0,9 poloměru) a ohyb sčítá se znaménkem přes čtyři vzorky na každou stranu. Drobný zlom tam a zpět se tak vyruší, spirála na konci se pořád počítá celá. Světlá průsvitná vrstva už nemá zub ve tvaru V.
+  - **Vrstvy rozevřené do svazku** se na kostře už neořezávají podle ohybu pásu (dělalo to schod v nejostřejším ohybu esa).
+  - **Pás se na kostře nepřetáčí na hranu** (stará vlastnost volné látky). Při přetočení se zúžil do pasu se schodem v okraji.
+  - **Vlastní vlnění vrstev** se na kostře netlumí podle ohybů (v ohybech stálo a mezi nimi se vlnilo, takže vznikaly hrboly). Na kostře se vlní slaběji a všude stejně (`SpineTongueSway` 0,35).
+  - **Vrchol esa je zaoblený** (`VeilSpine.Round`). Profil se z prudkého stoupání lámal do vrcholu na pár centimetrech a hlavní pás tam měl špičku.
+  - **Široké vrstvy** na kostře vyrůstají z pásu pozvolna (`WashGrow`) a ke konci se zúží do špičky (`WashTaper`). Dřív začínaly tupou bledou skvrnou a končily useknuté.
+  - **Pořadí kreslení na kostře** jde po celých pramenech, ne po kouscích. Tam, kde se průsvitné vrstvy kříží, už nevzniká rovný šev.
+  - **Textura tahů štětce** se opakuje bez švu: dvě kopie posunuté o půl opakování se plynule prolínají. Dřív na místě, kde textura začínala znovu, okraje poskočily.
+
+### Testy
+- EditMode 756/756, PlayMode kategorie Veil 69/69.
+
 ## [0.179.2] – 2026-12-01
 ### Změněno
 - Materiál kouře `VeilSmoke` má stejné hodnoty tuše jako šála (zapsal je generátor materiálů). Na vzhled to vliv nemá, kouř tuš nepoužívá.

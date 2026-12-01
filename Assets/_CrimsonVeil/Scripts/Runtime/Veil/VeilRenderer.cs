@@ -160,10 +160,14 @@ namespace CrimsonVeil.Veil
         public const float InkFanReach = 0.22f, InkFanWiden = 0.7f, InkSwellWiden = 0.25f;
         /// <summary>The share of its whorl a broad wash keeps on the spine: a short tapering point.</summary>
         public const float WashTipLength = 0.3f;
+        /// <summary>The share of its length over which a broad wash narrows to its point on the spine.</summary>
+        public const float WashTaper = 0.3f;
         /// <summary>How much farther a hairline stroke waves on the spine than a broad wash.</summary>
         public const float HairSweep = 0.9f;
         /// <summary>The share of its own length over which a layer peels off the band into its place in the sheaf.</summary>
         public const float PeelOff = 0.45f;
+        /// <summary>Over how much of itself a broad wash grows out of the band on the spine.</summary>
+        public const float WashGrow = 0.4f;
         /// <summary>How much the tongues follow the band instead of their own cloth while wound round the body.</summary>
         public const float SwirlFollowBand = 0.75f;
 
@@ -964,7 +968,9 @@ namespace CrimsonVeil.Veil
                     float bendHere = Mathf.Lerp(bendAt[i0], bendAt[i0 + 1], fr);
                     // (a layer stays within the band's bend - but not on the spine, where the layers lie straight above
                     // and below it: there the limit only cut a corner into a layer where it set in)
-                    off = Mathf.Lerp(InnerOffset(off, bendHere), off, Mathf.Max(hard, branch ? spineWeight : 0f));
+                    // (nor for the layers that start at the neck: limited there, the dark under-layer dipped towards the
+                    // band round each bend of the S into a hump - one of the user's "strange breaks")
+                    off = Mathf.Lerp(InnerOffset(off, bendHere), off, Mathf.Max(hard, spineWeight));
                     // On the spine the strands wind round it: slowly, each in its own phase, so they cross the band and
                     // pass in front of it and behind it in turn - the concept's strands wrapped round the scarf's S.
                     float wrapZ = 0f;
@@ -1026,7 +1032,9 @@ namespace CrimsonVeil.Veil
                         float fanOff = fan * Mathf.Lerp(Mathf.Clamp(-bandN.y * 4f, -1f, 1f), facing, spineWeight);
                         // (within the band's bend with the rest of its offset, InnerOffset: farther out than the bend's
                         // radius on its inner side, the opened-out wash folded over itself into a jagged crumple)
-                        fanOff = InnerOffset(off + fanOff, bendHere) - off;
+                        // (but not on the spine, where the washes open out straight up and down: limited by the band's
+                        // bend there, a wash stepped at the sharpest bend of the S - one of the user's "strange breaks")
+                        fanOff = Mathf.Lerp(InnerOffset(off + fanOff, bendHere) - off, fanOff, spineWeight);
                         // On the spine the washes open out straight up and down, as the concept stacks them: out along
                         // the band's normal, past the swell where the band falls steeply the upper ones were pushed back
                         // towards the hero and turned back on themselves into a peak.
@@ -1065,22 +1073,38 @@ namespace CrimsonVeil.Veil
                         float sd = (f - 0.6f) / 0.22f;
                         sw *= 1f + InkSwellWiden * Mathf.Exp(-sd * sd) * loose * spineWeight;
                     }
+                    // On the spine a broad wash narrows to a point at its end, as the concept's washes do: ending at its
+                    // full width into a short tip, it read as a wash cut off square (the user's "strange breaks").
+                    if (branch && st.width >= 0.3f)
+                        sw *= Mathf.Lerp(1f, 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f - WashTaper, 1f, u)) * 0.92f, spineWeight * loose);
                     if (branch) sw *= Mathf.Lerp(TongueWidth(u), Mathf.Lerp(0.25f, 0.51f, Mathf.SmoothStep(0f, 1f, u)), hard);
                     // a tongue grows out of the band from nothing (no square-cut start where it branches off)
-                    if (branch) sw *= Mathf.Lerp(Mathf.SmoothStep(0f, 1f, u / 0.22f), 1f, hard);
+                    // (on the spine a broad wash grows out over longer, WashGrow: grown over the usual stretch, the light
+                    // washes began as a blunt pale blot beside the band)
+                    float grow = branch && st.width >= 0.3f ? Mathf.Lerp(0.22f, WashGrow, spineWeight * loose) : 0.22f;
+                    if (branch) sw *= Mathf.Lerp(Mathf.SmoothStep(0f, 1f, u / grow), 1f, hard);
                     // the key art's cloth is solid ink, not a translucent wash (layers seen through each other looked as
                     // if they passed through each other)
                     float alpha = a * Mathf.Lerp(Mathf.Lerp(st.alpha, SolidCloth, OpaqueLoose), main ? 1f : 0.7f, hard);
                     // Loose, it is one band of cloth near the neck (the concept); the tongues of smoke come out
                     // further back (the key art), and all of them as it hardens into a weapon.
                     alpha *= Mathf.Lerp(LooseLayerAlpha(s, f), 1f, hard);
-                    if (branch) alpha *= Mathf.SmoothStep(0f, 1f, u * 5f) * Mathf.Lerp(1f, 0.12f, coiled);
+                    if (branch) alpha *= Mathf.SmoothStep(0f, 1f, u * 0.22f / grow * 5f) * Mathf.Lerp(1f, 0.12f, coiled);
                     if (!main) alpha = Mathf.Lerp(Mathf.Min(1f, alpha * 1.2f), alpha, hard); // fuller tongues (the sheet)
                     if (!main) alpha *= Mathf.Lerp(1f, TurnLayerAlpha, turnSlim * loose);    // (and fade into it)
 
                     // a tongue of flame ripples on its own, out of step with the band
-                    if (branch) c += nrm * WithinBend(FlameRipple(f, time + st.phase * 0.4f) * TongueRipple * loose, Mathf.Lerp(bendPeak[i0], bendPeak[i0 + 1], fr));
-                    float twist = Mathf.Lerp(twistAt[i0], twistAt[i0 + 1], fr) + strandTwist * loose;
+                    // (on the spine a gentle sway of its own, the same all along: held in by the band's bends there, it
+                    // rippled freely between them and stood still round them - a hump in the wash at each bend of the S,
+                    // one of the user's "strange breaks")
+                    if (branch)
+                    {
+                        float sway = FlameRipple(f, time + st.phase * 0.4f) * TongueRipple * loose;
+                        c += nrm * Mathf.Lerp(WithinBend(sway, Mathf.Lerp(bendPeak[i0], bendPeak[i0 + 1], fr)), sway * SpineTongueSway, spineWeight);
+                    }
+                    // (on the spine the ink lies flat, as the concept's: turning edge-on and over, the band pinched to a
+                    // waist with a step in its edge - one of the user's "strange breaks")
+                    float twist = Mathf.Lerp(twistAt[i0], twistAt[i0 + 1], fr) * (1f - spineWeight) + strandTwist * loose;
                     // set into a weapon the cloth is solid: a ridged blade, a round shaft, lash and limbs (the light runs
                     // round them)
                     float cup = CupDepth * loose + WeaponCup(form, f, main) * hard;
@@ -1196,7 +1220,7 @@ namespace CrimsonVeil.Veil
             if (viewer != null)
             {
                 var vt = viewer.transform;
-                PaintOrder(vertices, chunkV, chunkVs, chunkKey, order, vt.position, vt.forward, Strands.Length > 0 ? chunkKey.Length / Strands.Length : 1);
+                PaintOrder(vertices, chunkV, chunkVs, chunkKey, order, vt.position, vt.forward, Strands.Length > 0 ? chunkKey.Length / Strands.Length : 1, spineWeight > 0.5f);
                 for (int o = 0, k = 0; o < order.Length; o++)
                 {
                     int ch = order[o];
@@ -1427,8 +1451,8 @@ namespace CrimsonVeil.Veil
         /// <summary>
         /// A broad stroke must not fold over itself where its centre line bends tighter than its half width (a sharp
         /// turn into a curl drew a stray triangle): the half width is limited to 0.9 of the radius of the bend - on the
-        /// loose cloth (hardness in <paramref name="data"/>.x below 0.5). The bend is measured over two samples either
-        /// side, and the narrowing eases in over <see cref="FoldSpread"/> samples (measured point by point and narrowed
+        /// loose cloth (hardness in <paramref name="data"/>.x below 0.5). The bend is measured over FoldReach samples
+        /// either side, and the narrowing eases in over <see cref="FoldSpread"/> samples (measured point by point and narrowed
         /// there alone, a little kink in the line pinched the band into a V-shaped notch, a seam across it). Works on
         /// the strand's vertex pairs in place (left = v, right = v + 1).
         /// </summary>
@@ -1440,15 +1464,36 @@ namespace CrimsonVeil.Veil
             {
                 int v = baseV + k * 2;
                 if (data != null && data[v].x > 0.5f) continue; // a weapon keeps its own shape
-                int reach = k >= 2 && k + 2 < count ? 2 : 1;
-                int va = baseV + (k - reach) * 2, vb = baseV + (k + reach) * 2;
-                Vector3 c0 = (verts[va] + verts[va + 1]) * 0.5f, c1 = (verts[v] + verts[v + 1]) * 0.5f, c2 = (verts[vb] + verts[vb + 1]) * 0.5f;
-                float ax = c1.x - c0.x, ay = c1.y - c0.y, bx = c2.x - c1.x, by = c2.y - c1.y;
-                float la = Mathf.Sqrt(ax * ax + ay * ay), lb = Mathf.Sqrt(bx * bx + by * by);
-                if (la < 1e-5f || lb < 1e-5f) continue;
-                float turn = Mathf.Atan2(Mathf.Abs(ax * by - ay * bx), ax * bx + ay * by);
-                if (turn < 1e-3f) continue;
-                foldLimit[k] = 0.9f * 0.5f * (la + lb) / turn;
+                // (measured over FoldReach samples either side: over two, a little kink of one sample in a broad wash
+                // read as a tight bend and pinched it there into a notch - one of the user's "strange breaks")
+                // (its turn summed sample by sample, signed: a kink turns there and back and cancels out, while a curl
+                // turning past a half circle within the reach still counts in full)
+                int reach = Mathf.Max(1, Mathf.Min(FoldReach, Mathf.Min(k, count - 1 - k)));
+                // (each turn taken over the half steps either side of its sample: the line's length round its bends)
+                float turn = 0f, arc = 0f, prevLen = 0f;
+                Vector3 prev = Vector3.zero;
+                bool havePrev = false;
+                for (int j = k - reach; j < k + reach; j++)
+                {
+                    int ja = baseV + j * 2, jb = ja + 2;
+                    Vector3 step = (verts[jb] + verts[jb + 1] - verts[ja] - verts[ja + 1]) * 0.5f;
+                    step.z = 0f;
+                    float len = step.magnitude;
+                    if (len < 1e-6f) continue;
+                    if (havePrev)
+                    {
+                        turn += Mathf.Atan2(prev.x * step.y - prev.y * step.x, prev.x * step.x + prev.y * step.y);
+                        arc += 0.5f * (prevLen + len);
+                    }
+                    prev = step;
+                    prevLen = len;
+                    havePrev = true;
+                }
+                turn = Mathf.Abs(turn);
+                if (turn < 1e-3f || arc < 1e-5f) continue;
+                // (arc / turn is the bend's radius: the half width folds over only beyond it - at half of it, a broad
+                // wash was pinched at every gentle bend of the S)
+                foldLimit[k] = 0.9f * arc / turn;
             }
             // (the two ends have no bend of their own to measure: they go by the one next to them, or the band narrowed
             // round a curl at its tip opened out to full width in its last sample - a flag on the end of it)
@@ -1473,7 +1518,7 @@ namespace CrimsonVeil.Veil
         static float[] foldLimit = new float[0];
 
         /// <summary>Samples either side a narrowing at a tight bend eases over, and how much wider it may be per sample away.</summary>
-        public const int FoldSpread = 4;
+        public const int FoldSpread = 4, FoldReach = 4;
         public const float FoldEase = 0.3f;
 
         /// <summary>
@@ -1482,7 +1527,7 @@ namespace CrimsonVeil.Veil
         /// strand a little nearer, LayerBias); <paramref name="order"/> comes out farthest first. Sorted in place by
         /// insertion: from one frame to the next it is nearly sorted already.
         /// </summary>
-        public static void PaintOrder(Vector3[] verts, int[] firstV, int[] countV, float[] key, int[] order, Vector3 eye, Vector3 forward, int chunksPerStrand)
+        public static void PaintOrder(Vector3[] verts, int[] firstV, int[] countV, float[] key, int[] order, Vector3 eye, Vector3 forward, int chunksPerStrand, bool wholeStrands = false)
         {
             for (int ch = 0; ch < key.Length; ch++)
             {
@@ -1495,6 +1540,17 @@ namespace CrimsonVeil.Veil
                 }
                 key[ch] = sum / Mathf.Max(1, n) - LayerBias * (ch / Mathf.Max(1, chunksPerStrand));
             }
+            // The ink wash on the spine is painted strand by strand, each whole at its mean depth: ordered piece by
+            // piece, where two translucent washes crossed one piece lay over the other wash and the next under it, and
+            // the change showed as a straight cut across the ink (the user: "those strange breaks").
+            if (wholeStrands && chunksPerStrand > 1)
+                for (int s0 = 0; s0 + chunksPerStrand <= key.Length; s0 += chunksPerStrand)
+                {
+                    float mean = 0f;
+                    for (int ch = s0; ch < s0 + chunksPerStrand; ch++) mean += key[ch];
+                    mean /= chunksPerStrand;
+                    for (int ch = s0; ch < s0 + chunksPerStrand; ch++) key[ch] = mean - (ch - s0) * 1e-5f;
+                }
             for (int i = 1; i < order.Length; i++)
             {
                 int o = order[i];
@@ -1538,6 +1594,8 @@ namespace CrimsonVeil.Veil
         public const float RippleHeight = 0.2f, RippleWaves = 0.9f, RippleSpeed = 2.6f;
         /// <summary>How much more a tongue ripples than the band.</summary>
         public const float TongueRipple = 1f;
+        /// <summary>How much of it a layer sways on the spine.</summary>
+        public const float SpineTongueSway = 0.35f;
 
         /// <summary>
         /// Width of a loose tongue along its length (0 where it leaves the band .. 1 at its tip), in its strand's width:

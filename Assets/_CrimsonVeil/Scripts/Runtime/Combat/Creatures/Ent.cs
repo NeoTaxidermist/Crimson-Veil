@@ -12,17 +12,18 @@ namespace CrimsonVeil.Combat
     /// <item><b>Roots</b> (<see cref="State.RootsWindup"/>): the floor cracks under the hero and a root spike bursts out
     /// a moment later (<see cref="RootSpike"/>) - move off.</item>
     /// <item><b>Sweep</b> (<see cref="State.SweepWindup"/>): a great bough swept low at its full reach - jump it.</item>
-    /// <item><b>Throw</b> (<see cref="State.ThrowWindup"/>): it tears a hanged man off a bough and flings him at the
-    /// hero (<see cref="ThrownBody"/>).</item>
+    /// <item><b>Summon</b> (<see cref="State.SummonWindup"/>): it raises its boughs and a hanged man is let down on his
+    /// rope out of the dark above, beside the hero (at most <see cref="MaxSummoned"/> at once; the game's
+    /// <see cref="HangedMan"/>, swinging at him - cut the rope and he drops).</item>
     /// <item><b>Noose</b> (<see cref="State.NooseWindup"/>): a noose let down from a bough over the hero; still under it
     /// when it falls, he is yanked up into the air (<see cref="DroppedNoose"/>).</item>
     /// </list>
-    /// <para><b>The hanged</b>: while they hang from its boughs (the game's <see cref="HangedMan"/>, swinging at the
-    /// hero) it heals; cut their ropes (an arrow, any blade) and they drop - and it weakens.</para>
+    /// <para>(v0.168, the user: "na entovi nebudou viset ti oběšenci, to je moc komplikované, on je prostě bude
+    /// vyvolávat") No hanged men hang from its boughs and none heals it any more: it calls them up.</para>
     /// <para><b>Defence</b>: its bark turns much of a blow from the front (<see cref="BarkShare"/>); but cut, it bleeds
     /// for a while (<see cref="BleedTime"/>), and a bleeding wound takes more (<see cref="BleedShare"/>).</para>
-    /// <para><b>Phases</b>: under half its life it shakes all the hanged off its boughs (no more healing) and its roots
-    /// burst out quicker; under a fifth it tears itself out of the earth and strides after the hero.</para>
+    /// <para><b>Phases</b>: under half its life its groan cuts down the hanged it has called and its roots burst out
+    /// quicker; under a fifth it tears itself out of the earth and strides after the hero.</para>
     /// <para>(v0.145, the user: "čekal bych, že i ent bude schopný chůze. A když jsem daleko, můžu útočit z dálky a on
     /// mě nezraní") It lumbers after the hero from the start (<see cref="WalkSpeed"/>; striding when uprooted,
     /// <see cref="StrideSpeed"/>). Struck from beyond its sight it knows where the blow came from and stays after him
@@ -35,7 +36,7 @@ namespace CrimsonVeil.Combat
         public string BossName => "Ent";
         public float[] PhaseMarks => Marks;
         static readonly float[] Marks = { ShakeAt, UprootAt };
-        public enum State { Walk, RootsWindup, Roots, SweepWindup, Sweep, ThrowWindup, Throw, NooseWindup, Noose, Recover, Groan }
+        public enum State { Walk, RootsWindup, Roots, SweepWindup, Sweep, SummonWindup, Summon, NooseWindup, Noose, Recover, Groan }
 
         // ---- the numbers of the fight, in one place
         public const float MaxHealth = 40f;
@@ -43,10 +44,12 @@ namespace CrimsonVeil.Combat
         public const float AlertTime = 10f, AlertRange = 45f, FarAt = 10f, FarRootsCooldown = 2.4f;
         public const float RootsWindupTime = 0.6f, RootsTime = 0.5f, RootsCooldown = 5f, RagingRootsCooldown = 2.8f, RootDamage = 1f;
         public const float SweepWindupTime = 0.85f, SweepTime = 0.5f, SweepReach = 6.6f, SweepDamage = 1f, SweepCooldown = 2.4f;
-        public const float ThrowWindupTime = 0.6f, ThrowTime = 0.3f, ThrowCooldown = 6f;
+        public const float SummonWindupTime = 0.7f, SummonTime = 0.4f, SummonCooldown = 6f;
+        /// <summary>How many hanged men it keeps called up at once, and the length of their ropes out of the dark.</summary>
+        public const int MaxSummoned = 3;
+        public const float SummonRope = 4f;
         public const float NooseWindupTime = 0.5f, NooseTime = 0.8f, NooseCooldown = 9f;
         public const float RecoverTime = 0.7f, GroanTime = 1.4f;
-        public const float RegenPerHanged = 0.12f;
         public const float BarkShare = 0.6f, BackShare = 1f, BleedShare = 1.2f, BleedTime = 3f;
         public const float ShakeAt = 0.5f, UprootAt = 0.2f;
         /// <summary>The height of a hanged man's neck over the floor (his feet some 0.9 m off it).</summary>
@@ -59,14 +62,14 @@ namespace CrimsonVeil.Combat
         /// <summary>Torn out of the earth (the last phase): it walks.</summary>
         public bool Uprooted => Phase >= 3;
         public bool Bleeding => bleedLeft > 0f;
-        /// <summary>The hanged men on its boughs (alive on their ropes or fallen).</summary>
+        /// <summary>The hanged men it has called up (alive on their ropes or fallen).</summary>
         public IReadOnlyList<HangedMan> Hanged => hanged;
         public int StillHanging { get { int n = 0; foreach (var h in hanged) if (h != null && !h.Fallen) n++; return n; } }
         public Transform RootTemplate { get; private set; }
         public Material CrimsonMaterial { get; private set; }
         public Material InkMaterial { get; private set; }
 
-        /// <summary>The HangedMan prefab hung from its boughs (set by the level kit).</summary>
+        /// <summary>The HangedMan prefab it calls up (set by the level kit).</summary>
         public GameObject HangedPrefab;
 
         public override bool EngagedWithHero => !IsDead && HasTarget
@@ -77,11 +80,11 @@ namespace CrimsonVeil.Combat
         public override int CrimsonWorth => 40;
 
         float stateTime, turnTimer, fall, lastX, moving, phase, bleedLeft, alertLeft;
-        float rootsTimer = 1.5f, sweepTimer, throwTimer = 3f, nooseTimer = 5f;
+        float rootsTimer = 1.5f, sweepTimer, summonTimer = 3f, nooseTimer = 5f;
+        int summoned;
         bool pendingGroan, struckThisMove, acted;
         int lastStepSign;
         readonly List<HangedMan> hanged = new List<HangedMan>();
-        readonly List<Transform> anchors = new List<Transform>();
 
         Transform visual;
         BossRig rig = BossRig.Empty;
@@ -111,29 +114,9 @@ namespace CrimsonVeil.Combat
             lastX = transform.position.x;
         }
 
-        protected override void Start()
-        {
-            base.Start();
-            // the hanged hung from its boughs
-            if (HangedPrefab == null) return;
-            for (int i = 0; i < anchors.Count; i++)
-            {
-                var a = anchors[i];
-                // (v0.143: the rope as long as it takes to hang him at the hero's height under his bough, however high it is)
-                float len = Mathf.Clamp(a.position.y - transform.position.y - HangedHeight, 0.3f, 8f);
-                var go = Instantiate(HangedPrefab, a.position + Vector3.down * (len + 1.7f), Quaternion.identity);
-                go.name = "Hanged " + i;
-                var h = go.GetComponent<HangedMan>();
-                if (h == null) { Destroy(go); continue; }
-                h.Hang(a, len, transform.position.y);
-                hanged.Add(h);
-            }
-        }
-
         void SetupRig()
         {
             rig = BossRig.Build(visual, chestTo: "Neck", headOnNeck: true);
-            for (int i = 0; i < 8; i++) { var a = rig.Bone("Hang." + i); if (a != null) anchors.Add(a); }
         }
 
         protected override void OnEnable() { base.OnEnable(); Active = this; CrimsonVeil.CameraSystem.CameraFraming.Join(this); }
@@ -151,16 +134,13 @@ namespace CrimsonVeil.Combat
         {
             if (IsDead) return;
             stateTime += dt;
-            rootsTimer -= dt; sweepTimer -= dt; throwTimer -= dt; nooseTimer -= dt; alertLeft -= dt;
+            rootsTimer -= dt; sweepTimer -= dt; summonTimer -= dt; nooseTimer -= dt; alertLeft -= dt;
             if (bleedLeft > 0f)
             {
                 bleedLeft -= dt;
                 if (Random.value < dt * 10f) CombatFx.Burst(transform.position + new Vector3(Facing * 0.3f, 1.4f + Random.value * 1.4f, -0.3f), Vector2.down, CombatFx.Crimson, 2, 1.5f);
             }
             CheckPhase();
-            // while the hanged hang from its boughs it heals
-            int hanging = StillHanging;
-            if (hanging > 0 && EngagedWithHero && Health.Current < Health.Max) Health.Heal(RegenPerHanged * hanging * dt);
 
             var pos = transform.position;
             float dx = HasTarget ? target.Position.x - pos.x : 0f;
@@ -182,7 +162,7 @@ namespace CrimsonVeil.Combat
                     var sit = new EntLogic.Situation
                     {
                         sees = sees, facesHero = sees && want == Facing, distance = Mathf.Abs(dx), heroAbove = HasTarget ? target.Position.y - pos.y : 0f,
-                        rootsReady = rootsTimer <= 0f, sweepReady = sweepTimer <= 0f, throwReady = throwTimer <= 0f && hanging > 0, nooseReady = nooseTimer <= 0f,
+                        rootsReady = rootsTimer <= 0f, sweepReady = sweepTimer <= 0f, summonReady = summonTimer <= 0f && StillHanging < MaxSummoned && HangedPrefab != null, nooseReady = nooseTimer <= 0f,
                     };
                     var next = EntLogic.Choose(sit);
                     if (next != State.Walk) Enter(next);
@@ -215,12 +195,12 @@ namespace CrimsonVeil.Combat
                     if (stateTime >= SweepTime) Enter(State.Recover);
                     break;
                 }
-                case State.ThrowWindup:
-                    if (stateTime >= ThrowWindupTime) Enter(State.Throw);
+                case State.SummonWindup:
+                    if (stateTime >= SummonWindupTime) Enter(State.Summon);
                     break;
-                case State.Throw:
-                    if (!acted && stateTime >= 0.1f) { acted = true; ThrowOne(); }
-                    if (stateTime >= ThrowTime) Enter(State.Recover);
+                case State.Summon:
+                    if (!acted && stateTime >= 0.1f) { acted = true; SummonOne(); }
+                    if (stateTime >= SummonTime) Enter(State.Recover);
                     break;
                 case State.NooseWindup:
                     if (stateTime >= NooseWindupTime) Enter(State.Noose);
@@ -268,7 +248,7 @@ namespace CrimsonVeil.Combat
                 rootsTimer = far ? Mathf.Min(FarRootsCooldown, Phase >= 2 ? RagingRootsCooldown : RootsCooldown) : (Phase >= 2 ? RagingRootsCooldown : RootsCooldown);
             }
             if (s == State.SweepWindup) sweepTimer = SweepCooldown;
-            if (s == State.ThrowWindup) throwTimer = ThrowCooldown;
+            if (s == State.SummonWindup) summonTimer = SummonCooldown;
             if (s == State.NooseWindup) nooseTimer = NooseCooldown;
             if (s == State.Groan) GameSound.Play(Cue.TreeGroan);
             if (s == State.Sweep) GameSound.Play(Cue.BoughSweep);
@@ -282,27 +262,30 @@ namespace CrimsonVeil.Combat
             {
                 case State.RootsWindup: CombatFx.Telegraph(p + new Vector3(0f, 5.1f, 0f)); break;
                 case State.SweepWindup: CombatFx.Telegraph(p + new Vector3(-Facing * 2.1f, 3.5f, 0f)); break;
-                case State.ThrowWindup: CombatFx.Telegraph(p + new Vector3(Facing * 1f, 6.4f, 0f)); break;
+                case State.SummonWindup: CombatFx.Telegraph(p + new Vector3(Facing * 1f, 6.4f, 0f)); break;
                 case State.NooseWindup: CombatFx.Telegraph(p + new Vector3(Facing * 1.9f, 6f, 0f)); break;
             }
         }
 
-        /// <summary>Tears the hanged man nearest the hero off its bough and flings him at the hero.</summary>
-        void ThrowOne()
+        /// <summary>A hanged man let down on his rope out of the dark above, beside the hero (by turns ahead of him,
+        /// behind him, over him), his neck at a man's height over the ent's floor.</summary>
+        void SummonOne()
         {
-            HangedMan pick = null;
-            float best = float.MaxValue;
-            foreach (var h in hanged)
-            {
-                if (h == null || h.Fallen) continue;
-                float d = HasTarget ? Mathf.Abs(h.transform.position.x - target.Position.x) : 0f;
-                if (d < best) { best = d; pick = h; }
-            }
-            if (pick == null || !HasTarget) return;
-            var from = pick.transform.position + Vector3.down * 0.8f;
-            ThrownBody.Fling(pick.transform, from, target.Position + Vector3.up * 0.9f, gameObject);
-            hanged.Remove(pick);
-            Destroy(pick.gameObject);
+            if (HangedPrefab == null || !HasTarget) return;
+            hanged.RemoveAll(h => h == null);
+            float[] beside = { 2.2f, -2.2f, 0.8f };
+            float x = target.Position.x + beside[summoned % beside.Length] * Facing;
+            summoned++;
+            float floor = transform.position.y;
+            var anchor = new GameObject("Summoned rope " + summoned).transform;
+            anchor.position = new Vector3(x, floor + HangedHeight + SummonRope, 0f);
+            var go = Instantiate(HangedPrefab, anchor.position + Vector3.down * (SummonRope + 1.7f), Quaternion.identity);
+            go.name = "Hanged " + summoned;
+            var man = go.GetComponent<HangedMan>();
+            if (man == null) { Destroy(go); Destroy(anchor.gameObject); return; }
+            man.Hang(anchor, SummonRope, floor);
+            hanged.Add(man);
+            CombatFx.Burst(anchor.position, Vector2.down, CombatFx.Ink, 24, 3f);
             GameSound.Play(Cue.RopeSwoosh, 0.9f);
         }
 
@@ -359,8 +342,8 @@ namespace CrimsonVeil.Combat
                 case State.Roots: return Mathf.Clamp01(stateTime / RootsTime);
                 case State.SweepWindup: return Mathf.Clamp01(stateTime / SweepWindupTime);
                 case State.Sweep: return Mathf.Clamp01(stateTime / SweepTime);
-                case State.ThrowWindup: return Mathf.Clamp01(stateTime / ThrowWindupTime);
-                case State.Throw: return Mathf.Clamp01(stateTime / ThrowTime);
+                case State.SummonWindup: return Mathf.Clamp01(stateTime / SummonWindupTime);
+                case State.Summon: return Mathf.Clamp01(stateTime / SummonTime);
                 case State.NooseWindup: return Mathf.Clamp01(stateTime / NooseWindupTime);
                 case State.Noose: return Mathf.Clamp01(stateTime / NooseTime);
                 case State.Recover: return Mathf.Clamp01(stateTime / RecoverTime);
@@ -410,20 +393,20 @@ namespace CrimsonVeil.Combat
     {
         public struct Situation
         {
-            public bool sees, facesHero, rootsReady, sweepReady, throwReady, nooseReady;
+            public bool sees, facesHero, rootsReady, sweepReady, summonReady, nooseReady;
             public float distance, heroAbove;
         }
 
         /// <summary>
         /// What it starts: a hero within the bough's reach before it is swept (when the sweep is ready); further off it
-        /// flings a hanged man (while one hangs), else its roots burst under him, else the noose; seen at all, the roots
+        /// calls up a hanged man (while fewer than three are up), else its roots burst under him, else the noose; seen at all, the roots
         /// reach him even behind it. Else nothing.
         /// </summary>
         public static Ent.State Choose(Situation s)
         {
             if (!s.sees) return Ent.State.Walk;
             if (s.facesHero && s.sweepReady && s.distance < Ent.SweepReach && s.heroAbove < 2f) return Ent.State.SweepWindup;
-            if (s.facesHero && s.throwReady && s.distance >= 4f) return Ent.State.ThrowWindup;
+            if (s.facesHero && s.summonReady && s.distance >= 4f) return Ent.State.SummonWindup;
             if (s.rootsReady && s.distance >= 2f) return Ent.State.RootsWindup;
             if (s.facesHero && s.nooseReady && s.distance >= 2f && s.distance < 10f) return Ent.State.NooseWindup;
             return Ent.State.Walk;
@@ -492,7 +475,7 @@ namespace CrimsonVeil.Combat
                     p.lunge = 0.25f * b;
                     break;
                 }
-                case Ent.State.ThrowWindup:
+                case Ent.State.SummonWindup:
                 {
                     // reaching up into its crown for a hanged man
                     float w = Ease(t * 1.3f);
@@ -500,7 +483,7 @@ namespace CrimsonVeil.Combat
                     p.armL = Mathf.Lerp(p.armL, 170f, w); p.elbowL = Mathf.Lerp(15f, 60f, w);
                     break;
                 }
-                case Ent.State.Throw:
+                case Ent.State.Summon:
                 {
                     float b = Snap(t);
                     p.spine = Mathf.Lerp(-12f, 18f, b); p.armL = Mathf.Lerp(170f, 70f, b); p.elbowL = Mathf.Lerp(60f, 5f, b);

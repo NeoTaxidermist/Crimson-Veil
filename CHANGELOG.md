@@ -5,6 +5,21 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.168.0] – 2026-12-01
+### Změněno
+- **Ent oběšence vyvolává, nevisí na něm** (uživatel: „na entovi nebudou viset ti oběšenci, to je moc komplikované, on je prostě bude vyvolávat“):
+  - Místo hodu oběšencem provede ent vyvolání (`State.SummonWindup` a `Summon`). Oběšenec se spustí na laně ze tmy nahoře vedle hrdiny, střídavě před ním, za ním a nad ním. Nahoře mohou být nejvýš tři (`MaxSummoned`) a lano jde přestřelit jako dřív.
+  - Ent se z oběšenců už nehojí. Pod polovinou života jeho sten vyvolané strhne.
+  - Popis v katalogu je upravený.
+- **Otočení enta z v0.167.1 je vrácené** (uživatel: „nelíbí se mi natočení enta, spíš by to chtělo vylepšit model, aby ty větve měl nejen do stran, ale i dopředu a dozadu“). Nový koncept s korunou do všech stran a bez oprátek (`ArtSource/ref/ent2_turnaround.png`) čeká na schválení.
+- **Místnosti bossů jsou bez plošin** (uživatel: „odstraň ty plošiny, bossové se o ně zasekávají“). Všech šest místností je přestavěných.
+- `Docs/Backlog.md`: všechny připomínky uživatele k novým modelům: ent, držení zbraní, útoky do podlahy, chůze nepřátel, plošiny.
+
+### Testy
+- EditMode 753/753, PlayMode `EntPlayTests` 10/10:
+  - nový test `ItCallsUpTheHanged_OnRopesBesideTheHero_ThreeAtMost` (vyvolání, nejvýš tři, bez léčení);
+  - test hodu oběšencem je pryč, ostatní testy oběšence nejdřív vyvolají.
+
 ## [0.167.1] – 2026-12-01
 ### Opraveno
 - **Ent stojí čelem k obrazu a oběšenci visí z jeho oprátek.** Bossové stojí ve hře bokem, takže nový ent byl vidět jen jako úzký sloup a oběšenci viseli ve vzduchu u konců starých větví. Model je teď otočený o 90° (`"turn"` v `ent_ai_fit.py`), široká koruna a oprátky jsou vidět jako u starého enta. Kosti `Hang.0–3` jsou u oprátek nového modelu.

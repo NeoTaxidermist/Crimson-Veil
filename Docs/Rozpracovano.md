@@ -55,6 +55,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Rokoko uživatel odmítl kvůli licenci.
     - Uživatel: bič a meč „vypadá to dobře“.
     - **2026-12-01:** uživatel zaplatil Hugging Face PRO (na měsíc, má ho zrušit, nad kvótu jen předplacené kredity). Smrtka v1 vygenerovaná (`ArtSource/ai/reaper_v1.glb`, 65 s). Další krok po schválení modelu: posadit ji na kostru (BossRig, podobně jako `hero_ai_fit.py`), kosa a úchopy. Pak koncepty dalších bossů a nepřátel v ChatGPT a TRELLIS.
+    - **2026-12-01, v0.168.0, připomínky uživatele k modelům ve hře** (body 1 až 6 v backlogu):
+      - Hotovo: plošiny v místnostech bossů jsou pryč, ent oběšence vyvolává, jeho otočení je vrácené.
+      - Nový koncept enta (`ArtSource/ref/ent2_turnaround.png`) čeká na schválení, pak TRELLIS a `ent_ai_fit.py`.
+      - **Další:** držení zbraní (úchop, ostří ve směru úderu), útoky do podlahy, chůze nepřátel.
     - **2026-12-01, v0.167.1:** ent je otočený čelem k obrazu a oběšenci visí z jeho oprátek. **Další krok:** stupně detailu (LOD) podle přání uživatele a nepřátelé zpět na plný detail.
     - **2026-12-01, v0.167.0:** zbraně z TRELLIS jsou v pěstech (`ArtSource/ai_weapons.py`). **Další krok:** oběšenci na entovi (kosti `Hang.n` pod nové větve), pak stupně detailu (LOD) a návrat nepřátel na plný detail.
     - **2026-12-01, v0.166.0:** ve hře je všech 13 postav z TRELLIS (i zvířata přes `ArtSource/ai_parts.py`). **Rozdělané:** zbraně do pěstí (`ArtSource/ai_weapons.py`). Je spuštěné a vyexportované, ale není ověřené ve hře ani commitnuté: změněné `*AI.blend`, FBX bossů a textury `<Jméno><Předmět>Albedo.png`. Chybí výběr textury podle rendereru v `LevelKitFactory.RiggedCreature`.

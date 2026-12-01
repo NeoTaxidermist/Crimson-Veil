@@ -12,8 +12,8 @@ using Object = UnityEngine.Object;
 namespace CrimsonVeil.Tests
 {
     /// <summary>
-    /// The Ent, the fifth boss (v0.141), on the real hero and its own prefab: the hanged hang from its boughs and heal
-    /// it, cut down they no longer do; its roots burst under the hero; its bough sweeps him; it flings a hanged man; its
+    /// The Ent, the fifth boss (v0.141), on the real hero and its own prefab: it calls up the hanged on ropes beside the
+    /// hero (v0.168), three at most; its roots burst under the hero; its bough sweeps him; its
     /// noose yanks him up; its bark turns blows from the front but a bleeding wound takes more; under half it shakes the
     /// hanged off, under a fifth it tears itself out and walks.
     /// </summary>
@@ -93,7 +93,7 @@ namespace CrimsonVeil.Tests
         void Set(string field, object value) =>
             typeof(Ent).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(ent, value);
 
-        void Hold() { foreach (var t in new[] { "rootsTimer", "sweepTimer", "throwTimer", "nooseTimer" }) Set(t, 99f); }
+        void Hold() { foreach (var t in new[] { "rootsTimer", "sweepTimer", "summonTimer", "nooseTimer" }) Set(t, 99f); }
 
         void LifeTo(float share) => ent.Health.TryDamage(new DamageInfo { amount = ent.Health.Current - Ent.MaxHealth * share });
 
@@ -104,23 +104,37 @@ namespace CrimsonVeil.Tests
             amount = amount, point = ent.transform.position + new Vector3((front ? 0.7f : -0.7f) * ent.Facing, 1.5f, 0f), kind = DamageKind.Slash,
         });
 
-        [UnityTest]
-        public IEnumerator TheHanged_HangFromItsBoughs_AndHealIt_CutDownTheyNoLongerDo()
+        IEnumerator SummonOne()
         {
+            int before = ent.Hanged.Count;
+            Set("summonTimer", 0f);
+            yield return Until(() => ent.Hanged.Count > before, 3f);
+            Set("summonTimer", 99f);
+        }
+
+        [UnityTest]
+        public IEnumerator ItCallsUpTheHanged_OnRopesBesideTheHero_ThreeAtMost()
+        {
+            // (v0.168, the user: "na entovi nebudou viset ti oběšenci ... on je prostě bude vyvolávat")
             yield return Arena(-9f);
+            health.Model.GrantInvulnerability(30f);
             yield return Wait(0.3f);
-            Assert.AreEqual(4, ent.Hanged.Count, "a hanged man from each long bough");
-            Assert.AreEqual(4, ent.StillHanging);
-            LifeTo(0.8f);
-            float life = ent.Health.Current;
-            yield return Wait(1.5f);
-            Assert.Greater(ent.Health.Current, life + 0.3f, "while they hang it heals");
-            foreach (var h in ent.Hanged) h.CutDown();
-            yield return Wait(0.2f);
-            Assert.AreEqual(0, ent.StillHanging, "cut down");
-            life = ent.Health.Current;
+            Assert.AreEqual(0, ent.Hanged.Count, "none hangs from its boughs");
+            yield return SummonOne();
+            Assert.AreEqual(1, ent.StillHanging, "a hanged man called up");
+            var h = ent.Hanged[0];
+            Assert.Less(Mathf.Abs(h.Anchor.position.x - player.transform.position.x), 3f, "let down beside the hero");
+            Assert.Greater(h.Anchor.position.y, player.transform.position.y + 5f, "out of the dark above");
+            for (int i = 0; i < 4; i++)
+            {
+                Set("summonTimer", 0f);
+                yield return Wait(1.4f);
+            }
+            Assert.AreEqual(Ent.MaxSummoned, ent.StillHanging, "three at most");
+            float life = ent.Health.Current - 5f;
+            ent.Health.TryDamage(new DamageInfo { amount = 5f });
             yield return Wait(1f);
-            Assert.AreEqual(life, ent.Health.Current, 1e-3f, "and it heals no more");
+            Assert.AreEqual(life, ent.Health.Current, 1e-3f, "they heal it no more");
         }
 
         [UnityTest]
@@ -153,20 +167,6 @@ namespace CrimsonVeil.Tests
         }
 
         [UnityTest]
-        public IEnumerator ItTearsAHangedManOff_AndFlingsHimAtTheHero()
-        {
-            yield return Arena(-8f);
-            yield return Wait(0.2f);
-            Set("throwTimer", 0f);
-            yield return Until(() => ThrownBody.All.Count > 0, 3f);
-            Assert.AreEqual(1, ThrownBody.All.Count, "a body flung");
-            Assert.AreEqual(3, ent.Hanged.Count, "one fewer on its boughs");
-            var b = ThrownBody.All[0];
-            yield return Until(() => b == null || b.Landed, 3f);
-            Assert.IsTrue(b != null && b.Landed, "it falls to the floor");
-        }
-
-        [UnityTest]
         public IEnumerator ItsNoose_YanksTheHeroUp()
         {
             yield return Arena(-6f);
@@ -186,7 +186,6 @@ namespace CrimsonVeil.Tests
         {
             yield return Arena(-9f);
             yield return Wait(1.6f);
-            foreach (var h in ent.Hanged) h.CutDown();   // (no healing in the count)
             float life = ent.Health.Current;
             Strike(1f);
             Assert.AreEqual(Ent.BarkShare, life - ent.Health.Current, 1e-3f, "the bark");
@@ -198,17 +197,20 @@ namespace CrimsonVeil.Tests
         }
 
         [UnityTest]
-        public IEnumerator ItsHanged_NeverFallAsleep_OffTheirBoughs()
+        public IEnumerator ItsHanged_NeverFallAsleep_OffTheirRopes()
         {
             // (v0.145: the dormancy watch put two to sleep before their dormancy was gone - they stood where they were made)
             yield return Arena(-9f);
+            health.Model.GrantInvulnerability(30f);
+            yield return SummonOne();
+            yield return SummonOne();
             DormancyWatch.Enabled = true;
             foreach (var h in ent.Hanged) Assert.IsNull(h.GetComponent<Dormancy>(), "out of the watch");
             yield return Wait(1f);
             foreach (var h in ent.Hanged)
             {
                 Assert.IsTrue(h.enabled, h.name + " awake");
-                Assert.Less(Mathf.Abs(h.transform.position.x - h.Anchor.position.x), 3f, h.name + " under its bough");
+                Assert.Less(Mathf.Abs(h.transform.position.x - h.Anchor.position.x), 3f, h.name + " under his rope");
             }
         }
 
@@ -254,15 +256,17 @@ namespace CrimsonVeil.Tests
         }
 
         [UnityTest]
-        public IEnumerator UnderHalf_ItShakesOffTheHanged_UnderAFifth_ItTearsItselfOutAndWalks()
+        public IEnumerator UnderHalf_ItCutsDownItsHanged_UnderAFifth_ItTearsItselfOutAndWalks()
         {
             yield return Arena(-10f);
             health.Model.GrantInvulnerability(30f);
             yield return Wait(0.3f);
+            yield return SummonOne();
+            Assert.AreEqual(1, ent.StillHanging);
             LifeTo(0.45f);
             yield return Until(() => ent.StillHanging == 0, 3f);
             Assert.AreEqual(2, ent.Phase);
-            Assert.AreEqual(0, ent.StillHanging, "the hanged shaken off");
+            Assert.AreEqual(0, ent.StillHanging, "the hanged it called cut down");
             yield return Until(() => ent.Current == Ent.State.Walk, 3f);
             LifeTo(0.15f);
             yield return Until(() => ent.Uprooted && ent.Current == Ent.State.Walk, 4f);

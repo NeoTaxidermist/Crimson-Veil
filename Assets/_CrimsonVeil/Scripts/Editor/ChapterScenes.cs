@@ -205,7 +205,7 @@ namespace CrimsonVeil.EditorTools
         [MenuItem("Crimson Veil/Build Butcher Room")]
         public static void BuildButcherRoom() => BuildBossRoom(ButcherRoomPath, "ButcherRoomLevel", "Butcher", PlagueRoomSpawn, PlagueDoctorAt, extra: hall =>
         {
-            foreach (var x in new[] { PlagueDoctorAt.x - 13f, PlagueDoctorAt.x + 8f })   // (clear of the hall's ledge at -4)
+            foreach (var x in new[] { PlagueDoctorAt.x - 13f, PlagueDoctorAt.x + 8f })
             {
                 var meat = new GameObject("hall meat");
                 meat.transform.SetParent(hall, false);
@@ -274,8 +274,7 @@ namespace CrimsonVeil.EditorTools
             Block("hall wall right", new Vector3(20.5f, 8f, 0f), new Vector3(1f, 16f, 4f));
             // (v0.143: the Ent's hall is open above - its crown, some 10 m, would stand through the beam and the high ledge)
             if (!tall) Block("hall beam", new Vector3(0f, 8.8f, 0f), new Vector3(40f, 0.6f, 1.2f));
-            Block("hall ledge", new Vector3(-4f, 2.6f, 0f), new Vector3(4f, 0.5f, 4f));
-            if (!tall) Block("hall ledge high", new Vector3(10f, 2.9f, 0f), new Vector3(3.5f, 0.5f, 4f));
+            // (v0.168: no ledges in the hall - the user: "odstraň ty plošiny, bossové se o ně zasekávají")
             var cp = keep.Find("Checkpoint");
             if (cp != null) cp.position = new Vector3(-14f, 0f, 0f);
             var spawn = GameObject.Find("PlayerSpawn");

@@ -436,6 +436,20 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Zbraně z TRELLIS (v0.167.0), zbývá:**
   - Lahvička s jedem a krabička s čertíkem nejsou ve hře, protože je staví kód (`PlagueProps`, `JesterProps`).
   - Úchop: prsty jsou pevně na ruce, takže násadu nesvírají. Zkontrolovat obouruční kosu.
+- **Připomínky uživatele k novým modelům ve hře (2026-12-01, „vypadá to dobře, ale…“)** · L, rozpracováno na DELLu:
+  1. **Ent a oběšenci:** „na entovi nebudou viset ti oběšenci, to je moc komplikované, on je prostě bude vyvolávat“.
+     - Mechanika se mění: oběšenci nevisí z větví (a neléčí ho, dokud visí), ent je vyvolává jako smrtka duše.
+     - Dopady: `Ent.cs` (kotvy `Hang.n`, léčení, setřesení pod polovinou), `EntPlayTests`, popis v katalogu. **Hotovo ve v0.168.0.**
+  2. **Natočení enta:** „nelíbí se mi natočení enta, spíš by to chtělo vylepšit model, aby ty větve měl nejen do stran, ale i dopředu a dozadu“.
+     - Otočení z v0.167.1 vrátit.
+     - Nový koncept v ChatGPT s korunou do všech stran, nejdřív ke schválení uživateli, pak TRELLIS.
+  3. **Zbraně v rukou:** „špatně drží zbraně v rukou, buď levitují, nebo kosou a sekerou máchají nelogicky místo ostřím dopředu“.
+     - Úchop: dlaň na násadě, prsty kolem ní.
+     - Ostří ve směru úderu: natočit předmět podle pohybu, ne podle hlavní osy staré zbraně.
+  4. **Útoky nepřátel prochází až do podlahy:** zbraně se při úderu zaboří do země. Omezit oblouk úderu nad podlahou, nebo ho zastavit o ni.
+  5. **Chůze nepřátel:** „mají prapodivnou chůzi, kdy to vypadá jako nedobrá animace s ohledem na to, že se pohybují po zemi“. Kroky neodpovídají rychlosti a chodidla kloužou.
+     - Řešení: chůze s chodidly pevně na zemi (délka kroku podle rychlosti, IK chodidel na podlahu), případně pohyby z Mixamo (backlog „Animace z AI pro bosse“).
+  6. **Plošiny v místnostech bossů:** „v testovacích místnostech odstraň ty plošiny, bossové se o ně zasekávají“. **Hotovo ve v0.168.0.**
 - **Stupně detailu (LOD), další krok po modelech** (uživatel 2026-12-01: „myslel jsem, že počet trojúhelníků mají všechny objekty na Ultra a pak se snižující kvalitou se bude snižovat“):
   - **Co:** všechny modely v plném detailu (~100 tisíc), nižší úrovně kvality lehčí.
   - **Jak:** Unity 6 umí stupně detailu vygenerovat při importu modelu (Mesh LOD) a podle úrovně kvality je přepínat (`QualitySettings`).

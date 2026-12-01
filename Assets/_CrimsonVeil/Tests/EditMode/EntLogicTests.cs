@@ -7,13 +7,13 @@ namespace CrimsonVeil.Tests
     public class EntLogicTests
     {
         [Test]
-        public void Near_TheSweep_FurtherTheThrow_ThenTheRoots_ThenTheNoose()
+        public void Near_TheSweep_FurtherTheSummon_ThenTheRoots_ThenTheNoose()
         {
-            var s = new EntLogic.Situation { sees = true, facesHero = true, distance = 3f, sweepReady = true, throwReady = true, rootsReady = true, nooseReady = true };
+            var s = new EntLogic.Situation { sees = true, facesHero = true, distance = 3f, sweepReady = true, summonReady = true, rootsReady = true, nooseReady = true };
             Assert.AreEqual(Ent.State.SweepWindup, EntLogic.Choose(s));
             s.distance = 7f;
-            Assert.AreEqual(Ent.State.ThrowWindup, EntLogic.Choose(s));
-            s.throwReady = false;
+            Assert.AreEqual(Ent.State.SummonWindup, EntLogic.Choose(s));
+            s.summonReady = false;
             Assert.AreEqual(Ent.State.RootsWindup, EntLogic.Choose(s));
             s.rootsReady = false;
             Assert.AreEqual(Ent.State.NooseWindup, EntLogic.Choose(s));
@@ -24,7 +24,7 @@ namespace CrimsonVeil.Tests
         [Test]
         public void BehindIt_OnlyTheRootsFindTheHero()
         {
-            var s = new EntLogic.Situation { sees = true, facesHero = false, distance = 3f, sweepReady = true, throwReady = true, rootsReady = true, nooseReady = true };
+            var s = new EntLogic.Situation { sees = true, facesHero = false, distance = 3f, sweepReady = true, summonReady = true, rootsReady = true, nooseReady = true };
             Assert.AreEqual(Ent.State.RootsWindup, EntLogic.Choose(s));
             s.rootsReady = false;
             Assert.AreEqual(Ent.State.Walk, EntLogic.Choose(s));

@@ -362,12 +362,12 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Návrh:** jeden společný bake, stupně detailu (LOD) pro nižší úrovně, předehřátí shaderu při načítání. Ve v0.153 už `SetupContacts` bere jen vzorek 30 tisíc vrcholů.
 - **Dopady:** načítání úrovní, respawn, testy (bossové ujeli kus cesty během dlouhého prvního snímku, testy arén mají proto `Time.maximumDeltaTime` 1/30 s).
 
-### Úder bičem nahoru po v0.160.0 · S  [hotovo ve v0.161.0, čeká na vyzkoušení]
+### Úder bičem nahoru po v0.160.0 · S  [hotovo ve v0.161.0, uživatel schválil: „je to dobré“]
 - **Co:** uživatel 2026-11-30 večer: „vypadá to dobře, ale teď není dobrý útok bičem nahoru“.
 - **Pravděpodobná příčina:** pevná dráha biče (`VeilWeaponPose.WhipBlowTurn`) bere nápřah jako `aim + WhipBack` (150°). Při míření nahoru (aim ~90°) leží bič při nápřahu dole za bokem a letí pod rukou nahoru, takže chybí přirozený švih. Do v0.159 to řešil `WhipLashTurn` z předloktí (pro strmé míření je tělo herní, `Mask.LegsOnly`).
 - **Návrh:** pro strmé míření (|aim| ≥ `HeroMocap.SteepAim`) nápřah z druhé strany, nebo nechat vést předloktí jako u úderu z dřepu. Ověřit po snímcích a testem `StrikingUp_HeLooksAlongTheBlow…`.
 
-### Dočasné vykreslení zásahových zón všech útoků · M  [hotovo ve v0.161.0 (F3), čeká na vyzkoušení]
+### Dočasné vykreslení zásahových zón všech útoků · M  [hotovo ve v0.161.0 (F3), uživatel schválil: „je to dobré“]
 - **Co:** uživatel 2026-11-30: „u všech útoků budu chtít dočasně vykreslovat obrys toho, co je v zásahové zóně“.
 - **Kde:**
   - Hrdina: `Combat/VeilCombat.cs` dělá zásahy ze simulovaných článků šály (`OverlapCapsuleNonAlloc` po segmentech, poloměr podle zbraně) v aktivní části úderu.

@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.161.1] – 2026-12-01
+### Změněno
+- `Docs/Backlog.md`, `Docs/Rozpracovano.md`: uživatel vyzkoušel úder bičem nahoru a obrysy zásahových zón (F3): „je to dobré“.
+
+### Testy
+- Jen dokumentace.
+
 ## [0.161.0] – 2026-12-01
 ### Přidáno
 - **Obrysy zásahových zón, klávesa F3** (uživatel: „u všech útoků budu chtít dočasně vykreslovat obrys toho, co je v zásahové zóně“). Ladicí vrstva `Combat/HitZones.cs` funguje v editoru i v sestavené hře. Kreslí přesně ty tvary, které hra v daném snímku testuje, a každý obrys nechá 0,35 s doznít, takže je vidět i prásknutí biče:

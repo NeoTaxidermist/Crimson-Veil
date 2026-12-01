@@ -483,8 +483,10 @@ namespace CrimsonVeil.Combat
             float x = transform.position.x, moved = Mathf.Abs(x - lastX);
             lastX = x;
             moving = Mathf.Lerp(moving, dt > 0f ? Mathf.Clamp01(moved / dt / WalkSpeed) : 0f, 1f - Mathf.Exp(-6f * dt));
-            phase = Mathf.Repeat(phase + moved / PlaguePose.Stride, 1f);
+            phase = Mathf.Repeat(phase + moved / rig.GaitStride(PlaguePose.Stride), 1f);   // (v0.168: by his legs' length)
             var pose = PlaguePose.Body(Current, Progress(), moving, phase, Time.time, out float thighL, out float thighR, out float knL, out float knR);
+            // (v0.168) walking, the feet planted on the ground
+            if (Current == State.Walk) rig.Gait(phase, moving, ref thighL, ref thighR, ref knL, ref knR, ref pose.lift);
             bool snap = Current == State.Cane || Current == State.Hop || Current == State.CaneBounced;
             float k = 1f - Mathf.Exp(-(snap ? 30f : 12f) * dt);
             posed.spine = Mathf.Lerp(posed.spine, pose.spine, k); posed.chest = Mathf.Lerp(posed.chest, pose.chest, k);
@@ -527,6 +529,7 @@ namespace CrimsonVeil.Combat
                     if (Current == State.CaneBounced) dir = (Vector3.up + front * 0.4f).normalized;
                     // (its knob above the fist: the grip is the part's origin, the shaft runs on along its axis)
                     cane.SetPositionAndRotation(rig.Grip(hand), Lay(caneAxis, dir));
+                    HeldProp.KeepAbove(cane, rig.Grip(hand), transform.position.y);
                 }
             }
             if (censer != null && !CenserBroken)

@@ -194,6 +194,10 @@ PrefabInstance:
     - target: {fileID: -8471024469274105380, guid: d6bab3a54e3f47f488f733240d8c3572, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
+      objectReference: {fileID: 2100000, guid: 1121377b1e62fb648bc0758d229f9306, type: 2}
+    - target: {fileID: -8471024469274105380, guid: d6bab3a54e3f47f488f733240d8c3572, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
       objectReference: {fileID: 2100000, guid: af59efd0e98589249b9e29d332ed0fb8, type: 2}
     - target: {fileID: -1595424589504644367, guid: d6bab3a54e3f47f488f733240d8c3572, type: 3}
       propertyPath: m_CastShadows

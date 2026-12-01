@@ -512,11 +512,13 @@ namespace CrimsonVeil.Combat
             float x = transform.position.x, moved = Mathf.Abs(x - lastX);
             lastX = x;
             moving = Mathf.Lerp(moving, dt > 0f ? Mathf.Clamp01(moved / dt / WalkSpeed) : 0f, 1f - Mathf.Exp(-6f * dt));
-            phase = Mathf.Repeat(phase + moved / JesterPose.Stride, 1f);
+            phase = Mathf.Repeat(phase + moved / rig.GaitStride(JesterPose.Stride), 1f);   // (v0.168: by his legs' length)
             int stepSign = Mathf.Sin(phase * Mathf.PI * 2f) >= 0f ? 1 : -1;
             if (!IsDecoy && stepSign != lastStepSign && moving > 0.4f) GameSound.Play(Cue.Bells, 0.25f);   // (his bells at every skip)
             lastStepSign = stepSign;
             var pose = JesterPose.Body(Current, Progress(), moving, phase, Time.time, out float thighL, out float thighR, out float knL, out float knR);
+            // (v0.168) walking, the feet planted on the ground
+            if (Current == State.Walk) rig.Gait(phase, moving, ref thighL, ref thighR, ref knL, ref knR, ref pose.lift);
             bool snap = Current == State.Stab || Current == State.Flip || Current == State.Dodge || Current == State.Knives;
             float k = 1f - Mathf.Exp(-(snap ? 30f : 14f) * dt);
             posed.spine = Mathf.Lerp(posed.spine, pose.spine, k); posed.chest = Mathf.Lerp(posed.chest, pose.chest, k);
@@ -565,6 +567,7 @@ namespace CrimsonVeil.Combat
                 // held up by the shoulder (straight up as it laughs), the grip a little above its butt
                 Vector3 dir = Current == State.LaughWindup || Current == State.Laugh ? Vector3.up : (Vector3.up * 0.85f + front * 0.3f).normalized;
                 marotte.SetPositionAndRotation(mAt - dir * 0.04f, Quaternion.FromToRotation(marotteAxis, dir));
+                HeldProp.KeepAbove(marotte, mAt, transform.position.y);
             }
             if (knife != null && Grip(KnifeHand(), out var kAt))
             {
@@ -572,6 +575,7 @@ namespace CrimsonVeil.Combat
                 bool stabbing = Current == State.Stab || Current == State.StabWindup;
                 Vector3 dir = stabbing ? front : (Current == State.KnivesWindup || Current == State.Knives ? Vector3.up : (front * 0.3f + Vector3.down).normalized);
                 knife.SetPositionAndRotation(kAt, Quaternion.FromToRotation(knifeAxis, dir));
+                HeldProp.KeepAbove(knife, kAt, transform.position.y);
             }
         }
     }

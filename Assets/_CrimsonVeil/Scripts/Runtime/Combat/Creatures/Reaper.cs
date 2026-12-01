@@ -524,6 +524,7 @@ namespace CrimsonVeil.Combat
                     dir = (Vector3.up + front * 0.08f).normalized; edge = front; break;
             }
             scythe.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(scytheAxis, dir, bladeAxis, edge));
+            HeldProp.KeepAbove(scythe, rig.Grip(hand), transform.position.y);
         }
     }
 

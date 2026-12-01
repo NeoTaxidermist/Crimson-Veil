@@ -130,7 +130,7 @@ namespace CrimsonVeil.Combat
         BossRig rig = BossRig.Empty;
         CreaturePose posed;
         float legL, legR, kneeL, kneeR;
-        Vector3 cleaverAxis, hookAxis;
+        Vector3 cleaverAxis, hookAxis, cleaverEdge, hookEdge;   // (v0.168: the edge from the blade's own shape - a fixed "back" lay along the haft, and the blade turned anyhow)
         CreatureTurn turn = new CreatureTurn(1);
 
         protected override void Awake()
@@ -142,8 +142,8 @@ namespace CrimsonVeil.Combat
             visual = CreatureParts.Find(transform, "Visual");
             cleaver = visual != null ? CreatureParts.Find(visual, "Cleaver") : null;
             hook = visual != null ? CreatureParts.Find(visual, "MeatHook") : null;
-            if (cleaver != null) { cleaver.SetParent(visual, true); cleaverAxis = HeldProp.LongAxis(cleaver); }
-            if (hook != null) { hook.SetParent(visual, true); hookAxis = HeldProp.LongAxis(hook); }
+            if (cleaver != null) { cleaver.SetParent(visual, true); cleaverAxis = HeldProp.LongAxis(cleaver); cleaverEdge = HeldProp.BladeAxis(cleaver, cleaverAxis); }
+            if (hook != null) { hook.SetParent(visual, true); hookAxis = HeldProp.LongAxis(hook); hookEdge = HeldProp.BladeAxis(hook, hookAxis); }
             CarcassTemplate = visual != null ? CreatureParts.Find(visual, "Carcass") : null;
             MeatTemplate = visual != null ? CreatureParts.Find(visual, "MeatChunk") : null;
             if (CarcassTemplate != null) { CarcassTemplate.SetParent(visual, true); CarcassTemplate.gameObject.SetActive(false); }
@@ -801,12 +801,14 @@ namespace CrimsonVeil.Combat
             float x = transform.position.x, moved = Mathf.Abs(x - lastX);
             lastX = x;
             moving = Mathf.Lerp(moving, dt > 0f ? Mathf.Clamp01(moved / dt / WalkSpeed) : 0f, 1f - Mathf.Exp(-6f * dt));
-            phase = Mathf.Repeat(phase + moved / ButcherPose.Stride, 1f);
+            phase = Mathf.Repeat(phase + moved / rig.GaitStride(ButcherPose.Stride), 1f);   // (v0.168: by his legs' length)
             // each heavy footfall is heard (and felt)
             int stepSign = Mathf.Sin(phase * Mathf.PI * 2f) >= 0f ? 1 : -1;
             if (stepSign != lastStepSign && moving > 0.4f) { GameSound.Play(Cue.BossStep, 0.9f); CombatFx.Shake(0.04f); }
             lastStepSign = stepSign;
             var pose = ButcherPose.Body(Current, Progress(), moving, phase, Time.time, out float thighL, out float thighR, out float knL, out float knR);
+            // (v0.168) walking, the feet planted on the ground
+            if (Current == State.Walk || Current == State.FeedWalk) rig.Gait(phase, moving, ref thighL, ref thighR, ref knL, ref knR, ref pose.lift);
             if (Current == State.Roar && Phase >= 2 && (!chainRipped || stateTime < RipAt + 0.35f))
             {
                 // the roar that tears the chain off: the hook hand goes down to the hip, grips, and flings it up and out
@@ -856,7 +858,8 @@ namespace CrimsonVeil.Combat
                     if (Current == State.Stuck) edge = Vector3.down;
                     if (Current == State.Guard) edge = Vector3.up;
                     if (Current == State.Spin || Current == State.SpinWindup) edge = front;
-                    cleaver.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(cleaverAxis, along, Vector3.back, edge));
+                    cleaver.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(cleaverAxis, along, cleaverEdge, edge));
+                    HeldProp.KeepAbove(cleaver, rig.Grip(hand), transform.position.y, Current == State.Stuck ? 0.25f : 0.02f);
                 }
             }
             if (hook != null)
@@ -867,14 +870,15 @@ namespace CrimsonVeil.Combat
                 if (HookOut)
                 {
                     Vector3 run = hookAt - hand.position;
-                    hook.SetPositionAndRotation(hookAt, HeldProp.Lay(hookAxis, run.sqrMagnitude > 1e-4f ? -run.normalized : Vector3.up, Vector3.back, front));
+                    hook.SetPositionAndRotation(hookAt, HeldProp.Lay(hookAxis, run.sqrMagnitude > 1e-4f ? -run.normalized : Vector3.up, hookEdge, front));
                     chainLine.enabled = true;
                     chainLine.SetPosition(0, hand.position);
                     chainLine.SetPosition(1, hookAt);
                 }
                 else
                 {
-                    hook.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(hookAxis, along, Vector3.back, front));
+                    hook.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(hookAxis, along, hookEdge, front));
+                    HeldProp.KeepAbove(hook, rig.Grip(hand), transform.position.y);
                     hookAt = rig.Grip(hand);
                     chainLine.enabled = false;
                 }

@@ -195,7 +195,7 @@ namespace CrimsonVeil.Tests
         }
 
         [UnityTest]
-        public IEnumerator TheEntsRoom_IsACardOfItsOwn_WithItAndItsHangedInIt()
+        public IEnumerator TheEntsRoom_IsACardOfItsOwn_WithItInIt()
         {
             yield return SceneManager.LoadSceneAsync(MainMenu.MenuScene);
             yield return null;
@@ -211,8 +211,9 @@ namespace CrimsonVeil.Tests
             Assert.IsNotNull(hero, "the hero is there");
             var ent = Object.FindFirstObjectByType<CrimsonVeil.Combat.Ent>();
             Assert.IsNotNull(ent, "the Ent");
-            Assert.AreEqual(4, ent.StillHanging, "the hanged on its boughs");
-            Assert.AreEqual(5, Object.FindObjectsByType<CrimsonVeil.Combat.CreatureBase>(FindObjectsSortMode.None).Length, "and nothing else");
+            // (v0.168: no hanged men on its boughs - it calls them up in the fight)
+            Assert.AreEqual(0, ent.StillHanging, "none hangs from its boughs");
+            Assert.AreEqual(1, Object.FindObjectsByType<CrimsonVeil.Combat.CreatureBase>(FindObjectsSortMode.None).Length, "and nothing else");
             Assert.Greater(ent.transform.position.x - hero.transform.position.x, 8f, "across the hall from him");
             yield return SceneManager.LoadSceneAsync(MainMenu.MenuScene);
         }

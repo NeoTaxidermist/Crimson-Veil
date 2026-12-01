@@ -5,6 +5,24 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.169.0] – 2026-12-01
+### Opraveno
+- **Zbraně v rukou bossů** (uživatel: „špatně drží zbraně v rukou, buď levitují, nebo kosou a sekerou máchají nelogicky místo ostřím dopředu“):
+  - **Ostří:** sekáček, hák a sekera měly ostří v lokální ose −Z, tedy podél násady. Natočení kolem násady se tím nedalo určit a čepel mířila nahodile. Ostří se teď hledá podle tvaru zbraně (`HeldProp.BladeAxis`), jako to už dělala kosa smrtky.
+  - **Prsty:** `ai_fit.py` přiváže prsty modelů k jejich kostem. Prst se určuje podle polohy napříč dlaní, kloub podle vzdálenosti podél ruky (kotníky ve 45 %, další klouby v 65 a 82 %), u palce podle jeho kostí. Pěst, kterou hra sevře kolem násady, teď zavře i prsty modelu. Dřív zůstala ruka otevřená a zbraň visela vedle ní.
+- **Zbraně nezajíždějí do podlahy** (uživatel: „útoky nepřátel procházejí až do podlahy“). `HeldProp.KeepAbove` pootočí zbraň kolem úchopu tak, aby se podlahy jen dotkla. Sekera a sekáček zaseknuté úmyslně smí zajet 25 cm. Platí pro sekáček a hák řezníka, sekeru popravčího, kosu smrtky, hůl morového doktora a marotte a nůž šaška.
+- **Chůze s chodidly na zemi** (uživatel: „mají prapodivnou chůzi ... s ohledem na to, že se pohybují po zemi“). Nová `CreatureGait` v `BossRig.cs`:
+  - Chodidlo stojí v opoře půl kroku na místě a pak se zvedne a přenese dopředu.
+  - Stehno a koleno počítá IK na dvou kostech.
+  - Krok má 1,1 délky nohy, tělo se o 4 % délky nohy sníží, aby se nohy nepřepínaly.
+  - Délky nohou se měří z modelu (`BossRig.Thigh`, `Shin`) a krok se počítá ze skutečné ušlé vzdálenosti.
+  - Platí pro řezníka, popravčího, šaška a morového doktora, když chodí.
+
+### Testy
+- EditMode 753/753, celý PlayMode 252/253. Jediná chyba byl `MenuPlayTests`, který čekal 4 oběšence na větvích enta. Test je upravený (ent je na začátku sám, oběšence vyvolává) a `MenuPlayTests` prošel 11/11.
+- PlayMode testů je teď 253, protože test hodu oběšencem z v0.168.0 zmizel. README je upravené.
+- Snímky chůze a útoků čtyř bossů pořídil dočasný test (smazaný).
+
 ## [0.168.0] – 2026-12-01
 ### Změněno
 - **Ent oběšence vyvolává, nevisí na něm** (uživatel: „na entovi nebudou viset ti oběšenci, to je moc komplikované, on je prostě bude vyvolávat“):

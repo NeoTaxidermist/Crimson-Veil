@@ -55,6 +55,9 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Rokoko uživatel odmítl kvůli licenci.
     - Uživatel: bič a meč „vypadá to dobře“.
     - **2026-12-01:** uživatel zaplatil Hugging Face PRO (na měsíc, má ho zrušit, nad kvótu jen předplacené kredity). Smrtka v1 vygenerovaná (`ArtSource/ai/reaper_v1.glb`, 65 s). Další krok po schválení modelu: posadit ji na kostru (BossRig, podobně jako `hero_ai_fit.py`), kosa a úchopy. Pak koncepty dalších bossů a nepřátel v ChatGPT a TRELLIS.
+    - **2026-12-01, v0.169.0:** zbraně drží ostří správně a prsty se kolem nich svírají, zbraně nezajíždějí do podlahy a bossové chodí s chodidly na zemi (`CreatureGait`).
+      - **Čeká se:** uživatel schválí nový koncept enta, pak TRELLIS.
+      - **Zbývá:** ent a smrtka chůzi nemají (ent má místo nohou kořeny, smrtka se vznáší). Přízrak a mnich jsou bez nohou.
     - **2026-12-01, v0.168.0, připomínky uživatele k modelům ve hře** (body 1 až 6 v backlogu):
       - Hotovo: plošiny v místnostech bossů jsou pryč, ent oběšence vyvolává, jeho otočení je vrácené.
       - Nový koncept enta (`ArtSource/ref/ent2_turnaround.png`) čeká na schválení, pak TRELLIS a `ent_ai_fit.py`.

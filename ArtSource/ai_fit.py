@@ -287,6 +287,7 @@ def setw(i, pairs):
 R_ARM = C.get("arm_r", 0.08 * HEIGHT / 3)            # radii of the limbs' tubes (scaled to a 3 m body)
 R_LEG = C.get("leg_r", 0.12 * HEIGHT / 3)
 limb = np.zeros(len(vco), np.int8)                   # 1 arm, 2 leg
+hand_v = []                                            # the hand's vertices of the arm being weighted
 stats = {}
 for sd in ("L", "R"):
     j = J[sd]
@@ -307,8 +308,46 @@ for sd in ("L", "R"):
                 setw(i, [(f"{ARM[1]}.{sd}", 1.0)])
             else:
                 setw(i, [(f"{ARM[2]}.{sd}", 1.0)])
+                hand_v.append(i)
             limb[i] = 1
         stats["arm_" + sd] = len(near)
+        # (v0.168, the user: "špatně drží zbraně v rukou, levitují") The fingers as a hand rig does it, so the fist the game
+        # closes round a haft closes the generated fingers too (a rigid hand stayed open, the haft hung beside it): which
+        # finger by where the vertex lies ACROSS the palm (between the finger roots), which joint by how far ALONG the hand
+        # (past that finger's joints); near the thumb's bones, the thumb.
+        fingers = sorted({int(n.split(".")[2]) for n in segs if n.startswith(f"Finger.{sd}.") and n.count(".") == 3})
+        if fingers and hand_v:
+            W_ = j["wrist"]; axis_ = (j["tip"] - W_); Lh = axis_.length; axis_ = axis_.normalized()
+            heads = {k: [segs[f"Finger.{sd}.{k}.{q}"][0] for q in range(3) if f"Finger.{sd}.{k}.{q}" in segs] for k in fingers}
+            lat = heads[fingers[-1]][0] - heads[fingers[0]][0] if len(fingers) > 1 else axis_.orthogonal()
+            lat = (lat - axis_ * lat.dot(axis_)).normalized()
+            f_lat = {k: (heads[k][0] - W_).dot(lat) for k in fingers}
+            f_along = {k: [(h - W_).dot(axis_) for h in heads[k]] for k in fingers}
+            # (the measured hand runs from the wrist to the fingertips, the rig's fingers hang past the hand bone's end:
+            # the joints are laid along the generated hand as a hand is built - knuckles at 45 %, then 65 % and 82 %)
+            for k in fingers:
+                if f_along[k][0] > 0.7 * Lh: f_along[k] = [Lh * f for f in (0.45, 0.65, 0.82)][:len(f_along[k])]
+            thumbs = [n for n in (f"Thumb.{sd}.{q}" for q in range(3)) if n in segs]
+            curled = 0
+            for i in hand_v:
+                p = vco[i]; t = (p - W_).dot(axis_)
+                dth = min(((seg_dist(p, *segs[n]), n) for n in thumbs), default=(9.0, None))
+                if dth[1] and dth[0] < 0.12 * Lh:
+                    setw(i, [(dth[1], 1.0)]); curled += 1; continue
+                k = min(fingers, key=lambda k_: abs((p - W_).dot(lat) - f_lat[k_]))
+                al = f_along[k]
+                if t < al[0] - 0.04 * Lh: continue                              # the palm: the hand's
+                names_k = [f"Finger.{sd}.{k}.{q}" for q in range(len(al))]
+                q = 0
+                while q + 1 < len(al) and t >= al[q + 1]: q += 1
+                if t < al[0] + 0.04 * Lh:                                         # across the knuckle: half the hand's
+                    setw(i, [(f"{ARM[2]}.{sd}", 0.5), (names_k[0], 0.5)])
+                else:
+                    setw(i, [(names_k[q], 1.0)])
+                curled += 1
+            stats["fingers_" + sd] = curled
+            stats["finger_along_" + sd] = [round(f_along[k][0] / Lh, 2) for k in fingers] + [round(len(hand_v) * 1.0, 0)]
+        hand_v.clear()
     if "knee" in j and LEG:
         def leg_d(p, j=j):
             return seg_dist(p, j["hip"], j["knee"]), seg_dist(p, j["knee"], j["ankle"])

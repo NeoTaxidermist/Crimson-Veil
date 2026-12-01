@@ -446,9 +446,11 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   3. **Zbraně v rukou:** „špatně drží zbraně v rukou, buď levitují, nebo kosou a sekerou máchají nelogicky místo ostřím dopředu“.
      - Úchop: dlaň na násadě, prsty kolem ní.
      - Ostří ve směru úderu: natočit předmět podle pohybu, ne podle hlavní osy staré zbraně.
-  4. **Útoky nepřátel prochází až do podlahy:** zbraně se při úderu zaboří do země. Omezit oblouk úderu nad podlahou, nebo ho zastavit o ni.
+     - **Hotovo ve v0.169.0:** ostří podle tvaru, prsty se svírají. Smrtka (vlastní skript `reaper_ai_fit.py`) prsty zatím nemá a kosu drží rukou bez prstů.
+  4. **Útoky nepřátel prochází až do podlahy:** zbraně se při úderu zaboří do země. Omezit oblouk úderu nad podlahou, nebo ho zastavit o ni. **Hotovo ve v0.169.0** (`HeldProp.KeepAbove`). Ruce samotné (např. ent při útoku kořeny) do země jít smějí.
   5. **Chůze nepřátel:** „mají prapodivnou chůzi, kdy to vypadá jako nedobrá animace s ohledem na to, že se pohybují po zemi“. Kroky neodpovídají rychlosti a chodidla kloužou.
      - Řešení: chůze s chodidly pevně na zemi (délka kroku podle rychlosti, IK chodidel na podlahu), případně pohyby z Mixamo (backlog „Animace z AI pro bosse“).
+     - **Hotovo ve v0.169.0** pro řezníka, popravčího, šaška a morového doktora (`CreatureGait`). Uživatel to ještě neviděl, posoudí ve hře.
   6. **Plošiny v místnostech bossů:** „v testovacích místnostech odstraň ty plošiny, bossové se o ně zasekávají“. **Hotovo ve v0.168.0.**
 - **Stupně detailu (LOD), další krok po modelech** (uživatel 2026-12-01: „myslel jsem, že počet trojúhelníků mají všechny objekty na Ultra a pak se snižující kvalitou se bude snižovat“):
   - **Co:** všechny modely v plném detailu (~100 tisíc), nižší úrovně kvality lehčí.

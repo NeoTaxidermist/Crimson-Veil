@@ -72,7 +72,7 @@ namespace CrimsonVeil.Combat
         bool secondVerdict, pendingRoar, struckThisMove;
 
         Transform visual, axe;
-        Vector3 axeAxis;
+        Vector3 axeAxis, axeEdge;   // (v0.168: the edge from the blade's own shape - a fixed "back" lay along the haft, and the blade turned anyhow)
         BossRig rig = BossRig.Empty;
         CreaturePose posed;
         float legL, legR, kneeL, kneeR;
@@ -87,7 +87,7 @@ namespace CrimsonVeil.Combat
             GetComponent<CapsuleCollider>().isTrigger = true;
             visual = CreatureParts.Find(transform, "Visual");
             axe = visual != null ? CreatureParts.Find(visual, "Axe") : null;
-            if (axe != null) { axe.SetParent(visual, true); axeAxis = HeldProp.LongAxis(axe, signed: false); }
+            if (axe != null) { axe.SetParent(visual, true); axeAxis = HeldProp.LongAxis(axe, signed: false); axeEdge = HeldProp.BladeAxis(axe, axeAxis); }
             if (visual != null)
                 foreach (var r in visual.GetComponentsInChildren<Renderer>(true))
                     foreach (var m in r.sharedMaterials)
@@ -389,11 +389,13 @@ namespace CrimsonVeil.Combat
             float x = transform.position.x, moved = Mathf.Abs(x - lastX);
             lastX = x;
             moving = Mathf.Lerp(moving, dt > 0f ? Mathf.Clamp01(moved / dt / WalkSpeed) : 0f, 1f - Mathf.Exp(-6f * dt));
-            phase = Mathf.Repeat(phase + moved / ExecutionerPose.Stride, 1f);
+            phase = Mathf.Repeat(phase + moved / rig.GaitStride(ExecutionerPose.Stride), 1f);   // (v0.168: by his legs' length)
             int stepSign = Mathf.Sin(phase * Mathf.PI * 2f) >= 0f ? 1 : -1;
             if (stepSign != lastStepSign && moving > 0.4f) { GameSound.Play(Cue.BossStep, 0.85f); CombatFx.Shake(0.035f); }
             lastStepSign = stepSign;
             var pose = ExecutionerPose.Body(Current, Progress(), moving, phase, Time.time, Raging, out float thighL, out float thighR, out float knL, out float knR);
+            // (v0.168) walking, the feet planted on the ground
+            if (Current == State.Walk) rig.Gait(phase, moving, ref thighL, ref thighR, ref knL, ref knR, ref pose.lift);
             bool snap = Current == State.Verdict || Current == State.Sweep;
             float k = 1f - Mathf.Exp(-(snap ? 30f : 11f) * dt);
             posed.spine = Mathf.Lerp(posed.spine, pose.spine, k); posed.chest = Mathf.Lerp(posed.chest, pose.chest, k);
@@ -443,7 +445,8 @@ namespace CrimsonVeil.Combat
                     // at rest, upright before him, its blade up by his shoulder
                     dir = (Vector3.up + front * 0.15f).normalized; edge = front; break;
             }
-            axe.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(axeAxis, dir, Vector3.back, edge));
+            axe.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(axeAxis, dir, axeEdge, edge));
+            HeldProp.KeepAbove(axe, rig.Grip(hand), transform.position.y, Current == State.Stuck ? 0.25f : 0.02f);
         }
     }
 

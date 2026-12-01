@@ -5,6 +5,18 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.175.0] – 2026-12-01
+### Změněno
+- **Šála na kostře** (uživatel: „to je tak problematické udělat pomalu se pohybující kostru se správným esovitým profilem a tu nějak obalovat prameny a útržky pramenů?“). Nový `Veil/VeilSpine.cs`:
+  - **Kostra:** esovitý profil změřený na konceptu (`veil_forms_v1`, panel 1): za ramenem dolů, za polovinou zpátky zhruba do výšky krku, ke konci dolů do spirál. Kostrou pomalu probíhá vlna (`WaveSpeed` 0,22 smyčky/s). Na hrdinu reaguje jen jemně: konec se zpožďuje při skoku nebo pádu (nejvýš 0,35 m) a v běhu se S o třetinu zploští.
+  - `VeilRenderer` pokládá střední čáru volné šály na kostru. Fyzika látky ji jen ukotví u krku a převezme ji, když šála musí dělat něco svého: obtočení kolem těla při saltu, otočka, pád, zeď a proměna ve zbraň.
+  - **Prameny obalené kolem kostry:** na kostře se nepoužije vlastní fyzika vrstev. Každý pramen se kolem osy pomalu ovíjí (`WrapAngle`, 0,55 otáčky po délce): kříží šálu a střídavě jde před ni a za ni. Svazek se ke konci rozevírá oběma směry, dolů méně.
+  - **Útržky pramenů:** čtyři krátké odtržené kousky kolem rozevřeného svazku. Každý začíná z ničeho a končí malým háčkem. V simulaci látky jsou celým pramenem, kreslí se jen jejich kousek, protože krátký pramen se přehýbal.
+  - Nahrazuje přikreslenou vlnu S z v0.174.0 (`InkS`).
+
+### Testy
+- Nové `VeilSpineTests` (3): profil je S konceptu a končí v pase, kostra je hladká a míří za hrdinu, vlna je pomalá a hrdina s ní hýbe jen jemně. EditMode 756/756, PlayMode kategorie Veil 69/69.
+
 ## [0.174.0] – 2026-12-01
 ### Změněno
 - **Tvar šály podle konceptu** (uživatel: „rozhodně pokračuj, současný stav má k dokonalosti daleko“). Všechno jen ve vykreslování (`VeilRenderer`), simulace látky zůstává:

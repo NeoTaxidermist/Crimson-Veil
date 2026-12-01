@@ -23,6 +23,10 @@ namespace CrimsonVeil.Veil
         public const int Nodes = 14;
         /// <summary>How far (m) a strand reaches out from the band at most (times its side).</summary>
         public const float Reach = 0.3f;
+        /// <summary>The farthest side (times <see cref="Reach"/>) a strand's cloth keeps from the band.</summary>
+        public const float MaxSide = 1.5f;
+        /// <summary>A strand shorter than this (of the scarf) is a torn-off bit (VeilRenderer.Strands).</summary>
+        public const float TornBit = 0.3f;
         /// <summary>Turns a strand's place makes round the band over its length (a gentle twist: the tongues fan out like a flame
         /// rather than winding into a tangle), how fast (rad/s) the fan sways round the band and how far (rad).</summary>
         public const float BraidTurns = 0.15f, BraidSpeed = 0.35f, BraidSway = 0.3f;
@@ -99,9 +103,14 @@ namespace CrimsonVeil.Veil
             {
                 if (s == VeilRenderer.MainStrand) continue;
                 var st = all[s];
+                bool torn = st.end - st.start < TornBit;
                 list.Add(new Def
                 {
-                    start = Mathf.Max(MinStart, st.start), end = st.end, side = st.side, spread = st.spread, phase = st.phase,
+                    // (a torn-off bit is a piece of the sheaf only as drawn on the spine, VeilSpine: as cloth it is a
+                    // whole strand down the scarf, of which the bit is drawn - short, its 14 nodes 5 cm apart folded
+                    // over themselves wherever another strand rubbed them)
+                    start = torn ? MinStart : Mathf.Max(MinStart, st.start), end = torn ? 1f : st.end,
+                    side = Mathf.Clamp(st.side, -MaxSide, MaxSide), spread = st.spread, phase = st.phase,
                     depth = DepthOf(s, all.Length),
                 });
             }

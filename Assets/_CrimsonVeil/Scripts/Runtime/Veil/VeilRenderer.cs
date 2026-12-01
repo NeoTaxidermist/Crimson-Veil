@@ -77,6 +77,16 @@ namespace CrimsonVeil.Veil
                 curlLength = 0.9f, curlTurns = 1.1f, curlSign = 1f, tint = new Color(1.25f, 1.1f, 1.1f) },
             new Strand { start = 0.3f, end = 0.9f, width = 0.07f, side = 1.1f, spread = 1.5f, phase = 4.1f, alpha = 0.7f, seed = 0.88f,
                 curlLength = 0.7f, curlTurns = 0.9f, curlSign = -1f, tint = new Color(1.15f, 1.05f, 1.05f) },
+            // Torn-off bits of strands (the user: "útržky pramenů"): short pieces flying off the sheaf, out where it
+            // opens, each starting from nothing and ending in a small hook.
+            new Strand { start = 0.45f, end = 0.66f, width = 0.13f, side = -1.9f, spread = 1.2f, phase = 1.3f, alpha = 0.9f, seed = 0.15f,
+                curlLength = 0.25f, curlTurns = 0.6f, curlSign = 1f, tint = new Color(1.1f, 1f, 1f) },
+            new Strand { start = 0.55f, end = 0.78f, width = 0.11f, side = 1.8f, spread = 1.3f, phase = 3.7f, alpha = 0.85f, seed = 0.63f,
+                curlLength = 0.25f, curlTurns = 0.6f, curlSign = -1f, tint = new Color(1.2f, 1.1f, 1.1f) },
+            new Strand { start = 0.68f, end = 0.86f, width = 0.1f, side = -2.2f, spread = 1.4f, phase = 5.2f, alpha = 0.85f, seed = 0.41f,
+                curlLength = 0.25f, curlTurns = 0.7f, curlSign = 1f, tint = new Color(1.15f, 1.05f, 1.05f) },
+            new Strand { start = 0.35f, end = 0.52f, width = 0.1f, side = 2.0f, spread = 1.2f, phase = 0.9f, alpha = 0.85f, seed = 0.97f,
+                curlLength = 0.25f, curlTurns = 0.6f, curlSign = -1f, tint = new Color(1.2f, 1.1f, 1.1f) },
         };
 
         VeilController veil;
@@ -127,19 +137,9 @@ namespace CrimsonVeil.Veil
         /// <paramref name="f"/> along the scarf: nothing off the neck, growing to the tail, the layers above climbing a
         /// little higher than those below sink (the concept's sheaf rises into its upper whorls).</summary>
         public static float InkFan(float f, float side) =>
-            side * InkFanReach * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 1f, f)) * (side < 0f ? 1.25f : 1f);
+            side * InkFanReach * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 1f, f)) * (side < 0f ? 1.25f : 0.7f);
 
         public const float InkFanReach = 0.32f, InkFanWiden = 1.3f;
-
-        /// <summary>The concept's S (m, + up) drawn over the loose scarf at <paramref name="f"/> along it: a shallow dip
-        /// behind the shoulder, a high swell past the middle, down again before the whorls.</summary>
-        public static float InkS(float f) =>
-            InkSHeight * (-0.35f * Bump(f, 0.25f, 0.14f) + Bump(f, 0.62f, 0.17f) - 0.5f * Bump(f, 0.9f, 0.1f));
-
-        static float Bump(float x, float c, float w) { float d = (x - c) / w; return Mathf.Exp(-d * d); }
-
-        public const float InkSHeight = 0.32f;
-
         /// <summary>How much the tongues follow the band instead of their own cloth while wound round the body.</summary>
         public const float SwirlFollowBand = 0.75f;
 
@@ -279,6 +279,7 @@ namespace CrimsonVeil.Veil
         Vector3 lastAnchor;
         float speedSmoothed;
         float turnSlim;   // see TurnSlim
+        float spineWeight;   // how much the loose scarf is drawn on its spine (VeilSpine) this frame
         float sinceSwirl = 10f;
         float settleNow;
 
@@ -752,12 +753,29 @@ namespace CrimsonVeil.Veil
                     if (hardAt[i] > 0.999f) laid = centre[i];
                 }
             }
-            // The concept's one big S (InkS) over the loose cloth: a dip behind the shoulder, a high swell, down again
-            // into the whorls (the cloth's own S, held by its physics, stayed nearly level). Laid on the line before its
-            // frame is taken, so the band turns with the swell instead of being sheared into a tent.
-            float inkSWeight = 1f - sim.SwirlWeight;
-            for (int i = 0; i < samples; i++)
-                centre[i].y += InkS((float)i / (samples - 1)) * (1f - hardAt[i]) * inkSWeight;
+            // The loose scarf's spine (VeilSpine): the concept's S, waving slowly and answering the hero's motion only
+            // gently. The cloth's physics only roots it at the neck and takes over where the scarf must do something of
+            // its own - wound round him in a somersault, swinging over as he turns, streaming in a fall, piled at a wall.
+            // Laid on the line before its frame is taken, so the band turns with the S.
+            float spineW = (1f - sim.SwirlWeight) * (1f - turnSlim) * (1f - walled) * UnrollInTilt(sim.TrailTilt) * (1f - Mathf.Clamp01(veil.Hardness / formHardness));
+            spineWeight = spineW;
+            if (spineW > 0.001f)
+            {
+                float wrapAt = (float)Mathf.Min(sim.Settings.wrapNodes, n - 2) / (n - 1) + VeilSpine.RootPast;
+                int iRoot = Mathf.Clamp(Mathf.RoundToInt(wrapAt * (samples - 1)), 1, samples - 2);
+                float loose = 0f;
+                for (int i = iRoot + 1; i < samples; i++) loose += Vector3.Distance(centre[i - 1], centre[i]);
+                Vector3 root = centre[iRoot];
+                var motion = new Vector2(sim.AnchorVelocity.x, sim.AnchorVelocity.y);
+                for (int i = iRoot + 1; i < samples; i++)
+                {
+                    float s = (float)(i - iRoot) / (samples - 1 - iRoot);
+                    Vector2 at = VeilSpine.Point(s, loose, time, motion, -facing);
+                    var target = new Vector3(root.x + at.x, root.y + at.y, centre[i].z);
+                    float w = spineW * (1f - hardAt[i]) * Mathf.SmoothStep(0f, 1f, s / VeilSpine.BlendIn);
+                    centre[i] = Vector3.Lerp(centre[i], target, w);
+                }
+            }
             // (its frame goes with the rippled line: left as it was, the band's width stood askew to its course)
             for (int i = 0; i < samples; i++)
             {
@@ -810,9 +828,6 @@ namespace CrimsonVeil.Veil
                         if (Skipped(i, step, samples)) continue;
                         float fs = Mathf.Lerp(start, end, (float)i / (samples - 1));
                         simPt[i] = strands.At(si, Mathf.InverseLerp(defStart, defEnd, fs));
-                        // (it flies the band's S too, InkS)
-                        int hi = Mathf.Clamp(Mathf.RoundToInt(fs * (samples - 1)), 0, samples - 1);
-                        simPt[i].y += InkS(fs) * (1f - hardAt[hi]) * inkSWeight;
                     }
                     for (int i = 0; i < samples; i++)
                     {
@@ -875,11 +890,23 @@ namespace CrimsonVeil.Veil
                     off *= Mathf.Lerp(1f, TurnLayers, turnSlim * loose);   // (the layers close up on the band, as above)
                     float bendHere = Mathf.Lerp(bendAt[i0], bendAt[i0 + 1], fr);
                     off = Mathf.Lerp(InnerOffset(off, bendHere), off, hard);   // (a layer stays within the band's bend)
+                    // On the spine the strands wind round it: slowly, each in its own phase, so they cross the band and
+                    // pass in front of it and behind it in turn - the concept's strands wrapped round the scarf's S.
+                    float wrapZ = 0f;
+                    if (branch && spineWeight > 0f && loose > 0f)
+                    {
+                        float ang = VeilSpine.WrapAngle(f, time, st.phase);
+                        float k = spineWeight * loose;
+                        wrapZ = Mathf.Sin(ang) * Mathf.Abs(off) * VeilSpine.WrapDepth * k;
+                        off *= Mathf.Lerp(1f, VeilSpine.WrapCross + (1f - VeilSpine.WrapCross) * Mathf.Cos(ang), k);
+                    }
                     Vector3 ov = nrm * off;
+                    ov.z += wrapZ;
                     // The band itself is kept from rising over the head; the tongues further back fan as in the key
                     // art - the upper one climbs into its hook, the lower ones stay close under the band.
-                    if (ov.y > 0f) ov.y *= branch ? Mathf.Lerp(0.55f, 0.5f, hard) : 0.5f;
-                    else if (branch) ov.y *= Mathf.Lerp(0.55f, 1f, hard);
+                    // (on the spine the sheaf opens out both ways as the concept's does)
+                    if (ov.y > 0f) ov.y *= Mathf.Lerp(branch ? Mathf.Lerp(0.55f, 0.5f, hard) : 0.5f, 1f, spineWeight * loose);
+                    else if (branch) ov.y *= Mathf.Lerp(Mathf.Lerp(0.55f, 1f, hard), 1f, spineWeight * loose);
                     // (the dark under-layer lies behind the band: the cloth is drawn with depth now)
                     c += ov + new Vector3(0f, -w * HangBelowNeck * loose * Mathf.SmoothStep(0f, 1f, f * 4f), (s == 0 ? 0f : (s - 1) * 0.012f) * loose + braidZ);
                     // Loose, a strand is cloth of its own (VeilStrands): it runs where its simulation has it - round
@@ -889,7 +916,9 @@ namespace CrimsonVeil.Veil
                     {
                         // (wound round the body in a somersault the tongues follow the band's smooth ring: their own
                         // cloth could not keep up with the spin and broke into sharp zigzags round him)
-                        float simW = loose * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(defStart, defStart + 0.04f, f)) * (1f - SwirlFollowBand * Mathf.Max(sim.SwirlWeight, ringFollow));
+                        // (on the spine the strands are wrapped round it as drawn, VeilSpine: their own cloth only takes
+                        // over where the spine gives way to the physics)
+                        float simW = loose * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(defStart, defStart + 0.04f, f)) * (1f - SwirlFollowBand * Mathf.Max(sim.SwirlWeight, ringFollow)) * (1f - spineWeight);
                         if (simW > 0f)
                         {
                             c = Vector3.Lerp(c, simPt[i], simW);

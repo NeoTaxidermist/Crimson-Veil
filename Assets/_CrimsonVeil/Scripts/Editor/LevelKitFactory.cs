@@ -357,8 +357,10 @@ namespace CrimsonVeil.EditorTools
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
                 var mats = r.sharedMaterials;
+                // (v0.165) a creature made from an AI base mesh shows its own texture under the ink; its crimson still glows
+                var body = M.CreatureAlbedo(fbx, false);
                 for (int i = 0; i < mats.Length; i++)
-                    mats[i] = mats[i] != null && mats[i].name.Contains("Crimson") ? M.wraithEyes : M.wraith;
+                    mats[i] = mats[i] != null && mats[i].name.Contains("Crimson") ? M.wraithEyes : body ?? M.wraith;
                 r.sharedMaterials = mats;
                 r.shadowCastingMode = ShadowCastingMode.Off;
                 r.receiveShadows = false;

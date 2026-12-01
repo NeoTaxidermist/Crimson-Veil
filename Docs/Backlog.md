@@ -429,6 +429,10 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - **Ent:** oběšenci visí ve vzduchu, protože kosti `Hang.n` jsou u konců starých větví. Posunout je pod nové větve a oprátky (model má oprátky i vlastní).
   - **Mnich:** ve hře zatím nikdo nezkontroloval ze všech stran, jak drží štít a cep.
   - **Bossové:** žádný nemá svítící oči, slot „Eyes“ se z textury nenašel. Kůže je ve hře světlejší (textura).
+- **Zvířata z TRELLIS (v0.166.0), zbývá:**
+  - Havran je hodně zjednodušený (3 800 trojúhelníků), po zavedení LOD ho vrátit na plný detail.
+  - Kořenolez má nohy rozdělené nerovnoměrně (6 nohou na 9 kořenů, tři se opakují) a je zúžený do stran.
+  - Plamen bludičky je jednoduchá koule.
 - **Stupně detailu (LOD), další krok po modelech** (uživatel 2026-12-01: „myslel jsem, že počet trojúhelníků mají všechny objekty na Ultra a pak se snižující kvalitou se bude snižovat“):
   - **Co:** všechny modely v plném detailu (~100 tisíc), nižší úrovně kvality lehčí.
   - **Jak:** Unity 6 umí stupně detailu vygenerovat při importu modelu (Mesh LOD) a podle úrovně kvality je přepínat (`QualitySettings`).

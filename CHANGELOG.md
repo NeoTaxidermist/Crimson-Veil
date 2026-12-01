@@ -5,6 +5,20 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.166.0] – 2026-12-01
+### Změněno
+- **Zvířata z TRELLIS jsou ve hře: havran, popelavá můra, kořenolez a bludička.** Tyto postavy nemají kostru. Hra hýbe pevnými díly: havran a můra mávají dvěma křídly kolem osy těla, kořenolez kroutí devíti kořeny kolem uzlu, bludička se houpe na kroužku a její plamen dýchá.
+- Nový skript `ArtSource/ai_parts.py` (`-- crow|moth|crawler|wisp`) rozřeže nový model na tytéž díly se stejnými středy otáčení a v klidové póze starých dílů:
+  - **Křídla:** oddělená podle šířky těla a otočená nahoru.
+  - **Nohy kořenolezu:** rozdělené podle směru od těla na devět kořenů, každý míří nahoru jako dřív. Do stran jsou zúžené, aby ani při otočení o 84° nezajely do kamene (`LedgeReachRootTests`).
+  - **Plamen bludičky:** model ho v barvě nemá, proto vzniká malý karmínový plamen uvnitř lucerny.
+  - **Decimace:** kde se zasekne (peří, cáry), sloučí se nejdřív blízké vrcholy. Havran má 3 800 trojúhelníků (hejno je osm havranů), bludička 8 tisíc.
+- `LevelKitFactory.CreatureModel`: díly s texturou `Art/Enemy/<Jméno>Albedo.png` dostanou materiál `<Jméno>Body`, karmín dál svítí.
+
+### Testy
+- EditMode 753/753, celý PlayMode 254/254.
+- Snímky zvířat, přízraka, mnicha a oběšence v testovací místnosti pořídil dočasný test `TempCreatureShots`. Test je smazaný.
+
 ## [0.165.0] – 2026-12-01
 ### Změněno
 - **Do hry jdou další modely z TRELLIS** (uživatel: „udělej to všechno“), každý přes `ArtSource/<jméno>_ai_fit.py` s klouby změřenými na renderech:

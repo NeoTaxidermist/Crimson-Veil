@@ -10,9 +10,17 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 - Nepracuj, pokud tu stojí, že druhý počítač má rozdělanou necommitnutou práci. Zeptej se uživatele.
 
 ## Teď pracuje
-**Lenovo** (session „Crimson Veil – Lenovo“) od 2026-12-01, převzalo po v0.172.0 (uživatel: „převezmi práci“). DELL je volný.
+**Lenovo** (session „Crimson Veil – Lenovo“) od 2026-12-01, převzalo po v0.172.0 (uživatel: „převezmi práci“). DELL je volný. **Pracuje se na větvi `newVeil`** (založená z `newFeatures` na přání uživatele: „budeme pracovat v ní“).
 
 ## Poslední session
+
+### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`
+- **Zadání uživatele:** „s přístupem do nových nástrojů předělal šálu a zbraně tak, aby odpovídaly stylu z původního stylového obrázku“ (= `ArtSource/ref/key_art.png`, uživatel ho poslal znovu).
+- **Ověřeno na Lenovu:** token HF je uložený, `Tools/trellis/.venv` má `gradio_client` 2.7.2, uživatel je v Chromu („Browser 1“) přihlášený do ChatGPT i Hugging Face (PRO, dnes 27,6 ze 40 min GPU).
+- **Hotovo:** koncept v1 v ChatGPT (nová konverzace „Create Scarf Concept Art“, reference `key_art.png`, `scarf_anim_sheet.png`, `hero_concept.jpg`) → `ArtSource/ref/veil/veil_forms_v1.png`: klid, meč, bič, kopí, štít, luk. Poslaný uživateli ke schválení.
+- **Rozdíl proti hře:** ve hře jsou šála i zbraně plné neprůhledné pásy. Koncept má průsvitnou vrstvenou tuš, tmavší jádro a světlejší okraje, tenká odlétající vlákna a spirály. Zbraně jsou hustá tuš, ze které se trhají vlákna. Štít je vířící průsvitná koule, luk má tětivu a šíp.
+- **Navržený postup (čeká na schválení):** TRELLIS se pro šálu nehodí (udělal by pevný předmět, šála se ale mění ve zbraně). Koncept bude cílový vzhled a vykreslování šály (`VeilRenderer`, shader `Veil.shader`) se přestaví: průsvitné vrstvy, textura tahu štětce z ChatGPT, vlákna a spirály, nové tvary zbraní.
+- **Unity** na Lenovu po převzetí neběží (spadlo nebo bylo zavřené při importu DELLových modelů).
 
 ### DELL – 2026-12-01 odpoledne, předáno (shrnutí pro navázání)
 - **Hlavní téma dne:** modely z TRELLIS (Hugging Face PRO na měsíc od 2026-12-01; **na konci měsíce připomenout uživateli zrušení**). Každý koncept z ChatGPT jde nejdřív ke schválení uživateli.

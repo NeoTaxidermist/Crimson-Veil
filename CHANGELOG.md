@@ -5,6 +5,11 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.172.2] – 2026-12-01
+### Přidáno
+- **Koncept šály a zbraní ve stylu klíčového obrázku** (uživatel: „předělal šálu a zbraně tak, aby odpovídaly stylu z původního stylového obrázku“): `ArtSource/ref/veil/veil_forms_v1.png` z ChatGPT, s referencemi `key_art.png`, `scarf_anim_sheet.png` a `hero_concept.jpg`. Šála v klidu, meč, bič, kopí, štít a luk jako průsvitná vrstvená rudá tuš s vlákny a spirálami. Čeká na schválení uživatelem.
+- Práce běží na nové větvi `newVeil` (z `newFeatures`).
+
 ## [0.172.1] – 2026-12-01
 ### Změněno
 - Předávka: Lenovo převzalo práci od DELLu po v0.172.0 (uživatel: „převezmi práci“). Kód hry se neměnil.

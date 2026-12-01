@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.162.1] – 2026-12-01
+### Změněno
+- `Docs/Backlog.md`, `Docs/claude/aaa-quality-plan.md`: změřená spotřeba TRELLIS s PRO (asi minuta GPU na model). Nové pravidlo uživatele: každý koncept z ChatGPT mu nejdřív poslat ke schválení, teprve pak TRELLIS. Koncept smrtky schválil dodatečně.
+
+### Testy
+- Jen dokumentace.
+
 ## [0.162.0] – 2026-12-01
 ### Přidáno
 - **Model smrtky z TRELLIS** (`ArtSource/ai/reaper_v1.glb`, náhled `reaper_v1_sheet.png`): kapuce s lebkou, kostěné ruce, provazový pás s přesýpacími hodinami, potrhaný plášť, 296 tisíc trojúhelníků. Vznikl z konceptu z ChatGPT (`ArtSource/ref/reaper_turnaround.png`). Zatím není ve hře.

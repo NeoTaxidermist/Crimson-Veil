@@ -367,7 +367,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Pravděpodobná příčina:** pevná dráha biče (`VeilWeaponPose.WhipBlowTurn`) bere nápřah jako `aim + WhipBack` (150°). Při míření nahoru (aim ~90°) leží bič při nápřahu dole za bokem a letí pod rukou nahoru, takže chybí přirozený švih. Do v0.159 to řešil `WhipLashTurn` z předloktí (pro strmé míření je tělo herní, `Mask.LegsOnly`).
 - **Návrh:** pro strmé míření (|aim| ≥ `HeroMocap.SteepAim`) nápřah z druhé strany, nebo nechat vést předloktí jako u úderu z dřepu. Ověřit po snímcích a testem `StrikingUp_HeLooksAlongTheBlow…`.
 
-### Placené generování modelů na měsíc (nepřátelé a asi 10 bossů) · M  [čeká na uživatele]
+### Placené generování modelů na měsíc (nepřátelé a asi 10 bossů) · M  [běží: uživatel zaplatil HF PRO 2026-12-01]
 - **Co:** uživatel 2026-12-01: limit TRELLIS zdarma (asi 3 modely denně) nestačí na nepřátele a asi deset bossů. Je ochotný dočasně platit předplatné, ale bojí se, že mu to „vycucne kreditku“.
 - **Doporučení: Hugging Face PRO** (asi 9 USD měsíčně).
   - Pevná měsíční cena, ZeroGPU kvóta asi 25–40 min denně (zdroje se liší) místo pár minut zdarma, přednost ve frontě.
@@ -383,6 +383,9 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - Nekupovat předplacené kredity a nezapínat automatické dobíjení.
   - Platbu zadává jen uživatel sám, Claude karty nezadává.
 - **Po zaplacení:** vygenerovat smrtku a pak modely podle seznamu nepřátel a bossů. Kolik modelů se za den vejde, se ukáže při prvních generováních.
+- **Změřeno 2026-12-01 (PRO):** smrtka `ArtSource/ai/reaper_v1.glb` (296 tisíc trojúhelníků, náhled `reaper_v1_sheet.png`) trvala 65 s celkem, z toho asi minutu na GPU. S kvótou 25–40 min denně je to asi 25–40 modelů za den.
+- **Koncepty:** dělá je Claude v ChatGPT uživatele přes Claude in Chrome (pohled zepředu, z boku a zezadu, ruce od těla, čisté pozadí). Tak vznikly i `ArtSource/ref/hero_turnaround.png` a `reaper_turnaround.png`.
+- **Pravidlo uživatele (2026-12-01):** „příště ho ještě pošleš pro zkontrolování.“ Každý koncept z ChatGPT nejdřív poslat uživateli ke schválení, teprve potom TRELLIS. Koncept smrtky uživatel dodatečně schválil.
 
 ### Dočasné vykreslení zásahových zón všech útoků · M  [hotovo ve v0.161.0 (F3), uživatel schválil: „je to dobré“]
 - **Co:** uživatel 2026-11-30: „u všech útoků budu chtít dočasně vykreslovat obrys toho, co je v zásahové zóně“.

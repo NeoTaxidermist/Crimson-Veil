@@ -332,6 +332,38 @@ namespace CrimsonVeil.Tests
         }
 
         [Test]
+        public void AStrand_IsSmoothed_SoNothingBreaksSharply_ButAWeaponKeepsItsShape()
+        {
+            // a broad band along x with a corner, a spike and a sudden narrowing, its width turning askew at one sample
+            const int n = 41;
+            var verts = new Vector3[n * 2];
+            void Lay()
+            {
+                for (int k = 0; k < n; k++)
+                {
+                    var c = new Vector3(k * 0.03f, k < 20 ? 0f : (k - 20) * 0.03f, 0f);   // a right-angle corner at 20
+                    if (k == 10) c.y += 0.05f;                                            // a spike
+                    var across = k == 30 ? new Vector3(0.5f, 1f, 0f).normalized : (k < 20 ? Vector3.up : new Vector3(-1f, 1f, 0f).normalized);
+                    float half = k > 33 ? 0.03f : 0.1f;                                   // narrowed within a sample
+                    verts[k * 2] = c + across * half;
+                    verts[k * 2 + 1] = c - across * half;
+                }
+            }
+            Lay();
+            Assert.Greater(VeilRenderer.SharpestKink(verts, null, null, 0, n, out _), 0.02f, "broken before");
+            VeilRenderer.SmoothLine(verts, null, 0, n);
+            Assert.Less(VeilRenderer.SharpestKink(verts, null, null, 0, n, out int at), 0.006f, $"smooth after (sample {at})");
+            Assert.AreEqual(Vector3.zero, (verts[0] + verts[1]) * 0.5f, "its root stays put");
+
+            Lay();
+            var hard = new Vector2[n * 2];
+            for (int i = 0; i < hard.Length; i++) hard[i] = new Vector2(1f, 0f);
+            var before = (Vector3[])verts.Clone();
+            VeilRenderer.SmoothLine(verts, hard, 0, n);
+            for (int i = 0; i < verts.Length; i++) Assert.Less(Vector3.Distance(before[i], verts[i]), 1e-4f, "a weapon keeps its shape");
+        }
+
+        [Test]
         public void ATightBend_IsNarrowedSmoothly_NotPinchedAtOnePoint()
         {
             // a broad band along x with one sharp little kink in the middle

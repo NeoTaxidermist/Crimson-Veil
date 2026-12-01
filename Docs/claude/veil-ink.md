@@ -41,6 +41,15 @@ vrstva a **není to odbočka** (`branch = start > 0`).
 - Textura `VeilStroke.png` se neopakuje bez švu. V shaderu se proto prolínají dvě kopie posunuté o půl opakování.
   Zrcadlení nefunguje, dělá zuby ve tvaru V.
 
+## Pravidlo uživatele: žádný pramen se nesmí ostře zalomit (v0.180.0)
+- Pojistka je `VeilRenderer.SmoothLine` na konci kreslení každého pramene, až za `ClampFolds`. Nové efekty můžou
+  být libovolné, ostrý zlom ale z kreslení nevyjde.
+- Hlídá to `VeilSmoothnessPlayTests`: limit je 12 mm na kostře a 50 mm ve fyzice, měřeno přes `SharpestKink`. Když
+  test spadne, vypíše pramen a vzorek. Zlom pak hledej postupem výše.
+- Vyhlazení stojí v editoru asi 1,3 ms. Kdyby se zpomalilo, test vlasů
+  (`TheHair_KeepsItsStyle...`) začne padat, protože vlasy dostanou delší krok. Nepočítat ho po vzorcích s vektory a
+  goniometrickými funkcemi.
+
 ## Měření a snímky (`Tools/veil/`)
 - `TempVeilShots.cs.txt`: dočasný PlayMode test. Zkopíruj ho jako `Assets/_CrimsonVeil/Tests/PlayMode/TempVeilShots.cs`,
   nastav `Tag` a spusť. Vyfotí šálu ve stoje a v chůzi a zbraně z boku na šedém pozadí do `Tools/veil/work/shots`.

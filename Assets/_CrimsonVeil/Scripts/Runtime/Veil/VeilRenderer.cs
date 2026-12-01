@@ -1179,6 +1179,10 @@ namespace CrimsonVeil.Veil
                     WriteVertex(baseV + (samples - 1 + k) * 2, baseF + samples - 1 + k, curl[k], nrm, sw, alpha, st, lastHard, vit, lastFront, lastTwist, lastCup * (1f - u), s == 0 ? UnderLayerDepth * looseEnd : 0f);
                 }
                 ClampFolds(vertices, uv2, baseV, perStrand);
+                // No strand may break sharply (the user: "no strand may break sharply, it must always stay smooth"):
+                // whatever offsets, limits and physics laid its body, its line, the angle of its width and its width
+                // are evened out (its ends stay where they are: rooted at the neck, carried on by its whorl).
+                SmoothLine(vertices, uv2, baseV, samples);
 
                 // 3) The middle row: the cloth bows out between its edges, and its normals follow the bow.
                 int baseC = centreBase + baseF;
@@ -1516,6 +1520,188 @@ namespace CrimsonVeil.Veil
         }
 
         static float[] foldLimit = new float[0];
+
+        /// <summary>
+        /// Smooths a strand's line (the middles of its vertex pairs <paramref name="baseV"/> .. + 2 * <paramref name="count"/>,
+        /// each pair keeping its own width and slant) so it can never bend sharply: <see cref="SmoothPasses"/> passes of
+        /// Taubin smoothing (a step to the neighbours' middle, then a slightly larger one back), which irons out kinks
+        /// and notches of a sample or a few while keeping the strand's broad curves - the S, its swell - and its length.
+        /// Only the loose cloth (hardness in <paramref name="data"/>.x): a weapon keeps its shape. Its two ends stay put
+        /// (rooted at the neck, carried on by its whorl).
+        /// </summary>
+        public static void SmoothLine(Vector3[] verts, Vector2[] data, int baseV, int count)
+        {
+            if (count < 3) return;
+            if (smoothMid.Length < count)
+            {
+                smoothMid = new Vector3[count]; smoothTmp = new Vector3[count];
+                smoothAng = new float[count]; smoothLoose = new float[count]; smoothRadius = new float[count];
+                smoothLen = new float[count]; smoothSharp = new bool[count];
+            }
+            // the line (middles) and the angle its width lies at in the picture, unwound so it never jumps a full turn
+            float lastAng = 0f;
+            for (int k = 0; k < count; k++)
+            {
+                int v = baseV + k * 2;
+                smoothMid[k] = (verts[v] + verts[v + 1]) * 0.5f;
+                smoothLoose[k] = data != null ? 1f - Mathf.Clamp01(data[v].x) : 1f;
+                Vector3 h = verts[v] - smoothMid[k];
+                float ang = h.x * h.x + h.y * h.y > 1e-12f ? Mathf.Atan2(h.y, h.x) : lastAng;
+                if (k > 0) ang = lastAng + Mathf.DeltaAngle(lastAng * Mathf.Rad2Deg, ang * Mathf.Rad2Deg) * Mathf.Deg2Rad;
+                smoothAng[k] = lastAng = ang;
+                smoothLen[k] = Mathf.Sqrt(h.x * h.x + h.y * h.y);
+            }
+            // (in place, carrying each sample's old value on to the next; plain floats - vector arithmetic cost the
+            // editor milliseconds a frame)
+            for (int pass = 0; pass < SmoothPasses * 2; pass++)
+            {
+                float factor = pass % 2 == 0 ? SmoothShrink : SmoothInflate;
+                Vector3 m0 = smoothMid[0];
+                float px = m0.x, py = m0.y, pz = m0.z, pa = smoothAng[0], pl = smoothLen[0];
+                for (int k = 1; k < count - 1; k++)
+                {
+                    Vector3 m = smoothMid[k], n = smoothMid[k + 1];
+                    float w = factor * smoothLoose[k], wa = SmoothShrink * smoothLoose[k];
+                    float a = smoothAng[k], l = smoothLen[k];
+                    smoothMid[k] = new Vector3(m.x + ((px + n.x) * 0.5f - m.x) * w, m.y + ((py + n.y) * 0.5f - m.y) * w, m.z + ((pz + n.z) * 0.5f - m.z) * w);
+                    // (the angle of its width only ever towards its neighbours: it has no shape of its own to keep)
+                    smoothAng[k] = a + ((pa + smoothAng[k + 1]) * 0.5f - a) * wa;
+                    float nl = l + ((pl + smoothLen[k + 1]) * 0.5f - l) * w;
+                    smoothLen[k] = nl > 0f ? nl : 0f;
+                    px = m.x; py = m.y; pz = m.z; pa = a; pl = l;
+                }
+            }
+            // (and its width never changes faster than WidthSlope of its length - only ever narrowed to keep to it, so
+            // nothing narrowed against a fold opens out again: narrowed or widened within a sample, its edge broke)
+            for (int pass = 0; pass < 2; pass++)
+                for (int n = 1; n < count - 1; n++)
+                {
+                    int k = pass == 0 ? n : count - 1 - n, j = pass == 0 ? k - 1 : k + 1;
+                    float room = WidthSlope * Vector3.Distance(smoothMid[k], smoothMid[j]);
+                    smoothLen[k] = Mathf.Lerp(smoothLen[k], Mathf.Min(smoothLen[k], smoothLen[j] + room), smoothLoose[k]);
+                }
+            for (int k = 1; k < count - 1; k++)
+                smoothRadius[k] = Mathf.Max(MinBendRadius, FoldFree * smoothLen[k]);
+            // ... and no bend tighter than MinBendRadius (or the strand's half width): where the line still turns sharper (the cloth's physics folds
+            // it into an elbow in a fall or a landing), the corner is eased into its neighbours until it is an arc
+            // (checked without trigonometry, and only where a corner was found and round it: done for every sample on
+            // every pass it cost a frame's worth of time)
+            int lo = 1, hi = count - 2;
+            for (int it = 0; it < BendPasses && lo <= hi; it++)
+            {
+                int newLo = int.MaxValue, newHi = -1;
+                for (int k = lo; k <= hi; k++)
+                {
+                    smoothSharp[k] = false;
+                    if (smoothLoose[k] <= 0f) continue;
+                    Vector3 p0 = smoothMid[k - 1], p1 = smoothMid[k], p2 = smoothMid[k + 1];
+                    float ax = p1.x - p0.x, ay = p1.y - p0.y, bx = p2.x - p1.x, by = p2.y - p1.y;
+                    float la = Mathf.Sqrt(ax * ax + ay * ay), lb = Mathf.Sqrt(bx * bx + by * by);
+                    if (la < 1e-5f || lb < 1e-5f) continue;
+                    // the most it may turn here (rad): its length round the sample over the radius it must keep
+                    float most = 0.5f * (la + lb) / smoothRadius[k];
+                    if (most >= 1.2f) continue;
+                    float cross = Mathf.Abs(ax * by - ay * bx), dot = ax * bx + ay * by;
+                    if (dot > 0f && cross <= dot * (most + most * most * most / 3f)) continue;   // tan(turn) <= tan(most)
+                    smoothSharp[k] = true;
+                    if (k < newLo) newLo = k;
+                    if (k > newHi) newHi = k;
+                }
+                if (newHi < 0) break;
+                for (int k = newLo; k <= newHi; k++)
+                    if (smoothSharp[k]) smoothTmp[k] = Vector3.Lerp(smoothMid[k], (smoothMid[k - 1] + smoothMid[k + 1]) * 0.5f, 0.6f * smoothLoose[k]);
+                for (int k = newLo; k <= newHi; k++)
+                    if (smoothSharp[k]) smoothMid[k] = smoothTmp[k];
+                // (easing a corner moves the turn to its neighbours: look there next)
+                lo = Mathf.Max(1, newLo - 1);
+                hi = Mathf.Min(count - 2, newHi + 1);
+            }
+            // (each pair keeps its width and its slant in depth; only its line and the angle of its width are evened out:
+            // turning a fifth of a circle within one sample behind the collar, the band's edges crossed over)
+            for (int k = 1; k < count - 1; k++)
+            {
+                int v = baseV + k * 2;
+                Vector3 mid = (verts[v] + verts[v + 1]) * 0.5f, h = verts[v] - mid;
+                float len = smoothLen[k];
+                var hNew = new Vector3(Mathf.Cos(smoothAng[k]) * len, Mathf.Sin(smoothAng[k]) * len, h.z);
+                verts[v] = smoothMid[k] + hNew;
+                verts[v + 1] = smoothMid[k] - hNew;
+            }
+        }
+
+        static Vector3[] smoothMid = new Vector3[0], smoothTmp = new Vector3[0];
+        static float[] smoothAng = new float[0], smoothLoose = new float[0], smoothRadius = new float[0],
+            smoothLen = new float[0];
+        static bool[] smoothSharp = new bool[0];
+        /// <summary>Taubin passes over a strand's line and their two steps (towards the neighbours, then back).</summary>
+        public const int SmoothPasses = 4;
+        public const float SmoothShrink = 0.5f, SmoothInflate = -0.53f;
+        /// <summary>The tightest bend (m) a strand's body may make, and the passes allowed to ease sharper ones out.</summary>
+        public const float MinBendRadius = 0.15f;
+        public const int BendPasses = 24;
+        /// <summary>How much more than its half width a strand's bend's radius must be.</summary>
+        public const float FoldFree = 1.05f;
+        /// <summary>How fast a strand's half width may change along it (m per m).</summary>
+        public const float WidthSlope = 0.35f;
+
+        /// <summary>
+        /// The sharpest break in a strand (m): how far a point of its middle line or of either edge lies off the smooth
+        /// curve through the two points either side of it (the cubic through them) - none on any smooth curve however
+        /// tight (the whorl), the size of the corner at a kink, a notch, a spike or a fold. Measured in the picture's
+        /// plane on the vertex pairs <paramref name="baseV"/> .. + 2 * <paramref name="count"/>, loose cloth only and only
+        /// where it is drawn (<paramref name="colors"/> alpha; the wrap round the neck isn't). <paramref name="at"/> is the
+        /// sample of the sharpest break.
+        /// </summary>
+        public static float SharpestKink(Vector3[] verts, Vector2[] data, Color[] colors, int baseV, int count, out int at)
+        {
+            at = -1;
+            float worst = 0f;
+            for (int k = 2; k + 2 < count; k++)
+            {
+                bool drawn = true;
+                for (int j = k - 2; j <= k + 2 && drawn; j++)
+                {
+                    int v = baseV + j * 2;
+                    drawn = (data == null || data[v].x < 0.5f) && (colors == null || colors[v].a > KinkVisible);
+                }
+                if (!drawn) continue;
+                for (int line = 0; line < 3; line++)
+                {
+                    Vector3 P(int j)
+                    {
+                        int v = baseV + j * 2;
+                        return line == 0 ? verts[v] : line == 1 ? verts[v + 1] : (verts[v] + verts[v + 1]) * 0.5f;
+                    }
+                    Vector3 off = P(k) - (-P(k - 2) + 4f * P(k - 1) + 4f * P(k + 1) - P(k + 2)) / 6f;
+                    off.z = 0f;
+                    float kink = off.magnitude;
+                    if (kink > worst) { worst = kink; at = k; }
+                }
+            }
+            return worst;
+        }
+
+        /// <summary>The alpha below which a strand isn't drawn (for <see cref="SharpestKink"/>).</summary>
+        public const float KinkVisible = 0.05f;
+
+        /// <summary>The sharpest bend (<see cref="SharpestKink"/>) of any strand's body as last drawn.</summary>
+        public float SharpestBodyKink() => SharpestBodyKink(out _, out _);
+        /// <summary>How much of the loose scarf is laid on the spine (VeilSpine) this frame, not by the cloth's physics.</summary>
+        public float SpineWeight => spineWeight;
+
+        /// <summary>... and which strand, at which sample of its body.</summary>
+        public float SharpestBodyKink(out int strand, out int sample)
+        {
+            strand = sample = -1;
+            if (vertices == null) return 0f;
+            float worst = 0f;
+            for (int s = 0; s < Strands.Length; s++)
+            {
+                float k = SharpestKink(vertices, uv2, colors, s * perStrand * 2, samples, out int at);
+                if (k > worst) { worst = k; strand = s; sample = at; }
+            }
+            return worst;
+        }
 
         /// <summary>Samples either side a narrowing at a tight bend eases over, and how much wider it may be per sample away.</summary>
         public const int FoldSpread = 4, FoldReach = 4;

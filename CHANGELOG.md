@@ -5,6 +5,23 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.180.0] – 2026-12-01
+### Přidáno
+- **Žádný pramen šály se nesmí ostře zalomit** (uživatel: „žádný pramen se nesmí zalomit ostře, vždycky musí zůstat plynulost“). Každý pramen se po všech výpočtech (odsazení, omezení, fyzika, pojistka proti přehybu) na závěr vyhladí (`VeilRenderer.SmoothLine`):
+  - **Osa** projde Taubinovým vyhlazením. To odstraní zlomy a zuby přes jeden až několik vzorků, ale zachová velké tvary (S, vlny) i délku.
+  - **Natočení šířky** se vyhlazuje zvlášť. Za límcem se pás na jednom vzorku stáčel o 40° a jeho okraje se křížily.
+  - **Šířka** se mění nejvýš o `WidthSlope` (0,35 m na metr délky) a jen zužováním, takže se znovu neotevře přehyb.
+  - **Žádný ohyb není ostřejší** než poloměr 0,15 m nebo polovina šířky pramene (`MinBendRadius`, `FoldFree`). Ostré „lokty“, které dělá fyzika při pádu a dopadu, se rozprostřou do oblouku.
+  - Konce pramene zůstávají na místě (kořen u krku, navázání na spirálu). Zbraně se nemění.
+- **Měřítko zlomů** `VeilRenderer.SharpestKink`: jak daleko (v metrech) uhne bod osy nebo okraje z hladké křivky svých sousedů.
+- **Nový test** `VeilSmoothnessPlayTests`: skutečný hrdina stojí, jde, běží, skočí, padá, otočí se a dopadne a test v každém snímku měří zlomy všech pramenů.
+  - Stání a chůze: bez vyhlazení byl zlom až 66 mm, teď nejvýš 6 mm (méně než pixel). Limit testu je 12 mm.
+  - Fyzika (pád, otočka, dopad): bez vyhlazení zlomy až po úplné přehnutí, teď nejvýš kolem 31 mm. Limit testu je 50 mm.
+- Vyhlazení stojí v editoru asi 1,3 ms na snímek (kreslení šály 6,0 → 7,3 ms). Ve hotové hře to bude méně.
+
+### Testy
+- EditMode 757/757 (nový test vyhlazení), PlayMode kategorie Veil 70/70.
+
 ## [0.179.3] – 2026-12-01
 ### Opraveno
 - **Zlomy v plynulosti šály** (uživatel: „proč jsi u těchhle změn zase pokazil plynulost šály, vidíš tam ty divná přerušení?“). Každý pramen jsem vyfotil zvlášť ve zmrazeném okamžiku a vypsal jeho body. Příčin bylo několik:

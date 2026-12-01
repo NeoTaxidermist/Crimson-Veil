@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.163.5] – 2026-12-01
+### Přidáno
+- Modely z TRELLIS pro všech 12 postav jsou hotové. Přibyli oběšenec, kořenolez, havran, můra a bludička (`ArtSource/ai/*_v1.glb`), mnich dostal náhled.
+- Uživatel schválil zbraně (13 předmětů). Jsou vyříznuté z listů a TRELLIS je právě generuje.
+
+### Změněno
+- `Docs/Backlog.md`: poznámky k novým modelům (tenká křídla havrana, plamen bludičky, mírnější oběšenec).
+
+### Testy
+- Kód hry se neměnil, testy se nespouštěly.
+
 ## [0.163.4] – 2026-12-01
 ### Přidáno
 - **První modely z TRELLIS podle schválených konceptů** (uživatel: „schvaluju všechny“) v `ArtSource/ai/<jméno>_v1.glb` s náhledy `_v1_sheet.png`: řezník, morový doktor, šašek, popravčí, ent, přízrak, mnich. Na jeden model padla asi minuta GPU. Ostatní (oběšenec, kořenolez, havran, můra, bludička) se dogenerovávají.

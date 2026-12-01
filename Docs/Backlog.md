@@ -405,6 +405,11 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
     - `plague.png`: hůl `Cane`, kadidelnice `Censer`, lahvička s jedem;
     - `jester.png`: `Marotte`, nůž `Knife`, krabička s čertíkem.
   - **Dopady:** zkontrolovat úchopy (ruce svírají násadu) a zásahové zóny (F3) proti novým tvarům. Ostří a karmín dostanou materiál podle textury jako smrtka.
+- **Poznámky k modelům z TRELLIS (v0.163.5):**
+  - **Havran:** křídla jsou tenká plocha bez objemu (koncept ukazoval jen roztažená křídla). Při mávání to projde, zboku je ale téměř neviditelný. Případně vygenerovat znovu z konceptu s pohledem zboku nebo s mírně složenými křídly.
+  - **Můra:** stejné riziko, zkontrolovat zboku.
+  - **Bludička:** v náhledu nesvítí plamen v lucerně, protože jde o materiál. Ve hře dostane karmínový materiál podle textury.
+  - **Oběšenec:** koncept je mírnější (ChatGPT odmítl doslovné znaky smrti oběšením). Jazyk a oprátku případně doplnit v Blenderu.
 - **Pravidlo uživatele (2026-12-01):** „příště ho ještě pošleš pro zkontrolování.“ Každý koncept z ChatGPT nejdřív poslat uživateli ke schválení, teprve potom TRELLIS. Koncept smrtky uživatel dodatečně schválil.
 - **v0.163.0 – smrtka z TRELLIS ve hře:** `ArtSource/reaper_ai_fit.py`, 99 tisíc trojúhelníků, textura pod tuší, stará kostra i kosa. Uživatel ji zatím ve hře neviděl.
   - **Zbývá:**

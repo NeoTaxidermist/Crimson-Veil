@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.162.0] – 2026-12-01
+### Přidáno
+- **Model smrtky z TRELLIS** (`ArtSource/ai/reaper_v1.glb`, náhled `reaper_v1_sheet.png`): kapuce s lebkou, kostěné ruce, provazový pás s přesýpacími hodinami, potrhaný plášť, 296 tisíc trojúhelníků. Vznikl z konceptu z ChatGPT (`ArtSource/ref/reaper_turnaround.png`). Zatím není ve hře.
+- Uživatel zaplatil Hugging Face PRO. Jeden model trval 65 s, z toho asi minutu na GPU, takže se denně vejde asi 25–40 modelů. Zapsáno do backlogu a předávky.
+
+### Testy
+- Kód se neměnil, testy se nespouštěly.
+
 ## [0.161.2] – 2026-12-01
 ### Změněno
 - `Docs/Backlog.md`: placené generování modelů na měsíc pro nepřátele a asi 10 bossů. Doporučení je Hugging Face PRO: pevná cena, nad kvótu jen z předplacených kreditů. Přidány alternativy a jak ochránit kartu.

@@ -16,6 +16,8 @@ namespace CrimsonVeil.Veil
     public sealed class VeilRenderer : MonoBehaviour
     {
         [SerializeField] Material material;
+        /// <summary>The ink drops' material (CrimsonVeil/InkDrop, Art/Veil/VeilDrop.mat).</summary>
+        [SerializeField] Material dropMaterial;
         [Tooltip("Catmull-Rom samples per simulation segment.")]
         [SerializeField, Range(1, 6)] int smoothing = 3;
         [Tooltip("How much the loose cloth twists edge-on as it flutters (ink washes lie flat: a strong twist read as tubes).")]
@@ -164,6 +166,8 @@ namespace CrimsonVeil.Veil
         public const float WashTaper = 0.3f;
         /// <summary>How much farther a hairline stroke waves on the spine than a broad wash.</summary>
         public const float HairSweep = 0.9f;
+        /// <summary>How far out (of their full reach) the hairline strokes lie round the sheaf on the spine.</summary>
+        public const float SpineHairReach = 0.55f;
         /// <summary>The share of its own length over which a layer peels off the band into its place in the sheaf.</summary>
         public const float PeelOff = 0.45f;
         /// <summary>Over how much of itself a broad wash grows out of the band on the spine.</summary>
@@ -515,10 +519,49 @@ namespace CrimsonVeil.Veil
             mr.sharedMaterial = material;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = false;
+
+            // the drops and flecks of ink flung off it (VeilDrops)
+            if (dropMaterial == null)
+            {
+                var sh = Shader.Find("CrimsonVeil/InkDrop");
+                if (sh != null) dropMaterial = new Material(sh);
+            }
+            if (dropMaterial != null) drops = new VeilDrops(dropMaterial);
+        }
+
+        VeilDrops drops;
+
+        /// <summary>
+        /// A point of strand <paramref name="s"/>'s body as last drawn, <paramref name="u"/> of the way from its start to its
+        /// end: where it is (<paramref name="at"/>), which way it flows on (<paramref name="flow"/>), the way across it that
+        /// is "below" it (<paramref name="below"/>, in the picture's plane), its half width and its opacity. False where
+        /// it isn't loose cloth (set into a weapon) or hasn't been drawn yet.
+        /// </summary>
+        public bool StrandPoint(int s, float u, out Vector3 at, out Vector3 flow, out Vector3 below, out float half, out float alpha)
+        {
+            at = flow = below = Vector3.zero; half = alpha = 0f;
+            if (vertices == null || s < 0 || s >= Strands.Length) return false;
+            int baseV = s * perStrand * 2;
+            float fi = Mathf.Clamp01(u) * (samples - 1);
+            int i0 = Mathf.Min(Mathf.FloorToInt(fi), samples - 2);
+            float fr = fi - i0;
+            int v0 = baseV + i0 * 2, v1 = v0 + 2;
+            if (uv2[v0].x > 0.5f) return false;
+            Vector3 m0 = (vertices[v0] + vertices[v0 + 1]) * 0.5f, m1 = (vertices[v1] + vertices[v1 + 1]) * 0.5f;
+            at = Vector3.Lerp(m0, m1, fr);
+            flow = m1 - m0; flow.z = 0f;
+            if (flow.sqrMagnitude < 1e-10f) return false;
+            flow.Normalize();
+            below = new Vector3(flow.y, -flow.x, 0f);
+            if (below.y > 0f) below = -below;
+            half = Mathf.Lerp(Vector3.Distance(vertices[v0], vertices[v0 + 1]), Vector3.Distance(vertices[v1], vertices[v1 + 1]), fr) * 0.5f;
+            alpha = Mathf.Lerp(colors[v0].a, colors[v1].a, fr);
+            return true;
         }
 
         void OnDestroy()
         {
+            drops?.Destroy();
             if (meshObject != null) Destroy(meshObject);
             if (mesh != null) Destroy(mesh);
         }
@@ -965,6 +1008,9 @@ namespace CrimsonVeil.Veil
                     }
 
                     off *= Mathf.Lerp(1f, TurnLayers, turnSlim * loose);   // (the layers close up on the band, as above)
+                    // (on the spine the hairline strokes arc close round the sheaf, as the concept's: out at their full
+                    // reach they swept far above and below it and the scarf stood half again as tall as the concept's)
+                    if (branch && st.width < 0.2f) off *= Mathf.Lerp(1f, SpineHairReach, spineWeight * loose);
                     float bendHere = Mathf.Lerp(bendAt[i0], bendAt[i0 + 1], fr);
                     // (a layer stays within the band's bend - but not on the spine, where the layers lie straight above
                     // and below it: there the limit only cut a corner into a layer where it set in)
@@ -1240,6 +1286,8 @@ namespace CrimsonVeil.Veil
             mesh.colors = colors;
             mesh.SetUVs(1, uv2);
             mesh.RecalculateBounds();
+
+            drops?.Update(this, Time.deltaTime, 1f - Mathf.Clamp01(veil.Hardness / formHardness));
         }
 
         /// <summary>
@@ -1735,6 +1783,10 @@ namespace CrimsonVeil.Veil
                     float mean = 0f;
                     for (int ch = s0; ch < s0 + chunksPerStrand; ch++) mean += key[ch];
                     mean /= chunksPerStrand;
+                    // ... and light ink first, the deep ink over it, as ink is painted: a light translucent wash laid
+                    // over the dark band paled it, and its edge showed as a straight pale stripe across the ink
+                    int strand = s0 / chunksPerStrand;
+                    if (strand < Strands.Length) mean += InkLightness(Strands[strand]) * InkOrderWeight;
                     for (int ch = s0; ch < s0 + chunksPerStrand; ch++) key[ch] = mean - (ch - s0) * 1e-5f;
                 }
             for (int i = 1; i < order.Length; i++)
@@ -1746,6 +1798,17 @@ namespace CrimsonVeil.Veil
                 order[j + 1] = o;
             }
         }
+
+        /// <summary>
+        /// How light a strand's ink is, for the order it is painted in on the spine (lightest first): the pale washes
+        /// drawn only to veil the sheaf, then the broad layers by their tint, the hairline strokes last (thin dark lines
+        /// over everything, as the concept draws them).
+        /// </summary>
+        public static float InkLightness(Strand st) =>
+            st.drawnOnly ? 3f : st.width < 0.2f ? -1f : (st.tint.r + st.tint.g + st.tint.b) / 3f;
+
+        /// <summary>How much more the ink's lightness counts in the spine's painted order than depth (m per unit).</summary>
+        public const float InkOrderWeight = 10f;
 
         /// <summary>Whether sample <paramref name="i"/> is left out when every <paramref name="step"/>-th is drawn (the
         /// last one never is).</summary>

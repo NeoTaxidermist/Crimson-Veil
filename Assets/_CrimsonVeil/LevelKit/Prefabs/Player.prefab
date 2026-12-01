@@ -260,7 +260,6 @@ MonoBehaviour:
   hand: {fileID: 2843531251155000460}
   canonicalForearmAngle: -15
   runGuardAngle: -25
-  whipLag: 0.16
   drawHand: {fileID: 5234894964189249462}
   stringMaterial: {fileID: 2100000, guid: d5091d161340156418c7df6be668e41a, type: 2}
   startUnlocked: 02000000
@@ -277,6 +276,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.Veil.VeilRenderer
   material: {fileID: 2100000, guid: 191086c641e9fc845acacd74fa34b1fb, type: 2}
+  dropMaterial: {fileID: 2100000, guid: 3483b50445403f842a70e835c538a3aa, type: 2}
   smoothing: 3
   flutterTwist: 0.08
   curlPoints: 34
@@ -341,8 +341,6 @@ MonoBehaviour:
   invulnerableTime: 0.9
   stunTime: 0.3
   respawnDelay: 1.4
-  regenDelay: 6
-  regenPerSecond: 0.25
   visualRoot: {fileID: 8104905997885049269}
 --- !u!114 &8655229459203128116
 MonoBehaviour:

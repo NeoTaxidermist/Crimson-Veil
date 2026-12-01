@@ -75,6 +75,28 @@ namespace CrimsonVeil.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheScarf_FlingsDropsOfInk_BesideItsSheaf()
+        {
+            yield return Watch("idle", 2.5f);
+            var go = GameObject.Find("VeilDrops");
+            Assert.IsNotNull(go, "the drops are drawn");
+            var mesh = go.GetComponent<MeshFilter>().sharedMesh;
+            var cols = mesh.colors;
+            var verts = mesh.vertices;
+            int shown = 0;
+            float neckX = player.transform.position.x;
+            for (int v = 0; v < cols.Length; v += 4)
+            {
+                if (cols[v].a < 0.05f) continue;
+                shown++;
+                Vector3 c = (verts[v] + verts[v + 1] + verts[v + 2] + verts[v + 3]) * 0.25f;
+                Assert.Greater(Mathf.Abs(c.x - neckX), 0.4f, "flung off the sheaf, not at the neck");
+                Assert.Greater(c.y, 0.05f, "above the floor");
+            }
+            Assert.GreaterOrEqual(shown, VeilDrops.Count / 3, "a good scatter of drops out at once");
+        }
+
+        [UnityTest]
         public IEnumerator NoStrandOfTheScarf_EverBendsSharply()
         {
             yield return Watch("settle", 1f);

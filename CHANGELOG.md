@@ -5,6 +5,25 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.181.0] – 2026-12-01
+### Přidáno
+- **Kapky tuše kolem šály** jako na konceptu: malé kulaté kapky a krátké cákance s ocáskem (`VeilDrops`, shader `InkDrop`, materiál `Art/Veil/VeilDrop.mat`).
+  - Odlétají z vnějších vrstev, víc ke konci šály. Pomalu se vzdalují a odplouvají po proudu, pak zmizí. Najednou je jich vidět 22.
+  - Tvar se počítá přímo v shaderu: kulatá hlava a ocásek, který se ztenčuje.
+  - Při mizení se kapka zesvětlí do růžové, aby ji závěrečný filtr nepřevedl do šedi.
+  - Když se šála mění ve zbraň, kapky zmizí.
+
+### Změněno
+- **Pořadí kreslení na kostře:** nejdřív světlé vrstvy, tmavá tuš navrch, nejtenčí tahy úplně nakonec, jak se maluje tuší. Světlá průsvitná vrstva přes tmavý pás ho dřív zesvětlila a její okraj vypadal jako rovný bledý pruh. Tmavého vína je teď 26 % (dřív 22 %, koncept 29 %).
+- **Vlasové tahy** leží blíž u svazku (`SpineHairReach` 0,55), jako na konceptu. Na plnou vzdálenost sahaly vysoko nad šálu a hluboko pod ni.
+
+### Opraveno
+- **Tečkované vlasové tahy:** pás široký pixel nebo dva bere z textury tahu průměr celého řádku, ne jedno vlákno. Dřív se rozpadal na tečky a čárky.
+- **Snímky šály (`Tools/veil/TempVeilShots.cs.txt`)** se teď fotí hlavní kamerou. Bez ní šála na snímcích nekreslila nejmenší šířku čar ani pořadí vrstev, takže snímky neodpovídaly hře.
+
+### Testy
+- Nový `TheScarf_FlingsDropsOfInk_BesideItsSheaf`. EditMode 757/757, PlayMode kategorie Veil 71/71.
+
 ## [0.180.0] – 2026-12-01
 ### Přidáno
 - **Žádný pramen šály se nesmí ostře zalomit** (uživatel: „žádný pramen se nesmí zalomit ostře, vždycky musí zůstat plynulost“). Každý pramen se po všech výpočtech (odsazení, omezení, fyzika, pojistka proti přehybu) na závěr vyhladí (`VeilRenderer.SmoothLine`):

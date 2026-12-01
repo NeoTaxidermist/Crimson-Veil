@@ -52,7 +52,7 @@ namespace CrimsonVeil.Tests
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.86f, 0.86f, 0.86f);
             cam.fieldOfView = 30f;
-            cam.enabled = false;
+            cam.enabled = true; camGo.tag = "MainCamera";   // (the scarf picks its pixel width and painted order by the main camera)
             rt = new RenderTexture(1200, 600, 24, RenderTextureFormat.ARGB32);
             rt.antiAliasing = 4;
             cam.targetTexture = rt;

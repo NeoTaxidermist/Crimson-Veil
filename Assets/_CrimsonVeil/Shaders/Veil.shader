@@ -275,7 +275,11 @@ Shader "CrimsonVeil/Veil"
                     float dens = CV_Fbm(float2(across * 2.2 + warp * 0.6 + seed, along * 1.3 - t * 0.2));
                     float fib = CV_ValueNoise(float2(across * 16.0 + warp * 1.5 + seed * 3.0, along * 0.9 - t * 0.2));
                     float wrag = CV_Fbm(float2(along * 8.0 - t * 0.35, seed * 2.0 + across * 0.3));
-                    float e = edge - (wrag - 0.5) * 0.18;
+                    // A strand a pixel or two wide on screen (a hairline stroke) is drawn as one even line: its few pixels
+                    // fell at random across the painted stroke's fibres and its soft edges, and it broke into dots and
+                    // dashes (the user saw dotted hairlines).
+                    float hair = 1.0 - smoothstep(1.5, 5.0, 1.0 / max(fwidth(i.uv.y), 1e-4));
+                    float e = lerp(edge - (wrag - 0.5) * 0.18, 1.0, hair);
                     float body = smoothstep(0.0, 0.6, e);
                     // (dense: the final grade (InkGrade) greys every pixel whose red does not dominate, and a thin dark
                     // wash over the grey paper is such a pixel - the wash's translucency lives in its soft edges and in
@@ -315,10 +319,14 @@ Shader "CrimsonVeil/Veil"
                         // into V notches. So two copies half a repeat apart are blended, each faded out where it begins
                         // again; sampled with the unwrapped coordinate's gradients, so the wrap leaves no mip seam.)
                         float2 sdx = ddx(suv), sdy = ddy(suv);
+                        // (a hairline takes the stroke's row as a whole - its mean ink - not one fibre of it)
+                        sdx = lerp(sdx, max(abs(sdx), 0.31), hair);
+                        sdy = lerp(sdy, max(abs(sdy), 0.31), hair);
                         float twin = smoothstep(0.55, 0.95, abs(frac(suv.x) * 2.0 - 1.0));
                         half4 sk = lerp(SAMPLE_TEXTURE2D_GRAD(_StrokeTex, sampler_StrokeTex, float2(frac(suv.x), suv.y), sdx, sdy),
                                         SAMPLE_TEXTURE2D_GRAD(_StrokeTex, sampler_StrokeTex, float2(frac(suv.x + 0.5), suv.y), sdx, sdy), twin);
                         float sa = sk.a * saturate(i.color.a * 1.25) * _WashDensity;
+                        sa = lerp(sa, max(sa, 0.8 * saturate(i.color.a * 1.25) * _WashDensity), hair);
                         sa *= 1.0 - smoothstep(0.8, 1.0, along + (dens - 0.5) * 0.15);         // thins out at its tip
                         // Shades as the concept paints them (the user: "add better shades"): the painted stroke's own
                         // dark cores deepened, the darker layers (the wine under-layer) a deep wine, the lighter ones a

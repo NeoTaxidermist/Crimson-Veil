@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.169.1] – 2026-12-01
+### Přidáno
+- Koncept enta s prázdnými oprátkami na větvích (`ArtSource/ref/ent3_turnaround.png`; uživatel: „ale i tak tam chci oprátky, s nimi vypadá moc dobře“). Koruna jde do všech stran jako u `ent2_turnaround.png`. Oprátky jsou jen ozdoba, oběšence ent dál vyvolává. Koncept čeká na schválení, pak TRELLIS.
+
+### Testy
+- Jen koncept a dokumentace.
+
 ## [0.169.0] – 2026-12-01
 ### Opraveno
 - **Zbraně v rukou bossů** (uživatel: „špatně drží zbraně v rukou, buď levitují, nebo kosou a sekerou máchají nelogicky místo ostřím dopředu“):

@@ -527,12 +527,13 @@ namespace CrimsonVeil.Veil
                 if (sh != null) dropMaterial = new Material(sh);
             }
             if (dropMaterial != null) drops = new VeilDrops(dropMaterial);
-            if (material != null) { neckScarf = new VeilNeckScarf(material); shieldOrb = new VeilShieldOrb(material); }
+            if (material != null) { neckScarf = new VeilNeckScarf(material); shieldOrb = new VeilShieldOrb(material); weaponInk = new VeilWeaponInk(material); }
         }
 
         VeilDrops drops;
         VeilNeckScarf neckScarf;
         VeilShieldOrb shieldOrb;
+        VeilWeaponInk weaponInk;
 
         /// <summary>How much of the scarf at the neck shows (VeilNeckScarf) when the veil is <paramref name="weapon"/> a
         /// weapon (0..1): it appears as the band from the neck melts into the weapon.</summary>
@@ -579,6 +580,7 @@ namespace CrimsonVeil.Veil
             drops?.Destroy();
             neckScarf?.Destroy();
             shieldOrb?.Destroy();
+            weaponInk?.Destroy();
             if (meshObject != null) Destroy(meshObject);
             if (mesh != null) Destroy(mesh);
         }
@@ -1109,7 +1111,9 @@ namespace CrimsonVeil.Veil
                     if (shield && f >= hf)
                     {
                         set = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.4f, 0.9f, hard));
-                        lick = ShieldFlameLick(f, time, st.phase, st.seed) * set;
+                        // (in ink a gentle swell along the rim, as the concept's concentric strokes: licking out
+                        // at full reach the rim was a ragged crown of flames)
+                        lick = ShieldFlameLick(f, time, st.phase, st.seed) * set * Mathf.Lerp(1f, ShieldInkLick, InkLook);
                         burn = Mathf.Lerp(1f, ShieldFlicker(f, time, st.phase), set);
                         Vector3 outward = c - shieldCentre;
                         outward.z = 0f;
@@ -1315,6 +1319,31 @@ namespace CrimsonVeil.Veil
                 neckScarf.Update(collar, -facing, time, new Vector2(sim.AnchorVelocity.x, sim.AnchorVelocity.y),
                     veil.Form == VeilForm.Flow && weaponNow < 0.01f ? 0f : NeckScarfShown(weaponNow));
             }
+            // the fibres dressing the weapon and the ink wound round his arm (VeilWeaponInk)
+            if (weaponInk != null)
+            {
+                float inkShown = veil.Form == VeilForm.Flow && weaponNow < 0.01f ? 0f : NeckScarfShown(weaponNow);
+                int count = 0;
+                if (inkShown > 0.001f)
+                {
+                    float from = veil.ShapeForm == VeilForm.Spear ? VeilFormLibrary.GripFraction(VeilForm.Spear) : gripFraction;
+                    var path = weaponInk.Path;
+                    for (int k = 0; k < VeilWeaponInk.PathPoints; k++)
+                    {
+                        float u = Mathf.Lerp(from, 1f, (float)k / (VeilWeaponInk.PathPoints - 1));
+                        if (DrawnPoint(MainStrand, u, true, out var at, out _, out _, out _, out _)) path[count++] = at;
+                    }
+                }
+                Transform wrist = veil.Hand, elbowT = wrist != null ? wrist.parent : null, shoulderT = elbowT != null ? elbowT.parent : null;
+                bool armKnown = shoulderT != null;
+                // the bow's arrow, nocked at the middle of its string (the concept, panel 6)
+                var strings = VeilFormLibrary.BowStringRange;
+                Vector3 nock = Vector3.zero;
+                bool arrow = veil.ShapeForm == VeilForm.Bow && inkShown > 0.001f
+                             && DrawnPoint(MainStrand, (strings.x + strings.y) * 0.5f, true, out nock, out _, out _, out _, out _);
+                weaponInk.Update(count, veil.ShapeForm, armKnown ? shoulderT.position : Vector3.zero, armKnown ? elbowT.position : Vector3.zero,
+                    armKnown ? wrist.position : Vector3.zero, armKnown, facing, time, inkShown, arrow, arrow ? nock : Vector3.zero);
+            }
             // the swirling ink inside the shield's ring (VeilShieldOrb)
             shieldOrb?.Update(shieldCentre, VeilFormLibrary.ShieldRadius, facing, time,
                 veil.ShapeForm == VeilForm.Shield ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.4f, 0.9f, weaponNow)) : 0f);
@@ -1413,6 +1442,8 @@ namespace CrimsonVeil.Veil
         /// ring of angular spikes, not a burning band of the scarf's cloth.
         /// </summary>
         public const float ShieldLickReach = 0.15f;
+        /// <summary>How much of the flame licks the shield's rim keeps in ink, and how fully the weapons are ink.</summary>
+        public const float ShieldInkLick = 0.2f, InkLook = 1f;
 
         /// <summary>Flickering thickness of the burning ring (about 0.65..1.3).</summary>
         public static float ShieldFlicker(float f, float time, float phase)
@@ -1487,11 +1518,14 @@ namespace CrimsonVeil.Veil
                 }
                 case VeilForm.Spear:
                 {
-                    // Last 14%: a leaf blade — widens past the socket, then tapers to the point.
-                    float x = Mathf.Clamp01((t - 0.86f) / 0.14f);
+                    // The concept's spearhead (veil_forms_v1 panel 4): a long barbed arrowhead, its last 0.7 m - it
+                    // flares at once into its barbs, tapers, flares again into a second pair and runs to the point.
+                    float x = Mathf.Clamp01((t - SpearHeadFrom) / (1f - SpearHeadFrom));
                     if (x <= 0f) return 1f;
-                    if (x < 0.35f) return Mathf.Lerp(0.8f, SpearHeadWidth, Mathf.SmoothStep(0f, 1f, x / 0.35f));
-                    return SpearHeadWidth * Mathf.Pow(1f - (x - 0.35f) / 0.65f, 1.1f);
+                    if (x < 0.06f) return Mathf.Lerp(1f, SpearHeadWidth, Mathf.SmoothStep(0f, 1f, x / 0.06f));
+                    if (x < 0.45f) return SpearHeadWidth * (1f - 0.55f * (x - 0.06f) / 0.39f);
+                    if (x < 0.5f) return Mathf.Lerp(SpearHeadWidth * 0.45f, SpearHeadWidth * 0.8f, Mathf.SmoothStep(0f, 1f, (x - 0.45f) / 0.05f));
+                    return SpearHeadWidth * 0.8f * (1f - (x - 0.5f) / 0.5f);
                 }
                 default:
                     return 1f - Mathf.SmoothStep(0f, 1f, (t - 0.86f) / 0.14f) * 0.85f;
@@ -1505,7 +1539,9 @@ namespace CrimsonVeil.Veil
         public const float WhipLashWidth = 0.62f;
 
         /// <summary>The spearhead's widest point, in shaft widths.</summary>
-        public const float SpearHeadWidth = 3.2f;
+        public const float SpearHeadWidth = 4.5f;
+        /// <summary>Where along the spear (0 neck .. 1 point) its head begins.</summary>
+        public const float SpearHeadFrom = 0.71f;
 
         /// <summary>
         /// Where a strand ends (veil fraction) for weapon-ness 0..1. The core ribbon always runs the whole weapon to

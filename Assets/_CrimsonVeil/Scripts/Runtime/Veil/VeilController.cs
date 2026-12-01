@@ -49,7 +49,7 @@ namespace CrimsonVeil.Veil
         bool whipCracked;
         Vector2[] restBuf, whipBuf, whipCoil, whipTaut, meltTaut;
         float whipOpen;
-        float whipSlack = 1f;
+        float whipSlack;
         float meltSlack;
         float whipHold;
         bool meltRope;
@@ -83,6 +83,9 @@ namespace CrimsonVeil.Veil
         /// <summary>Seconds the whip takes to coil back into the hand after a blow, and how long after the blow it
         /// starts to (a following lash throws it as it lies).</summary>
         public const float WhipCoilTime = 0.5f, WhipCoilDelay = 0.3f;
+        /// <summary>How long (s) the cracked lash lies slack after a blow before it rises back into its flourish.</summary>
+        public const float WhipLieTime = 1.4f;
+        bool lashedOnce;
         /// <summary>0 = coiled in the hand, 1 = fully paid out.</summary>
         public float WhipOpen => whipOpen;
         /// <summary>The share of the melt in which the slack whip is drawn back up off the floor.</summary>
@@ -692,10 +695,12 @@ namespace CrimsonVeil.Veil
         /// The shield's ring round the crouched body: this share of its size across and up (an oval, as the crouched
         /// body is taller than it is wide: round the whole of it, the head too, and still within a 1.35 m tunnel).
         /// </summary>
-        public static readonly Vector2 LowShieldScale = new Vector2(0.58f, 0.63f);
+        // (the same ring round the crouched body as before the shield was drawn after the concept: its centre and
+        // radius changed, these keep the crouched ring where it was)
+        public static readonly Vector2 LowShieldScale = new Vector2(0.643f, 0.699f);
 
         /// <summary>How far (m) the crouched ring's centre rides up from the standing one's (to the crouched body's middle).</summary>
-        public const float LowShieldLift = 0.38f;
+        public const float LowShieldLift = 0.2f;
 
         /// <summary>The shield ring's centre from the neck (facing right): it rides up round the crouched body.</summary>
         public Vector2 ShieldCentre => VeilFormLibrary.ShieldCenter + new Vector2(0f, LowShieldLift * Mathf.SmoothStep(0f, 1f, ShieldLow));
@@ -1482,7 +1487,10 @@ namespace CrimsonVeil.Veil
             {
                 Vector2 blade = shape[n - 1] - VeilFormLibrary.Hand;
                 float raw = Mathf.Atan2(blade.y, blade.x) * Mathf.Rad2Deg + forearmTurn;
-                aimTilt = aimTiltTarget = -Mathf.DeltaAngle(0f, raw) * VeilWeaponPose.LowThrust(t);
+                // (a blade pointing down, as the concept holds it, is kept level all through the low blow: let back
+                // to its guard at the start and the end of it, it ran into the floor)
+                float level = Mathf.DeltaAngle(0f, raw);
+                aimTilt = aimTiltTarget = -level * (level < 0f ? 1f : VeilWeaponPose.LowThrust(t));
             }
             bool whip = ShapeForm == VeilForm.Whip && armDriven && Latched == null;
             // The whip hangs coiled in the hand; it pays out during the wind-up and coils back after the blow.
@@ -1497,7 +1505,10 @@ namespace CrimsonVeil.Veil
                 // (once it has cracked and been held the lash falls slack; the next blow takes it up from where it lies)
                 // (turning round with it he takes it up - it goes round with his hand - and it falls again on the other
                 // side: lying slack on the floor it was mirrored through him to his other side)
-                bool falls = Latched == null && VeilWeaponPose.WhipFalls(t) && Mathf.Abs(facingScale) > 0.98f;
+                // (after a crack it lies slack a moment longer, then rises back into its flourish in the air)
+                bool falls = Latched == null && (VeilWeaponPose.WhipFalls(t) || (t < 0f && sinceLash < WhipLieTime && lashedOnce))
+                             && Mathf.Abs(facingScale) > 0.98f;
+                if (t >= 0f) lashedOnce = true;
                 whipSlack = Mathf.MoveTowards(whipSlack, falls ? 1f : 0f, dt / (falls ? VeilWeaponPose.WhipSlackTime : VeilWeaponPose.WhipTakeUpTime));
             }
             for (int i = 0; i < n; i++)

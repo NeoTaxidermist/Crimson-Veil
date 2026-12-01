@@ -101,7 +101,7 @@ namespace CrimsonVeil.Tests
         {
             // (after the crack the lash was the cloth's: it stood out level in the air and the scarf's own shape, pulling
             // its soft end back behind his neck, crumpled it into ripples - up to 19 bends in 30 nodes)
-            Assert.IsTrue(VeilWeaponPose.WhipFalls(-1f), "in the hand between blows it hangs");
+            Assert.IsFalse(VeilWeaponPose.WhipFalls(-1f), "between blows it holds its flourish in the air (the concept)");
             Assert.IsFalse(VeilWeaponPose.WhipFalls(VeilWeaponPose.WhipCrackAt), "thrown: taut");
             Assert.IsFalse(VeilWeaponPose.WhipFalls(VeilWeaponPose.WhipHeldTo));
             Assert.IsTrue(VeilWeaponPose.WhipFalls(VeilWeaponPose.WhipHeldTo + 0.01f), "cracked and held: let fall");
@@ -292,14 +292,14 @@ namespace CrimsonVeil.Tests
         }
 
         [Test]
-        public void Spear_IsHeldAlongTheShaft_ButtReachesBehindTheHand()
+        public void Spear_IsHeldAlongTheShaft_RunningOnFromTheFist()
         {
+            // the concept (veil_forms_v1 panel 4): the spear runs on ahead from his fist, a stub of it behind
             var pts = VeilFormLibrary.ControlPoints(VeilForm.Spear, out int start);
             Vector2 butt = pts[start], tip = pts[pts.Count - 1], hand = VeilFormLibrary.Hand;
-            Assert.Greater(hand.x - butt.x, 0.95f, "the butt sticks out well behind the hand");
+            Assert.That(hand.x - butt.x, Is.InRange(0.15f, 0.5f), "a stub of the shaft behind the fist");
             Assert.Greater(tip.x - hand.x, 1.8f, "most of the shaft is in front");
             Assert.IsTrue(pts.Contains(hand), "the shaft passes through the fist");
-            Assert.Less(butt.x, 0f, "the butt reaches back past the hero's neck line");
         }
 
         [Test]
@@ -352,34 +352,24 @@ namespace CrimsonVeil.Tests
         }
 
         [Test]
-        public void Whip_RestsCoiledInTheHand()
+        public void Whip_RestsAsTheConceptsFlourish_InTheAir()
         {
-            var extended = new Vector2[32];
-            var coil = new Vector2[32];
+            // the concept (veil_forms_v1 panel 3): out of the fist, a dip, then up into a loop winding into a spiral
+            var extended = new Vector2[64];
+            var rest = new Vector2[64];
             float hfExt = VeilFormLibrary.BuildShape(VeilForm.Whip, extended);
-            float hfCoil = VeilFormLibrary.BuildWhipCoil(coil);
-            Assert.AreEqual(hfExt, hfCoil, 0.01f, "same ribbon, same length: the hand sits at the same place");
-            int hand = Mathf.CeilToInt(hfExt * 31);
-            for (int i = hand; i < 32; i++)
-                Assert.Less(Vector2.Distance(coil[i], VeilFormLibrary.Hand), 1.1f, $"node {i} hangs in the coil from the hand");
-            Assert.Greater(Vector2.Distance(extended[31], VeilFormLibrary.Hand), 2.5f, "while the paid-out lash is long");
-
-            // A few clean loops that come back up to the fist — not a tight ball of yarn.
-            var pts = new System.Collections.Generic.List<Vector2>();
-            var fine = new Vector2[200];
-            VeilFormLibrary.BuildWhipCoil(fine);
-            int returns = 0;
-            bool away = false;
-            int start = Mathf.CeilToInt(hfExt * 199) + 2;
-            Vector2 stockEnd = VeilFormLibrary.Hand + new Vector2(VeilFormLibrary.WhipHandle, 0f);
-            for (int i = start; i < fine.Length; i++)
-            {
-                float d = Vector2.Distance(fine[i], stockEnd);
-                if (d > 0.3f) away = true;
-                else if (away && d < 0.06f) { returns++; away = false; }
-            }
-            Assert.AreEqual(VeilFormLibrary.WhipCoilLoops, returns, "each loop hangs from the end of the handle in the fist and comes back to it");
-            Assert.LessOrEqual(VeilFormLibrary.WhipCoilLoops, 3);
+            float hfRest = VeilFormLibrary.BuildWhipCoil(rest);
+            Assert.AreEqual(hfExt, hfRest, 0.01f, "same ribbon, same length: the hand sits at the same place");
+            int hand = Mathf.CeilToInt(hfExt * 63);
+            float lowest = float.MaxValue, highest = float.MinValue;
+            for (int i = hand; i < 64; i++) { lowest = Mathf.Min(lowest, rest[i].y); highest = Mathf.Max(highest, rest[i].y); }
+            Assert.Greater(lowest, VeilFormLibrary.Hand.y - 0.45f, "in the air, never down on the floor");
+            Assert.Greater(highest, VeilFormLibrary.Hand.y + 0.4f, "its loop rises above the fist");
+            // the end winds inside the loop: nearer its middle than the loop's reach
+            Vector2 mid = Vector2.zero; int n = 0;
+            for (int i = hand + (64 - hand) / 2; i < 64; i++) { mid += rest[i]; n++; }
+            mid /= n;
+            Assert.Less(Vector2.Distance(rest[63], mid), 0.35f, "the end winds into the spiral");
         }
 
         [Test]

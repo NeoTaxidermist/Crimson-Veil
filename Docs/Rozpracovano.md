@@ -48,7 +48,14 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - **Luk:** na konceptu drží hrdina obě ruce ve výšce ramen, šíp je nasazený a míří dopředu, tětiva je natažená k hrudi do V a ramena luku jsou silná a štětcová. Ve hře je luk tenký, šíp chybí a druhá ruka visí dolů.
   - **Ve všech zbraních:** šála u krku je na konceptu velká, průsvitná a světlá, ve hře je to úzký tmavý pruh.
   - **Plán:** stejný postup, jaký u šály pomohl nejvíc (kostra změřená z konceptu). Každou zbraň změřit z jejího panelu v násobcích výšky hrdiny: úhel, délku, šířku po délce a držení paže. Pak ji nakreslit jako sadu tahů tuše: jádro, vlákna a tuš ovinutou kolem paže. Fyziku nechat jen na přechod mezi šálou a zbraní.
-- **Zbraně, co ještě nesedí proti konceptu:**
+- **v0.184.0 (uživatel: „přestav všechny zbraně“):** zbraně jsou přestavěné podle změřených panelů. Meč míří dolů a dopředu, kopí má velký háčkovitý hrot, bič drží ve vzduchu smyčku se spirálou, štít je kruh kolem hrdiny se silným okrajem, luk má šíp. Přibyla vlákna tuše kolem zbraní (`VeilWeaponInk`) a tuš ovinutá kolem paže. Srovnání `zbrane_koncept_2.png` (skript `Tools/veil/cmp6.ps1`, hrdina zarovnaný v každém panelu zvlášť).
+  - **Pořád nesedí:**
+    - bič: smyčka je menší (0,45 m proti 0,6 m), protože pás má 3,4 m a dráha z konceptu 4,5 m; pás za smyčkou je tenký;
+    - meč: vlákna stojí spíš jako krátké hroty, na konceptu se stáčí přes čepel;
+    - luk: šíp je tenký, ramena jsou bez štětcových tahů a zahnutých konců a druhá ruka nenatahuje tětivu k hrudi;
+    - štít: v okraji je mezera dole a závoje uvnitř jsou menší než velké spirály konceptu;
+    - šála u krku i volná šála: rozmazanější a méně průsvitné vrstvy než na konceptu.
+- **Zbraně, co ještě nesedí proti konceptu (stav před v0.184.0):**
   - luk: ramena se na koncích stáčí do smyček, tětiva je tlustá tmavá tyč, šíp při natažení není vidět;
   - štít: prstenec, ne průsvitná vířící koule;
   - bič: v klidu leží na zemi, na konceptu se ve vzduchu stáčí do spirály;

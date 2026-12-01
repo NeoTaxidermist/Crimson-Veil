@@ -17,7 +17,7 @@ namespace CrimsonVeil.Veil
         /// <summary>How fast the washes turn (rad/s).</summary>
         public const float Spin = 0.55f;
         /// <summary>Opacity of a wash (they are veils the hero is seen through).</summary>
-        public const float WashAlpha = 0.55f;
+        public const float WashAlpha = 0.6f;   // (light pink-red washes: darker and thin, the grade turned them grey)
 
         readonly Mesh mesh;
         readonly GameObject meshObject;
@@ -103,7 +103,7 @@ namespace CrimsonVeil.Veil
                     verts[v] = c + radial * wd;
                     verts[v + 1] = c - radial * wd;
                     float alpha = WashAlpha * shown * Mathf.Max(0f, Mathf.Sin(Mathf.PI * u));
-                    colors[v] = colors[v + 1] = new Color(1.08f, 1f, 1f, alpha);
+                    colors[v] = colors[v + 1] = new Color(1.2f, 1.1f, 1.1f, alpha);
                 }
             }
             mesh.vertices = verts;

@@ -41,11 +41,11 @@ namespace CrimsonVeil.Veil
         {
             switch (form)
             {
-                case VeilForm.Whip: return 0.1f;
-                case VeilForm.Sword: return 0.16f;
+                case VeilForm.Whip: return 0.17f;  // (the concept's lash is a broad stroke, not a cord)
+                case VeilForm.Sword: return 0.2f;   // (the concept's broad blade: the ink's soft edges take a third)
                 case VeilForm.Spear: return 0.07f; // a slim shaft
-                case VeilForm.Shield: return 0.22f; // one firm ring
-                case VeilForm.Bow: return 0.1f;
+                case VeilForm.Shield: return 0.3f; // one firm ring (the concept's rim: a bold band of strokes)
+                case VeilForm.Bow: return 0.14f;   // (the concept's limbs: broad brush strokes)
                 default: return 0.65f;
             }
         }
@@ -170,11 +170,13 @@ namespace CrimsonVeil.Veil
         }
 
         /// <summary>Spear shaft behind the hand (the butt) and ahead of it (to the point), in metres.</summary>
-        public const float SpearButt = 1.05f, SpearReach = 2.1f;
+        // (the concept, veil_forms_v1 panel 4: the spear runs on from his fist, hardly any of it behind him)
+        public const float SpearButt = 0.3f, SpearReach = 2.1f;
 
         /// <summary>
-        /// The whip at rest: coiled in the hand. Same ribbon and same length as the extended whip (so the hand
-        /// sits at the same fraction and every node has a partner in both shapes), wound into a hanging coil.
+        /// The whip at rest: the concept's flourish (veil_forms_v1, panel 3) - the lash runs out of the fist, dips and
+        /// sweeps up into a great loop in the air that winds into a spiral. Same ribbon and same length as the extended
+        /// whip (so the hand sits at the same fraction and every node has a partner in both shapes).
         /// </summary>
         public static float BuildWhipCoil(Vector2[] output)
         {
@@ -184,27 +186,12 @@ namespace CrimsonVeil.Veil
             float lash = 0f;
             for (int i = lashFrom + 1; i < extended.Count; i++) lash += Vector2.Distance(extended[i - 1], extended[i]);
 
-            // Held like a coiled rope: the handle in the fist, a couple of long loops hanging from its end, fanned out a
-            // little so each reads on its own, and the last stretch of the lash dangling below.
+            // (held as a coil hanging from the fist it read as a rope; the concept's whip is a flourish of ink in the air)
             var pts = new List<Vector2> { Vector2.zero, Shoulder, Hand - new Vector2(WhipPommel, 0f), Hand, stockEnd };
-            float left = lash;
-            Vector2 prev = stockEnd;
-            for (int loop = 0; loop < WhipCoilLoops && left > 1e-4f; loop++)
-            {
-                float rx = 0.12f + 0.025f * loop, ry = 0.28f + 0.03f * loop;
-                float tilt = (-14f + 16f * loop) * Mathf.Deg2Rad;
-                Vector2 down = new Vector2(Mathf.Sin(tilt), -Mathf.Cos(tilt)), side = new Vector2(-down.y, down.x);
-                Vector2 centre = stockEnd + down * ry;
-                const int steps = 40;
-                for (int k = 1; k <= steps && left > 1e-4f; k++)
-                {
-                    float th = Mathf.PI * 2f * k / steps;
-                    Vector2 next = centre - down * (ry * Mathf.Cos(th)) + side * (rx * Mathf.Sin(th));
-                    left -= Append(pts, ref prev, next, left);
-                }
-            }
-            // The tail hangs out of the coil.
-            if (left > 1e-4f) Append(pts, ref prev, prev + new Vector2(0.05f, -1f).normalized * left, left);
+            float pathLength = 0f;
+            for (int i = 1; i < WhipFlourish.Length; i++) pathLength += Vector2.Distance(WhipFlourish[i - 1], WhipFlourish[i]);
+            float k = lash / pathLength;   // the measured path, scaled to the lash's own length
+            for (int i = 1; i < WhipFlourish.Length; i++) pts.Add(stockEnd + (WhipFlourish[i] - WhipFlourish[0]) * k);
             return Resample(pts, 2, output);
         }
 
@@ -255,8 +242,20 @@ namespace CrimsonVeil.Veil
             }
         }
 
-        /// <summary>Number of loops the resting whip is coiled into.</summary>
-        public const int WhipCoilLoops = 2;
+        /// <summary>
+        /// The resting whip's lash as the concept draws it (veil_forms_v1 panel 3, measured in metres from the fist, x
+        /// ahead, y up): out and down to below the hand, then up into a loop of some 0.6 m that winds into a spiral.
+        /// </summary>
+        public static readonly Vector2[] WhipFlourish =
+        {
+            new Vector2(0.09f, 0.05f), new Vector2(0.32f, 0.1f), new Vector2(0.55f, 0.075f), new Vector2(0.78f, -0.04f),
+            new Vector2(0.95f, -0.16f), new Vector2(1.13f, -0.25f), new Vector2(1.3f, -0.29f), new Vector2(1.53f, -0.27f),
+            new Vector2(1.82f, -0.21f), new Vector2(2.11f, -0.07f), new Vector2(2.27f, 0.16f), new Vector2(2.29f, 0.39f),
+            new Vector2(2.19f, 0.59f), new Vector2(1.99f, 0.71f), new Vector2(1.76f, 0.74f), new Vector2(1.53f, 0.69f),
+            new Vector2(1.3f, 0.57f), new Vector2(1.21f, 0.39f), new Vector2(1.27f, 0.27f), new Vector2(1.41f, 0.22f),
+            new Vector2(1.58f, 0.27f), new Vector2(1.64f, 0.36f), new Vector2(1.58f, 0.44f), new Vector2(1.48f, 0.39f),
+        };
+
 
         /// <summary>
         /// Upper limb of a recurve bow, relative to the grip (x = towards the target, the archer is at -x):
@@ -340,7 +339,9 @@ namespace CrimsonVeil.Veil
         }
 
         /// <summary>The blade: its angle above the forearm's line (degrees) and length (m).</summary>
-        public const float SwordAngle = 36f, SwordLength = 1.5f;
+        // (the concept, veil_forms_v1 panel 2: held low at his side, the blade points down and ahead of him, some 19
+        // degrees below level - stood 36 degrees up off the forearm it pointed at the sky)
+        public const float SwordAngle = -12f, SwordLength = 1.55f;
         /// <summary>The hilt: the pommel this far (m) behind the fist, the crossguard this far in front of it.</summary>
         public const float SwordPommel = 0.13f, SwordGuard = 0.06f;
 
@@ -365,9 +366,11 @@ namespace CrimsonVeil.Veil
         }
 
         /// <summary>Centre of the shield bubble: the middle of the body (the veil anchor is at the neck).</summary>
-        public static readonly Vector2 ShieldCenter = new Vector2(0f, -0.58f);
+        // (the concept, veil_forms_v1 panel 5: a sphere round the whole hero, its middle at his middle and its foot on
+        // the ground - at 1.22 m round a point lower down it sank into the floor and reached far out past him)
+        public static readonly Vector2 ShieldCenter = new Vector2(0f, -0.4f);
         /// <summary>Radius of the shield bubble round the hero.</summary>
-        public const float ShieldRadius = 1.22f; // clear of the head and the outstretched arm
+        public const float ShieldRadius = 1.1f; // clear of the head and the outstretched arm, its foot on the ground
 
         /// <summary>How much of the circle the shield's ring covers: almost all of it, leaving a small gap.</summary>
         public const float ShieldTurns = 0.97f;
@@ -703,9 +706,10 @@ namespace CrimsonVeil.Veil
             return heading >= 0f ? Mathf.Lerp(-90f, -WhipLandAngle, land) : Mathf.Lerp(-90f, -180f + WhipLandAngle, land);
         }
 
-        /// <summary>Whether the lash hangs slack at attack progress <paramref name="t"/>: in the hand between blows, and
-        /// once the thrown lash has cracked and been held (<see cref="WhipHeldTo"/>).</summary>
-        public static bool WhipFalls(float t) => t < 0f || t > WhipHeldTo;
+        /// <summary>Whether the lash hangs slack at attack progress <paramref name="t"/>: once the thrown lash has cracked
+        /// and been held (<see cref="WhipHeldTo"/>), until the blow is over. Between blows it is not slack: it holds the
+        /// concept's flourish in the air (VeilFormLibrary.WhipFlourish) - lying on the floor, it read as a dropped rope.</summary>
+        public static bool WhipFalls(float t) => t > WhipHeldTo;
 
         /// <summary>How slack (0 taut .. 1 hanging) the piece of the lash at <paramref name="along"/> (0 the stock .. 1
         /// the tip) is when the whip as a whole is <paramref name="slack"/>: the tip, which nothing holds, goes first.</summary>

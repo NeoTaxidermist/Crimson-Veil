@@ -5,6 +5,27 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.184.0] – 2026-12-01
+### Změněno (zbraně přestavěné podle změřených panelů konceptu)
+Uživatel: „přestav všechny zbraně“. Každá zbraň je změřená ze svého panelu `veil_forms_v1` v metrech od pěsti. Hrdina je 1,8 m vysoký, 1 px panelu ≈ 5,8 mm.
+- **Meč:** drží se nízko u boku a čepel míří 19° dolů a dopředu (`SwordAngle` −12° vůči předloktí, dřív +36°, takže mířila k nebi). Čepel je široká 0,2 m a dlouhá 1,55 m.
+- **Kopí:** vede z pěsti dopředu a za rukou zbývá jen 0,3 m ratiště (`SpearButt`, dřív 1,05 m). Hrot je dlouhý háčkovitý šíp na posledních 0,7 m s dvěma páry háčků (`SpearHeadFrom`, `SpearHeadWidth` 4,5).
+- **Bič:** v klidu drží ve vzduchu dráhu změřenou z konceptu (`WhipFlourish`): dolů a dopředu, pak nahoru do smyčky stočené do spirály. Už neleží na zemi. Povolí se jen po švihnutí (`WhipFalls`). Pás je širší (0,17 m).
+- **Štít:** kruh se středem v hrdinovi a spodním okrajem u země (`ShieldCenter` y −0,4, `ShieldRadius` 1,1). Okraj je silný a hladký (šířka 0,3 m, plameny okraje v tuši jen 20 %). Vířící závoje uvnitř jsou sytější.
+- **Luk:** ramena jsou širší (0,14 m). Šíp je nasazený na středu tětivy a míří dopředu (1,55 m s hrotem).
+- **Vlákna tuše kolem zbraní** (`VeilWeaponInk`): 34 tahů se odlupuje ze zbraně a stáčí se do malých spirál, u každé zbraně podle konceptu (meč hlavně nad čepelí do 0,32 m, kopí podél ratiště, bič podél pásu).
+- **Tuš ovinutá kolem paže** od ramene k pěsti: tři pásy jdou střídavě před paží a za ní.
+- **Zbraně jsou hustá tuš:** jádro je sytě karmínové, ne bledý závoj. Šála u krku je širší a světlejší.
+
+### Testy
+- Testy, které hlídaly starý návrh, jsou upravené podle konceptu: bič v klidu ve vzduchu, ne smotaný v ruce; za rukou kopí jen kus ratiště; čepel meče široká jako na konceptu.
+- Opravy po celém PlayMode (253/258):
+  - kruh štítu v podřepu má stejnou velikost jako dřív (`LowShieldScale`, `LowShieldLift`);
+  - čepel mířící dolů drží při úderu z podřepu vodorovně, jinak jela do země;
+  - povolený bič chvíli leží po švihnutí (`WhipLieTime`).
+  Opravené testy prošly 4/4, test se šaškem a noži prošel napodruhé.
+- EditMode 757/757, PlayMode kategorie Veil 73/73.
+
 ## [0.183.0] – 2026-12-01
 ### Změněno (mezikrok, konceptu to zatím neodpovídá)
 - **Luk** je velký a hluboký oblouk ve tvaru D (`BowLimb`, `BowScale` 0,95, `BowDepth` 1). Tětiva je tenká nit (`BowStringWidth` 0,014 m) a vede po nakresleném luku. Dřív byla 4 cm tlustá a brala se z fyzikální látky, takže procházela pěstí jako tmavá tyč.

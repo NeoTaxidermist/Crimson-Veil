@@ -173,7 +173,7 @@ namespace CrimsonVeil.Tests
             var shape = new Vector2[32];
             float butt = VeilFormLibrary.BuildShape(VeilForm.Spear, shape);
             float grip = VeilFormLibrary.GripFraction(VeilForm.Spear);
-            Assert.Greater(grip, butt + 0.15f, "the spear is gripped well in front of its butt");
+            Assert.Greater(grip, butt + 0.08f, "the spear is gripped in front of its butt");
             foreach (var st in VeilRenderer.Strands)
             {
                 if (st.start <= 0f) continue;
@@ -324,7 +324,7 @@ namespace CrimsonVeil.Tests
             foreach (var form in new[] { VeilForm.Whip, VeilForm.Sword, VeilForm.Spear, VeilForm.Shield, VeilForm.Bow })
                 Assert.GreaterOrEqual(VeilFormLibrary.Width(form), 0.06f, form + " must not be a hairline");
             Assert.LessOrEqual(VeilFormLibrary.Width(VeilForm.Spear), 0.08f, "a spear is a slim shaft");
-            Assert.LessOrEqual(VeilFormLibrary.Width(VeilForm.Sword), 0.17f, "a blade, not a plank");
+            Assert.LessOrEqual(VeilFormLibrary.Width(VeilForm.Sword), 0.22f, "the concept's broad blade, not a plank");
         }
     }
 }

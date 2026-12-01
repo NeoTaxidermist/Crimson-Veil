@@ -16,7 +16,7 @@ namespace CrimsonVeil.Veil
         /// <summary>Samples along each layer.</summary>
         public const int Samples = 40;
         /// <summary>Its share of the loose scarf's width.</summary>
-        public const float WidthScale = 0.85f;
+        public const float WidthScale = 1.25f;   // (the concept's: broad light washes, not a narrow dark streak)
 
         /// <summary>Its layers: which of the loose scarf's strands (VeilRenderer.Strands) it is drawn with.</summary>
         static readonly int[] Layers = { 0, 17, 2, 4, 1, 5, 18, 6, 9, 11 };
@@ -114,7 +114,7 @@ namespace CrimsonVeil.Veil
                     flow.z = 0f;
                     Vector3 across = flow.sqrMagnitude > 1e-10f ? new Vector3(-flow.y, flow.x, 0f).normalized : Vector3.up;
                     // its layers above and below the band, opening out towards its end (the loose scarf's sheaf)
-                    float off = (VeilRenderer.InkFan(f, st.side) + st.side * 0.05f * Mathf.SmoothStep(0f, 1f, f * 2f)) * (hair ? 0.6f : 1f);
+                    float off = (VeilRenderer.InkFan(f, st.side) * 1.6f + st.side * 0.07f * Mathf.SmoothStep(0f, 1f, f * 2f)) * (hair ? 0.6f : 1f);
                     off *= Mathf.SmoothStep(0f, 1f, u / 0.35f);
                     c += Vector3.down * off;
                     c.z += 0.01f * l;
@@ -125,8 +125,9 @@ namespace CrimsonVeil.Veil
                     w = Mathf.Max(w, hair ? 0.006f : 0.01f);
                     verts[v] = c + across * (w * 0.5f);
                     verts[v + 1] = c - across * (w * 0.5f);
-                    float a = st.alpha * shown * Mathf.SmoothStep(0f, 1f, u / 0.12f + (st.start > 0f ? 0f : 0.6f));
-                    colors[v] = colors[v + 1] = new Color(st.tint.r, st.tint.g, st.tint.b, a);
+                    float a = st.alpha * 0.75f * shown * Mathf.SmoothStep(0f, 1f, u / 0.12f + (st.start > 0f ? 0f : 0.6f));
+                    // (lighter than the loose scarf: the concept's scarf beside a weapon is a pale translucent veil)
+                    colors[v] = colors[v + 1] = new Color(st.tint.r * 1.15f, st.tint.g * 1.1f, st.tint.b * 1.1f, a);
                 }
             }
             mesh.vertices = verts;

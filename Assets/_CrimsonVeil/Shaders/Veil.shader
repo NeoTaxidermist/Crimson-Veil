@@ -350,6 +350,10 @@ Shader "CrimsonVeil/Veil"
                         wc = lerp(wc, sc, _StrokeAmount);
                         wa = lerp(wa, saturate(sa), _StrokeAmount);
                     }
+                    // (a weapon is dense ink: the concept's weapons are bold saturated strokes - washed as thin as the
+                // loose scarf they read as pale ghosts of themselves)
+                wa = lerp(wa, saturate(wa * 2.2), smoothstep(0.3, 0.7, hard));
+                    wc = lerp(wc, wc * 0.85, smoothstep(0.3, 0.7, hard) * smoothstep(0.4, 1.0, edge));
                     // (all wash: the cloth's own colour and alpha are not blended in at all - a NaN in them, times 0,
                     // still turned the wash grey)
                     col = wash >= 0.999 ? wc : lerp(col, wc, wash);

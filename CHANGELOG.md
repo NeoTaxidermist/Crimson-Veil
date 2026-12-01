@@ -5,6 +5,18 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.176.0] – 2026-12-01
+### Změněno
+- **Horní pramen drží u svazku** (uživatel: „ten horní pramen se nějak moc odlepuje od zbytku a tím to kazí dojem“). Oblouk horních vrstev (`InkFan`) je asi poloviční.
+- **Lepší odstíny tuše** (uživatel: „a ano, přidej lepší odstíny“). Shader `Veil` u namalovaných tahů:
+  - prohlubuje tmavá jádra tahu (`_StrokeContrast` 1,35);
+  - tmavší vrstvy mají hluboké víno (`_StrokeWine` 0,45) a světlejší vrstvy jasnější karmín (`_StrokeBright` 0,35);
+  - střed šály je o odstín tmavší než krk a spirály (`_StrokeHeart` 0,25);
+  - tmavá tuš si drží hustotu, aby ji závěrečný filtr nezešedil.
+
+### Testy
+- EditMode 756/756, PlayMode kategorie Veil 69/69. Porovnání vedle konceptu poslané uživateli.
+
 ## [0.175.2] – 2026-12-01
 ### Změněno
 - **Šála je štíhlejší** (uživatel: „lepší, ale ve hře mi přijde moc tlustá… už je to na správné cestě“): pásy jsou o třetinu užší (`LooseInkWidth` 1,8 → 1,25) a vrstvy se ke konci rozšiřují míň (`InkFanWiden` 1,3 → 0,7, oblouk `InkSwellWiden` 0,45 → 0,25).

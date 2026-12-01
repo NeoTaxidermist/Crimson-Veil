@@ -37,6 +37,10 @@ Shader "CrimsonVeil/Veil"
         [NoScaleOffset] _StrokeTex ("Painted Ink Strokes (rows: wide wash, ribbon, hairline fibres; Art/Veil/VeilStroke.png)", 2D) = "white" {}
         _StrokeAmount ("Painted Strokes on the Loose Scarf", Range(0, 1)) = 0
         _StrokeFlow ("Painted Strokes Drift Along (per second)", Float) = 0.04
+        _StrokeContrast ("Painted Strokes: Deeper Cores (power)", Range(1, 2)) = 1.35
+        _StrokeWine ("Painted Strokes: the Darker Layers' Wine", Range(0.2, 1)) = 0.45
+        _StrokeBright ("Painted Strokes: the Lighter Layers' Brightness", Range(0, 1)) = 0.35
+        _StrokeHeart ("Painted Strokes: a Deeper Heart Mid-Scarf", Range(0, 0.6)) = 0.25
     }
     SubShader
     {
@@ -75,6 +79,10 @@ Shader "CrimsonVeil/Veil"
                 float _WashDensity;
                 float _StrokeAmount;
                 float _StrokeFlow;
+                float _StrokeContrast;
+                float _StrokeWine;
+                float _StrokeBright;
+                float _StrokeHeart;
             CBUFFER_END
             TEXTURE2D(_StrokeTex);
             SAMPLER(sampler_StrokeTex);
@@ -305,7 +313,17 @@ Shader "CrimsonVeil/Veil"
                         half4 sk = SAMPLE_TEXTURE2D(_StrokeTex, sampler_StrokeTex, suv);
                         float sa = sk.a * saturate(i.color.a * 1.25) * _WashDensity;
                         sa *= 1.0 - smoothstep(0.8, 1.0, along + (dens - 0.5) * 0.15);         // thins out at its tip
-                        half3 sc = sk.rgb * lerp(0.72, 1.0, smoothstep(0.8, 1.0, lum));         // darker layers deeper
+                        // Shades as the concept paints them (the user: "add better shades"): the painted stroke's own
+                        // dark cores deepened, the darker layers (the wine under-layer) a deep wine, the lighter ones a
+                        // brighter crimson, and the heart of the mass - the middle of the scarf - a shade deeper than its
+                        // neck and its whorls.
+                        half3 sc = pow(max(sk.rgb, 1e-4), _StrokeContrast);
+                        sc *= lerp(_StrokeWine, 1.0, smoothstep(0.84, 0.97, lum));
+                        sc = lerp(sc, _WashLight.rgb, saturate((lum - 1.02) * 6.0) * _StrokeBright);
+                        float heart = exp(-pow((along - 0.45) / 0.24, 2.0));
+                        sc *= 1.0 - _StrokeHeart * heart;
+                        // (a deep ink keeps its density: thinned, it read grey over the paper - InkGrade)
+                        sa = max(sa, sa * (1.0 + 0.6 * (1.0 - smoothstep(0.84, 0.97, lum))));
                         wc = lerp(wc, sc, _StrokeAmount);
                         wa = lerp(wa, saturate(sa), _StrokeAmount);
                     }

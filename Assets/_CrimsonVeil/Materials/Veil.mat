@@ -94,7 +94,11 @@ Material:
     - _SrcBlend: 5
     - _SrcBlendAlpha: 1
     - _StrokeAmount: 1
+    - _StrokeBright: 0.35
+    - _StrokeContrast: 1.35
     - _StrokeFlow: 0.04
+    - _StrokeHeart: 0.25
+    - _StrokeWine: 0.45
     - _Surface: 1
     - _Volume: 1
     - _Wash: 1

@@ -252,6 +252,11 @@ namespace CrimsonVeil.EditorTools
             m.SetColor("_WashMid", WashMid);
             m.SetColor("_WashLight", WashLight);
             m.SetFloat("_WashDensity", 1f);
+            // the concept's shades: deeper cores, wine under-layers, brighter upper washes, a deeper heart mid-scarf
+            m.SetFloat("_StrokeContrast", 1.35f);
+            m.SetFloat("_StrokeWine", 0.45f);
+            m.SetFloat("_StrokeBright", 0.35f);
+            m.SetFloat("_StrokeHeart", 0.25f);
             m.renderQueue = (int)RenderQueue.Transparent;
             return m;
         }

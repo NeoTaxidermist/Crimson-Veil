@@ -143,7 +143,8 @@ namespace CrimsonVeil.Veil
             float ramp = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 1f, f));
             if (side >= 0f) return side * InkFanReach * 0.7f * ramp;
             float d = (f - 0.6f) / 0.3f;
-            return side * InkFanReach * (0.5f * ramp + 1.0f * Mathf.Exp(-d * d));
+            // (the user: the upper strand peeled off too far from the rest and spoilt it - it stays with the sheaf)
+            return side * InkFanReach * (0.45f * ramp + 0.4f * Mathf.Exp(-d * d));
         }
 
         public const float InkFanReach = 0.32f, InkFanWiden = 0.7f, InkSwellWiden = 0.25f;

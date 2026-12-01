@@ -206,7 +206,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.Veil.VeilController
   settings:
     nodeCount: 35
-    length: 3.5
+    length: 4.2
     constraintIterations: 14
     damping: 0.985
     airDrag: 4.5
@@ -278,9 +278,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.Veil.VeilRenderer
   material: {fileID: 2100000, guid: 191086c641e9fc845acacd74fa34b1fb, type: 2}
   smoothing: 3
-  flutterTwist: 0.35
+  flutterTwist: 0.08
   curlPoints: 34
-  curlScale: 1.6
+  curlScale: 1.1
   tendrilSpread: 0.38
 --- !u!114 &5389534785771705521
 MonoBehaviour:

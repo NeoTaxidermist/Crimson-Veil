@@ -29,6 +29,14 @@ Shader "CrimsonVeil/Veil"
         _KeyLight ("Key Light Direction (towards the light)", Vector) = (-0.45, 0.8, -0.4, 0)
         _LightAmount ("Light Across the Folds", Range(0, 1)) = 0.45
         _Glint ("Glint on Weapons (their ridge and edges catch the light)", Range(0, 2)) = 0.9
+        _InkWash ("Ink Wash (the loose scarf as translucent layered red ink: veil_forms_v1)", Range(0, 1)) = 0
+        _WashDeep ("Wash Deep Ink", Color) = (0.2, 0.0, 0.006, 1)
+        _WashMid ("Wash Crimson", Color) = (0.62, 0.004, 0.012, 1)
+        _WashLight ("Wash Light", Color) = (0.9, 0.025, 0.035, 1)
+        _WashDensity ("Wash Density", Range(0.2, 1.5)) = 1
+        [NoScaleOffset] _StrokeTex ("Painted Ink Strokes (rows: wide wash, ribbon, hairline fibres; Art/Veil/VeilStroke.png)", 2D) = "white" {}
+        _StrokeAmount ("Painted Strokes on the Loose Scarf", Range(0, 1)) = 0
+        _StrokeFlow ("Painted Strokes Drift Along (per second)", Float) = 0.04
     }
     SubShader
     {
@@ -60,7 +68,16 @@ Shader "CrimsonVeil/Veil"
                 float4 _KeyLight;
                 float _LightAmount;
                 float _Glint;
+                float _InkWash;
+                half4 _WashDeep;
+                half4 _WashMid;
+                half4 _WashLight;
+                float _WashDensity;
+                float _StrokeAmount;
+                float _StrokeFlow;
             CBUFFER_END
+            TEXTURE2D(_StrokeTex);
+            SAMPLER(sampler_StrokeTex);
 
             struct Attributes
             {
@@ -68,6 +85,7 @@ Shader "CrimsonVeil/Veil"
                 half4 color : COLOR;
                 float2 uv : TEXCOORD0;
                 float2 uv2 : TEXCOORD1;
+                float2 uv3 : TEXCOORD2;
                 float3 normalOS : NORMAL;
             };
 
@@ -79,6 +97,7 @@ Shader "CrimsonVeil/Veil"
                 float2 data : TEXCOORD1;
                 float3 normalWS : TEXCOORD2;
                 float3 positionWS : TEXCOORD3;
+                float2 stroke : TEXCOORD4;   // the painted stroke's row and its repeats along the strand
             };
 
             Varyings vert(Attributes v)
@@ -90,8 +109,13 @@ Shader "CrimsonVeil/Veil"
                 o.color = v.color;
                 o.uv = v.uv;
                 o.data = v.uv2;
+                o.stroke = v.uv3;
                 return o;
             }
+
+            // How much of the ink wash a piece of the veil takes: all of it while loose (the flowing scarf keeps a little
+            // hardness: taken as 1 - hard, it was never all wash), none once it is set into a weapon.
+            float WashLoose(float hard) { return 1.0 - smoothstep(0.2, 0.6, saturate(hard)); }
 
             // The cloth's shade from its real orientation (1 for a face turned to the camera): its reverse is deep wine,
             // and a soft key light runs across the bow of the cloth and its twists.
@@ -124,8 +148,7 @@ Shader "CrimsonVeil/Veil"
             half4 Shade(Varyings i)
             {
                 half glint;
-                half3 vtint = i.color.rgb * VolumeShade(i, glint);
-                float along = i.uv.x;
+                half3 vtint = i.color.rgb * lerp(1.0, VolumeShade(i, glint), 1.0 - _InkWash * WashLoose(i.data.x));                float along = i.uv.x;
                 float across = i.uv.y * 2.0 - 1.0;           // -1 .. 1
                 float hard = saturate(i.data.x);
                 float seed = i.data.y * 17.31;
@@ -235,6 +258,62 @@ Shader "CrimsonVeil/Veil"
                 col *= lerp(1.0, _WeaponTone, hard * clothV);
                 // a red sheen, a touch of white at its heart (a quarter of it white, it paled the whole weapon)
                 col += _ClothLight.rgb * glint * lerp(0.45, 0.8, _WeaponHeat) + glint * 0.25 * _WeaponHeat;
+
+                // The ink wash (veil_forms_v1, the key art): the loose scarf is translucent red ink brushed in water - no
+                // light or sheen on it, flat; each layer a thin wash with its ink pooled a little at its rim, darker and
+                // denser along long strokes, and where layers overlap the ink deepens on its own (alpha over alpha).
+                float wash = _InkWash * WashLoose(hard);                if (wash > 0.0)
+                {
+                    float dens = CV_Fbm(float2(across * 2.2 + warp * 0.6 + seed, along * 1.3 - t * 0.2));
+                    float fib = CV_ValueNoise(float2(across * 16.0 + warp * 1.5 + seed * 3.0, along * 0.9 - t * 0.2));
+                    float wrag = CV_Fbm(float2(along * 8.0 - t * 0.35, seed * 2.0 + across * 0.3));
+                    float e = edge - (wrag - 0.5) * 0.18;
+                    float body = smoothstep(0.0, 0.6, e);
+                    // (dense: the final grade (InkGrade) greys every pixel whose red does not dominate, and a thin dark
+                    // wash over the grey paper is such a pixel - the wash's translucency lives in its soft edges and in
+                    // lighter, pinker ink, not in a thin body)
+                    float wa = body * lerp(0.86, 1.0, smoothstep(0.25, 0.78, dens));
+                    wa *= lerp(0.9, 1.0, fib);
+                    // the brush's fibres: fine darker lines running along the stroke
+                    float fs = CV_ValueNoise(float2(across * 26.0 + warp * 2.0 + seed * 7.0, along * 0.7 - t * 0.15)) * 0.6
+                             + CV_ValueNoise(float2(across * 55.0 + warp * 3.0 + seed * 11.0, along * 1.1 - t * 0.2)) * 0.4;
+                    wa *= lerp(1.3, 1.0, smoothstep(0.0, 0.3, along));                          // dense at the neck's wrap
+                    wa *= 1.0 - 0.9 * smoothstep(0.78, 1.0, along + (dens - 0.5) * 0.25);       // thins out in its whorls
+                    wa = saturate(wa * _WashDensity * saturate(i.color.a * 1.25));
+                    // the layer's own tint: below 1 a deeper ink, above 1 a lighter one
+                    float lum = dot(i.color.rgb, half3(0.34, 0.33, 0.33));
+                    // a stroke's middle holds the most ink: deeper crimson down its core, the bright red to its sides
+                    half3 wc = lerp(_WashDeep.rgb, _WashMid.rgb, smoothstep(0.2, 0.8, dens * 0.55 + (1.0 - core) * 0.45));
+                    // the darker layers (the wine under-layer, a tint below 1) a deeper ink
+                    wc = lerp(_WashDeep.rgb, wc, 0.35 + 0.65 * smoothstep(0.8, 1.0, lum));
+                    wc = lerp(wc, _WashLight.rgb, saturate((lum - 1.0) * 2.5) * (0.4 + fib * 0.6));
+                    wc = lerp(wc, _WashDeep.rgb, smoothstep(0.6, 0.9, fs) * 0.3);               // darker fibres
+                    wc = lerp(wc, _WashLight.rgb, (1.0 - smoothstep(0.0, 0.7, e)) * 0.75);     // lighter, pinker edges
+                    // thin ink is light ink: a dark wash seen half through over the grey paper lost its red to the
+                    // grade and read as grey lines (watercolour: the thinner the wash, the paler and pinker)
+                    // (a deep ink needs all its density: at 0.85 over the paper it already read half grey)
+                    half3 thin = lerp(_WashLight.rgb, _WashMid.rgb, smoothstep(0.45, 0.85, wa));
+                    wc = lerp(thin, wc, smoothstep(0.85, 0.98, wa));
+                    // The painted strokes (Art/Veil/VeilStroke.png, painted from the concept): each strand is drawn with
+                    // a real brush stroke of layered ink - its row picked by the strand's width, repeated along it and
+                    // drifting slowly down the scarf as the ink flows.
+                    if (_StrokeAmount > 0.0)
+                    {
+                        float reps = max(i.stroke.y, 1.0);
+                        float2 suv = float2(i.uv.x / 0.9 * reps + seed * 0.37 - _Time.y * _StrokeFlow,
+                                            (i.stroke.x + 0.03 + saturate(i.uv.y) * 0.94) / 3.0);
+                        half4 sk = SAMPLE_TEXTURE2D(_StrokeTex, sampler_StrokeTex, suv);
+                        float sa = sk.a * saturate(i.color.a * 1.25) * _WashDensity;
+                        sa *= 1.0 - smoothstep(0.8, 1.0, along + (dens - 0.5) * 0.15);         // thins out at its tip
+                        half3 sc = sk.rgb * lerp(0.72, 1.0, smoothstep(0.8, 1.0, lum));         // darker layers deeper
+                        wc = lerp(wc, sc, _StrokeAmount);
+                        wa = lerp(wa, saturate(sa), _StrokeAmount);
+                    }
+                    // (all wash: the cloth's own colour and alpha are not blended in at all - a NaN in them, times 0,
+                    // still turned the wash grey)
+                    col = wash >= 0.999 ? wc : lerp(col, wc, wash);
+                    outA = wash >= 0.999 ? wa : lerp(outA, wa, wash);
+                }
                 return half4(col, outA);
             }
         ENDHLSL
@@ -256,7 +335,9 @@ Shader "CrimsonVeil/Veil"
             half4 fragDepth(Varyings i) : SV_Target
             {
                 half4 c = Shade(i);
-                clip(c.a * _SolidDepth - 0.9);
+                // (the ink wash is not solid cloth: its layers show through each other, no depth - written, it cut the
+                // layers behind into jagged steps)
+                clip(c.a * _SolidDepth * (1.0 - _InkWash * WashLoose(i.data.x)) - 0.9);
                 return 0;
             }
             ENDHLSL

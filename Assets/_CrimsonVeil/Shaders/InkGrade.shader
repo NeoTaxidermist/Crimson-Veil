@@ -6,6 +6,7 @@ Shader "CrimsonVeil/InkGrade"
     {
         _RedThreshold ("Red Threshold", Range(0, 1)) = 0.12
         _RedBoost ("Red Saturation Boost", Range(0, 2)) = 1.15
+        _RedRamp ("Red Ramp (how quickly a pixel past the threshold turns fully red)", Range(0.1, 1)) = 0.3
         _PaperStrength ("Paper Grain", Range(0, 0.3)) = 0.06
         _PaperScale ("Paper Scale", Float) = 900
         _Contrast ("Grey Contrast", Range(0.5, 2)) = 1.12
@@ -29,6 +30,7 @@ Shader "CrimsonVeil/InkGrade"
 
             float _RedThreshold;
             float _RedBoost;
+            float _RedRamp;
             float _PaperStrength;
             float _PaperScale;
             float _Contrast;
@@ -52,7 +54,9 @@ Shader "CrimsonVeil/InkGrade"
 
                 // How "crimson" is this pixel? Red must dominate green and blue.
                 half redness = saturate((c.r - max(c.g, c.b)) / max(c.r, 1e-3) - _RedThreshold) / (1.0 - _RedThreshold);
-                redness = smoothstep(0.0, 0.6, redness);
+                // (a translucent red wash over the grey paper - the scarf's ink, veil_forms_v1 - is a pale red with
+                // little of its red left over its green: ramped over 0.6 it turned grey at the scarf's edges)
+                redness = smoothstep(0.0, _RedRamp, redness);
                 half3 red = lerp(lum.xxx, c, _RedBoost);
                 half3 col = lerp(grey.xxx, red, redness);
 

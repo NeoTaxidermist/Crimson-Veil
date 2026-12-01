@@ -5,6 +5,18 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.173.0] – 2026-12-01
+### Změněno
+- **Šála jako namalovaná tuš podle konceptu** (`ArtSource/ref/veil/veil_forms_v1.png`, uživatel: „ať to prostě vypadá takhle“). Rozpracované: styl a barva jsou blíž konceptu, tvar (velká vlna S, rozevřené vrstvy) zatím ne.
+  - **Textura tahů štětce z ChatGPT** (`ArtSource/ref/veil/veil_stroke_v1.png`, namalovaná podle konceptu): bílé pozadí převedené na průhlednost, tři pruhy (široký vrstvený pás, užší pás, svazek vlasových tahů), opakovatelné do délky → `Art/Veil/VeilStroke.png`. Každý pás šály se kreslí tím tahem, který odpovídá jeho šířce (`VeilRenderer.StrokeRow`), a tah pomalu teče po šále.
+  - Shader `Veil` má režim „tuš“ (`_InkWash`, `_StrokeTex`): volná šála je plochá, bez lesku a stínování. Hustá tuš je tmavě karmínová, řídká je světlejší a růžovější. Zbraně zůstávají pevné.
+  - Tvar: pásy jsou o 80 % širší (`LooseInkWidth`), skoro se nekroutí (`flutterTwist` 0,08), šála je delší (4,2 m) a konce se stáčejí do celé otáčky na kratší délce (`curlScale` 1,1). Přibyly čtyři vlasové tahy.
+  - Závěrečný filtr `InkGrade` (`_RedRamp` 0,3) nechává rudé i světlé průsvitné okraje tuše. Dřív je převáděl do šedi.
+- Opraveno: v přechodu na tuš se míchala neplatná hodnota (NaN) z původní barvy látky a tuš byla šedá.
+
+### Testy
+- EditMode 753/753, PlayMode kategorie Veil 69/69. Vzhled ověřený snímky z boku proti konceptu (dočasný test, necommitnutý).
+
 ## [0.172.2] – 2026-12-01
 ### Přidáno
 - **Koncept šály a zbraní ve stylu klíčového obrázku** (uživatel: „předělal šálu a zbraně tak, aby odpovídaly stylu z původního stylového obrázku“): `ArtSource/ref/veil/veil_forms_v1.png` z ChatGPT, s referencemi `key_art.png`, `scarf_anim_sheet.png` a `hero_concept.jpg`. Šála v klidu, meč, bič, kopí, štít a luk jako průsvitná vrstvená rudá tuš s vlákny a spirálami. Čeká na schválení uživatelem.

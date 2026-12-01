@@ -33,6 +33,7 @@ Material:
     - _PaperScale: 900
     - _PaperStrength: 0.06
     - _RedBoost: 1.15
+    - _RedRamp: 0.3
     - _RedThreshold: 0.12
     - _Toe: 0.03
     m_Colors: []

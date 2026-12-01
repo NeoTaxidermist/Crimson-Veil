@@ -18,11 +18,12 @@ namespace CrimsonVeil.Veil
         [SerializeField] Material material;
         [Tooltip("Catmull-Rom samples per simulation segment.")]
         [SerializeField, Range(1, 6)] int smoothing = 3;
-        [SerializeField, Range(0f, 1f)] float flutterTwist = 0.35f;
+        [Tooltip("How much the loose cloth twists edge-on as it flutters (ink washes lie flat: a strong twist read as tubes).")]
+        [SerializeField, Range(0f, 1f)] float flutterTwist = 0.08f;
         [Tooltip("Points in each end curl.")]
         [SerializeField, Range(6, 40)] int curlPoints = 34;
         [Tooltip("Global multiplier of the curl size.")]
-        [SerializeField] float curlScale = 1.6f;
+        [SerializeField] float curlScale = 1.1f;
         [Tooltip("How far (m) the tendrils fan away from the main ribbon at their ends.")]
         [SerializeField] float tendrilSpread = 0.38f;
 
@@ -66,6 +67,16 @@ namespace CrimsonVeil.Veil
                 curlLength = 0.7f, curlTurns = 0.8f, curlSign = 1f, tint = new Color(1.3f, 1.15f, 1.15f) },
             new Strand { start = 0.5f, end = 1f, width = 0.12f, side = 1.2f, spread = 1.2f, phase = 3.2f, alpha = 0.7f, seed = 0.57f,
                 curlLength = 0.6f, curlTurns = 0.7f, curlSign = -1f, tint = new Color(1.2f, 1.1f, 1.1f) },
+            // Hairline wisps winding round the sheaf, as in the concept (veil_forms_v1): fine strokes of the brush that
+            // fly off the layers above and below and end in their own small whorls.
+            new Strand { start = 0.15f, end = 1f, width = 0.08f, side = -0.6f, spread = 1.4f, phase = 2f, alpha = 0.75f, seed = 0.37f,
+                curlLength = 0.9f, curlTurns = 1f, curlSign = 1f, tint = new Color(1.2f, 1.1f, 1.1f) },
+            new Strand { start = 0.2f, end = 0.95f, width = 0.07f, side = 1.5f, spread = 1.5f, phase = 5.6f, alpha = 0.7f, seed = 0.74f,
+                curlLength = 0.8f, curlTurns = 0.9f, curlSign = -1f, tint = new Color(1.1f, 1f, 1f) },
+            new Strand { start = 0.4f, end = 1f, width = 0.06f, side = -1.4f, spread = 1.6f, phase = 0.4f, alpha = 0.65f, seed = 0.06f,
+                curlLength = 0.9f, curlTurns = 1.1f, curlSign = 1f, tint = new Color(1.25f, 1.1f, 1.1f) },
+            new Strand { start = 0.3f, end = 0.9f, width = 0.07f, side = 1.1f, spread = 1.5f, phase = 4.1f, alpha = 0.7f, seed = 0.88f,
+                curlLength = 0.7f, curlTurns = 0.9f, curlSign = -1f, tint = new Color(1.15f, 1.05f, 1.05f) },
         };
 
         VeilController veil;
@@ -98,6 +109,19 @@ namespace CrimsonVeil.Veil
         /// <summary>How much of its layer's own tint a weapon's strand shows: at full, the braid of bright and dark
         /// strands read as a scribble of lines, not the scarf's cloth set solid.</summary>
         public const float WeaponTintContrast = 0.5f;
+
+        /// <summary>The loose scarf's strokes are broad washes of ink (ArtSource/ref/veil/veil_forms_v1.png): every strand a
+        /// third wider than the slim bands of the cloth it was, so the layers merge into one wide flowing stroke.</summary>
+        public const float LooseInkWidth = 1.8f;
+
+        /// <summary>The row of the painted ink strokes (Art/Veil/VeilStroke.png, from ArtSource/ref/veil/veil_stroke_v1.png) a
+        /// strand of this width is drawn with: 0 the wide layered wash, 1 the narrower ribbon, 2 the bundle of hairline
+        /// fibres.</summary>
+        public static int StrokeRow(float width) => width >= 0.9f ? 0 : width >= 0.3f ? 1 : 2;
+
+        /// <summary>How many times the painted stroke repeats along a strand: about once per 0.8 of the scarf for a full
+        /// band, more often along a thin one (the stroke keeps the proportions it was painted with).</summary>
+        public static float StrokeRepeats(Strand st) => Mathf.Clamp((st.end - st.start) * 1.25f / Mathf.Max(st.width, 0.1f), 1f, 6f);
 
         /// <summary>How much the tongues follow the band instead of their own cloth while wound round the body.</summary>
         public const float SwirlFollowBand = 0.75f;
@@ -312,7 +336,9 @@ namespace CrimsonVeil.Veil
         /// </summary>
         public static float LooseCurl(Strand st) => (st.side > 0.05f ? 1f : -1f) * st.curlTurns * LooseCurlTurns;
 
-        public const float LooseCurlTurns = 0.9f;
+        // (the concept's ends wind into whorls of ink: at 0.9 turns over a long curl they hung as open arcs, the legs of
+        // an octopus - with a shorter curl, curlScale, a full turn)
+        public const float LooseCurlTurns = 1f;
 
         /// <summary>
         /// Opacity of strand <paramref name="s"/> of the loose scarf at veil fraction <paramref name="f"/>: near the
@@ -384,6 +410,17 @@ namespace CrimsonVeil.Veil
                 }
             }
 
+            // Which painted stroke of the ink texture (Art/Veil/VeilStroke.png) each strand is drawn with and how many
+            // times it repeats along it: the broad layers take the wide wash, the tongues the narrower one, the streaks
+            // the bundle of hairline fibres (StrokeRow).
+            var uv3 = new Vector2[vertices.Length];
+            for (int s = 0; s < Strands.Length; s++)
+            {
+                var row = new Vector2(StrokeRow(Strands[s].width), StrokeRepeats(Strands[s]));
+                int baseV = s * per, baseC = centreBase + s * perStrand;
+                for (int i = 0; i < perStrand; i++) { uv3[baseV + i * 2] = uv3[baseV + i * 2 + 1] = uv3[baseC + i] = row; }
+            }
+
             // pieces of ChunkSegments segments along every strand
             int perChunks = (perStrand - 1 + ChunkSegments - 1) / ChunkSegments;
             int chunks = perChunks * Strands.Length;
@@ -407,6 +444,7 @@ namespace CrimsonVeil.Veil
             mesh.vertices = vertices;
             mesh.normals = normals;
             mesh.uv = uvs;
+            mesh.SetUVs(2, uv3);
             mesh.triangles = tris;
 
             meshObject = new GameObject("VeilCloth");
@@ -861,7 +899,7 @@ namespace CrimsonVeil.Veil
                     }
 
                     // Tendrils emerge from the ribbon: thin where they split, then full.
-                    float sw = w * Mathf.Lerp(st.width, main ? 1f : 0.3f, hard) * burn;
+                    float sw = w * Mathf.Lerp(st.width * LooseInkWidth, main ? 1f : 0.3f, hard) * burn;
                     if (!main) sw *= (1f + 1.6f * set) * (1f - 0.3f * lick); // bold tongues, broad brush strokes
                     if (branch) sw *= Mathf.Lerp(TongueWidth(u), Mathf.Lerp(0.25f, 0.51f, Mathf.SmoothStep(0f, 1f, u)), hard);
                     // a tongue grows out of the band from nothing (no square-cut start where it branches off)

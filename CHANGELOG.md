@@ -5,6 +5,22 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.170.1] – 2026-12-01
+### Opraveno
+- **Oprátky enta jsou čisté a souvislé** (uživatel: „u enta jsou špatně ty oprátky na větvích, jsou prapodivné a přerušené“). TRELLIS tenká lana láme a decimace je ještě zhorší, proto ent vychází z modelu bez oprátek (`ArtSource/ai/ent2_v1.glb`, koncept `ent2_turnaround.png`, stejný strom).
+- **Nové oprátky** dělá `ai_fit.py` (volba `nooses`) jako lano s uzlem a smyčkou:
+  - visí jen tam, kde lano volně projde pod větví a daleko od paží a kmene;
+  - jsou rovnoměrně kolem dokola koruny (u enta 11, dlouhé 0,7 až 1,4 m);
+  - každá se hýbe s větví, na které visí;
+  - mají barvu tmavé kůry a tuš, nikdy karmín.
+- Snímek ze hry je `ArtSource/ai/ent2_game.png`, starý `ent3_game.png` je pryč.
+
+### Přidáno
+- Koncept kořenů pro útok enta (`ArtSource/ref/weapons/rootspike.png`; uživatel: „taky by to chtělo nechat vygenerovat modely pro jeho útoky pomocí kořenů“). Čeká na schválení, pak TRELLIS a dosazení místo `RootSpike`.
+
+### Testy
+- EditMode 753/753, PlayMode `EntPlayTests` a `MenuPlayTests` 21/21. Snímky enta z jeho místnosti (dočasný test, smazaný).
+
 ## [0.170.0] – 2026-12-01
 ### Změněno
 - **Nový ent je ve hře:** koruna do všech stran a prázdné oprátky na větvích. Uživatel koncept schválil („Ano, schvaluji“) a k oprátkám dodal: „oprátky budou na větvích, ale ne na rukou“. Model je z TRELLIS `ArtSource/ai/ent3_v1.glb`, snímek ze hry `ent3_game.png`.

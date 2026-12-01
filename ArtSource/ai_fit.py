@@ -498,10 +498,104 @@ bmesh.ops.delete(bm, geom=loose, context='VERTS')
 bm.to_mesh(new.data); bm.free()
 stats["loose"] = len(loose)
 
+# ---- nooses made, not generated (v0.170.1, the user: "u enta jsou špatně ty oprátky na větvích, jsou prapodivné a
+# přerušené"): the generator breaks thin ropes. Under the crown's boughs, where a rope can hang down free of the boughs
+# and of the arms, clean nooses are hung - a rope, a knot, a loop - spread round the crown; each goes with the bough it
+# hangs from (its weights are that bough's), its texture the bark's there.
+if C.get("nooses") and not MEASURE:
+    from mathutils.kdtree import KDTree
+    nc = C["nooses"]
+    me = new.data
+    co_ = np.array([v.co for v in me.vertices])
+    kd = KDTree(len(co_))
+    for i_, q in enumerate(co_): kd.insert(Vector(q), i_)
+    kd.balance()
+    cx_, cy_ = hips.x, hips.y
+    arm_segs = []
+    for sd in ("L", "R"):
+        names_ = [f"{ARM[0]}.{sd}", f"{ARM[1]}.{sd}", f"{ARM[2]}.{sd}"]
+        for bn in names_:
+            if bn in rig.data.bones:
+                b_ = rig.data.bones[bn]
+                arm_segs.append((rig.matrix_world @ b_.head_local, rig.matrix_world @ b_.tail_local))
+    def clear_of_arms(p_, r_):
+        for a_, b_ in arm_segs:
+            ab = b_ - a_; t_ = max(0.0, min(1.0, (p_ - a_).dot(ab) / max(ab.length_squared, 1e-9)))
+            if (a_ + ab * t_ - p_).length < r_: return False
+        return True
+    rng = np.random.default_rng(7)
+    cands = []
+    for i_ in rng.permutation(len(co_))[:60000]:
+        q = Vector(co_[i_])
+        rad = ((q.x - cx_) ** 2 + (q.y - cy_) ** 2) ** 0.5
+        if not (nc["zmin"] < q.z < nc["zmax"] and nc["rmin"] < rad < nc["rmax"]): continue
+        L_ = float(rng.uniform(*nc["length"]))
+        ok = True
+        for k_ in range(1, 9):
+            pt = q - Vector((0, 0, L_ * k_ / 8.0 + 0.15))
+            if kd.find(pt)[2] < nc.get("free", 0.3) or not clear_of_arms(pt, nc.get("arms", 1.3)): ok = False; break
+        if ok: cands.append((i_, L_))
+    # spread: farthest point sampling round the crown
+    chosen = []
+    while cands and len(chosen) < nc["count"]:
+        if not chosen: chosen.append(cands[len(cands) // 2]); continue
+        best_ = max(cands, key=lambda c_: min((Vector(co_[c_[0]]) - Vector(co_[o[0]])).length for o in chosen))
+        if min((Vector(co_[best_[0]]) - Vector(co_[o[0]])).length for o in chosen) < nc.get("apart", 0.8): break
+        chosen.append(best_)
+    # the ropes' colour: a dark grey texel of the bark (the texel at the bough could be a crimson leaf or a pale knot)
+    bark_uv = None
+    uvd_ = me.uv_layers.active.data
+    for f in me.polygons:
+        r_, g_, b_ = face_rgb(f)
+        if 0.12 < (r_ + g_ + b_) / 3 < 0.22 and max(r_, g_, b_) - min(r_, g_, b_) < 0.04:
+            bark_uv = sum((uvd_[l].uv for l in f.loop_indices), Vector((0, 0))) / f.loop_total
+            break
+    n_before = len(me.polygons)
+    bm = bmesh.new(); bm.from_mesh(me)
+    uv_l = bm.loops.layers.uv.active
+    dl = bm.verts.layers.deform.verify()
+    bm.verts.ensure_lookup_table()
+    made = 0
+    srcs = []
+    for i_, L_ in chosen:                                    # (read before any vertex is added: the index goes stale)
+        src_v = bm.verts[i_]
+        srcs.append((i_, L_, bark_uv.copy() if bark_uv is not None else (next(iter(src_v.link_loops))[uv_l].uv.copy() if src_v.link_loops else None), dict(src_v[dl])))
+    for i_, L_, src_uv, wts in srcs:
+        top = Vector(co_[i_])
+        yaw = float(rng.uniform(0, math.pi))
+        ring_r, rope_r, n_ = nc.get("loop", 0.2), nc.get("rope", 0.035), 6
+        # the path: down from the bough to the knot, the knot, then round the loop and back up to the knot
+        path = [top + Vector((0, 0, 0.05)), top - Vector((0, 0, L_))]
+        knot_z = top.z - L_
+        centre = Vector((top.x, top.y, knot_z - 0.12 - ring_r))
+        ax = Vector((math.cos(yaw), math.sin(yaw), 0))
+        loop_pts = [centre + ax * (ring_r * math.sin(a_)) + Vector((0, 0, ring_r * math.cos(a_))) for a_ in np.linspace(0, 2 * math.pi, 15)]
+        segments = [(path, rope_r), ([top - Vector((0, 0, L_ - 0.02)), top - Vector((0, 0, L_ + 0.16))], rope_r * 1.9), (loop_pts, rope_r)]
+        for pts, rr in segments:
+            rings = []
+            for k_, c_ in enumerate(pts):
+                d_ = (pts[min(k_ + 1, len(pts) - 1)] - pts[max(k_ - 1, 0)]).normalized()
+                u_ = d_.orthogonal().normalized(); v_ = d_.cross(u_)
+                ring = [bm.verts.new(c_ + (u_ * math.cos(2 * math.pi * j_ / n_) + v_ * math.sin(2 * math.pi * j_ / n_)) * rr) for j_ in range(n_)]
+                for vv in ring:
+                    for g_, w_ in wts.items(): vv[dl][g_] = w_
+                rings.append(ring)
+            for a_, b_ in zip(rings, rings[1:]):
+                for j_ in range(n_):
+                    f = bm.faces.new((a_[j_], a_[(j_ + 1) % n_], b_[(j_ + 1) % n_], b_[j_]))
+                    if src_uv is not None:
+                        for lp in f.loops: lp[uv_l].uv = src_uv
+        made += 1
+    bm.to_mesh(me); bm.free()
+    noose_faces = set(range(n_before, len(me.polygons)))
+    stats["nooses"] = made
+
 # ---- 5. material slots: 0 ink (the texture under it), 1 crimson (whole red areas, not the texture's speckle), 2 eyes
 eyes = C.get("eyes")                                   # ((x, y, z), radius) round the glowing eyes, or None
 slot = []
+noose_faces = globals().get("noose_faces", set())
 for f in new.data.polygons:
+    if f.index in noose_faces: slot.append(0); continue
     r, g, b = face_rgb(f)
     red = r > C.get("red_min", 0.16) and r > C.get("red_ratio", 3.0) * max(g, b)
     if red and eyes and (rwi @ f.center - Vector(eyes[0])).length < eyes[1] and r > C.get("eye_min", 0.3): slot.append(2)

@@ -97,6 +97,8 @@ namespace CrimsonVeil.Veil
                 curlLength = 0.5f, curlTurns = 0.6f, curlSign = -1f, tint = new Color(1.3f, 1.2f, 1.2f), drawnOnly = true },
         };
 
+
+
         VeilController veil;
         GameObject meshObject;
         Mesh mesh;
@@ -984,7 +986,7 @@ namespace CrimsonVeil.Veil
                         // (peeling off the band gradually along its own first stretch: a layer starting where the sheaf
                         // is open leapt out of the band at once into a steep peak)
                         float fan = InkFan(f, st.side) * loose * Mathf.Lerp(1f, TurnLayers, turnSlim) * (1f - SwirlFollowBand * Mathf.Max(sim.SwirlWeight, ringFollow))
-                                    * Mathf.SmoothStep(0f, 1f, u / PeelOff);
+                                    * Mathf.SmoothStep(0f, 1f, bu / PeelOff);   // (a torn-off bit floats out there whole, bu)
                         float fanOff = fan * Mathf.Lerp(Mathf.Clamp(-bandN.y * 4f, -1f, 1f), facing, spineWeight);
                         // (within the band's bend with the rest of its offset, InnerOffset: farther out than the bend's
                         // radius on its inner side, the opened-out wash folded over itself into a jagged crumple)

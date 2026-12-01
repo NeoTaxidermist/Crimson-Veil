@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.177.1] – 2026-12-01
+### Změněno
+- Útržky pramenů se na kostře neodlupují od pásu postupně, ale plují rovnou ve své výšce.
+- **Kapky tuše zkoušené a vynechané** (uživatel: „ještě šálu“). Kreslené jako velmi krátké pásy vypadaly jako šikmé šmouhy pod šálou, ne jako kapky. Krátký kousek pásu se nedá natáhnout do tvaru kapky, takže by potřebovaly vlastní kreslení (malé tečky). Zatím bez nich.
+
+### Testy
+- EditMode 756/756, PlayMode kategorie Veil 69/69.
+
 ## [0.177.0] – 2026-12-01
 ### Změněno
 - **Šála: světlé průsvitné vrstvy, bez šedého lemu, vlasové oblouky** (uživatel: „pokračuj“):

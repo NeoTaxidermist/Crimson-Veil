@@ -367,6 +367,23 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Pravděpodobná příčina:** pevná dráha biče (`VeilWeaponPose.WhipBlowTurn`) bere nápřah jako `aim + WhipBack` (150°). Při míření nahoru (aim ~90°) leží bič při nápřahu dole za bokem a letí pod rukou nahoru, takže chybí přirozený švih. Do v0.159 to řešil `WhipLashTurn` z předloktí (pro strmé míření je tělo herní, `Mask.LegsOnly`).
 - **Návrh:** pro strmé míření (|aim| ≥ `HeroMocap.SteepAim`) nápřah z druhé strany, nebo nechat vést předloktí jako u úderu z dřepu. Ověřit po snímcích a testem `StrikingUp_HeLooksAlongTheBlow…`.
 
+### Placené generování modelů na měsíc (nepřátelé a asi 10 bossů) · M  [čeká na uživatele]
+- **Co:** uživatel 2026-12-01: limit TRELLIS zdarma (asi 3 modely denně) nestačí na nepřátele a asi deset bossů. Je ochotný dočasně platit předplatné, ale bojí se, že mu to „vycucne kreditku“.
+- **Doporučení: Hugging Face PRO** (asi 9 USD měsíčně).
+  - Pevná měsíční cena, ZeroGPU kvóta asi 25–40 min denně (zdroje se liší) místo pár minut zdarma, přednost ve frontě.
+  - Nad kvótu se platí jen z předem dobitých kreditů (1 USD za 10 min). Automaticky se z karty nic nestrhává.
+  - Náš postup (`Tools/trellis_gen.py`, TRELLIS.2 s licencí MIT, výstup náš) zůstává beze změny.
+  - Zdroje: https://huggingface.co/docs/hub/spaces-zerogpu, https://api-inference.huggingface.co/changelog/zerogpu-overquota, https://huggingface.co/pricing
+- **Alternativy:**
+  - Meshy Pro (20 USD měsíčně, 1000 kreditů, placené plány s komerčním použitím).
+  - Tripo Pro: podle srovnávacích webů se platí ročně předem (240 USD), nevhodné.
+- **Ochrana karty:**
+  - Platit virtuální kartou s limitem (třeba 15 USD), pokud ji banka nabízí.
+  - Předplatné zrušit hned po zaplacení: platí do konce měsíce a dál se neobnoví.
+  - Nekupovat předplacené kredity a nezapínat automatické dobíjení.
+  - Platbu zadává jen uživatel sám, Claude karty nezadává.
+- **Po zaplacení:** vygenerovat smrtku a pak modely podle seznamu nepřátel a bossů. Kolik modelů se za den vejde, se ukáže při prvních generováních.
+
 ### Dočasné vykreslení zásahových zón všech útoků · M  [hotovo ve v0.161.0 (F3), uživatel schválil: „je to dobré“]
 - **Co:** uživatel 2026-11-30: „u všech útoků budu chtít dočasně vykreslovat obrys toho, co je v zásahové zóně“.
 - **Kde:**

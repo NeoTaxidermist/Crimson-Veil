@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.161.2] – 2026-12-01
+### Změněno
+- `Docs/Backlog.md`: placené generování modelů na měsíc pro nepřátele a asi 10 bossů. Doporučení je Hugging Face PRO: pevná cena, nad kvótu jen z předplacených kreditů. Přidány alternativy a jak ochránit kartu.
+
+### Testy
+- Jen dokumentace.
+
 ## [0.161.1] – 2026-12-01
 ### Změněno
 - `Docs/Backlog.md`, `Docs/Rozpracovano.md`: uživatel vyzkoušel úder bičem nahoru a obrysy zásahových zón (F3): „je to dobré“.

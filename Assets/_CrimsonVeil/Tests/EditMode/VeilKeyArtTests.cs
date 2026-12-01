@@ -84,7 +84,8 @@ namespace CrimsonVeil.Tests
         {
             Assert.GreaterOrEqual(VeilController.RunShapeWeight, 0.8f, "at a run it keeps its S (eased off, the wind drew it out straight)");
             Assert.LessOrEqual(VeilRenderer.LooseTintContrast, 0.5f, "its layers only hint at their tints: one cloth, not bands");
-            Assert.That(VeilRenderer.LooseCurlTurns, Is.InRange(0.7f, 1f), "open whorls, under a turn");
+            // (the new concept, veil_forms_v1: tight whorls of about a turn and a half)
+            Assert.That(VeilRenderer.LooseCurlTurns, Is.InRange(1.1f, 1.6f), "whorls of about a turn and a half");
             Assert.Less(LevelKitMaterials.HeroCrimson.g, 0.02f, "the collar a clean crimson, no grey in it");
         }
 

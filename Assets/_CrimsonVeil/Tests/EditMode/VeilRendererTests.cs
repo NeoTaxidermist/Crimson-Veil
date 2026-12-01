@@ -165,7 +165,8 @@ namespace CrimsonVeil.Tests
                 float c = VeilRenderer.LooseCurl(st);
                 if (st.side > 0.05f) Assert.Greater(c, 0f, "below the band: down and under"); else Assert.Less(c, 0f, "above it: up and over");
                 up |= c < 0f; down |= c > 0f;
-                Assert.That(Mathf.Abs(c), Is.InRange(0.4f, 1.2f), "an open whorl, never wound round and round itself");
+                // (the concept, veil_forms_v1: a whorl of up to a turn and a half - more and it is a ball of wool)
+                Assert.That(Mathf.Abs(c), Is.InRange(0.4f, 1.7f), "a whorl, never wound round and round itself");
             }
             Assert.IsTrue(up && down);
             // of a thin line of smoke, not a broad stroke wound up (that made a ball of wool)

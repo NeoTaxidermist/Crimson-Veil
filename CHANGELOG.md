@@ -5,6 +5,21 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.175.1] – 2026-12-01
+### Opraveno
+- **Šála na kostře bez zlomů a „praporků“** (uživatel: „pokračuj ve zdokonalování“). Hledáno snímek po snímku ve stoje, kde horní vrstvy dělaly ostré stříšky a zmačkané plochy:
+  - Vrstvy se na kostře posouvají svisle nad pás a pod něj, jako je koncept skládá. Kolmý posun je za vrcholem vlny, kde pás prudce klesá, tlačil dozadu k hrdinovi, takže se vrstva vracela sama na sebe.
+  - Na kostře nemá vliv omezení odsazení podle ohybu (`InnerOffset`). Jen do vrstvy zasekávalo roh tam, kde začínalo platit.
+  - Vrstva se od pásu odlupuje postupně podél své první části (`PeelOff`). Horní široké vrstvy začínají blíž ke krku (0,18 a 0,28 místo 0,35 a 0,55) a oblouk je nižší a širší.
+  - Široká vrstva končí na kostře krátkou špičkou (`WashTipLength`). Do spirál se stáčí jen hlavní pás a tenké tahy.
+  - Kostra drží stálou hloubku podle krku a prameny se kolem ní neovíjejí do hloubky (`WrapDepth` 0). V průsvitné tuši každá změna pořadí kreslení vytvářela rovný šev.
+  - O tom, kdy kostru převezme fyzika při pádu, rozhoduje rychlost hrdiny (`VeilSpine.FallFade`), ne sklon látky. Ten se zatím ukázal jako neškodný.
+- **Spirály:** těsné, otáčka a půl (`LooseCurlTurns` 1,4, `curlScale` 1,4). Spodní už nepadá k zemi. Testy tvaru spirál jsou upravené podle nového konceptu.
+- Útržky pramenů mají sytější barvu.
+
+### Testy
+- EditMode 756/756, PlayMode kategorie Veil 69/69. Porovnání se stojící i jdoucí šálou vedle konceptu poslané uživateli.
+
 ## [0.175.0] – 2026-12-01
 ### Změněno
 - **Šála na kostře** (uživatel: „to je tak problematické udělat pomalu se pohybující kostru se správným esovitým profilem a tu nějak obalovat prameny a útržky pramenů?“). Nový `Veil/VeilSpine.cs`:

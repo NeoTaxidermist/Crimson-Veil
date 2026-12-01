@@ -44,6 +44,12 @@ namespace CrimsonVeil.Veil
             return new Vector2(x, y);
         }
 
+        /// <summary>How much of the spine is left while the hero falls at <paramref name="vy"/> (m/s): all of it until a
+        /// real fall, none in a long drop (the cloth's physics streams it up over him then).</summary>
+        public static float FallFade(float vy) => 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(FallFrom, FallFull, -vy));
+
+        public const float FallFrom = 6f, FallFull = 12f;
+
         /// <summary>The concept's S at <paramref name="s"/>: a smooth curve through <see cref="Profile"/>.</summary>
         public static float ProfileAt(float s)
         {
@@ -64,6 +70,8 @@ namespace CrimsonVeil.Veil
         public const float WrapTurns = 0.55f, WrapSpeed = 0.06f;
         /// <summary>How much of its offset a strand keeps as it crosses the band (0: right through its middle) and how
         /// deep (of its offset) it passes in front of and behind it.</summary>
-        public const float WrapCross = 0.35f, WrapDepth = 0.6f;
+        // (no depth: passing in front of the band and behind it, a translucent wash changed its painted order piece by
+        // piece, VeilRenderer.PaintOrder, and every change showed as a straight seam across the washes - a crumpled flag)
+        public const float WrapCross = 0.35f, WrapDepth = 0f;
     }
 }

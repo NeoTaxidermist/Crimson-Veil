@@ -5,6 +5,22 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.163.4] – 2026-12-01
+### Přidáno
+- **První modely z TRELLIS podle schválených konceptů** (uživatel: „schvaluju všechny“) v `ArtSource/ai/<jméno>_v1.glb` s náhledy `_v1_sheet.png`: řezník, morový doktor, šašek, popravčí, ent, přízrak, mnich. Na jeden model padla asi minuta GPU. Ostatní (oběšenec, kořenolez, havran, můra, bludička) se dogenerovávají.
+- **Listy zbraní a předmětů** v `ArtSource/ref/weapons/` (uživatel se ptal na štít mnicha, sekeru kata, sekáček řezníka „atd.“):
+  - řezník: sekáček a hák;
+  - sekera popravčího a kosa smrtky;
+  - mnich: štít, násada a hlavice cepu;
+  - morový doktor: hůl, kadidelnice a lahvička;
+  - šašek: marotte, nůž a krabička s čertíkem.
+
+  Čekají na schválení. Postup je zapsaný v backlogu.
+- Nástroje mimo repozitář v `C:\Dev\CrimsonVeil-tools\trellis`: `crop_front.py` vyřízne pohled zepředu (řeže v mezeře mezi pohledy, protože křídla přesahují třetinu), `batch.ps1` pustí TRELLIS na seznam postav, `sheet.py` vyrenderuje náhledy.
+
+### Testy
+- Kód hry se neměnil, testy se nespouštěly.
+
 ## [0.163.3] – 2026-12-01
 ### Přidáno
 - Další koncepty z ChatGPT pro TRELLIS v `ArtSource/ref/`:

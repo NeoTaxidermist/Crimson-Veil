@@ -396,6 +396,15 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - **Nové bosse (do počtu asi 10)** musí navrhnout uživatel: kdo a do kterého kruhu (Dante).
   - **Stav v0.163.3:** koncepty všech 12 postav jsou hotové a čekají na schválení. Vícenásobné stahování uživatel povolil.
   - **Stažení z ChatGPT:** Chrome po třech souborech zablokoval automatické stahování. Uživatel ho musí povolit (ikona v adresním řádku → „Vždy povolit“).
+- **Zbraně a předměty nepřátel** (uživatel 2026-12-01: „ještě nám budou chybět modely zbraní pro nepřátele, třeba štít pro mnicha, sekera pro kata a sekáček pro řezníka… to se vyřeší jak?“):
+  - **Postup:** stejně jako postavy. V ChatGPT vznikne list předmětů (každý zvlášť, zepředu, s mezerami), každý předmět se vyřízne a pošle do TRELLIS. V Blenderu se zmenší na velikost dnešního předmětu a otočí se, aby úchop a osa seděly. Exportuje se pod stejným jménem objektu (`Cleaver`, `Axe`, `Shield` …), aby ho hra dál vkládala do pěsti a hýbala s ním.
+  - **Listy (v0.163.4, `ArtSource/ref/weapons/`), čekají na schválení:**
+    - `butcher.png`: sekáček `Cleaver`, hák `MeatHook`;
+    - `axe_scythe.png`: sekera popravčího `Axe`, kosa smrtky `Scythe`;
+    - `monk.png`: štít `Shield`, násada cepu `Flail`, hlavice `FlailHead` (články řetězu `FlailLink.n` zůstanou z kódu);
+    - `plague.png`: hůl `Cane`, kadidelnice `Censer`, lahvička s jedem;
+    - `jester.png`: `Marotte`, nůž `Knife`, krabička s čertíkem.
+  - **Dopady:** zkontrolovat úchopy (ruce svírají násadu) a zásahové zóny (F3) proti novým tvarům. Ostří a karmín dostanou materiál podle textury jako smrtka.
 - **Pravidlo uživatele (2026-12-01):** „příště ho ještě pošleš pro zkontrolování.“ Každý koncept z ChatGPT nejdřív poslat uživateli ke schválení, teprve potom TRELLIS. Koncept smrtky uživatel dodatečně schválil.
 - **v0.163.0 – smrtka z TRELLIS ve hře:** `ArtSource/reaper_ai_fit.py`, 99 tisíc trojúhelníků, textura pod tuší, stará kostra i kosa. Uživatel ji zatím ve hře neviděl.
   - **Zbývá:**

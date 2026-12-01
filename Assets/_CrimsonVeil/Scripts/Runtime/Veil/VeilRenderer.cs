@@ -527,11 +527,12 @@ namespace CrimsonVeil.Veil
                 if (sh != null) dropMaterial = new Material(sh);
             }
             if (dropMaterial != null) drops = new VeilDrops(dropMaterial);
-            if (material != null) neckScarf = new VeilNeckScarf(material);
+            if (material != null) { neckScarf = new VeilNeckScarf(material); shieldOrb = new VeilShieldOrb(material); }
         }
 
         VeilDrops drops;
         VeilNeckScarf neckScarf;
+        VeilShieldOrb shieldOrb;
 
         /// <summary>How much of the scarf at the neck shows (VeilNeckScarf) when the veil is <paramref name="weapon"/> a
         /// weapon (0..1): it appears as the band from the neck melts into the weapon.</summary>
@@ -577,6 +578,7 @@ namespace CrimsonVeil.Veil
         {
             drops?.Destroy();
             neckScarf?.Destroy();
+            shieldOrb?.Destroy();
             if (meshObject != null) Destroy(meshObject);
             if (mesh != null) Destroy(mesh);
         }
@@ -1313,6 +1315,9 @@ namespace CrimsonVeil.Veil
                 neckScarf.Update(collar, -facing, time, new Vector2(sim.AnchorVelocity.x, sim.AnchorVelocity.y),
                     veil.Form == VeilForm.Flow && weaponNow < 0.01f ? 0f : NeckScarfShown(weaponNow));
             }
+            // the swirling ink inside the shield's ring (VeilShieldOrb)
+            shieldOrb?.Update(shieldCentre, VeilFormLibrary.ShieldRadius, facing, time,
+                veil.ShapeForm == VeilForm.Shield ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.4f, 0.9f, weaponNow)) : 0f);
         }
 
         /// <summary>

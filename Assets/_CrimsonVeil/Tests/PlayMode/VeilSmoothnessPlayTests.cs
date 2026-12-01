@@ -128,6 +128,38 @@ namespace CrimsonVeil.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheShield_IsASphereOfSwirlingInk_NotAHoop()
+        {
+            // the concept (veil_forms_v1, panel 5): translucent washes swirl inside the ring, round the hero
+            yield return Watch("idle", 1f);
+            var veil = player.GetComponent<VeilController>();
+            veil.Unlock(VeilForm.Shield);
+            input.held = VeilForm.Shield;
+            input.cast = VeilForm.Shield;
+            yield return Watch("shield", 1.2f);
+            var orb = GameObject.Find("VeilShieldOrb");
+            Assert.IsNotNull(orb, "the inside of the shield is drawn");
+            Assert.IsTrue(orb.activeSelf, "shown while the shield is up");
+            var verts = orb.GetComponent<MeshFilter>().sharedMesh.vertices;
+            var cols = orb.GetComponent<MeshFilter>().sharedMesh.colors;
+            Vector3 centre = Vector3.zero; int n = 0; float inner = float.MaxValue, outer = 0f;
+            foreach (var v in verts) { centre += v; n++; }
+            centre /= Mathf.Max(1, n);
+            for (int i = 0; i < verts.Length; i++)
+            {
+                if (cols[i].a < 0.1f) continue;
+                Assert.IsFalse(float.IsNaN(verts[i].x) || float.IsNaN(verts[i].y), "no broken geometry");
+                float r = Vector2.Distance(verts[i], centre);
+                inner = Mathf.Min(inner, r); outer = Mathf.Max(outer, r);
+            }
+            Assert.Less(inner, VeilFormLibrary.ShieldRadius * 0.45f, "the ink swirls in near the middle");
+            Assert.Greater(outer, VeilFormLibrary.ShieldRadius * 0.75f, "and out to the ring");
+            input.held = null;
+            yield return Watch("down", 1.5f);
+            Assert.IsFalse(orb.activeSelf, "gone once the shield is down");
+        }
+
+        [UnityTest]
         public IEnumerator NoStrandOfTheScarf_EverBendsSharply()
         {
             yield return Watch("settle", 1f);

@@ -1115,7 +1115,7 @@ namespace CrimsonVeil.Veil
                 go.transform.SetParent(transform, false);
                 bowString = go.AddComponent<LineRenderer>();
                 bowString.positionCount = 3;
-                bowString.widthMultiplier = 0.04f;
+                bowString.widthMultiplier = BowStringWidth;
                 bowString.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 bowString.sharedMaterial = stringMaterial;
                 // (a taut thread of the scarf's own deep crimson: pure red at full strength, it glowed beside the bow)
@@ -1127,6 +1127,19 @@ namespace CrimsonVeil.Veil
             var p = Simulation.Positions;
             int n = Simulation.Count;
             var range = VeilFormLibrary.BowStringRange;
+            // On the bow as it is drawn (VeilRenderer): the cloth's physics lies elsewhere once it is a weapon, and
+            // the string taken from it ran through his fist as a dark bar beside the bow.
+            var drawn = GetComponent<VeilRenderer>();
+            if (drawn != null
+                && drawn.DrawnPoint(VeilRenderer.MainStrand, range.x, true, out var top3, out _, out _, out _, out _)
+                && drawn.DrawnPoint(VeilRenderer.MainStrand, (range.x + range.y) * 0.5f, true, out var mid3, out _, out _, out _, out _)
+                && drawn.DrawnPoint(VeilRenderer.MainStrand, range.y, true, out var bottom3, out _, out _, out _, out _))
+            {
+                bowString.SetPosition(0, top3);
+                bowString.SetPosition(1, mid3);
+                bowString.SetPosition(2, bottom3);
+                return;
+            }
             int top = Mathf.Clamp(Mathf.RoundToInt(range.x * (n - 1)), 0, n - 1);
             int bottom = Mathf.Clamp(Mathf.RoundToInt(range.y * (n - 1)), 0, n - 1);
             int mid = Mathf.Clamp(Mathf.RoundToInt((range.x + range.y) * 0.5f * (n - 1)), 0, n - 1);
@@ -1137,6 +1150,9 @@ namespace CrimsonVeil.Veil
 
         /// <summary>The bow string's colour over the rope's red: the scarf's deep crimson.</summary>
         public static readonly Color BowStringColour = new Color(0.3f, 0.55f, 0.5f, 0.95f);
+
+        /// <summary>The bow string's width (m): a taut thread, as the concept's (at 4 cm it read as a bar).</summary>
+        public const float BowStringWidth = 0.014f;
 
         LineRenderer whipHandle;
 

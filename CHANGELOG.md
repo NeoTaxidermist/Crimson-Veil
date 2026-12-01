@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.183.0] – 2026-12-01
+### Změněno (mezikrok, konceptu to zatím neodpovídá)
+- **Luk** je velký a hluboký oblouk ve tvaru D (`BowLimb`, `BowScale` 0,95, `BowDepth` 1). Tětiva je tenká nit (`BowStringWidth` 0,014 m) a vede po nakresleném luku. Dřív byla 4 cm tlustá a brala se z fyzikální látky, takže procházela pěstí jako tmavá tyč.
+- **Štít** má uvnitř prstence vířící průsvitné závoje tuše (`VeilShieldOrb`).
+- **Uživatel:** „nic z toho nevypadá tvarem ani zpracováním jako koncept art“. Srovnání všech šesti panelů ve stejném měřítku (`koncept_vs_hra.png`) mu dává za pravdu. Seznam rozdílů a plán jsou v `Docs/Rozpracovano.md`.
+
+### Testy
+- Nový `TheShield_IsASphereOfSwirlingInk_NotAHoop`. EditMode 757/757, PlayMode kategorie Veil 72/72.
+
 ## [0.182.0] – 2026-12-01
 ### Změněno (zbraně podle konceptu, první krok)
 - **Šála zůstává u krku i se zbraní v ruce** (`VeilNeckScarf`), jako na konceptu (panely 2–6).

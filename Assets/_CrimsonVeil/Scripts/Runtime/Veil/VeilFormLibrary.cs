@@ -262,10 +262,12 @@ namespace CrimsonVeil.Veil
         /// Upper limb of a recurve bow, relative to the grip (x = towards the target, the archer is at -x):
         /// it sweeps back towards the archer and its tip flicks forward again.
         /// </summary>
+        // (the concept's bow, veil_forms_v1 panel 6: a big deep arc held out at arm's length, its string back by his
+        // chest - shallower, the string ran just behind his fist and the bow read as a small hoop)
         static readonly Vector2[] BowLimb =
         {
-            new Vector2(-0.02f, 0.16f), new Vector2(-0.07f, 0.32f), new Vector2(-0.14f, 0.47f),
-            new Vector2(-0.2f, 0.6f), new Vector2(-0.22f, 0.7f), new Vector2(-0.19f, 0.78f), new Vector2(-0.14f, 0.83f),
+            new Vector2(-0.02f, 0.17f), new Vector2(-0.07f, 0.33f), new Vector2(-0.14f, 0.48f),
+            new Vector2(-0.22f, 0.61f), new Vector2(-0.29f, 0.71f), new Vector2(-0.33f, 0.78f), new Vector2(-0.32f, 0.84f),
         };
 
         /// <summary>
@@ -289,9 +291,9 @@ namespace CrimsonVeil.Veil
         }
 
         /// <summary>Size of the bow relative to the limb template (1 = 1.66 m tall).</summary>
-        public const float BowScale = 0.78f;
+        public const float BowScale = 0.95f;
         /// <summary>Extra sweep of the limbs towards the archer, so there is a clear gap between grip and string.</summary>
-        public const float BowDepth = 1.6f;
+        public const float BowDepth = 1f;
         public static readonly Vector2 BowGripOffset = new Vector2(0.07f, 0f);
 
         static Vector2 Bend(Vector2 limbPoint) => new Vector2(limbPoint.x * BowDepth, limbPoint.y) * BowScale;

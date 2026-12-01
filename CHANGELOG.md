@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.171.2] – 2026-12-01
+### Změněno
+- `Docs/Rozpracovano.md`: předávka (uživatel: „super, předej práci“). Shrnutí dne: modely z TRELLIS a skripty pro jejich posazení, hotové připomínky, co čeká na uživatele a další kroky.
+
+### Testy
+- Jen dokumentace.
+
 ## [0.171.1] – 2026-12-01
 ### Opraveno
 - **Ent: přerušená ruka a vznášející se kousky** (uživatel poslal video: „ten model má přerušenou ruku a některé věci se tam jako artefakty jen vznášejí“).

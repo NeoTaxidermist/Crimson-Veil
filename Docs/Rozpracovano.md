@@ -10,9 +10,41 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 - Nepracuj, pokud tu stojí, že druhý počítač má rozdělanou necommitnutou práci. Zeptej se uživatele.
 
 ## Teď pracuje
-**DELL** (od 2026-12-01). Práce na úrovni AAA pokračuje, viz sekce DELL níže a backlog.
+Nikdo. **DELL předal práci 2026-12-01 odpoledne** (v0.171.2), vše je commitnuté a pushnuté. Uživatel: „super, předej práci“.
 
 ## Poslední session
+
+### DELL – 2026-12-01 odpoledne, předáno (shrnutí pro navázání)
+- **Hlavní téma dne:** modely z TRELLIS (Hugging Face PRO na měsíc od 2026-12-01; **na konci měsíce připomenout uživateli zrušení**). Každý koncept z ChatGPT jde nejdřív ke schválení uživateli.
+- **Ve hře je všech 13 postav z TRELLIS:**
+  - bossové: smrtka, řezník, popravčí, morový doktor, šašek, ent;
+  - nepřátelé: přízrak, mnich, oběšenec;
+  - zvířata: havran, můra, kořenolez, bludička.
+
+  Ve hře jsou i zbraně (11 předmětů) a kořeny enta.
+- **Skripty** (vše v `ArtSource/`, postup v `CHANGELOG.md` v0.164 až v0.171):
+  - `ai_fit.py` + `<jméno>_ai_fit.py`: lidské postavy. `-- measure` vyrenderuje mřížku, klouby se měří **zepředu i z boku**, pak kontrola v Blenderu s pohnutými pažemi.
+  - `ai_parts.py`: zvířata z pevných dílů.
+  - `ai_weapons.py`: předměty do pěstí, `Objekt=předmět!` obrátí hlavu předmětu.
+  - Nástroje mimo repozitář jsou v `C:\Dev\CrimsonVeil-tools	rellis`: `crop_front.py`, `batch.ps1`, `sheet.py`, `crop_items.py`.
+- **Hotové připomínky uživatele:**
+  - ent oběšence vyvolává;
+  - ent má korunu do všech stran, čisté houpající se oprátky jen na větvích a kořeny z TRELLIS;
+  - ostří zbraní míří správně a prsty se kolem nich svírají;
+  - zbraně nezajíždějí do podlahy;
+  - bossové chodí s chodidly na zemi (`CreatureGait`);
+  - místnosti bossů jsou bez plošin;
+  - ent už nemá přerušené ruce ani vznášející se kousky.
+- **Čeká na uživatele:** vyzkoušet ve hře chůzi, zbraně a enta.
+  - Rozhodnout, zda zkontrolovat ostatní bosse na vznášející se kousky (otázka zůstala otevřená).
+  - Navrhnout asi 4 nové bosse do počtu deseti.
+  - Rozhodnout o animacích z Mixamo pro lidské bosse.
+- **Další kroky podle backlogu:**
+  1. Ostatní bossy zkontrolovat na vznášející se kousky (`stick_pieces`) a změřit jim klouby i z boku.
+  2. Stupně detailu (LOD) a nepřátelé zpět na plný detail.
+  3. Smrtce dát prsty a oči.
+  4. Lahvičku s jedem a krabičku s čertíkem dosadit do hry.
+- **Testy na konci:** EditMode 753/753. Celý PlayMode naposledy ve v0.169.0 (252/253, jediný padající test opraven). Od té doby jsem pouštěl jen testy enta a menu (21/21).
 
 ### DELL – 2026-11-30 (session „Crimson Veil – DELL“), převzato po v0.150.2
 - **O čem jsme mluvili:** uživatel je hluboce nespokojený s modely, animacemi a soubojem a chce úroveň AAA (viz backlog „Modely, animace a souboj na úrovni AAA“ a `Docs/claude/aaa-quality-plan.md`). Udělal jsem průzkum (AI 3D, mocap z videa, předvídatelnost útoků, pocit ze zásahu) a navrhl postup.

@@ -5,6 +5,19 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.170.0] – 2026-12-01
+### Změněno
+- **Nový ent je ve hře:** koruna do všech stran a prázdné oprátky na větvích. Uživatel koncept schválil („Ano, schvaluji“) a k oprátkám dodal: „oprátky budou na větvích, ale ne na rukou“. Model je z TRELLIS `ArtSource/ai/ent3_v1.glb`, snímek ze hry `ent3_game.png`.
+- `ai_fit.py`:
+  - **`clone`:** TRELLIS vidí jen pohled zepředu, takže korunu udělal plochou. Větve a oprátky mimo kmen a mimo paže (a mimo drápy za koncem ruky) se proto zkopírují otočené o 90° kolem svislé osy. Ent má pak větve a oprátky i dopředu a dozadu a ze strany je plný.
+  - **`limb_whole`:** paže je jen souvislý kus sítě kolem kosti, plus oddělené kousky, které celé leží u ní (drápy). Oprátky visící z větví před pažemi tak k paži nepatří a nehýbou se s ní.
+  - **`arm_r`:** vlastní poloměr paže (ent má paže silné přes metr).
+  - **`red_ratio`, `eye_min`:** mírnější karmín pro tmavě vínové listy a oči v kůře.
+
+### Testy
+- EditMode 753/753, PlayMode `EntPlayTests` a `MenuPlayTests` 21/21.
+- Snímky enta z jeho místnosti pořídil dočasný test (smazaný).
+
 ## [0.169.1] – 2026-12-01
 ### Přidáno
 - Koncept enta s prázdnými oprátkami na větvích (`ArtSource/ref/ent3_turnaround.png`; uživatel: „ale i tak tam chci oprátky, s nimi vypadá moc dobře“). Koruna jde do všech stran jako u `ent2_turnaround.png`. Oprátky jsou jen ozdoba, oběšence ent dál vyvolává. Koncept čeká na schválení, pak TRELLIS.

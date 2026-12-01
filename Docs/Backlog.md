@@ -442,6 +442,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
      - Dopady: `Ent.cs` (kotvy `Hang.n`, léčení, setřesení pod polovinou), `EntPlayTests`, popis v katalogu. **Hotovo ve v0.168.0.**
   2. **Natočení enta:** „nelíbí se mi natočení enta, spíš by to chtělo vylepšit model, aby ty větve měl nejen do stran, ale i dopředu a dozadu“.
      - Otočení z v0.167.1 vrátit.
+     - **Hotovo ve v0.170.0:** nový ent s korunou do všech stran (koruna z TRELLIS dokopírovaná otočená o 90°) a oprátkami jen na větvích („ne na rukou“).
      - **Rozhodnutí 2026-12-01:** „ale i tak tam chci oprátky, s nimi vypadá moc dobře“. Nový ent má prázdné oprátky na větvích (jen ozdoba, oběšence dál vyvolává). Koncept s oprátkami jde ke schválení.
      - Nový koncept v ChatGPT s korunou do všech stran, nejdřív ke schválení uživateli, pak TRELLIS.
   3. **Zbraně v rukou:** „špatně drží zbraně v rukou, buď levitují, nebo kosou a sekerou máchají nelogicky místo ostřím dopředu“.

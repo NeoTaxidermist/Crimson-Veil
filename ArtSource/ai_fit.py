@@ -119,6 +119,39 @@ if MEASURE:
                                  "scale": round(float(s), 4)}))
     sys.exit(0)
 
+# A crown that the generator made flat (it sees the front only: the Ent's boughs and nooses spread across, not to and
+# fro): what lies beyond the trunk and away from the arms, above a height, is copied turned about the upright axis -
+# boughs and nooses then reach forward and back as well (v0.169.2, the user: "aby ty větve měl nejen do stran, ale i
+# dopředu a dozadu").
+if C.get("clone") and not MEASURE:
+    cl = C["clone"]
+    cx_, cy_ = hips.x, hips.y
+    arms = []
+    for sd in ("L", "R"):
+        jj = C["joints"][sd]
+        if "elbow" in jj:
+            tip_ = Vector(jj["tip"]); tip_ = tip_ + (tip_ - Vector(jj["wrist"])).normalized() * 0.6   # (and the claws past it)
+            pts_ = [Vector(jj.get("shoulder", jj["elbow"])), Vector(jj["elbow"]), Vector(jj["wrist"]), tip_]
+            arms += list(zip(pts_, pts_[1:]))
+    def near_arm(p):
+        for a_, b_ in arms:
+            ab = b_ - a_; t_ = max(0.0, min(1.0, (p - a_).dot(ab) / max(ab.length_squared, 1e-9)))
+            if (a_ + ab * t_ - p).length < cl.get("avoid_arms", 0.5): return True
+        return False
+    bm = bmesh.new(); bm.from_mesh(new.data); bm.faces.ensure_lookup_table()
+    pick = []
+    for f in bm.faces:
+        c_ = f.calc_center_median()
+        out = ((c_.x - cx_) ** 2 + (c_.y - cy_) ** 2) ** 0.5 > cl["core"]
+        if c_.z > cl["zmin"] and (out or c_.z > cl.get("ztop", 1e9)) and not near_arm(c_):
+            pick.append(f)
+    dup = bmesh.ops.duplicate(bm, geom=pick)
+    verts_ = [g for g in dup["geom"] if isinstance(g, bmesh.types.BMVert)]
+    R_ = Matrix.Translation((cx_, cy_, 0)) @ Matrix.Rotation(math.radians(cl.get("turn", 90.0)), 4, 'Z') @ Matrix.Translation((-cx_, -cy_, 0))
+    bmesh.ops.transform(bm, matrix=R_, verts=verts_)
+    bm.to_mesh(new.data); bm.free()
+    print("CLONED", len(pick))
+
 # (a pass may stop short of the target where the generated surface does not collapse well: up to four passes)
 for _ in range(4):
     tris = sum(len(p.vertices) - 2 for p in new.data.polygons)
@@ -276,7 +309,41 @@ def grow(chain_dist, seed_r, grow_r):
             if k in near: continue
             d = chain_dist(vco[k])
             if min(d) <= grow_r: near[k] = d; stack.append(k)
+    if C.get("limb_whole", False):
+        # only the limb's own piece of surface: what hangs beside it apart from it (the Ent's nooses before its arms -
+        # the user: "oprátky budou na větvích, ale ne na rukou") is not the arm's
+        seen_, best = set(), []
+        for s0 in near:
+            if s0 in seen_: continue
+            comp, st = [], [s0]; seen_.add(s0)
+            while st:
+                i = st.pop(); comp.append(i)
+                for k in adj[i]:
+                    if k in near and k not in seen_: seen_.add(k); st.append(k)
+            if len(comp) > len(best): best = comp
+        # (a piece lying wholly by the limb is the limb's too - a claw generated apart from the hand; a noose runs on
+        # up to its bough, far from the arm)
+        keep_ = set(best)
+        whole = {}
+        for i in near:
+            c_ = piece[i]
+            whole.setdefault(c_, [0, piece_size[c_]])[0] += 1
+        for i in near:
+            got, size = whole[piece[i]]
+            if got >= 0.8 * size: keep_.add(i)
+        near = {i: near[i] for i in keep_}
     return near
+
+# the mesh's separate pieces (for limb_whole)
+piece = np.full(len(vco), -1, np.int64); piece_size = {}
+for s0 in range(len(vco)):
+    if piece[s0] >= 0: continue
+    st, n_ = [s0], 0; piece[s0] = s0
+    while st:
+        i = st.pop(); n_ += 1
+        for k in adj[i]:
+            if piece[k] < 0: piece[k] = s0; st.append(k)
+    piece_size[s0] = n_
 
 def setw(i, pairs):
     v = new.data.vertices[i]
@@ -436,8 +503,8 @@ eyes = C.get("eyes")                                   # ((x, y, z), radius) rou
 slot = []
 for f in new.data.polygons:
     r, g, b = face_rgb(f)
-    red = r > C.get("red_min", 0.16) and r > 3.0 * max(g, b)
-    if red and eyes and (rwi @ f.center - Vector(eyes[0])).length < eyes[1] and r > 0.3: slot.append(2)
+    red = r > C.get("red_min", 0.16) and r > C.get("red_ratio", 3.0) * max(g, b)
+    if red and eyes and (rwi @ f.center - Vector(eyes[0])).length < eyes[1] and r > C.get("eye_min", 0.3): slot.append(2)
     elif any((rwi @ f.center - Vector(c_)).length < r_ and lo_ < (r + g + b) / 3 < hi_ and r - b > (p_[0] if p_ else 0.05)
              for c_, r_, lo_, hi_, *p_ in C.get("paint_crimson", [])): slot.append(3)   # painted crimson (a rope the game shows red)
     else: slot.append(1 if red else 0)

@@ -370,7 +370,8 @@ namespace CrimsonVeil.EditorTools
         /// creature's script turns and moves: the model sits in it turned to face +x, as the bestiary is authored.
         /// Its Tatter.N.k chains (cloth ends, loose limbs) swing on SpringBones.
         /// </summary>
-        public static Transform RiggedCreature(GameObject go, string fbx, float stiffness, float tipStiffness, float gravity, bool boss = false)
+        public static Transform RiggedCreature(GameObject go, string fbx, float stiffness, float tipStiffness, float gravity, bool boss = false,
+            System.Func<Renderer, string, Material> pick = null)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(CreatureArt + fbx + ".fbx");
             if (asset == null) return null;
@@ -387,7 +388,7 @@ namespace CrimsonVeil.EditorTools
                 {
                     string n = mats[i] != null ? mats[i].name : "";
                     // a boss's crimson is painted like the scarf (v0.123); only his "Eyes" slot glows
-                    mats[i] = n.Contains("Eyes") ? M.wraithEyes : n.Contains("Crimson") ? (boss ? M.bossCrimson : M.wraithEyes) : M.wraith;
+                    mats[i] = pick?.Invoke(r, n) ?? (n.Contains("Eyes") ? M.wraithEyes : n.Contains("Crimson") ? (boss ? M.bossCrimson : M.wraithEyes) : M.wraith);
                 }
                 r.sharedMaterials = mats;
                 r.shadowCastingMode = ShadowCastingMode.Off;
@@ -466,7 +467,9 @@ namespace CrimsonVeil.EditorTools
         {
             var go = Creature("Reaper", pos);
             Capsule(go, new Vector3(0f, 1.5f, 0f), 3f, 0.45f);
-            if (RiggedCreature(go, "Reaper", 7f, 2f, 3f, boss: true) == null)
+            // (his body, from TRELLIS.2 since v0.163, shows its own texture under the ink: the bone, the rope, the hourglass)
+            if (RiggedCreature(go, "Reaper", 7f, 2f, 3f, boss: true, pick: (r, n) => r.name != "Reaper" ? null
+                    : n.Contains("Eyes") ? M.wraithEyes : n.Contains("Crimson") ? M.reaperCrimson : M.reaperInk) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
             var reaper = go.AddComponent<CrimsonVeil.Combat.Reaper>();
             var wraith = LevelKitCatalog.Entries.Find(e => e.id == "Wraith");

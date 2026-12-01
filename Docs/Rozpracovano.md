@@ -55,6 +55,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Rokoko uživatel odmítl kvůli licenci.
     - Uživatel: bič a meč „vypadá to dobře“.
     - **2026-12-01:** uživatel zaplatil Hugging Face PRO (na měsíc, má ho zrušit, nad kvótu jen předplacené kredity). Smrtka v1 vygenerovaná (`ArtSource/ai/reaper_v1.glb`, 65 s). Další krok po schválení modelu: posadit ji na kostru (BossRig, podobně jako `hero_ai_fit.py`), kosa a úchopy. Pak koncepty dalších bossů a nepřátel v ChatGPT a TRELLIS.
+    - **2026-12-01, v0.163.0 (uživatel: „Ano, do hry“):** smrtka z TRELLIS je ve hře.
+      - Skript `ArtSource/reaper_ai_fit.py`, výsledek `ArtSource/ReaperAI.blend`, export `Art/Enemy/Reaper.fbx` a textura `ReaperAlbedo.png`.
+      - Snímky z `ReaperRoom` jsou čisté: plášť drží, paže se netáhnou.
+      - **Další krok:** uživatel ji posoudí ve hře. Pak úchopy kosy, oči a LOD (backlog AAA), potom koncepty dalších bossů v ChatGPT. Každý koncept nejdřív ke schválení uživateli.
     - **2026-12-01, v0.161.0:** obojí z „na zítra“ je hotové: úder bičem nahoru (nápřah zespodu, prásknutí vzhůru) a obrysy zásahových zón (F3, `Combat/HitZones.cs`). Uživatel vyzkoušel: „je to dobré“.
     - **Na zítra podle uživatele:**
       1. Úder bičem nahoru je po v0.160.0 špatný.

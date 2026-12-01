@@ -5,6 +5,28 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.163.0] – 2026-12-01
+### Změněno
+- **Smrtka z TRELLIS je ve hře** (uživatel: „Ano, do hry“). `Art/Enemy/Reaper.fbx` má nové tělo: kápi s lebkou, holé kostěné paže, provazový pás s přesýpacími hodinami a potrhaný plášť, 99 tisíc trojúhelníků. Pod tuší je vidět vlastní textura modelu (`Art/Enemy/ReaperAlbedo.png`, materiály `ReaperInk` a `ReaperCrimson`). Kostra `ReaperRig` (65 kostí, cípy pláště na SpringBones) ani kosa se nemění, takže všechny pohyby a útoky fungují dál.
+- Nový skript `ArtSource/reaper_ai_fit.py` (spouští se z Blenderu, výsledek je `ArtSource/ReaperAI.blend`), postup podle `hero_ai_fit.py`:
+  - Model se zmenší na výšku staré smrtky.
+  - Paže se změří podle bledých kostí v textuře (ohyb lokte) a kostra se natočí do pózy modelu.
+  - Váhy se přenesou ze starého pláště i kostí.
+  - Následuje inverzní skinning zpět do klidové pózy.
+- Opravy po snímcích ze hry:
+  - **Plášť se táhl do placky:** látku vedle rukou táhly kosti předloktí (starý plášť měl rukávy). Látku teď nese trup, rameno drží nanejvýš polovinu látky na rameni.
+  - **Ruce se roztahovaly do vějíře pruhů:**
+    - paže se vybírá podle souvislé sítě kolem změřené kosti, ne jen podle barvy;
+    - drápy jsou pevně přivázané k ruce;
+    - 284 trojúhelníků, kterými generovaná ruka srostla s pláštěm u boku, je rozříznutých.
+  - **Kápě posetá červenými skvrnami:** karmín má jen souvislá červená místa, ne jednotlivý šum textury.
+- `LevelKitFactory.RiggedCreature` má volitelný výběr materiálu pro každý renderer. Textura patří jen tělu smrtky, kosa má dál své materiály.
+- Smrtka zatím nemá svítící oči, protože v modelu nejsou. Úchopy kosy zbývají (backlog).
+
+### Testy
+- EditMode 753/753, PlayMode `ReaperPlayTests` 9/9.
+- Snímky ze hry v `ReaperRoom.unity` pořídil dočasný test `TempReaperShots`. Ten je smazaný a do gitu nešel.
+
 ## [0.162.1] – 2026-12-01
 ### Změněno
 - `Docs/Backlog.md`, `Docs/claude/aaa-quality-plan.md`: změřená spotřeba TRELLIS s PRO (asi minuta GPU na model). Nové pravidlo uživatele: každý koncept z ChatGPT mu nejdřív poslat ke schválení, teprve pak TRELLIS. Koncept smrtky schválil dodatečně.

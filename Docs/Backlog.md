@@ -386,6 +386,12 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Změřeno 2026-12-01 (PRO):** smrtka `ArtSource/ai/reaper_v1.glb` (296 tisíc trojúhelníků, náhled `reaper_v1_sheet.png`) trvala 65 s celkem, z toho asi minutu na GPU. S kvótou 25–40 min denně je to asi 25–40 modelů za den.
 - **Koncepty:** dělá je Claude v ChatGPT uživatele přes Claude in Chrome (pohled zepředu, z boku a zezadu, ruce od těla, čisté pozadí). Tak vznikly i `ArtSource/ref/hero_turnaround.png` a `reaper_turnaround.png`.
 - **Pravidlo uživatele (2026-12-01):** „příště ho ještě pošleš pro zkontrolování.“ Každý koncept z ChatGPT nejdřív poslat uživateli ke schválení, teprve potom TRELLIS. Koncept smrtky uživatel dodatečně schválil.
+- **v0.163.0 – smrtka z TRELLIS ve hře:** `ArtSource/reaper_ai_fit.py`, 99 tisíc trojúhelníků, textura pod tuší, stará kostra i kosa. Uživatel ji zatím ve hře neviděl.
+  - **Zbývá:**
+    - **Úchopy kosy:** kosa visí u ruky podle staré pozice a dlaň ji nesvírá. Obouruční držení zbývá.
+    - **Oči:** model nemá svítící oči (dřív slot „Eyes“). Doplnit dvě uhlíkové tečky v důlcích lebky, nebo to nechat na uživateli.
+    - **Kostěné paže** jsou na kostech natvrdo (bez plynulých přechodů v lokti), drápy se neohýbají. Pro kosti to stačí, při detailu v cutscéně se to může ukázat.
+    - **Stupně detailu (LOD)** pro nižší úrovně kvality.
 
 ### Dočasné vykreslení zásahových zón všech útoků · M  [hotovo ve v0.161.0 (F3), uživatel schválil: „je to dobré“]
 - **Co:** uživatel 2026-11-30: „u všech útoků budu chtít dočasně vykreslovat obrys toho, co je v zásahové zóně“.

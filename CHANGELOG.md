@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.178.1] – 2026-12-01
+### Opraveno
+- **Šála napojená na límec pořádně, bez zlomu a úzkého hrdla** (uživatel: „místo toho, abys šálu zvedl a připojil pořádně, jsi ji zalomil, udělal tam zlom a nechal ji takhle tenkou u krku a nízko“). Ve v0.178.0 byla zvednutá jen kostra od svého kořene a kousek látky před ním zůstal dole, takže šála vyskočila do zlomu:
+  - látka teď z obtočení kolem krku stoupá ke kořeni kostry jedním plynulým obloukem pod límcem (`VeilSpine.CollarRise`);
+  - kostra přebírá šálu hned od kořene (`BlendIn` 0,015), takže pod ní nevykukuje nižší fyzikální látka;
+  - šála je hned za límcem široká jako na konceptu (`InkScarfWidth`, 0,3 m u krku, 0,4 m uprostřed). Úzký pás u krku ze starého animačního listu platí jen pro fyziku.
+
+### Testy
+- EditMode 756/756. PlayMode kategorie Veil 68/69: `InTheLowTunnel_TheShieldsRingDrawsIn_AndABlowUpStaysLow` (štít v nízkém tunelu sahá do stropu, 1,50–1,60 m proti limitu 1,5 m) padá i na v0.178.0 bez této změny, když běží sám. Měří fyzikální látku, které se tato změna netýká. Zapsané v předávce.
+- Detail krku ve stoje i za chůze a celek vedle konceptu poslané uživateli.
+
 ## [0.178.0] – 2026-12-01
 ### Změněno
 - **Šála je výš a napojená na límec** (uživatel: „a neměla by být šála výš, prostě jako na obrázku, lépe napojená k nákrčníku?“). Na konceptu šála vychází přímo z límce, horní okraj má v jeho rovině a teče skoro vodorovně dozadu. Ve hře visela z lopatek, asi o 10–15 cm níž, a pod límcem byla mezera:

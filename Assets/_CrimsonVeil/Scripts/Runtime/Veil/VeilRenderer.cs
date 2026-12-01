@@ -312,6 +312,20 @@ namespace CrimsonVeil.Veil
         /// (ArtSource/ref/scarf_anim_sheet.png, the hero 170 px = 1.9 m): slim where it leaves the wrap at the neck
         /// (~0.16 m), ~0.32 m a metre back, ~0.38 m along the middle, opening to ~0.48 m into its whorls.
         /// </summary>
+        /// <summary>
+        /// Width (m) of the loose scarf <paramref name="d"/> metres from the neck as the new concept draws it
+        /// (ArtSource/ref/veil/veil_forms_v1.png): already broad where it leaves the collar - as tall as the collar - and
+        /// a little broader along its middle, narrowing as its washes take over at the tail.
+        /// </summary>
+        public static float InkScarfWidth(float d)
+        {
+            if (d < 0f) d = 0f;
+            if (d < 2f) return Mathf.Lerp(InkNeckWidth, 0.4f, Mathf.SmoothStep(0f, 1f, d / 2f));
+            return Mathf.Lerp(0.4f, 0.32f, Mathf.SmoothStep(0f, 1f, (d - 2f) / 1.5f));
+        }
+
+        public const float InkNeckWidth = 0.3f;
+
         public static float ScarfWidth(float d)
         {
             if (d < 0f) d = 0f;
@@ -703,7 +717,10 @@ namespace CrimsonVeil.Veil
 
                 // The concept's scarf: a slim band at the neck that opens out behind the shoulder, then comes apart
                 // into the key art's tongues of smoke (ScarfWidth, in metres); it ripples gently as it flies.
-                float flowProfile = ScarfWidth(t * sim.Settings.length) / VeilFormLibrary.Width(VeilForm.Flow) * (1f + 0.07f * Mathf.Sin(t * 7f - time * 2.4f));
+                // (on the spine the new concept's width: broad right off the collar, InkScarfWidth - the sheet's slim
+                // band at the neck left a thin throat behind the collar)
+                float dNeck = t * sim.Settings.length;
+                float flowProfile = Mathf.Lerp(ScarfWidth(dNeck), InkScarfWidth(dNeck), spineWeight) / VeilFormLibrary.Width(VeilForm.Flow) * (1f + 0.07f * Mathf.Sin(t * 7f - time * 2.4f));
                 float twist = Mathf.Abs(Mathf.Cos(time * 1.1f + t * 5f));
                 flowProfile *= Mathf.Lerp(1f, twist * 0.65f + 0.35f, flutterTwist * t);
 
@@ -797,6 +814,17 @@ namespace CrimsonVeil.Veil
                 // collar. The spine is rooted at the collar.
                 if (veil.Anchor != null)
                     root.y = Mathf.Lerp(root.y, Mathf.Max(root.y, veil.Anchor.position.y + VeilSpine.CollarLift), spineW);
+                // ... and the cloth comes up to it from its wrap round the neck in one smooth rise, under the collar:
+                // lifted at the root alone, the scarf stepped up out of the cloth in a kink behind the collar.
+                {
+                    float dy = root.y - centre[iRoot].y;
+                    int rise = Mathf.Max(2, Mathf.RoundToInt(VeilSpine.CollarRise * (samples - 1)));
+                    for (int i = Mathf.Max(1, iRoot - rise); i <= iRoot; i++)
+                    {
+                        float k = Mathf.SmoothStep(0f, 1f, (float)(i - (iRoot - rise)) / rise);
+                        centre[i].y += dy * k;
+                    }
+                }
                 var motion = new Vector2(sim.AnchorVelocity.x, sim.AnchorVelocity.y);
                 for (int i = iRoot + 1; i < samples; i++)
                 {

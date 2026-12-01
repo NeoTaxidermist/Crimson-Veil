@@ -20,7 +20,11 @@ namespace CrimsonVeil.Veil
 
         /// <summary>How far (of the scarf) past the wrap round the neck the spine takes the cloth over, and over how much
         /// of the spine it blends in (none at its root, all of it beyond).</summary>
-        public const float RootPast = 0.02f, BlendIn = 0.07f;
+        // (the spine takes over right at its root: blended in over the first stretch, the cloth's lower course showed
+        // through there as a kink behind the collar)
+        public const float RootPast = 0.02f, BlendIn = 0.015f;
+        /// <summary>Over how much of the scarf (before the spine's root) the cloth rises from its wrap to the collar.</summary>
+        public const float CollarRise = 0.06f;
         /// <summary>How far (m) above the neck's anchor (where the cloth wraps the neck) the spine leaves the collar: the
         /// concept's scarf streams back level with the collar's top.</summary>
         public const float CollarLift = 0.1f;

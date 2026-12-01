@@ -1,5 +1,6 @@
 """Image -> 3D through the free microsoft/TRELLIS.2 Hugging Face Space (MIT).
-usage: gen.py input.png out.glb [resolution] [decimation] [seed]
+usage: Tools/trellis/.venv/Scripts/python.exe Tools/trellis/gen.py input.png out.glb [resolution] [decimation] [seed]
+(usually through Tools/trellis/batch.ps1; the workflow is in Docs/claude/ai-models.md)
 HF token (optional, more GPU quota): env HF_TOKEN."""
 import os, shutil, sys, time
 from gradio_client import Client, handle_file

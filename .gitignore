@@ -58,3 +58,7 @@ __pycache__/
 /ArtSource/mocap/
 /Assets/_CrimsonVeil/Art/Mocap/
 /Assets/_CrimsonVeil/Art/Mocap.meta
+
+# TRELLIS tools: the Python environment and the cropped inputs (Tools/trellis/setup.ps1, crop_front.py)
+Tools/trellis/.venv/
+Tools/trellis/work/

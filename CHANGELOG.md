@@ -5,6 +5,22 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.172.0] – 2026-12-01
+### Přidáno
+- **Druhý počítač umí ChatGPT i TRELLIS** (uživatel: „a tím myslím i to, že druhý počítač bude schopný volat ChatGPT a TRELLIS“):
+  - Nástroje jsou v repozitáři v `Tools/trellis/`, dřív ležely jen na DELLu v `C:\Dev\CrimsonVeil-tools`. Patří sem `gen.py` (přesunutý `Tools/trellis_gen.py`), `crop_front.py`, `crop_items.py`, `sheet.py` a `batch.ps1`. Cesty počítají od repozitáře a vstupy leží v `Tools/trellis/work/` (mimo git).
+  - Nový `setup.ps1` jednou na počítači připraví prostředí `Tools/trellis/.venv` (uv, `gradio_client` 2.7.2) a zkontroluje token `HF_TOKEN`, který si uloží uživatel.
+  - `Docs/NovyPocitac.md` má nový krok 10.
+- **Soudržný styl** (uživatel: „u žádosti jak pro obrázky, tak pro modely udržet stejný koherentní styl“). V `Docs/claude/ai-models.md` je celý postup:
+  - pevný stylový blok a šablony zadání pro postavy a předměty;
+  - stylové reference, které se přikládají (key art, smrtka a jeden schválený list stejného druhu);
+  - stažení obrázku a pevné nastavení TRELLIS (1024, 300 000, seed 0);
+  - posazení na kostru (klouby zepředu i z boku, kontrola s pohnutými pažemi) a vzhled ve hře;
+  - poučení (plochá koruna, lámaná lana) a pravidla uživatele (schválení konceptů, zrušení PRO).
+
+### Testy
+- Nástroje ověřené z repozitáře na DELLu: `setup.ps1` (prostředí a token), `crop_front.py`, `batch.ps1` (hotový model přeskočí), připojení k TRELLIS.2 (bez spotřeby GPU) a `sheet.py`. Kód hry se neměnil.
+
 ## [0.171.3] – 2026-12-01
 ### Opraveno
 - `Docs/Rozpracovano.md`: překlep v cestě k nástrojům TRELLIS.

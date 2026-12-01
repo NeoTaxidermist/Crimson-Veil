@@ -10,7 +10,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 - Nepracuj, pokud tu stojí, že druhý počítač má rozdělanou necommitnutou práci. Zeptej se uživatele.
 
 ## Teď pracuje
-Nikdo. **DELL předal práci 2026-12-01 odpoledne** (v0.171.2), vše je commitnuté a pushnuté. Uživatel: „super, předej práci“.
+Nikdo. **DELL předal práci 2026-12-01 odpoledne** (v0.172.0, i s nástroji pro ChatGPT a TRELLIS), vše je commitnuté a pushnuté. Uživatel: „super, předej práci“.
 
 ## Poslední session
 
@@ -26,7 +26,7 @@ Nikdo. **DELL předal práci 2026-12-01 odpoledne** (v0.171.2), vše je commitnu
   - `ai_fit.py` + `<jméno>_ai_fit.py`: lidské postavy. `-- measure` vyrenderuje mřížku, klouby se měří **zepředu i z boku**, pak kontrola v Blenderu s pohnutými pažemi.
   - `ai_parts.py`: zvířata z pevných dílů.
   - `ai_weapons.py`: předměty do pěstí, `Objekt=předmět!` obrátí hlavu předmětu.
-  - Nástroje mimo repozitář jsou v `C:\Dev\CrimsonVeil-tools\trellis`: `crop_front.py`, `batch.ps1`, `sheet.py`, `crop_items.py`.
+  - **Nástroje TRELLIS jsou v repozitáři (`Tools/trellis/`, v0.172.0).** Na novém počítači stačí spustit `Tools/trellis/setup.ps1` a mít token, který uloží uživatel. Postup a pravidla stylu (stylový blok, šablony zadání, reference, pevné nastavení TRELLIS) jsou v `Docs/claude/ai-models.md`, aby obrázky i modely držely stejný styl na obou počítačích.
 - **Hotové připomínky uživatele:**
   - ent oběšence vyvolává;
   - ent má korunu do všech stran, čisté houpající se oprátky jen na větvích a kořeny z TRELLIS;

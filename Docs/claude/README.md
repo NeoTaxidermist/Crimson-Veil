@@ -15,6 +15,7 @@ Poznámky, které si Claude vedl během vývoje: pravidla od uživatele, rozhodn
 - [Milestone tags](milestone-tags-underscore.md) – alpha_N with underscore, never hyphen
 - [Scarf work state](crimson-veil-scarf-state.md) – refs, open issues (shield, salto, weapons), clip recording, no recompile in play
 - [Cutscenes from the models](crimson-veil-cutscenes.md) – models will drive story cutscenes: check close-ups from all sides
+- [Modely z AI](ai-models.md) – ChatGPT concept → user approves → TRELLIS.2 (Tools/trellis) → ai_fit/ai_parts/ai_weapons; FIXED style block, prompt templates, references and TRELLIS settings so both computers keep one coherent style
 - [No stock art](crimson-veil-no-stock-art.md) – no ready-made characters/environment kits; tag withoutAssets marks the all-self-made state
 - [Branches](crimson-veil-mocap-branch.md) – mocap merged at v0.42.1; new work on test branch newFeatures; delete merged branches; old git: checkout -b, no switch
 - [Animation gallery artifact](crimson-veil-anim-artifact.md) – re-record + republish "Crimson Veil – animace" ONLY when the user asks

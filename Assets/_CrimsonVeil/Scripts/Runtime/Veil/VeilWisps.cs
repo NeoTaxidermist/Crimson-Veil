@@ -42,6 +42,7 @@ namespace CrimsonVeil.Veil
         }
 
         VeilController veil;
+        VeilRenderer drawn;
         Wisp[] wisps;
         Vector3[] trails; // [wisp * trailPoints + k], k = 0 newest
         int cursor;
@@ -58,6 +59,7 @@ namespace CrimsonVeil.Veil
         void Awake()
         {
             veil = GetComponent<VeilController>();
+            drawn = GetComponent<VeilRenderer>();
             wisps = new Wisp[maxWisps];
             trails = new Vector3[maxWisps * trailPoints];
         }
@@ -197,10 +199,17 @@ namespace CrimsonVeil.Veil
         void OnWhipCracked() => Burst(12, 0.94f, 1f, 3.2f);
 
         // The cloth unfurls into (or dissolves out of) a weapon in a swirl of smoke.
-        void OnFormChanged(VeilForm form) => Burst(form == VeilForm.Flow ? 10 : 8, 0.4f, 1f, 1.4f);
+        // (none now: born off the cloth as it was a moment before, they curled into crescents hanging in the empty air
+        // behind him while the weapon was already in his hand - the concept's weapons have no such strays)
+        void OnFormChanged(VeilForm form) => Burst(FormChangeBurst, 0.4f, 1f, 1.4f);
+
+        /// <summary>Threads of smoke puffed off the veil as it changes form.</summary>
+        public const int FormChangeBurst = 0;
 
         /// <summary>Of the loose scarf's emissions, the share that are drops; how many trail samples a drop spans.</summary>
         public const float DropShare = 0.3f;
+        /// <summary>How much less a thread curls off a weapon (it trails, a fibre off the blade, not a crescent).</summary>
+        public const float WeaponSpin = 0.2f;
         public const int DropPoints = 3;
 
         /// <summary>Where (0..1) trail sample <paramref name="k"/> of a drop of <paramref name="count"/> samples lies along its
@@ -229,9 +238,22 @@ namespace CrimsonVeil.Veil
             Vector3 p = sim.Positions[node];
             Vector3 tan = sim.Positions[Mathf.Min(node + 1, n - 1)] - sim.Positions[Mathf.Max(node - 1, 0)];
             Vector3 normal = new Vector3(-tan.y, tan.x, 0f).normalized * (Random.value < 0.5f ? -1f : 1f);
+            // Off the scarf as it is drawn: set into a weapon its cloth's physics lies elsewhere (the weapon's shape is
+            // its own), and threads born there hung as stray crescents in the empty air behind the hero.
+            bool weapon = veil.Form != VeilForm.Flow && veil.Hardness > 0.2f;
+            float frac = (float)node / Mathf.Max(1, n - 1);
+            if (drawn != null && drawn.DrawnPoint(VeilRenderer.MainStrand, frac, true, out var at, out var flow, out var below, out float half, out _))
+            {
+                p = at;
+                normal = below * (Random.value < 0.5f ? -1f : 1f);
+                tan = flow;
+                p += normal * half;
+            }
             w.head = p + normal * Random.Range(0f, 0.08f);
             w.head.z = p.z + Random.Range(-0.05f, 0.05f);
             w.velocity = normal * speed * Random.Range(0.5f, 1.2f);
+            // (off a weapon the threads stream back along it, as the concept's fibres trail off a blade)
+            if (weapon && tan.sqrMagnitude > 1e-8f) w.velocity = -tan.normalized * speed * Random.Range(0.8f, 1.4f) + normal * speed * Random.Range(0.1f, 0.4f);
             w.age = 0f;
             // The swirl itself is drawn by VeilRenderer as connected tendrils; detached smoke is only rare,
             // fine filaments (thick loose curls read as flying petals, not as part of the veil).
@@ -239,7 +261,7 @@ namespace CrimsonVeil.Veil
             w.life = lifetime * Random.Range(0.6f, 1.2f) * (filament ? 1.35f : 1f);
             w.width = filament ? Random.Range(0.02f, 0.05f) : Random.Range(widthRange.x, widthRange.y);
             w.seed = Random.value;
-            w.spin = (Random.value < 0.5f ? -1f : 1f) * Random.Range(0.6f, 1.4f) * (filament ? 1.5f : 1f);
+            w.spin = (Random.value < 0.5f ? -1f : 1f) * Random.Range(0.6f, 1.4f) * (filament ? 1.5f : 1f) * (weapon ? WeaponSpin : 1f);
             w.sampleTimer = sampleInterval;
             w.count = 1;
             w.drop = false;

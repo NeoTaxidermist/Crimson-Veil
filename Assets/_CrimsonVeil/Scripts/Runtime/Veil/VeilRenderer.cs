@@ -527,9 +527,18 @@ namespace CrimsonVeil.Veil
                 if (sh != null) dropMaterial = new Material(sh);
             }
             if (dropMaterial != null) drops = new VeilDrops(dropMaterial);
+            if (material != null) neckScarf = new VeilNeckScarf(material);
         }
 
         VeilDrops drops;
+        VeilNeckScarf neckScarf;
+
+        /// <summary>How much of the scarf at the neck shows (VeilNeckScarf) when the veil is <paramref name="weapon"/> a
+        /// weapon (0..1): it appears as the band from the neck melts into the weapon.</summary>
+        public static float NeckScarfShown(float weapon) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.9f, weapon));
+
+        /// <summary>How far (m) behind the neck's anchor the scarf at the neck leaves the collar.</summary>
+        public const float NeckScarfBehind = 0.06f;
 
         /// <summary>
         /// A point of strand <paramref name="s"/>'s body as last drawn, <paramref name="u"/> of the way from its start to its
@@ -538,6 +547,11 @@ namespace CrimsonVeil.Veil
         /// it isn't loose cloth (set into a weapon) or hasn't been drawn yet.
         /// </summary>
         public bool StrandPoint(int s, float u, out Vector3 at, out Vector3 flow, out Vector3 below, out float half, out float alpha)
+            => DrawnPoint(s, u, false, out at, out flow, out below, out half, out alpha);
+
+        /// <summary>As <see cref="StrandPoint"/>, set into a weapon too when <paramref name="weaponToo"/>: where the weapon is
+        /// drawn (the cloth's physics lies elsewhere then - the weapon's shape is its own).</summary>
+        public bool DrawnPoint(int s, float u, bool weaponToo, out Vector3 at, out Vector3 flow, out Vector3 below, out float half, out float alpha)
         {
             at = flow = below = Vector3.zero; half = alpha = 0f;
             if (vertices == null || s < 0 || s >= Strands.Length) return false;
@@ -546,7 +560,7 @@ namespace CrimsonVeil.Veil
             int i0 = Mathf.Min(Mathf.FloorToInt(fi), samples - 2);
             float fr = fi - i0;
             int v0 = baseV + i0 * 2, v1 = v0 + 2;
-            if (uv2[v0].x > 0.5f) return false;
+            if (!weaponToo && uv2[v0].x > 0.5f) return false;
             Vector3 m0 = (vertices[v0] + vertices[v0 + 1]) * 0.5f, m1 = (vertices[v1] + vertices[v1 + 1]) * 0.5f;
             at = Vector3.Lerp(m0, m1, fr);
             flow = m1 - m0; flow.z = 0f;
@@ -562,6 +576,7 @@ namespace CrimsonVeil.Veil
         void OnDestroy()
         {
             drops?.Destroy();
+            neckScarf?.Destroy();
             if (meshObject != null) Destroy(meshObject);
             if (mesh != null) Destroy(mesh);
         }
@@ -1196,7 +1211,9 @@ namespace CrimsonVeil.Veil
                 lastTan.z = 0f;
                 Vector3 dir = lastTan.sqrMagnitude > 1e-10f ? lastTan.normalized : Vector3.down;
                 // Flames rise: a weapon's tongues bend up and back, away from the direction of the blow.
-                Vector3 flameDir = main ? (dir * 0.35f + up * 0.9f + back * 0.35f).normalized : (dir * 0.3f + up * 0.6f + back * 0.75f).normalized;
+                // (the strands peeling off a weapon trail back along it, as the concept's fibres stream off a blade: bent
+                // up off it they stood along its back like the teeth of a comb)
+                Vector3 flameDir = main ? (dir * 0.35f + up * 0.9f + back * 0.35f).normalized : (dir * 0.15f + up * WeaponTongueRise + back).normalized;
                 dir = Vector3.Slerp(dir, flameDir, lastHard).normalized;
                 float heading = Mathf.Atan2(dir.y, dir.x);
                 if (!curlsStarted) { curlHeading[s] = heading; curlTurnsNow[s] = turns; }
@@ -1287,7 +1304,15 @@ namespace CrimsonVeil.Veil
             mesh.SetUVs(1, uv2);
             mesh.RecalculateBounds();
 
-            drops?.Update(this, Time.deltaTime, 1f - Mathf.Clamp01(veil.Hardness / formHardness));
+            float weaponNow = Mathf.Clamp01(veil.Hardness / formHardness);
+            drops?.Update(this, Time.deltaTime, 1f - weaponNow);
+            // the scarf that stays at his neck while the veil is a weapon (VeilNeckScarf)
+            if (neckScarf != null && veil.Anchor != null)
+            {
+                Vector3 collar = veil.Anchor.position + Vector3.up * VeilSpine.CollarLift + Vector3.right * (-facing * NeckScarfBehind);
+                neckScarf.Update(collar, -facing, time, new Vector2(sim.AnchorVelocity.x, sim.AnchorVelocity.y),
+                    veil.Form == VeilForm.Flow && weaponNow < 0.01f ? 0f : NeckScarfShown(weaponNow));
+            }
         }
 
         /// <summary>
@@ -1492,7 +1517,10 @@ namespace CrimsonVeil.Veil
         public const float LooseLayersEnd = 0.93f;
 
         /// <summary>Length (m) of the flame tongue at a weapon strand's end.</summary>
-        public static float FlameTongueLength(bool main) => main ? 0.22f : 0.4f;
+        public static float FlameTongueLength(bool main) => main ? 0.22f : 0.3f;
+
+        /// <summary>How much a weapon's strand tongue rises as it trails back off the blade (against 1 back).</summary>
+        public const float WeaponTongueRise = 0.25f;
 
         /// <summary>
         /// Turns a weapon's flame tongue winds through: a small whorl, as the loose scarf's ends in the key art (at 0.2

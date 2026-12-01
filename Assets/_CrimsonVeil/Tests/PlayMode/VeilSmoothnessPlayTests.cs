@@ -97,6 +97,37 @@ namespace CrimsonVeil.Tests
         }
 
         [UnityTest]
+        public IEnumerator WithAWeaponInHand_AScarfStillStreamsFromHisNeck()
+        {
+            // the concept (veil_forms_v1, panels 2-6): whatever weapon he holds, a scarf of ink still streams back
+            yield return Watch("idle", 1f);
+            var neck = GameObject.Find("VeilNeckScarf");
+            Assert.IsTrue(neck == null || !neck.activeSelf, "no second scarf while the veil is the scarf itself");
+            var veil = player.GetComponent<VeilController>();
+            foreach (VeilForm f in System.Enum.GetValues(typeof(VeilForm))) if (f != VeilForm.Flow) veil.Unlock(f);
+            veil.SetForm(VeilForm.Sword);
+            yield return Watch("sword", 1.2f);
+            neck = GameObject.Find("VeilNeckScarf");
+            Assert.IsNotNull(neck, "a scarf at his neck");
+            Assert.IsTrue(neck.activeSelf, "shown while he holds the sword");
+            var mesh = neck.GetComponent<MeshFilter>().sharedMesh;
+            var verts = mesh.vertices;
+            var cols = mesh.colors;
+            float neckX = veil.Anchor.position.x, farthest = 0f, maxA = 0f;
+            for (int v = 0; v < verts.Length; v++)
+            {
+                if (cols[v].a < 0.05f) continue;
+                maxA = Mathf.Max(maxA, cols[v].a);
+                farthest = Mathf.Max(farthest, (verts[v].x - neckX) * -veil.Facing);
+            }
+            Assert.Greater(maxA, 0.5f, "drawn, not a ghost");
+            Assert.Greater(farthest, 1.2f, "it streams back behind him");
+            veil.SetForm(VeilForm.Flow);
+            yield return Watch("loose again", 1.5f);
+            Assert.IsFalse(neck.activeSelf, "gone once the veil is the scarf again");
+        }
+
+        [UnityTest]
         public IEnumerator NoStrandOfTheScarf_EverBendsSharply()
         {
             yield return Watch("settle", 1f);

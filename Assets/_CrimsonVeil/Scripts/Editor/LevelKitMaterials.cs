@@ -219,6 +219,8 @@ namespace CrimsonVeil.EditorTools
         public static readonly Color ClothDeep = new Color(0.26f, 0.035f, 0.035f), ClothMid = new Color(0.55f, 0.065f, 0.06f),
                                      ClothLight = new Color(0.82f, 0.11f, 0.09f);
 
+        /// <summary>How much of the ink wash the weapons take (0 a glossy solid, 1 all ink).</summary>
+        public const float WeaponWash = 0.85f;
         /// <summary>The ink wash of the loose scarf (linear): its deep core, its crimson and its pale pink edge.</summary>
         public static readonly Color WashDeep = new Color(0.3f, 0f, 0.008f), WashMid = new Color(0.78f, 0.006f, 0.016f),
                                      WashLight = new Color(1f, 0.09f, 0.09f);
@@ -246,8 +248,10 @@ namespace CrimsonVeil.EditorTools
             m.SetFloat("_SolidDepth", volume ? 1f : 0f);
             m.SetFloat("_LightAmount", 0.15f);   // painted ink: the light only hints at its folds (more read as rubber)
             // The loose scarf as the concept (ArtSource/ref/veil/veil_forms_v1.png): translucent red ink brushed in water,
-            // flat, deeper down the middle of each stroke and paler, pinker at its edges (the weapons stay solid cloth).
+            // flat, deeper down the middle of each stroke and paler, pinker at its edges - and the weapons the same ink
+            // (the concept's panels 2-6), mostly: they keep a little of their solid cloth's form.
             m.SetFloat("_InkWash", volume ? 1f : 0f);
+            m.SetFloat("_WeaponWash", volume ? WeaponWash : 0f);
             m.SetColor("_WashDeep", WashDeep);
             m.SetColor("_WashMid", WashMid);
             m.SetColor("_WashLight", WashLight);

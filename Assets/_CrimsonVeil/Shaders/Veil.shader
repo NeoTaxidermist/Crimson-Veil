@@ -30,6 +30,7 @@ Shader "CrimsonVeil/Veil"
         _LightAmount ("Light Across the Folds", Range(0, 1)) = 0.45
         _Glint ("Glint on Weapons (their ridge and edges catch the light)", Range(0, 2)) = 0.9
         _InkWash ("Ink Wash (the loose scarf as translucent layered red ink: veil_forms_v1)", Range(0, 1)) = 0
+        _WeaponWash ("Ink Wash on the Weapons too (veil_forms_v1 panels 2-6: a weapon of the same translucent ink)", Range(0, 1)) = 0
         _WashDeep ("Wash Deep Ink", Color) = (0.2, 0.0, 0.006, 1)
         _WashMid ("Wash Crimson", Color) = (0.62, 0.004, 0.012, 1)
         _WashLight ("Wash Light", Color) = (0.9, 0.025, 0.035, 1)
@@ -73,6 +74,7 @@ Shader "CrimsonVeil/Veil"
                 float _LightAmount;
                 float _Glint;
                 float _InkWash;
+                float _WeaponWash;
                 half4 _WashDeep;
                 half4 _WashMid;
                 half4 _WashLight;
@@ -125,6 +127,9 @@ Shader "CrimsonVeil/Veil"
             // hardness: taken as 1 - hard, it was never all wash), none once it is set into a weapon.
             float WashLoose(float hard) { return 1.0 - smoothstep(0.2, 0.6, saturate(hard)); }
 
+            // ... and how much a weapon takes too (the concept's weapons are the same ink, not a glossy solid)
+            float WashOf(float hard) { return max(WashLoose(hard), _WeaponWash); }
+
             // The cloth's shade from its real orientation (1 for a face turned to the camera): its reverse is deep wine,
             // and a soft key light runs across the bow of the cloth and its twists.
             // (glint: the light caught by a set weapon - the ridge of a blade, the round of a shaft)
@@ -156,7 +161,7 @@ Shader "CrimsonVeil/Veil"
             half4 Shade(Varyings i)
             {
                 half glint;
-                half3 vtint = i.color.rgb * lerp(1.0, VolumeShade(i, glint), 1.0 - _InkWash * WashLoose(i.data.x));                float along = i.uv.x;
+                half3 vtint = i.color.rgb * lerp(1.0, VolumeShade(i, glint), 1.0 - _InkWash * WashOf(i.data.x));                float along = i.uv.x;
                 float across = i.uv.y * 2.0 - 1.0;           // -1 .. 1
                 float hard = saturate(i.data.x);
                 float seed = i.data.y * 17.31;
@@ -270,7 +275,7 @@ Shader "CrimsonVeil/Veil"
                 // The ink wash (veil_forms_v1, the key art): the loose scarf is translucent red ink brushed in water - no
                 // light or sheen on it, flat; each layer a thin wash with its ink pooled a little at its rim, darker and
                 // denser along long strokes, and where layers overlap the ink deepens on its own (alpha over alpha).
-                float wash = _InkWash * WashLoose(hard);                if (wash > 0.0)
+                float wash = _InkWash * WashOf(hard);                if (wash > 0.0)
                 {
                     float dens = CV_Fbm(float2(across * 2.2 + warp * 0.6 + seed, along * 1.3 - t * 0.2));
                     float fib = CV_ValueNoise(float2(across * 16.0 + warp * 1.5 + seed * 3.0, along * 0.9 - t * 0.2));

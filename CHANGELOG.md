@@ -5,6 +5,21 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.182.0] – 2026-12-01
+### Změněno (zbraně podle konceptu, první krok)
+- **Šála zůstává u krku i se zbraní v ruce** (`VeilNeckScarf`), jako na konceptu (panely 2–6).
+  - Je to kratší šála (1,9 m) na stejné esovité kostře a ze stejné tuše jako volná šála. Má spodní vínovou vrstvu, světlé závoje a vlasové tahy.
+  - Objeví se, když se pás od krku rozpustí do zbraně, a zmizí, když se zbraň vrátí do šály.
+  - Dřív zůstala u krku jen holá krční část a šála zmizela.
+- **Zbraně jsou z průsvitné tuše** (`_WeaponWash` 0,85 v materiálu `Veil` a v `LevelKitMaterials`). Mají stejnou zářivou karmínovou tuš s tahy štětce jako šála, už ne lesklou tmavou hmotu.
+- **Vlákna na zbraních splývají zpět podél čepele** (`WeaponTongueRise`, kratší jazyky). Dřív se zvedala kolmo nahoru a stála podél čepele jako zuby hřebenu.
+
+### Opraveno
+- **Srpky kouře visící v prázdnu za hrdinou se zbraní.** Kouřová vlákna (`VeilWisps`) se rodila z fyzikální látky, která u zbraně leží jinde než nakreslená zbraň, a z oblaku při změně tvaru. Teď vznikají z nakreslené zbraně, táhnou se podél ní (`WeaponSpin`) a oblak při změně tvaru je vypnutý.
+
+### Testy
+- Nový `WithAWeaponInHand_AScarfStillStreamsFromHisNeck`. EditMode 757/757, PlayMode kategorie Veil 71/71 (plus nový test).
+
 ## [0.181.0] – 2026-12-01
 ### Přidáno
 - **Kapky tuše kolem šály** jako na konceptu: malé kulaté kapky a krátké cákance s ocáskem (`VeilDrops`, shader `InkDrop`, materiál `Art/Veil/VeilDrop.mat`).

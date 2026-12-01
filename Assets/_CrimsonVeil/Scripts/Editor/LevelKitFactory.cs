@@ -393,7 +393,10 @@ namespace CrimsonVeil.EditorTools
                     // a boss's crimson is painted like the scarf (v0.123); only his "Eyes" slot glows
                     // (v0.163) a body made from an AI base mesh shows its own texture under the ink (the body is the
                     // renderer named as the model; weapons and props beside it keep the plain ink)
-                    var albedo = r.name == fbx && !n.Contains("Eyes") ? M.CreatureAlbedo(fbx, n.Contains("Crimson")) : null;
+                    // (v0.167: and each weapon or prop from TRELLIS its own, Art/Enemy/<Model><Part>Albedo.png)
+                    // (a common creature's crimson keeps glowing like its eyes: only its ink shows the texture)
+                    var albedo = n.Contains("Eyes") || (!boss && n.Contains("Crimson")) ? null
+                        : M.CreatureAlbedo(r.name == fbx ? fbx : fbx + r.name, n.Contains("Crimson"));
                     mats[i] = pick?.Invoke(r, n) ?? albedo ?? (n.Contains("Eyes") ? M.wraithEyes : n.Contains("Crimson") ? (boss ? M.bossCrimson : M.wraithEyes) : M.wraith);
                 }
                 r.sharedMaterials = mats;

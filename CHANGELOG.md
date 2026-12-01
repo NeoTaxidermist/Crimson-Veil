@@ -5,6 +5,29 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.167.0] – 2026-12-01
+### Změněno
+- **Zbraně z TRELLIS jsou v pěstech:**
+  - řezník: sekáček a hák;
+  - popravčí: sekera;
+  - smrtka: kosa;
+  - morový doktor: hůl s havraní lebkou a kadidelnice;
+  - šašek: marotte a nůž;
+  - mnich: štít, násada a hlavice cepu.
+
+  Články řetězu cepu zůstaly z kódu.
+- Nový skript `ArtSource/ai_weapons.py` (`-- <Jméno> Objekt=předmět ...`) nahradí v `<Jméno>AI.blend` síť starého předmětu novou a postavu znovu vyexportuje. Jméno a střed objektu (úchop, který hra vkládá do pěsti) zůstanou. Nový předmět se natočí podle hlavních os starého:
+  - hlava míří tam, kde se předmět víc rozšiřuje (čepel, hák, koule);
+  - natáhne se na stejnou délku;
+  - konce leží tam, kde leželi staré.
+
+  Kde nový předmět nemá karmín (hlavice cepu), přenese se z míst, kde ho měl starý.
+- Každý předmět má vlastní texturu `Art/Enemy/<Jméno><Předmět>Albedo.png`, továrna ji vybírá podle jména rendereru. Karmín běžných nepřátel (mnich, přízrak) dál svítí, texturu má jen tuš.
+
+### Testy
+- EditMode 753/753, PlayMode řezník, popravčí, šašek, morový doktor, smrtka a štít 60/60.
+- Snímky bossů se zbraněmi z jejich místností pořídil dočasný test `TempBossShots`. Test je smazaný.
+
 ## [0.166.0] – 2026-12-01
 ### Změněno
 - **Zvířata z TRELLIS jsou ve hře: havran, popelavá můra, kořenolez a bludička.** Tyto postavy nemají kostru. Hra hýbe pevnými díly: havran a můra mávají dvěma křídly kolem osy těla, kořenolez kroutí devíti kořeny kolem uzlu, bludička se houpe na kroužku a její plamen dýchá.

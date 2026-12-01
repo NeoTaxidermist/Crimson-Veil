@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.171.0] – 2026-12-01
+### Změněno
+- **Oprátky enta se houpou** (uživatel: „a udělej ty oprátky ohebnější“). Každá oprátka visí na vlastním řetězu tří kostí `Tatter.N.0–2` (horní lano, dolní lano, uzel se smyčkou) z kosti své větve. Továrna houpe všechny řetězy `Tatter` na SpringBones, takže lana se kývají a ohýbají a při náklonu koruny visí dál dolů. Lano má víc dílků, aby se mohlo ohnout.
+- **Kořeny pro útok enta z TRELLIS** (uživatel koncept schválil: „jo, schvaluju je“): svazek pokroucených kořenů s trny a zakrvácenými hroty místo starého `RootSpike` (`ArtSource/ai/rootspike_v1.glb`, snímek ze hry `rootspike_game.png`). Kořeny vyrážejí ze země pod hrdinou.
+- `ai_weapons.py`: `Objekt=předmět!` obrátí hlavu předmětu. Kořeny mají širší konec u základny, takže bez toho vyrážely hroty dolů.
+
+### Testy
+- EditMode 753/753, PlayMode `EntPlayTests` 10/10 a `MenuPlayTests` 11/11.
+- `ItsHanged_NeverFallAsleep_OffTheirRopes` teď po vyvolání počká jeden snímek, protože zničená komponenta zmizí až na jeho konci.
+- Snímky kořenů a oprátek z místnosti enta pořídil dočasný test (smazaný).
+
 ## [0.170.1] – 2026-12-01
 ### Opraveno
 - **Oprátky enta jsou čisté a souvislé** (uživatel: „u enta jsou špatně ty oprátky na větvích, jsou prapodivné a přerušené“). TRELLIS tenká lana láme a decimace je ještě zhorší, proto ent vychází z modelu bez oprátek (`ArtSource/ai/ent2_v1.glb`, koncept `ent2_turnaround.png`, stejný strom).

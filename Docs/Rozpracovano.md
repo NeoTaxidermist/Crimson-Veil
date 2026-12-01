@@ -55,6 +55,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Rokoko uživatel odmítl kvůli licenci.
     - Uživatel: bič a meč „vypadá to dobře“.
     - **2026-12-01:** uživatel zaplatil Hugging Face PRO (na měsíc, má ho zrušit, nad kvótu jen předplacené kredity). Smrtka v1 vygenerovaná (`ArtSource/ai/reaper_v1.glb`, 65 s). Další krok po schválení modelu: posadit ji na kostru (BossRig, podobně jako `hero_ai_fit.py`), kosa a úchopy. Pak koncepty dalších bossů a nepřátel v ChatGPT a TRELLIS.
+    - **2026-12-01, v0.171.0:** oprátky enta se houpou (řetězy `Tatter` na SpringBones) a kořeny z TRELLIS jsou ve hře (`ai_weapons.py -- Ent "RootSpike=rootspike!"`).
     - **2026-12-01, v0.170.1:** ent má čisté oprátky z Blenderu (volba `nooses` v `ai_fit.py`, model `ent2_v1.glb`). Koncept kořenů (`ArtSource/ref/weapons/rootspike.png`) čeká na schválení, pak TRELLIS a `ai_weapons.py -- Ent RootSpike=rootspike`.
     - **2026-12-01, v0.170.0:** nový ent (větve do všech stran, oprátky na větvích, ne na rukou) je ve hře. Připomínky 1 až 6 jsou hotové, uživatel je posoudí ve hře.
     - **2026-12-01, v0.169.0:** zbraně drží ostří správně a prsty se kolem nich svírají, zbraně nezajíždějí do podlahy a bossové chodí s chodidly na zemi (`CreatureGait`).

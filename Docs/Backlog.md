@@ -445,6 +445,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
      - **Připomínka 2026-12-01 po v0.170.0:** „u enta jsou špatně ty oprátky na větvích, jsou prapodivné a přerušené. A taky by to chtělo nechat vygenerovat modely pro jeho útoky pomocí kořenů.“
        - **Oprátky:** TRELLIS tenká lana láme a decimace je ještě zhorší. Řešení: ent bez oprátek z konceptu `ent2_turnaround.png` (stejný strom) a oprátky v Blenderu jako čistá lana se smyčkou a uzlem pod větvemi koruny.
        - **Kořeny:** model kořenů, které vyrazí ze země (`RootSpike`), z ChatGPT a TRELLIS. Koncept nejdřív ke schválení. Dosadit jako ostatní předměty (`ai_weapons.py`).
+       - **Hotovo ve v0.171.0:** oprátky se houpou na SpringBones a kořeny z TRELLIS jsou ve hře.
        - **Stav v0.170.1:** oprátky jsou hotové (čisté, z Blenderu). Jsou ale tuhé a při kývání koruny se naklánějí s ní, chtělo by to houpání na SpringBones (nápad). Koncept kořenů čeká na schválení.
      - **Hotovo ve v0.170.0:** nový ent s korunou do všech stran (koruna z TRELLIS dokopírovaná otočená o 90°) a oprátkami jen na větvích („ne na rukou“).
      - **Rozhodnutí 2026-12-01:** „ale i tak tam chci oprátky, s nimi vypadá moc dobře“. Nový ent má prázdné oprátky na větvích (jen ozdoba, oběšence dál vyvolává). Koncept s oprátkami jde ke schválení.

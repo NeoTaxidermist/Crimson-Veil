@@ -560,25 +560,57 @@ if C.get("nooses") and not MEASURE:
     for i_, L_ in chosen:                                    # (read before any vertex is added: the index goes stale)
         src_v = bm.verts[i_]
         srcs.append((i_, L_, bark_uv.copy() if bark_uv is not None else (next(iter(src_v.link_loops))[uv_l].uv.copy() if src_v.link_loops else None), dict(src_v[dl])))
-    for i_, L_, src_uv, wts in srcs:
+    # (v0.170.2, the user: "a udělej ty oprátky ohebnější") Each noose hangs on a chain of three bones of its own -
+    # Tatter.N.0 (the upper rope), .1 (the lower rope), .2 (the knot and the loop) - from the bone of its bough: the
+    # level kit swings every Tatter chain on SpringBones, so the ropes sway and bend.
+    group_names = [g.name for g in new.vertex_groups]
+    chains_ = []
+    if nc.get("swing", True):
+        base_ = len({b.name.split(".")[1] for b in rig.data.bones if b.name.startswith("Tatter.")})
+        with bpy.context.temp_override(active_object=rig, object=rig, selected_objects=[rig]):
+            bpy.context.view_layer.objects.active = rig
+            bpy.ops.object.mode_set(mode='EDIT')
+            ebs = rig.data.edit_bones
+            for k_, (i_, L_, src_uv, wts) in enumerate(srcs):
+                top_r = rwi @ Vector(co_[i_])
+                parent_name = group_names[max(wts, key=wts.get)] if wts else "Chest"
+                drop_ = L_ + 0.12 + 2 * nc.get("loop", 0.2)
+                pts_ = [top_r, top_r - Vector((0, 0, L_ * 0.5)), top_r - Vector((0, 0, L_)), top_r - Vector((0, 0, drop_))]
+                prev = ebs.get(parent_name)
+                bns = []
+                for q in range(3):
+                    eb = ebs.new(f"Tatter.{base_ + k_}.{q}")
+                    eb.head = pts_[q]; eb.tail = pts_[q + 1]
+                    eb.parent = prev; eb.use_connect = q > 0; eb.use_deform = True
+                    prev = eb; bns.append(eb.name)
+                chains_.append(bns)
+            bpy.ops.object.mode_set(mode='OBJECT')
+
+        for bns in chains_:
+            for bn in bns: new.vertex_groups.new(name=bn)
+    def bone_weights(k_, q, wts):
+        if not chains_: return wts
+        return {new.vertex_groups[chains_[k_][q]].index: 1.0}
+    for nk_, (i_, L_, src_uv, wts) in enumerate(srcs):
         top = Vector(co_[i_])
         yaw = float(rng.uniform(0, math.pi))
         ring_r, rope_r, n_ = nc.get("loop", 0.2), nc.get("rope", 0.035), 6
-        # the path: down from the bough to the knot, the knot, then round the loop and back up to the knot
-        path = [top + Vector((0, 0, 0.05)), top - Vector((0, 0, L_))]
+        # the path: down from the bough to the knot (in short pieces, to bend), the knot, then round the loop
+        path = [top + Vector((0, 0, 0.05))] + [top - Vector((0, 0, L_ * f_ / 6.0)) for f_ in range(1, 7)]
         knot_z = top.z - L_
         centre = Vector((top.x, top.y, knot_z - 0.12 - ring_r))
         ax = Vector((math.cos(yaw), math.sin(yaw), 0))
         loop_pts = [centre + ax * (ring_r * math.sin(a_)) + Vector((0, 0, ring_r * math.cos(a_))) for a_ in np.linspace(0, 2 * math.pi, 15)]
-        segments = [(path, rope_r), ([top - Vector((0, 0, L_ - 0.02)), top - Vector((0, 0, L_ + 0.16))], rope_r * 1.9), (loop_pts, rope_r)]
-        for pts, rr in segments:
+        segments = [(path, rope_r, None), ([top - Vector((0, 0, L_ - 0.02)), top - Vector((0, 0, L_ + 0.16))], rope_r * 1.9, 2), (loop_pts, rope_r, 2)]
+        for pts, rr, seg_q in segments:
             rings = []
             for k_, c_ in enumerate(pts):
                 d_ = (pts[min(k_ + 1, len(pts) - 1)] - pts[max(k_ - 1, 0)]).normalized()
                 u_ = d_.orthogonal().normalized(); v_ = d_.cross(u_)
                 ring = [bm.verts.new(c_ + (u_ * math.cos(2 * math.pi * j_ / n_) + v_ * math.sin(2 * math.pi * j_ / n_)) * rr) for j_ in range(n_)]
+                q_ = seg_q if seg_q is not None else (0 if (top.z - c_.z) < L_ * 0.5 else 1)
                 for vv in ring:
-                    for g_, w_ in wts.items(): vv[dl][g_] = w_
+                    for g_, w_ in bone_weights(nk_, q_, wts).items(): vv[dl][g_] = w_
                 rings.append(ring)
             for a_, b_ in zip(rings, rings[1:]):
                 for j_ in range(n_):

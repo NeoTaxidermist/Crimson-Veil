@@ -7,6 +7,7 @@
 #   - the second axis (the blade's flat): principal axes again, the side the blade/edge reaches further to;
 #   - its own texture under the ink: Art/Enemy/<Name><Item>Albedo.png (the level kit picks it by the renderer's name).
 #   blender -b --python ArtSource/ai_weapons.py -- Butcher Cleaver=cleaver MeatHook=meathook
+#   (Obj=item! turns the item's head round: for an item whose head is its narrow end, e.g. Ent RootSpike=rootspike!)
 import bpy, bmesh, sys, math, json
 import numpy as np
 from mathutils import Vector, Matrix
@@ -40,6 +41,7 @@ def frame(p):
 
 stats = {}
 for obj_name, item in ITEMS.items():
+    flip = item.endswith("!"); item = item.rstrip("!")
     old = bpy.data.objects[obj_name]
     ow = np.array([old.matrix_world @ v.co for v in old.data.vertices])
     # where the old item was crimson (a band, an edge): kept if the new texture shows no crimson of its own
@@ -79,6 +81,9 @@ for obj_name, item in ITEMS.items():
             bpy.ops.object.modifier_apply(modifier=dm.name)
     nw = np.array([v.co for v in src.data.vertices])
     nc, na, nb, nt0, nt1 = frame(nw)
+    if flip:
+        # (item!) its head is the narrow end: the Ent's roots spread at their base and burst up to their tips
+        na, nb = -na, -nb; nt0, nt1 = -nt1, -nt0
     # rotation new axes -> old axes, scale by the length along the main axis, the ends where the old ends were
     Rn = np.stack([na, nb, np.cross(na, nb)], axis=1); Ro = np.stack([oa, ob, np.cross(oa, ob)], axis=1)
     R = Ro @ Rn.T

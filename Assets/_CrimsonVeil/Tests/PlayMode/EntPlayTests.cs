@@ -204,6 +204,7 @@ namespace CrimsonVeil.Tests
             health.Model.GrantInvulnerability(30f);
             yield return SummonOne();
             yield return SummonOne();
+            yield return null;   // (a component destroyed goes at the end of the frame it was destroyed in)
             DormancyWatch.Enabled = true;
             foreach (var h in ent.Hanged) Assert.IsNull(h.GetComponent<Dormancy>(), "out of the watch");
             yield return Wait(1f);

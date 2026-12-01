@@ -15,11 +15,15 @@ namespace CrimsonVeil.Veil
     {
         /// <summary>The concept's S: heights (m, + up) of the spine below the root, at even steps of its reach, measured
         /// on panel 1 of veil_forms_v1 (hero 1.8 m) and normalised to the concept's 2.4 m of scarf.</summary>
-        public static readonly float[] Profile = { 0f, -0.12f, -0.19f, -0.24f, -0.2f, -0.1f, 0.03f, 0.04f, -0.08f, -0.22f, -0.3f };
+        // (straight back off the collar first, only then down: dropping at once, it hung off the shoulders)
+        public static readonly float[] Profile = { 0f, -0.04f, -0.1f, -0.16f, -0.16f, -0.09f, 0.02f, 0.03f, -0.08f, -0.2f, -0.28f };
 
         /// <summary>How far (of the scarf) past the wrap round the neck the spine takes the cloth over, and over how much
         /// of the spine it blends in (none at its root, all of it beyond).</summary>
-        public const float RootPast = 0.02f, BlendIn = 0.18f;
+        public const float RootPast = 0.02f, BlendIn = 0.07f;
+        /// <summary>How far (m) above the neck's anchor (where the cloth wraps the neck) the spine leaves the collar: the
+        /// concept's scarf streams back level with the collar's top.</summary>
+        public const float CollarLift = 0.1f;
         /// <summary>The share of the scarf's length its S reaches back (the rest is taken up by its bends).</summary>
         public const float Reach = 0.9f;
         /// <summary>Scale of the concept's heights for our longer scarf.</summary>

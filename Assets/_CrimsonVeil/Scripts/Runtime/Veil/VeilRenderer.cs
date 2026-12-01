@@ -792,6 +792,11 @@ namespace CrimsonVeil.Veil
                 float loose = 0f;
                 for (int i = iRoot + 1; i < samples; i++) loose += Vector3.Distance(centre[i - 1], centre[i]);
                 Vector3 root = centre[iRoot];
+                // The concept's scarf streams back straight off the collar, its top edge at the collar's height: the
+                // cloth's wrap ends lower down the back, and the scarf hung off his shoulder blades with a gap under the
+                // collar. The spine is rooted at the collar.
+                if (veil.Anchor != null)
+                    root.y = Mathf.Lerp(root.y, Mathf.Max(root.y, veil.Anchor.position.y + VeilSpine.CollarLift), spineW);
                 var motion = new Vector2(sim.AnchorVelocity.x, sim.AnchorVelocity.y);
                 for (int i = iRoot + 1; i < samples; i++)
                 {
@@ -950,7 +955,8 @@ namespace CrimsonVeil.Veil
                     if (ov.y > 0f) ov.y *= Mathf.Lerp(branch ? Mathf.Lerp(0.55f, 0.5f, hard) : 0.5f, 1f, spineWeight * loose);
                     else if (branch) ov.y *= Mathf.Lerp(Mathf.Lerp(0.55f, 1f, hard), 1f, spineWeight * loose);
                     // (the dark under-layer lies behind the band: the cloth is drawn with depth now)
-                    c += ov + new Vector3(0f, -w * HangBelowNeck * loose * Mathf.SmoothStep(0f, 1f, f * 4f), (s == 0 ? 0f : (s - 1) * 0.012f) * loose + braidZ);
+                    // (on the spine the scarf streams back off the collar itself: no hanging below it)
+                    c += ov + new Vector3(0f, -w * HangBelowNeck * loose * (1f - spineWeight) * Mathf.SmoothStep(0f, 1f, f * 4f), (s == 0 ? 0f : (s - 1) * 0.012f) * loose + braidZ);
                     // Loose, a strand is cloth of its own (VeilStrands): it runs where its simulation has it - round
                     // the band, over and under the others - from where it comes off the band; set into a weapon it
                     // is the braid drawn above.

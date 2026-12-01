@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.178.0] – 2026-12-01
+### Změněno
+- **Šála je výš a napojená na límec** (uživatel: „a neměla by být šála výš, prostě jako na obrázku, lépe napojená k nákrčníku?“). Na konceptu šála vychází přímo z límce, horní okraj má v jeho rovině a teče skoro vodorovně dozadu. Ve hře visela z lopatek, asi o 10–15 cm níž, a pod límcem byla mezera:
+  - kořen kostry je nad bodem krku (`VeilSpine.CollarLift` 0,1 m), ne na konci fyzikální smyčky;
+  - náběh z fyziky do kostry je kratší (`BlendIn` 0,18 → 0,07);
+  - na kostře se pás neposouvá pod krk (`HangBelowNeck` platí jen pro fyziku);
+  - S nejdřív jde rovně dozadu a teprve pak klesá (mělčí první pokles profilu).
+
+### Testy
+- EditMode 756/756, PlayMode kategorie Veil 69/69. Detail krku a celek vedle konceptu poslané uživateli.
+
 ## [0.177.1] – 2026-12-01
 ### Změněno
 - Útržky pramenů se na kostře neodlupují od pásu postupně, ale plují rovnou ve své výšce.

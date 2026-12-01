@@ -125,6 +125,7 @@ namespace CrimsonVeil.Combat
         void Strike(Vector3 a, Vector3 b, float radius, VeilForm form, float z)
         {
             {
+                HitZones.Capsule(a, b, radius, HitZones.Hero);
                 int count = Physics.OverlapCapsuleNonAlloc(a, b, radius, buffer, hitMask, QueryTriggerInteraction.Collide);
                 for (int k = 0; k < count; k++)
                 {
@@ -150,6 +151,7 @@ namespace CrimsonVeil.Combat
                     };
                     if (target.ReceiveHit(info))
                     {
+                        HitZones.Capsule(a, b, radius, HitZones.Struck);
                         veil.NotifyHitLanded(); // feeds the scarf; a downward spear bounces the hero up
                         if (col.GetComponentInParent<IHostile>() != null) Hostiles.NoteExchange();
                         Hit?.Invoke(target, info);

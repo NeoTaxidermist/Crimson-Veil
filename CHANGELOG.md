@@ -5,6 +5,29 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.161.0] – 2026-12-01
+### Přidáno
+- **Obrysy zásahových zón, klávesa F3** (uživatel: „u všech útoků budu chtít dočasně vykreslovat obrys toho, co je v zásahové zóně“). Ladicí vrstva `Combat/HitZones.cs` funguje v editoru i v sestavené hře. Kreslí přesně ty tvary, které hra v daném snímku testuje, a každý obrys nechá 0,35 s doznít, takže je vidět i prásknutí biče:
+  - **tyrkysově** zbraně hrdiny: kapsle podél šály v aktivní části úderu (`VeilCombat`);
+  - **oranžově** útoky nepřátel a bossů:
+    - dosah úderu a dotyk obyčejných nepřátel (`Enemy`);
+    - dotykové útoky všech tvorů a bossů (`CreatureBase.TouchDamage`);
+    - hák a chycení řezníka, hejno vran;
+    - projektily a pasti řezníka, enta, popravčího, šaška, morového doktora a smrtky;
+    - malý kroužek: bod hrdiny, proti kterému se testuje;
+  - **červeně** to, co zasáhlo.
+
+  Vypnutá vrstva nic nezaznamenává.
+
+### Opraveno
+- **Úder bičem nahoru** (uživatel: „teď není dobrý útok bičem nahoru“). Bič míří paží a jeho vlastní náklon zůstává 0, takže pevná dráha z v0.160.0 mířila vždy vodorovně: ruka šla nad hlavu, bič práskl dopředu. Dráha teď bere skutečné míření úderu (`AttackAim`). Při míření nahoru (od 45°) jde nápřah zespodu zepředu a bič práskne kolmo vzhůru před hrdinou (`VeilWeaponPose.WhipWindUp`). Při míření vodorovně a dolů zůstává nápřah za zády.
+
+### Testy
+- Nový `HitZonesTests`: obrysy se zaznamenávají jen se zapnutou vrstvou.
+- EditMode 753/753.
+- PlayMode celý 254/254.
+- Snímky úderu bičem nahoru a obrysů zón u meče dočasným testem (smazaný).
+
 ## [0.160.1] – 2026-11-30
 ### Změněno
 - Předávka na konci dne. `Docs/Backlog.md`: dva úkoly na zítra od uživatele, každý s rozborem a návrhem: úder bičem nahoru je po v0.160.0 špatný; u všech útoků dočasně vykreslovat obrys zásahové zóny. `Docs/Rozpracovano.md`: co je hotové, co je na řadě, kde leží zdroje pohybů.

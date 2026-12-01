@@ -107,9 +107,17 @@ namespace CrimsonVeil.Combat
             if (!hasTarget || IsDead || !target.IsAlive) return;
 
             Vector3 toTarget = target.Position - pos;
+            if (HitZones.Visible)
+            {
+                // (the hero's point the tests are made against, the strike in front and the touch round the body)
+                HitZones.Circle(target.Position, 0.06f, HitZones.Foe);
+                if (intent.strikeActive && !strikeLanded) HitZones.Box(pos + new Vector3(Facing * strikeReach * 0.5f, 0f, 0f), new Vector2(strikeReach * 0.5f, 1.4f), HitZones.Foe);
+                if (Brain.State != EnemyState.Hurt) HitZones.Box(pos, new Vector2(0.55f, 1.4f), HitZones.Foe);
+            }
             if (intent.strikeActive && !strikeLanded && Mathf.Sign(toTarget.x) == Facing && Mathf.Abs(toTarget.x) < strikeReach && Mathf.Abs(toTarget.y) < 1.4f)
             {
                 strikeLanded = true;
+                HitZones.Box(pos + new Vector3(Facing * strikeReach * 0.5f, 0f, 0f), new Vector2(strikeReach * 0.5f, 1.4f), HitZones.Struck);
                 target.Damageable.ReceiveHit(new DamageInfo
                 {
                     amount = strikeDamage,

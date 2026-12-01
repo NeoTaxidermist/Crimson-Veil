@@ -171,7 +171,10 @@ namespace CrimsonVeil.Combat
             if (!HasTarget || contactCooldown > 0f || amount <= 0f || Reeling) return false;   // (reeling, it harms nothing)
             Vector3 d = TargetPos - center;
             d.z = 0f;
+            HitZones.Circle(center, radius, HitZones.Foe);
+            HitZones.Circle(TargetPos, 0.06f, HitZones.Foe);
             if (d.sqrMagnitude > radius * radius) return false;
+            HitZones.Circle(center, radius, HitZones.Struck);
             contactCooldown = 0.6f;
             target.Damageable.ReceiveHit(new DamageInfo
             {

@@ -60,6 +60,7 @@ namespace CrimsonVeil.Combat
             if (t.IsValid && t.IsAlive)
             {
                 Vector3 c = t.Position + Vector3.up * 0.9f - next; c.z = 0f;
+                HitZones.Circle(next, HitRadius, HitZones.Foe);
                 if (c.sqrMagnitude < HitRadius * HitRadius)
                 {
                     t.Damageable.ReceiveHit(new DamageInfo { amount = Damage, knockback = new Vector2(Mathf.Sign(velocity.x) * 7f, 4f), point = next, kind = DamageKind.Bash, source = thrower });
@@ -218,6 +219,7 @@ namespace CrimsonVeil.Combat
                     if (t.IsValid && t.IsAlive)
                     {
                         Vector3 c = t.Position + Vector3.up * 0.9f - new Vector3(p.x, y, p.z); c.z = 0f;
+                        HitZones.Circle(new Vector3(p.x, y, p.z), HitRadius, HitZones.Foe);
                         if (c.sqrMagnitude < HitRadius * HitRadius || (Mathf.Abs(c.x) < HitRadius && t.Position.y + 1.6f > y && t.Position.y < y))
                         {
                             struck = true;
@@ -311,6 +313,7 @@ namespace CrimsonVeil.Combat
                     if (t.IsValid && t.IsAlive)
                     {
                         Vector3 c = t.Position + Vector3.up * 0.9f - pts[0]; c.z = 0f;
+                        HitZones.Circle(pts[0], HitRadius, HitZones.Foe);
                         if (c.sqrMagnitude < HitRadius * HitRadius)
                         {
                             Struck = true;

@@ -626,10 +626,23 @@ namespace CrimsonVeil.Veil
         /// </summary>
         public static float WhipBlowTurn(float t, float aim)
         {
-            if (t < WhipWoundAt) return aim + WhipBack;
+            float back = WhipWindUp(aim);
+            if (t < WhipWoundAt) return back;
             float thrown = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WhipWoundAt, WhipThrownAt, t));
-            return Mathf.LerpAngle(aim + WhipBack, aim, thrown);
+            return Mathf.LerpAngle(back, aim, thrown);
         }
+
+        /// <summary>Aimed this steeply up (degrees) or more, the lash is wound up low in front of him and thrown up in
+        /// front - an underhand lash - instead of from up behind him over the top.</summary>
+        public const float WhipUnderhandFrom = 45f;
+
+        /// <summary>
+        /// Where (degrees) the lash lies at the end of the wind-up for a blow aimed <paramref name="aim"/>: up behind
+        /// him (<see cref="WhipBack"/> on from the aim) for a level or a low lash, low in front of him for one aimed up
+        /// (as far the other way). (Wound up behind for a lash straight up it hung down behind the hip and came up
+        /// under the hand; and with the whip's own tilt, which stays 0 - the arm aims it - every lash went level.)
+        /// </summary>
+        public static float WhipWindUp(float aim) => aim >= WhipUnderhandFrom ? aim - WhipBack : aim + WhipBack;
 
         /// <summary>
         /// How far (0..1) the wrist lays the sword's blade level along the thrust from the crouch at attack progress

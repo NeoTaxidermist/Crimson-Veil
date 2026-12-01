@@ -116,6 +116,7 @@ namespace CrimsonVeil.Combat
             CombatFx.Burst(new Vector3(x, floorY + 0.05f, 0f), Vector2.up, CombatFx.Ink, 30, 5f);
             GameSound.Play(Cue.PhantomBlade);
             var t = CombatTarget.Find();
+            HitZones.Rect(new Vector3(x - HitHalfWidth, floorY - 0.5f, 0f), new Vector3(x + HitHalfWidth, floorY + HitHeight, 0f), HitZones.Foe);
             if (t.IsValid && t.IsAlive && Mathf.Abs(t.Position.x - x) < HitHalfWidth && t.Position.y < floorY + HitHeight && t.Position.y > floorY - 0.5f)
             {
                 Struck = true;

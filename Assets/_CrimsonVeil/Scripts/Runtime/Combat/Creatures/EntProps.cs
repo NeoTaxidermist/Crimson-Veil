@@ -81,6 +81,7 @@ namespace CrimsonVeil.Combat
             if (!Struck && u < Rise + 0.2f)
             {
                 var tg = CombatTarget.Find();
+                HitZones.Rect(new Vector3(x - HalfWidth, floorY - 0.5f, 0f), new Vector3(x + HalfWidth, floorY + Height * Mathf.Max(h, 0.5f), 0f), HitZones.Foe);
                 if (tg.IsValid && tg.IsAlive && Mathf.Abs(tg.Position.x - x) < HalfWidth && tg.Position.y < floorY + Height * Mathf.Max(h, 0.5f) && tg.Position.y > floorY - 0.5f)
                 {
                     Struck = true;
@@ -146,6 +147,7 @@ namespace CrimsonVeil.Combat
                 if (t.IsValid && t.IsAlive)
                 {
                     Vector3 c = t.Position + Vector3.up * 0.9f - next; c.z = 0f;
+                    HitZones.Circle(next, HitRadius, HitZones.Foe);
                     if (c.sqrMagnitude < HitRadius * HitRadius)
                     {
                         Struck = true;
@@ -225,6 +227,7 @@ namespace CrimsonVeil.Combat
                 if (!Fell)
                 {
                     Fell = true;
+                    HitZones.Rect(new Vector3(x - HalfWidth, low - 2.7f, 0f), new Vector3(x + HalfWidth, low - 0.3f, 0f), HitZones.Foe);
                     if (t.IsValid && t.IsAlive && Mathf.Abs(t.Position.x - x) < HalfWidth && Mathf.Abs(t.Position.y + 1.5f - low) < 1.2f)
                     {
                         Caught = true;

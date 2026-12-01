@@ -501,6 +501,7 @@ namespace CrimsonVeil.Combat
             if (HasTarget)
             {
                 Vector3 c = TargetPos - next; c.z = 0f;
+                HitZones.Circle(next, 0.55f, HitZones.Foe);
                 if (c.sqrMagnitude < 0.55f * 0.55f)
                 {
                     Vector3 toMe = transform.position - target.Position; toMe.z = 0f;
@@ -541,6 +542,7 @@ namespace CrimsonVeil.Combat
             if (pc == null || target.Health.Model.IsInvulnerable || pc.Motor.IsDashing || pc.Motor.IsRolling) return false;
             Vector3 hand = transform.position + new Vector3(Facing * 1.5f, 1.4f, 0f);
             Vector3 d = TargetPos - hand; d.z = 0f;
+            HitZones.Circle(hand, GrabReach * 0.7071f, HitZones.Foe);
             if (d.sqrMagnitude > GrabReach * GrabReach * 0.5f) return false;
             heldPc = pc;
             pc.Holder = HoldPoint;

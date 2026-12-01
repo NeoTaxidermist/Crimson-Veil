@@ -281,6 +281,7 @@ namespace CrimsonVeil.Combat
             float dt = Time.deltaTime;
             age += dt; tick -= dt;
             var t = CombatTarget.Find();
+            { var hp = transform.position; HitZones.Rect(hp + new Vector3(-HalfWidth, -0.5f, 0f), hp + new Vector3(HalfWidth, 0.5f, 0f), HitZones.Foe); }
             if (tick <= 0f && t.IsValid && t.IsAlive && Holds(t.Position))
             {
                 tick = Tick;

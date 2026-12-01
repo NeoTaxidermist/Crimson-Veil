@@ -204,6 +204,7 @@ namespace CrimsonVeil.Combat
             if (t.IsValid && t.IsAlive && !(returning ? struckBack : struckOut))
             {
                 Vector3 c = t.Position + Vector3.up * 0.9f - p; c.z = 0f;
+                HitZones.Circle(p, HitRadius, HitZones.Foe);
                 if (c.sqrMagnitude < HitRadius * HitRadius)
                 {
                     if (returning) struckBack = true; else struckOut = true;

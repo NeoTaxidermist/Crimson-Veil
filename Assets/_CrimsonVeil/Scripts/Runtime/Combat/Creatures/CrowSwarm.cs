@@ -139,6 +139,7 @@ namespace CrimsonVeil.Combat
                 c.Velocity = (next - pos) / dt;
                 c.transform.position = next;
 
+                if (hunting) HitZones.Circle(next, 0.45f, HitZones.Foe);
                 if (hunting && contactCooldown <= 0f && (chest - next).sqrMagnitude < 0.45f * 0.45f)
                 {
                     contactCooldown = 0.5f;

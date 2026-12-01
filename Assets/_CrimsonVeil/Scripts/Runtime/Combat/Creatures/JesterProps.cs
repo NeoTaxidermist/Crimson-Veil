@@ -64,6 +64,7 @@ namespace CrimsonVeil.Combat
                 if (t.IsValid && t.IsAlive)
                 {
                     Vector3 c = t.Position + Vector3.up * 0.9f - next; c.z = 0f;
+                    HitZones.Circle(next, HitRadius, HitZones.Foe);
                     if (c.sqrMagnitude < HitRadius * HitRadius)
                     {
                         if (illusory) { CombatFx.Burst(next, Vector2.up, CombatFx.Ink, 8, 2f); Destroy(gameObject); return; }
@@ -187,6 +188,8 @@ namespace CrimsonVeil.Combat
             {
                 Vector3 feet = t.Position;
                 bool onFloor = feet.y < floorY + Height;
+                if (!struckLeft) HitZones.Rect(new Vector3(left.position.x - Width, floorY - 1f, 0f), new Vector3(left.position.x + Width, floorY + Height, 0f), HitZones.Foe);
+                if (!struckRight) HitZones.Rect(new Vector3(right.position.x - Width, floorY - 1f, 0f), new Vector3(right.position.x + Width, floorY + Height, 0f), HitZones.Foe);
                 if (!struckLeft && onFloor && Mathf.Abs(feet.x - left.position.x) < Width) { struckLeft = true; Strike(t, -1f); }
                 if (!struckRight && onFloor && Mathf.Abs(feet.x - right.position.x) < Width) { struckRight = true; Strike(t, 1f); }
             }
@@ -366,6 +369,7 @@ namespace CrimsonVeil.Combat
             GameSound.Play(Cue.JackInBox);
             CombatFx.Burst(transform.position + Vector3.up * Size, Vector2.up, CombatFx.Crimson, 16, 5f);
             Vector3 d = t.Position - transform.position;
+            HitZones.Rect(transform.position + new Vector3(-PopReach, -1f, 0f), transform.position + new Vector3(PopReach, 1.6f, 0f), HitZones.Foe);
             if (Mathf.Abs(d.x) < PopReach && d.y < 1.6f)
             {
                 float side = d.x >= 0f ? 1f : -1f;

@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.167.1] – 2026-12-01
+### Opraveno
+- **Ent stojí čelem k obrazu a oběšenci visí z jeho oprátek.** Bossové stojí ve hře bokem, takže nový ent byl vidět jen jako úzký sloup a oběšenci viseli ve vzduchu u konců starých větví. Model je teď otočený o 90° (`"turn"` v `ent_ai_fit.py`), široká koruna a oprátky jsou vidět jako u starého enta. Kosti `Hang.0–3` jsou u oprátek nového modelu.
+- `ai_fit.py`: volby `turn` (otočení modelu kolem svislé osy boků, klouby se otočí s ním) a `bones_at` (kosti přesunuté na změřená místa).
+
+### Testy
+- EditMode 753/753, PlayMode `EntPlayTests` 11/11. Snímek enta z jeho místnosti (dočasný test, smazaný).
+
 ## [0.167.0] – 2026-12-01
 ### Změněno
 - **Zbraně z TRELLIS jsou v pěstech:**

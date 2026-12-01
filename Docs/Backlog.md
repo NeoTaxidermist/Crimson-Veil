@@ -426,7 +426,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Sázení modelů, stav v0.165.0:**
   - Ve hře: smrtka, řezník, popravčí, morový doktor, šašek, ent, přízrak, mnich a oběšenec.
   - Zbývají zvířata: kořenolez, havran, můra a bludička. Mají jiné kostry (nohy, křídla), `ai_fit.py` pro ně potřebuje řetězy kostí.
-  - **Ent:** oběšenci visí ve vzduchu, protože kosti `Hang.n` jsou u konců starých větví. Posunout je pod nové větve a oprátky (model má oprátky i vlastní).
+  - **Ent:** opraveno ve v0.167.1 (otočený čelem k obrazu, oběšenci visí z jeho oprátek). Paže míří do hloubky jako u starého enta. Zblízka jsou kolem nich vidět drobné úlomky.
   - **Mnich:** ve hře zatím nikdo nezkontroloval ze všech stran, jak drží štít a cep.
   - **Bossové:** žádný nemá svítící oči, slot „Eyes“ se z textury nenašel. Kůže je ve hře světlejší (textura).
 - **Zvířata z TRELLIS (v0.166.0), zbývá:**

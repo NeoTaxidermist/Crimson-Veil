@@ -64,6 +64,13 @@ dx = float(hips.x - (slab[:, 0].min() + slab[:, 0].max()) / 2)
 dy = float(hips.y - (slab[:, 1].min() + slab[:, 1].max()) / 2) + C.get("shift_y", 0.0)
 new.data.transform(Matrix.Translation((dx, dy, dz)))
 new.name = new.data.name = NAME + "AI"
+# a creature whose broad side the game must show (the Ent's crown and its nooses): the mesh turned about the hips' upright
+# axis after it is measured; the measured joints and points (taken on the unturned renders) turn with it
+TURN = Matrix.Translation((hips.x, hips.y, 0)) @ Matrix.Rotation(math.radians(C.get("turn", 0.0)), 4, 'Z') @ Matrix.Translation((-hips.x, -hips.y, 0))
+if C.get("turn") and not MEASURE:
+    new.data.transform(TURN)
+    for sd in ("L", "R"):
+        C["joints"][sd] = {k: tuple(TURN @ Vector(v)) for k, v in C["joints"][sd].items()}
 
 if MEASURE:
     sc = bpy.context.scene
@@ -190,6 +197,16 @@ if C.get("fit_lengths", True):
     # the old body was skinned to the old lengths: only its weights are used (transferred in the same pose), its rest
     # shape no longer matching the bones does not matter
     print("LENGTHS", json.dumps(changed))
+
+if C.get("bones_at"):
+    with bpy.context.temp_override(active_object=rig, object=rig, selected_objects=[rig]):
+        bpy.context.view_layer.objects.active = rig
+        bpy.ops.object.mode_set(mode='EDIT')
+        for bn, pt in C["bones_at"].items():
+            eb = rig.data.edit_bones[bn]; L_ = eb.length; d_ = (eb.tail - eb.head).normalized()
+            eb.use_connect = False
+            eb.head = rwi @ (TURN @ Vector(pt)); eb.tail = eb.head + d_ * L_
+        bpy.ops.object.mode_set(mode='OBJECT')
 
 def aim(bone, direction):
     pb = rig.pose.bones[bone]

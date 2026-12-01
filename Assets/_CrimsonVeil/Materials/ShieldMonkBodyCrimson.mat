@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: ReaperCrimson
+  m_Name: ShieldMonkBodyCrimson
   m_Shader: {fileID: 4800000, guid: 964c5526b9b3a104fbddf57eea0cb64d, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -25,7 +25,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _AlbedoMap:
-        m_Texture: {fileID: 2800000, guid: 549df5f558cd1d74aabea9b0686e8d2b, type: 3}
+        m_Texture: {fileID: 2800000, guid: 29a47dff7e7697a47abd57f83e4de721, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _CVCracks:

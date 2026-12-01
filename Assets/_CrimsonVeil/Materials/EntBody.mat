@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: ReaperInk
+  m_Name: EntBody
   m_Shader: {fileID: 4800000, guid: 964c5526b9b3a104fbddf57eea0cb64d, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -25,7 +25,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _AlbedoMap:
-        m_Texture: {fileID: 2800000, guid: 549df5f558cd1d74aabea9b0686e8d2b, type: 3}
+        m_Texture: {fileID: 2800000, guid: 58bbd26f7226bdc41a0e675182e8fa5e, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _CVCracks:

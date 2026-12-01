@@ -140,7 +140,8 @@ namespace CrimsonVeil.EditorTools
         /// under the creature ink, or - for its crimson slot - under the boss crimson. Null when it has no texture.</summary>
         public Material CreatureAlbedo(string name, bool crimson)
         {
-            string key = name + (crimson ? "Crimson" : "Ink");
+            // ("...Body", not "...Ink": for the wraith that would be the level kit's own WraithInk, worn by every creature)
+            string key = name + (crimson ? "BodyCrimson" : "Body");
             if (creatureAlbedo.TryGetValue(key, out var m) && m != null) return m;
             if (AssetDatabase.LoadAssetAtPath<Texture2D>(CreatureAlbedoPath(name)) == null) return null;
             var sil = Shader.Find("CrimsonVeil/Silhouette");

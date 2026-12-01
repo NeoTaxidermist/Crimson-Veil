@@ -423,6 +423,16 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
     - sekáček a hák jsou zatím staré;
     - prsty jsou pevně na ruce.
   - **Ent, havran, kořenolez a můra** nejsou lidské postavy, `ai_fit.py` pro ně bude potřebovat vlastní řetězy kostí (větve, křídla, nohy).
+- **Sázení modelů, stav v0.165.0:**
+  - Ve hře: smrtka, řezník, popravčí, morový doktor, šašek, ent, přízrak, mnich a oběšenec.
+  - Zbývají zvířata: kořenolez, havran, můra a bludička. Mají jiné kostry (nohy, křídla), `ai_fit.py` pro ně potřebuje řetězy kostí.
+  - **Ent:** oběšenci visí ve vzduchu, protože kosti `Hang.n` jsou u konců starých větví. Posunout je pod nové větve a oprátky (model má oprátky i vlastní).
+  - **Mnich:** ve hře zatím nikdo nezkontroloval ze všech stran, jak drží štít a cep.
+  - **Bossové:** žádný nemá svítící oči, slot „Eyes“ se z textury nenašel. Kůže je ve hře světlejší (textura).
+- **Stupně detailu (LOD), další krok po modelech** (uživatel 2026-12-01: „myslel jsem, že počet trojúhelníků mají všechny objekty na Ultra a pak se snižující kvalitou se bude snižovat“):
+  - **Co:** všechny modely v plném detailu (~100 tisíc), nižší úrovně kvality lehčí.
+  - **Jak:** Unity 6 umí stupně detailu vygenerovat při importu modelu (Mesh LOD) a podle úrovně kvality je přepínat (`QualitySettings`).
+  - **Dopady:** testy rozpočtu (přízrak do 60 tisíc vrcholů, oběšenec do 66 tisíc) se přepíšou na nejnižší stupeň. Nepřátelé se pak přefitnou na plný detail. Změřit v sestavené hře.
 - **Zbraně z TRELLIS (v0.164.0):** všech 13 je vygenerovaných.
   - Lahvička ztratila karmínovou tekutinu (sklo vyšlo šedé) a má navíc tenkou plochu.
   - Sekáček leží naplocho.

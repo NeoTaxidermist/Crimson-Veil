@@ -62,7 +62,9 @@ namespace CrimsonVeil.Tests
                 var mesh = smr.sharedMesh;
                 const int heroVerts = 45000; // the script-built hero these were matched to (the hero is now a generated Ultra mesh)
                 Assert.Greater(mesh.vertexCount, heroVerts * 0.7f, "as finely made as the hero (it had a fraction of his detail)");
-                Assert.Less(mesh.vertexCount, 60000, "light enough for several at once");
+                // (v0.164: the corpse from TRELLIS.2 - its hundreds of strands of hair and rag do not decimate below ~37 000
+                // triangles, 64 000 vertices; the lower quality tiers get lighter levels of detail, see the backlog)
+                Assert.Less(mesh.vertexCount, 66000, "light enough for several at once");
                 Assert.AreEqual(2, smr.sharedMaterials.Length, "ink and crimson");
                 // crimson at the neck: the noose (stored z up; the neck is at 1.6-1.75 m, the tongue in the fallen head above)
                 var v = mesh.vertices;

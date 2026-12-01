@@ -286,7 +286,8 @@ namespace CrimsonVeil.EditorTools
                 model.transform.SetParent(visual, false);
                 foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>())
                 {
-                    smr.sharedMaterials = new[] { M.wraith, M.wraithEyes };
+                    // (v0.164) the body from TRELLIS shows its own texture under the ink; the crimson rag still glows
+                    smr.sharedMaterials = new[] { M.CreatureAlbedo("Wraith", false) ?? M.wraith, M.wraithEyes };
                     smr.updateWhenOffscreen = true;
                     smr.shadowCastingMode = ShadowCastingMode.Off;
                     eyes = smr;

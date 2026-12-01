@@ -112,8 +112,10 @@ if MEASURE:
                                  "scale": round(float(s), 4)}))
     sys.exit(0)
 
-tris = sum(len(p.vertices) - 2 for p in new.data.polygons)
-if tris > C.get("tris", 100000):
+# (a pass may stop short of the target where the generated surface does not collapse well: up to four passes)
+for _ in range(4):
+    tris = sum(len(p.vertices) - 2 for p in new.data.polygons)
+    if tris <= C.get("tris", 100000) * 1.03: break
     dm = new.modifiers.new("Dec", 'DECIMATE'); dm.ratio = C.get("tris", 100000) / tris
     with bpy.context.temp_override(object=new, active_object=new):
         bpy.ops.object.modifier_apply(modifier=dm.name)
@@ -142,39 +144,51 @@ if C.get("fit_lengths", True):
         out = []
         for ch in eb.children: out.append(ch); out += descendants(ch)
         return out
+    changed = {}
     with bpy.context.temp_override(active_object=rig, object=rig, selected_objects=[rig]):
         bpy.context.view_layer.objects.active = rig
         bpy.ops.object.mode_set(mode='EDIT')
         ebs = rig.data.edit_bones
-        lengths = {}
+        chains = []
         for sd in ("L", "R"):
             j = J[sd]
-            if "elbow" in j:
-                sh = ebs[f"{ARM[0]}.{sd}"].head.copy()
-                lengths.update({f"{ARM[0]}.{sd}": (j["elbow"] - sh).length, f"{ARM[1]}.{sd}": (j["wrist"] - j["elbow"]).length,
-                                f"{ARM[2]}.{sd}": (j["tip"] - j["wrist"]).length})
-            if "knee" in j and LEG:
-                hp = ebs[f"{LEG[0]}.{sd}"].head.copy()
-                lengths.update({f"{LEG[0]}.{sd}": (j["knee"] - hp).length, f"{LEG[1]}.{sd}": (j["ankle"] - j["knee"]).length})
-        changed = {}
-        for chain in [(f"{ARM[0]}.{s_}", f"{ARM[1]}.{s_}", f"{ARM[2]}.{s_}") for s_ in "LR"] + \
-                     ([(f"{LEG[0]}.{s_}", f"{LEG[1]}.{s_}") for s_ in "LR"] if LEG else []):
-            for bn in chain:
-                if bn not in lengths: continue
-                eb = ebs[bn]
-                old_tail = eb.tail.copy()
-                d = (eb.tail - eb.head).normalized()
-                eb.tail = eb.head + d * lengths[bn]
-                delta = eb.tail - old_tail
-                changed[bn] = round(delta.length, 3)
-                for ch in descendants(eb):       # (connected children's heads follow the tail; move them all whole)
-                    if ch.use_connect and ch.parent == eb:
-                        ch.tail += delta
-                    else:
-                        ch.head += delta; ch.tail += delta
+            if "elbow" in j: chains.append(([f"{ARM[0]}.{sd}", f"{ARM[1]}.{sd}", f"{ARM[2]}.{sd}"], j.get("shoulder"), [j["elbow"], j["wrist"], j["tip"]]))
+            if "knee" in j and LEG: chains.append(([f"{LEG[0]}.{sd}", f"{LEG[1]}.{sd}"], j.get("hip"), [j["knee"], j["ankle"]]))
+        for bones, start, ends in chains:
+            ebl = [ebs[b] for b in bones]
+            old = [(e.head.copy(), e.tail.copy()) for e in ebl]
+            dirs = [(t - h).normalized() for h, t in old]
+            # every bone below the chain: where it was, relative to the chain bone it hangs from
+            hang = {}
+            for i, e in enumerate(ebl):
+                for d in descendants(e):
+                    if d.name in bones: continue
+                    if d.name not in hang: hang[d.name] = (i, d.head.copy(), d.tail.copy())
+                    else: hang[d.name] = (i, hang[d.name][1], hang[d.name][2])
+            conn = {e.name: e.use_connect for e in ebl}
+            for e in ebl: e.use_connect = False
+            for dn in hang: ebs[dn].use_connect = False if ebs[dn].parent and ebs[dn].parent.name in bones else ebs[dn].use_connect
+            # new joints: from the (measured or old) start along each bone's own rest direction, the measured lengths
+            pts = [Vector(start) if start is not None else old[0][0]]
+            prev = pts[0]
+            for i, end in enumerate(ends):
+                Lnew = (Vector(end) - (Vector(start) if (i == 0 and start is not None) else (Vector(ends[i - 1]) if i else old[0][0]))).length
+                prev = prev + dirs[i] * Lnew; pts.append(prev)
+            if start is not None and ebl[0].parent is not None and conn[ebl[0].name]:
+                ebl[0].parent.tail = pts[0]
+            for i, e in enumerate(ebl):
+                e.head = pts[i]; e.tail = pts[i + 1]
+                changed[e.name] = round((pts[i + 1] - old[i][1]).length, 3)
+            # what hangs below follows its bone: moved with its head and scaled as the bone's length changed
+            for dn, (i, h0, t0) in hang.items():
+                oh, ot = old[i]; k = (pts[i + 1] - pts[i]).length / max((ot - oh).length, 1e-6)
+                d = ebs[dn]
+                d.head = pts[i] + (h0 - oh) * k if i == len(ebl) - 1 else pts[i + 1] + (h0 - ot)
+                d.tail = pts[i] + (t0 - oh) * k if i == len(ebl) - 1 else pts[i + 1] + (t0 - ot)
+            for e in ebl: e.use_connect = conn[e.name]
         bpy.ops.object.mode_set(mode='OBJECT')
-    # the old body was skinned to the old lengths: its rest shape no longer matches the bones, but only its weights are
-    # used (transferred in the same pose), so that does not matter
+    # the old body was skinned to the old lengths: only its weights are used (transferred in the same pose), its rest
+    # shape no longer matching the bones does not matter
     print("LENGTHS", json.dumps(changed))
 
 def aim(bone, direction):
@@ -356,7 +370,7 @@ for v0 in bm.verts:
         for e in v.link_edges:
             o = e.other_vert(v)
             if o.index not in seen: seen.add(o.index); stack.append(o)
-    if len(comp) < 40: loose.extend(comp)
+    if len(comp) < C.get("loose", 40): loose.extend(comp)
 bmesh.ops.delete(bm, geom=loose, context='VERTS')
 bm.to_mesh(new.data); bm.free()
 stats["loose"] = len(loose)
@@ -368,12 +382,16 @@ for f in new.data.polygons:
     r, g, b = face_rgb(f)
     red = r > C.get("red_min", 0.16) and r > 3.0 * max(g, b)
     if red and eyes and (rwi @ f.center - Vector(eyes[0])).length < eyes[1] and r > 0.3: slot.append(2)
+    elif any((rwi @ f.center - Vector(c_)).length < r_ and lo_ < (r + g + b) / 3 < hi_ and r - b > (p_[0] if p_ else 0.05)
+             for c_, r_, lo_, hi_, *p_ in C.get("paint_crimson", [])): slot.append(3)   # painted crimson (a rope the game shows red)
     else: slot.append(1 if red else 0)
+painted = {i for i, x in enumerate(slot) if x == 3}
+slot = [1 if x == 3 else x for x in slot]
 bm = bmesh.new(); bm.from_mesh(new.data); bm.faces.ensure_lookup_table()
 for _ in range(3):
     nxt = list(slot)
     for f in bm.faces:
-        if slot[f.index] != 1: continue
+        if slot[f.index] != 1 or f.index in painted: continue
         nb = {o.index for e in f.edges for o in e.link_faces if o.index != f.index}
         if nb and sum(1 for i in nb if slot[i] != 0) < 0.6 * len(nb): nxt[f.index] = 0
     slot = nxt

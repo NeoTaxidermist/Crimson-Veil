@@ -5,6 +5,25 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.165.0] – 2026-12-01
+### Změněno
+- **Do hry jdou další modely z TRELLIS** (uživatel: „udělej to všechno“), každý přes `ArtSource/<jméno>_ai_fit.py` s klouby změřenými na renderech:
+  - bossové popravčí, morový doktor, šašek a ent (kolem 97 tisíc trojúhelníků);
+  - nepřátelé přízrak, mnich se štítem a oběšenec (33 až 37 tisíc trojúhelníků, dokud nejsou stupně detailu).
+
+  Zbraně a předměty v pěstech jsou zatím staré.
+- `ai_fit.py`:
+  - délky kostí se počítají přímo z nových kloubů a prsty se s rukou úměrně zvětší nebo zmenší (drápy přízraka se zase svírají);
+  - nově jde posunout rameno (ent má ramena o metr výš než stará kostra);
+  - decimace probíhá na víc průchodů;
+  - přibyl volitelný práh drobných ostrůvků a „karmínová“ oblast podle polohy (provaz oběšence je v textuře šedý jako kůže).
+- **Materiály s texturou se jmenují `<Jméno>Body` a `<Jméno>BodyCrimson`.** U přízraka by `WraithInk` přepsal společný materiál všech tvorů. Materiály smrtky a řezníka jsou přejmenované se zachovaným GUID. Přízrak (vlastní továrna) dostal tělo s texturou a karmínový cár dál svítí.
+- Test oběšence: strop 66 000 vrcholů místo 60 000. Generované vlasy a cáry se nedají zjednodušit pod ~37 tisíc trojúhelníků. Nižší úrovně kvality dostanou lehčí stupně detailu (LOD, backlog). Uživatel: modely mají mít plný detail na Ultra a s nižší kvalitou se má snižovat.
+
+### Testy
+- EditMode 753/753, celý PlayMode 254/254.
+- Snímky popravčího, morového doktora, šaška a enta z jejich místností pořídil dočasný test `TempBossShots`. Test je smazaný.
+
 ## [0.164.0] – 2026-12-01
 ### Změněno
 - **Řezník z TRELLIS je ve hře** (uživatel: „udělejme 1“, tedy sázet modely do hry, nejdřív bosse). `Art/Enemy/Butcher.fbx` má nové tělo: pytel se zašitými ústy, zakrvácená zástěra, háky a nože na opasku, 97 tisíc trojúhelníků. Textura `ButcherAlbedo.png` je pod tuší. Kostra, sekáček, hák a kusy masa zůstaly.

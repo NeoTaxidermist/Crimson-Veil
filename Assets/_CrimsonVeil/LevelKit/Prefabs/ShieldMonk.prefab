@@ -236,11 +236,11 @@ PrefabInstance:
     - target: {fileID: -3872719773582283515, guid: 8cc4feef1a9d07c4082c5349ddb010ee, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: acbfb3f17298b38408a7c2c2bd86e107, type: 2}
+      objectReference: {fileID: 2100000, guid: b29cda773d481f14b9e68b8ebe377211, type: 2}
     - target: {fileID: -3872719773582283515, guid: 8cc4feef1a9d07c4082c5349ddb010ee, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: c1e73052eb5366b43aa22ce28857a641, type: 2}
+      objectReference: {fileID: 2100000, guid: b02296fc0dc394b4e939231f367b3de4, type: 2}
     - target: {fileID: -1348898513671619700, guid: 8cc4feef1a9d07c4082c5349ddb010ee, type: 3}
       propertyPath: m_CastShadows
       value: 0

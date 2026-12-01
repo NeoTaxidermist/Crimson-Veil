@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.163.2] – 2026-12-01
+### Opraveno
+- `Docs/Rozpracovano.md`: překlep v cestě k `gen.py`.
+
+### Testy
+- Jen dokumentace.
+
 ## [0.163.1] – 2026-12-01
 ### Přidáno
 - Koncepty bossů z ChatGPT (pohled zepředu, z boku a zezadu, stejný formát jako smrtka) pro TRELLIS: `ArtSource/ref/butcher_turnaround.png`, `plague_turnaround.png`, `executioner_turnaround.png`. Čekají na schválení uživatelem, teprve pak půjdou do TRELLIS. Šašek a ent jsou v ChatGPT hotoví, ale Chrome zablokoval další stahování.

@@ -385,6 +385,16 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Po zaplacení:** vygenerovat smrtku a pak modely podle seznamu nepřátel a bossů. Kolik modelů se za den vejde, se ukáže při prvních generováních.
 - **Změřeno 2026-12-01 (PRO):** smrtka `ArtSource/ai/reaper_v1.glb` (296 tisíc trojúhelníků, náhled `reaper_v1_sheet.png`) trvala 65 s celkem, z toho asi minutu na GPU. S kvótou 25–40 min denně je to asi 25–40 modelů za den.
 - **Koncepty:** dělá je Claude v ChatGPT uživatele přes Claude in Chrome (pohled zepředu, z boku a zezadu, ruce od těla, čisté pozadí). Tak vznikly i `ArtSource/ref/hero_turnaround.png` a `reaper_turnaround.png`.
+- **Fronta generování (2026-12-01, uživatel: „teď musíme primárně vytvářet nové modely, ať nezahálí předplatné“):**
+  - **Bossové:**
+    - řezník (koncept je hotový, čeká na schválení);
+    - morový doktor (dtto);
+    - popravčí (dtto);
+    - šašek a ent (v ChatGPT hotoví, nestažení);
+    - smrtka (hotová).
+  - **Nepřátelé:** přízrak, mnich se štítem, oběšenec, kořenolez, havran, popelavá můra, bludička. Stínový dvojník je kopie hrdiny, papírový drak je předmět.
+  - **Nové bosse (do počtu asi 10)** musí navrhnout uživatel: kdo a do kterého kruhu (Dante).
+  - **Stažení z ChatGPT:** Chrome po třech souborech zablokoval automatické stahování. Uživatel ho musí povolit (ikona v adresním řádku → „Vždy povolit“).
 - **Pravidlo uživatele (2026-12-01):** „příště ho ještě pošleš pro zkontrolování.“ Každý koncept z ChatGPT nejdřív poslat uživateli ke schválení, teprve potom TRELLIS. Koncept smrtky uživatel dodatečně schválil.
 - **v0.163.0 – smrtka z TRELLIS ve hře:** `ArtSource/reaper_ai_fit.py`, 99 tisíc trojúhelníků, textura pod tuší, stará kostra i kosa. Uživatel ji zatím ve hře neviděl.
   - **Zbývá:**
@@ -392,6 +402,13 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
     - **Oči:** model nemá svítící oči (dřív slot „Eyes“). Doplnit dvě uhlíkové tečky v důlcích lebky, nebo to nechat na uživateli.
     - **Kostěné paže** jsou na kostech natvrdo (bez plynulých přechodů v lokti), drápy se neohýbají. Pro kosti to stačí, při detailu v cutscéně se to může ukázat.
     - **Stupně detailu (LOD)** pro nižší úrovně kvality.
+    - **Výkon:** v Unity má smrtka 119 tisíc vrcholů (rozdělených švy UV) a 65 kostí. Změřit v sestavené hře, jestli boss nesráží ~250 fps; případně nižší LOD i pro Vysokou.
+    - **Rozříznuté spoje ruka–plášť** (284 trojúhelníků): u boku můžou zůstat malé díry, kudy je vidět dovnitř pláště. Zkontrolovat zblízka, případně je zalepit plátem pláště.
+    - **Karmínová podšívka** je skoro celá v tuši (karmínový slot má jen ~500 ploch). Z konceptu je patrná tmavě červená podšívka kápě; ve hře je vidět jen přes texturu, tedy matně. Rozhodnout, jestli ji zvýraznit jako u ostatních bossů.
+    - **Obličej v kápi** je tmavý, lebka je skoro nečitelná. V cutscénách bude potřeba ji nasvítit nebo zesvětlit texturu.
+    - **Klouby paží (rameno, loket, zápěstí)** jsou odhadnuté z bledých bodů. Loket levé a pravé paže vyšel v jiné výšce (1,90 a 2,04 m). Při velkém pohybu se může paže lámat jinde, než má kost v textuře. Zkontrolovat ze všech stran.
+    - **Holé kosti mají pevné váhy:** v kloubech se ostře lámou, ale u kostí to tak má být. Ověřit v cutscéně.
+    - **Uživatel ji ve hře ještě neviděl** (2026-12-01 řekl: „všechny nedokonalosti zapiš do backlogu, teď musíme primárně vytvářet nové modely, ať nezahálí předplatné“). Dolaďování proto čeká, přednost má generování.
 
 ### Dočasné vykreslení zásahových zón všech útoků · M  [hotovo ve v0.161.0 (F3), uživatel schválil: „je to dobré“]
 - **Co:** uživatel 2026-11-30: „u všech útoků budu chtít dočasně vykreslovat obrys toho, co je v zásahové zóně“.

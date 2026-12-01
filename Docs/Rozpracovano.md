@@ -55,6 +55,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Rokoko uživatel odmítl kvůli licenci.
     - Uživatel: bič a meč „vypadá to dobře“.
     - **2026-12-01:** uživatel zaplatil Hugging Face PRO (na měsíc, má ho zrušit, nad kvótu jen předplacené kredity). Smrtka v1 vygenerovaná (`ArtSource/ai/reaper_v1.glb`, 65 s). Další krok po schválení modelu: posadit ji na kostru (BossRig, podobně jako `hero_ai_fit.py`), kosa a úchopy. Pak koncepty dalších bossů a nepřátel v ChatGPT a TRELLIS.
+    - **2026-12-01, v0.163.1:** priorita je generovat nové modely, dokud běží HF PRO. Dolaďování smrtky čeká v backlogu.
+      - Koncepty v ChatGPT (konverzace „Create Character Model Sheet“) jsou v `ArtSource/ref/*_turnaround.png`: řezník, morový doktor, popravčí. Šašek a ent jsou vygenerované, ale nestažené, protože Chrome blokuje vícenásobné stahování (povolí uživatel).
+      - Čeká se na schválení uživatelem, pak TRELLIS (`C:\Dev\CrimsonVeil-tools	rellis\gen.py`, vstup je levá třetina listu, pohled zepředu).
+      - Pak nepřátelé: přízrak, mnich se štítem, oběšenec, kořenolez, havran, můra, bludička. Další asi 4 nové bosse musí navrhnout uživatel.
     - **2026-12-01, v0.163.0 (uživatel: „Ano, do hry“):** smrtka z TRELLIS je ve hře.
       - Skript `ArtSource/reaper_ai_fit.py`, výsledek `ArtSource/ReaperAI.blend`, export `Art/Enemy/Reaper.fbx` a textura `ReaperAlbedo.png`.
       - Snímky z `ReaperRoom` jsou čisté: plášť drží, paže se netáhnou.

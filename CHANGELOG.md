@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.163.1] – 2026-12-01
+### Přidáno
+- Koncepty bossů z ChatGPT (pohled zepředu, z boku a zezadu, stejný formát jako smrtka) pro TRELLIS: `ArtSource/ref/butcher_turnaround.png`, `plague_turnaround.png`, `executioner_turnaround.png`. Čekají na schválení uživatelem, teprve pak půjdou do TRELLIS. Šašek a ent jsou v ChatGPT hotoví, ale Chrome zablokoval další stahování.
+
+### Změněno
+- `Docs/Backlog.md`: všechny známé nedokonalosti nové smrtky (uživatel: „všechny nedokonalosti zapiš do backlogu, teď musíme primárně vytvářet nové modely, ať nezahálí předplatné“).
+
+### Testy
+- Kód se neměnil, testy se nespouštěly.
+
 ## [0.163.0] – 2026-12-01
 ### Změněno
 - **Smrtka z TRELLIS je ve hře** (uživatel: „Ano, do hry“). `Art/Enemy/Reaper.fbx` má nové tělo: kápi s lebkou, holé kostěné paže, provazový pás s přesýpacími hodinami a potrhaný plášť, 99 tisíc trojúhelníků. Pod tuší je vidět vlastní textura modelu (`Art/Enemy/ReaperAlbedo.png`, materiály `ReaperInk` a `ReaperCrimson`). Kostra `ReaperRig` (65 kostí, cípy pláště na SpringBones) ani kosa se nemění, takže všechny pohyby a útoky fungují dál.

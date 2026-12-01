@@ -122,7 +122,7 @@ namespace CrimsonVeil.Veil
 
         /// <summary>The loose scarf's strokes are broad washes of ink (ArtSource/ref/veil/veil_forms_v1.png): every strand a
         /// third wider than the slim bands of the cloth it was, so the layers merge into one wide flowing stroke.</summary>
-        public const float LooseInkWidth = 1.8f;
+        public const float LooseInkWidth = 1.25f;
 
         /// <summary>The row of the painted ink strokes (Art/Veil/VeilStroke.png, from ArtSource/ref/veil/veil_stroke_v1.png) a
         /// strand of this width is drawn with: 0 the wide layered wash, 1 the narrower ribbon, 2 the bundle of hairline
@@ -146,7 +146,7 @@ namespace CrimsonVeil.Veil
             return side * InkFanReach * (0.5f * ramp + 1.0f * Mathf.Exp(-d * d));
         }
 
-        public const float InkFanReach = 0.32f, InkFanWiden = 1.3f, InkSwellWiden = 0.45f;
+        public const float InkFanReach = 0.32f, InkFanWiden = 0.7f, InkSwellWiden = 0.25f;
         /// <summary>The share of its whorl a broad wash keeps on the spine: a short tapering point.</summary>
         public const float WashTipLength = 0.3f;
         /// <summary>The share of its own length over which a layer peels off the band into its place in the sheaf.</summary>

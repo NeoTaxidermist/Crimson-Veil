@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.175.2] – 2026-12-01
+### Změněno
+- **Šála je štíhlejší** (uživatel: „lepší, ale ve hře mi přijde moc tlustá… už je to na správné cestě“): pásy jsou o třetinu užší (`LooseInkWidth` 1,8 → 1,25) a vrstvy se ke konci rozšiřují míň (`InkFanWiden` 1,3 → 0,7, oblouk `InkSwellWiden` 0,45 → 0,25).
+
+### Testy
+- EditMode 756/756, PlayMode kategorie Veil 69/69. Porovnání vedle konceptu poslané uživateli.
+
 ## [0.175.1] – 2026-12-01
 ### Opraveno
 - **Šála na kostře bez zlomů a „praporků“** (uživatel: „pokračuj ve zdokonalování“). Hledáno snímek po snímku ve stoje, kde horní vrstvy dělaly ostré stříšky a zmačkané plochy:

@@ -20,8 +20,6 @@ namespace CrimsonVeil.EditorTools
         public Material heroCrimson;
         /// <summary>The bosses' crimson (cloth, blood, paint): painted in the scarf's shades, shaded by the moon.</summary>
         public Material bossCrimson;
-        /// <summary>The Reaper's body (v0.163): his generated texture (bone, rope, hourglass) under the creature ink and the boss crimson.</summary>
-        public Material reaperInk, reaperCrimson;
         /// <summary>Pure ink for the hero's shadow double (the creatures themselves are shaded grey: <see cref="wraith"/>).</summary>
         public Material shadowInk;
         /// <summary>The whites of the hero's eyes and his teeth: ink in the game (the silhouette stays whole), lit pale by
@@ -94,8 +92,6 @@ namespace CrimsonVeil.EditorTools
                 // The bosses' crimson cloth, blood and paint: the scarf's deep-to-light strokes, modelled by the moon like
                 // their ink - not one flat glowing red (that stays for their eyes)
                 bossCrimson = BossCrimson(InkStreaks(Sil("BossCrimson", sil, HeroCrimson, 0.05f, 0.6f))),
-                reaperInk = Albedo(Creature(Sil("ReaperInk", sil, new Color(0.075f, 0.075f, 0.082f), 0.15f, 0.3f), 0.8f, 0.55f, 3f, 0.6f), ReaperAlbedoPath, ReaperAlbedoMix),
-                reaperCrimson = Albedo(BossCrimson(InkStreaks(Sil("ReaperCrimson", sil, HeroCrimson, 0.05f, 0.6f))), ReaperAlbedoPath, ReaperAlbedoMix),
 
                 mistBand = MistMat("MistBand", mist, "_MODE_MIST", 0, new Color(0.8f, 0.8f, 0.8f), 0.55f, new Vector2(3f, 1.2f), new Vector2(0.025f, 0f), new Vector2(0.15f, 0.45f)),
                 mistLow = MistMat("MistLow", mist, "_MODE_MIST", 0, new Color(0.78f, 0.78f, 0.78f), 0.4f, new Vector2(18f, 1.5f), new Vector2(0.01f, 0f), new Vector2(0.05f, 0.5f)),
@@ -134,8 +130,26 @@ namespace CrimsonVeil.EditorTools
         /// <summary>The hero's generated texture (ArtSource/hero_ai_fit.py writes it): his leather, buckles, folds and skin.</summary>
         public const string HeroAlbedoPath = Root + "/Art/Hero/HeroAlbedo.png";
         public const float HeroAlbedoMix = 1f;
-        public const string ReaperAlbedoPath = Root + "/Art/Enemy/ReaperAlbedo.png";
-        public const float ReaperAlbedoMix = 1f;
+        /// <summary>A creature's generated texture (v0.163, the AI base meshes: Art/Enemy/&lt;Name&gt;Albedo.png).</summary>
+        public static string CreatureAlbedoPath(string name) => Root + "/Art/Enemy/" + name + "Albedo.png";
+        public const float CreatureAlbedoMix = 1f;
+
+        readonly System.Collections.Generic.Dictionary<string, Material> creatureAlbedo = new System.Collections.Generic.Dictionary<string, Material>();
+
+        /// <summary>The body of a creature made from an AI base mesh (v0.163): its own texture (bone, rope, leather, blood)
+        /// under the creature ink, or - for its crimson slot - under the boss crimson. Null when it has no texture.</summary>
+        public Material CreatureAlbedo(string name, bool crimson)
+        {
+            string key = name + (crimson ? "Crimson" : "Ink");
+            if (creatureAlbedo.TryGetValue(key, out var m) && m != null) return m;
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>(CreatureAlbedoPath(name)) == null) return null;
+            var sil = Shader.Find("CrimsonVeil/Silhouette");
+            m = crimson ? BossCrimson(InkStreaks(Sil(key, sil, HeroCrimson, 0.05f, 0.6f)))
+                        : Creature(Sil(key, sil, new Color(0.075f, 0.075f, 0.082f), 0.15f, 0.3f), 0.8f, 0.55f, 3f, 0.6f);
+            m = Albedo(m, CreatureAlbedoPath(name), CreatureAlbedoMix);
+            creatureAlbedo[key] = m;
+            return m;
+        }
 
         /// <summary>The character's own texture under the ink (Silhouette's _ALBEDO_ON); no texture there - left flat.</summary>
         static Material Albedo(Material m, string texturePath, float mix, float gain = 1f)

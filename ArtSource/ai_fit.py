@@ -1,0 +1,404 @@
+# Puts an AI base mesh (TRELLIS.2, ArtSource/ai/<name>_v1.glb) on a creature's existing rig without changing the rig's
+# rest pose - the general form of ArtSource/reaper_ai_fit.py (and hero_ai_fit.py) for the bosses and enemies:
+#   1. the mesh is welded, scaled to the old body's height and centred on the rig's hips (it faces -Y like the rig);
+#   2. the rig is POSED into the mesh's pose by measured joints (arms, legs);
+#   3. the old body (posed the same way) hands its bone weights to the new mesh; then the limbs are made clean:
+#      - an arm is what the mesh holds round the measured arm (grown along its edges from the nearest points), weighted
+#        to the upper arm / forearm / hand alone (the hand rigid with its claws: the generated fingers do not lie along
+#        the rig's finger bones);
+#      - nothing else keeps forearm or hand weights (the old sleeves hung where the new robe and apron are), the upper
+#        arm keeps only a little of the shoulder; what they let go goes to the nearest trunk bone;
+#      - faces joining an arm to anything below the shoulder (a hand fused with the apron or the robe) are cut;
+#      - a leg likewise, round its measured bone, belongs to the thigh / shin only;
+#   4. every vertex goes back through its own weighted bone matrices (inverse skinning) into the rig's rest pose;
+#   5. material slots "<Name>Ink", "<Name>Crimson", "<Name>Eyes" from the generated texture (the level kit maps them by
+#      name; the texture itself shows under the ink as <Name>Albedo.png).
+# A creature's script sets CFG (below) and execs this file:
+#   blender -b --python ArtSource/butcher_ai_fit.py              (fit and export)
+#   blender -b --python ArtSource/butcher_ai_fit.py -- measure   (only step 1, then front/side renders with a 0.1 grid)
+import bpy, bmesh, sys, math, json
+import numpy as np
+from mathutils import Vector, Matrix
+
+ROOT = r"C:\Dev\CrimsonVeil"
+C = globals()["CFG"]
+NAME = C["name"]                                     # "Butcher": Art/Enemy/Butcher.fbx, materials ButcherInk ...
+MEASURE = "measure" in sys.argv
+SCRATCH = C.get("scratch", ROOT + r"\ArtSource\ai")
+
+bpy.ops.wm.open_mainfile(filepath=ROOT + "\\ArtSource\\" + C["blend"])
+rig = bpy.data.objects[C["rig"]]
+olds = [bpy.data.objects[n] for n in C["old"]]       # the old body (and any other skinned parts it is replaced with)
+
+def bounds(objs):
+    ws = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
+    return Vector([min(w[i] for w in ws) for i in range(3)]), Vector([max(w[i] for w in ws) for i in range(3)])
+omin, omax = bounds(olds)
+HEIGHT = C.get("height", omax.z - omin.z)
+FOOT = C.get("ground", omin.z)
+rwi = rig.matrix_world.inverted()
+hips = rig.matrix_world @ rig.data.bones[C.get("hips", "Hips")].head_local
+
+# ---- 1. import, weld, scale, centre
+before = set(bpy.data.objects)
+bpy.ops.import_scene.gltf(filepath=ROOT + "\\ArtSource\\ai\\" + C["glb"])
+imported = [o for o in bpy.data.objects if o not in before]
+new = [o for o in imported if o.type == 'MESH'][0]
+bpy.context.view_layer.update()
+mw = new.matrix_world.copy()
+for o in imported:
+    if o is not new: bpy.data.objects.remove(o, do_unlink=True)
+new.parent = None
+new.data.transform(mw); new.matrix_world = Matrix.Identity(4)
+bm = bmesh.new(); bm.from_mesh(new.data)
+bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+bm.to_mesh(new.data); bm.free()
+co = np.array([v.co for v in new.data.vertices])
+s = HEIGHT / (co[:, 2].max() - co[:, 2].min())
+new.data.transform(Matrix.Scale(s, 4))
+co = np.array([v.co for v in new.data.vertices])
+dz = float(FOOT - co[:, 2].min())
+co[:, 2] += dz
+slab = co[np.abs(co[:, 2] - hips.z) < 0.03 * HEIGHT]                 # the trunk at the hips' height
+dx = float(hips.x - (slab[:, 0].min() + slab[:, 0].max()) / 2)
+dy = float(hips.y - (slab[:, 1].min() + slab[:, 1].max()) / 2) + C.get("shift_y", 0.0)
+new.data.transform(Matrix.Translation((dx, dy, dz)))
+new.name = new.data.name = NAME + "AI"
+
+if MEASURE:
+    sc = bpy.context.scene
+    for o in list(sc.objects):
+        if o is not new: o.hide_render = True
+    sc.render.engine = 'BLENDER_WORKBENCH'
+    sc.display.shading.light = 'FLAT'; sc.display.shading.color_type = 'TEXTURE'
+    sc.render.resolution_x = sc.render.resolution_y = 1000
+    sc.world = sc.world or bpy.data.worlds.new("W"); sc.world.color = (0.85, 0.85, 0.85)
+    # the grid: thin bars every 0.1 (every 0.5 dark), behind the model in both views
+    new.data.update(); bpy.context.view_layer.update()
+    lo, hi = bounds([new]); span = max(hi - lo) * 1.1; c = (lo + hi) / 2
+    gm = bpy.data.materials.new("Grid"); gm.diffuse_color = (0.55, 0.55, 0.9, 1)
+    gm2 = bpy.data.materials.new("Grid5"); gm2.diffuse_color = (0.9, 0.2, 0.2, 1)
+    def bars(axis_view):
+        k0 = math.floor((c.z - span / 2) * 10); k1 = math.ceil((c.z + span / 2) * 10)
+        for k in range(k0, k1 + 1):
+            z = k / 10
+            bpy.ops.mesh.primitive_cube_add(size=1, location=(c.x, c.y, z) if axis_view == "front" else (c.x, c.y, z))
+            b = bpy.context.object; b.scale = (span * 2, 0.002, 0.003 if k % 5 else 0.006) if axis_view == "front" else (0.002, span * 2, 0.003 if k % 5 else 0.006)
+            b.location[1 if axis_view == "front" else 0] += span       # behind the model
+            b.data.materials.append(gm2 if k % 5 == 0 else gm); b["grid"] = axis_view
+        k0 = math.floor((c.x - span / 2) * 10) if axis_view == "front" else math.floor((c.y - span / 2) * 10)
+        k1 = math.ceil((c.x + span / 2) * 10) if axis_view == "front" else math.ceil((c.y + span / 2) * 10)
+        for k in range(k0, k1 + 1):
+            u = k / 10
+            loc = (u, c.y + span, c.z) if axis_view == "front" else (c.x + span, u, c.z)
+            bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
+            b = bpy.context.object; b.scale = ((0.003 if k % 5 else 0.006), 0.002, span * 2) if axis_view == "front" else (0.002, (0.003 if k % 5 else 0.006), span * 2)
+            b.data.materials.append(gm2 if k % 5 == 0 else gm); b["grid"] = axis_view
+    bars("front"); bars("side")
+    sc.display.shading.color_type = 'MATERIAL'
+    for m in new.data.materials:
+        m.diffuse_color = (0.25, 0.25, 0.25, 1)
+    cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); sc.collection.objects.link(cam); sc.camera = cam
+    cam.data.type = 'ORTHO'; cam.data.ortho_scale = span
+    for view, loc, rot in (("front", (c.x, c.y - 20, c.z), (math.radians(90), 0, 0)),
+                           ("side", (c.x - 20, c.y, c.z), (math.radians(90), 0, math.radians(-90)))):
+        for o in sc.objects:
+            if "grid" in o: o.hide_render = o["grid"] != view
+        cam.location = loc; cam.rotation_euler = rot
+        sc.render.filepath = SCRATCH + "\\" + NAME.lower() + "_measure_" + view + ".png"
+        bpy.ops.render.render(write_still=True)
+    # the frame of the renders, to read coordinates off them: pixel (px, py) -> world
+    print("MEASURE", json.dumps({"centre": [round(c.x, 3), round(c.y, 3), round(c.z, 3)], "span": round(span, 3), "px": 1000,
+                                 "scale": round(float(s), 4)}))
+    sys.exit(0)
+
+tris = sum(len(p.vertices) - 2 for p in new.data.polygons)
+if tris > C.get("tris", 100000):
+    dm = new.modifiers.new("Dec", 'DECIMATE'); dm.ratio = C.get("tris", 100000) / tris
+    with bpy.context.temp_override(object=new, active_object=new):
+        bpy.ops.object.modifier_apply(modifier=dm.name)
+
+# ---- the generated texture
+img = next(n.image for n in new.data.materials[0].node_tree.nodes if n.type == 'TEX_IMAGE' and n.image is not None)
+W, H = img.size
+px = np.array(img.pixels[:], dtype=np.float32).reshape(H, W, 4)
+img.filepath_raw = ROOT + "\\Assets\\_CrimsonVeil\\Art\\Enemy\\" + NAME + "Albedo.png"; img.file_format = 'PNG'; img.save()
+
+def face_rgb(f):
+    uv = new.data.uv_layers.active.data
+    u = sum(uv[li].uv.x for li in f.loop_indices) / f.loop_total; v = sum(uv[li].uv.y for li in f.loop_indices) / f.loop_total
+    return px[min(H - 1, max(0, int(v * H))), min(W - 1, max(0, int(u * W)))][:3]
+
+# ---- 2. pose the rig into the mesh's pose
+J = {sd: {k: Vector(v) for k, v in C["joints"][sd].items()} for sd in ("L", "R")}
+ARM = C.get("arm", ("UpperArm", "LowerArm", "Hand"))
+LEG = C.get("leg", ("UpperLeg", "LowerLeg"))
+
+# 2a. the limbs' bones take the new mesh's lengths (upper arm, forearm, hand; thigh, shin) keeping their rest directions:
+# a joint that bends where the mesh has none would fold the forearm in the middle. Whatever hangs below (fingers, foot)
+# moves along with its parent's end.
+if C.get("fit_lengths", True):
+    def descendants(eb):
+        out = []
+        for ch in eb.children: out.append(ch); out += descendants(ch)
+        return out
+    with bpy.context.temp_override(active_object=rig, object=rig, selected_objects=[rig]):
+        bpy.context.view_layer.objects.active = rig
+        bpy.ops.object.mode_set(mode='EDIT')
+        ebs = rig.data.edit_bones
+        lengths = {}
+        for sd in ("L", "R"):
+            j = J[sd]
+            if "elbow" in j:
+                sh = ebs[f"{ARM[0]}.{sd}"].head.copy()
+                lengths.update({f"{ARM[0]}.{sd}": (j["elbow"] - sh).length, f"{ARM[1]}.{sd}": (j["wrist"] - j["elbow"]).length,
+                                f"{ARM[2]}.{sd}": (j["tip"] - j["wrist"]).length})
+            if "knee" in j and LEG:
+                hp = ebs[f"{LEG[0]}.{sd}"].head.copy()
+                lengths.update({f"{LEG[0]}.{sd}": (j["knee"] - hp).length, f"{LEG[1]}.{sd}": (j["ankle"] - j["knee"]).length})
+        changed = {}
+        for chain in [(f"{ARM[0]}.{s_}", f"{ARM[1]}.{s_}", f"{ARM[2]}.{s_}") for s_ in "LR"] + \
+                     ([(f"{LEG[0]}.{s_}", f"{LEG[1]}.{s_}") for s_ in "LR"] if LEG else []):
+            for bn in chain:
+                if bn not in lengths: continue
+                eb = ebs[bn]
+                old_tail = eb.tail.copy()
+                d = (eb.tail - eb.head).normalized()
+                eb.tail = eb.head + d * lengths[bn]
+                delta = eb.tail - old_tail
+                changed[bn] = round(delta.length, 3)
+                for ch in descendants(eb):       # (connected children's heads follow the tail; move them all whole)
+                    if ch.use_connect and ch.parent == eb:
+                        ch.tail += delta
+                    else:
+                        ch.head += delta; ch.tail += delta
+        bpy.ops.object.mode_set(mode='OBJECT')
+    # the old body was skinned to the old lengths: its rest shape no longer matches the bones, but only its weights are
+    # used (transferred in the same pose), so that does not matter
+    print("LENGTHS", json.dumps(changed))
+
+def aim(bone, direction):
+    pb = rig.pose.bones[bone]
+    bpy.context.view_layer.update()
+    head = pb.head.copy()
+    rest = pb.bone.matrix_local.copy()
+    q = (pb.bone.tail_local - pb.bone.head_local).normalized().rotation_difference(Vector(direction).normalized())
+    pb.matrix = Matrix.Translation(head) @ (q.to_matrix().to_4x4() @ Matrix(rest.to_3x3()).to_4x4())
+    bpy.context.view_layer.update()
+
+for sd in ("L", "R"):
+    j = J[sd]
+    if "elbow" in j:
+        aim(f"{ARM[0]}.{sd}", j["elbow"] - rwi @ (rig.matrix_world @ rig.pose.bones[f"{ARM[0]}.{sd}"].head))
+        aim(f"{ARM[1]}.{sd}", j["wrist"] - j["elbow"])
+        aim(f"{ARM[2]}.{sd}", j["tip"] - j["wrist"])
+    if "knee" in j and LEG:
+        aim(f"{LEG[0]}.{sd}", j["knee"] - rwi @ (rig.matrix_world @ rig.pose.bones[f"{LEG[0]}.{sd}"].head))
+        aim(f"{LEG[1]}.{sd}", j["ankle"] - j["knee"])
+bpy.context.view_layer.update()
+# the measured chains start where the posed bones start
+for sd in ("L", "R"):
+    if "elbow" in J[sd]: J[sd]["shoulder"] = rig.pose.bones[f"{ARM[0]}.{sd}"].head.copy()
+    if "knee" in J[sd] and LEG: J[sd]["hip"] = rig.pose.bones[f"{LEG[0]}.{sd}"].head.copy()
+
+# ---- 3. bone weights from the old body in the same pose
+dg = bpy.context.evaluated_depsgraph_get()
+groups = []
+for o in olds:
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.matrix_world)
+    ob = bpy.data.objects.new("tmp", me); bpy.context.scene.collection.objects.link(ob)
+    for g in o.vertex_groups: ob.vertex_groups.new(name=g.name)
+    for v in o.data.vertices:
+        for ge in v.groups: ob.vertex_groups[ge.group].add([v.index], ge.weight, 'REPLACE')
+    groups.append(ob)
+if len(groups) > 1:
+    with bpy.context.temp_override(active_object=groups[0], selected_editable_objects=groups, selected_objects=groups, object=groups[0]):
+        bpy.ops.object.join()
+src = groups[0]
+for g in src.vertex_groups: new.vertex_groups.new(name=g.name)
+dt = new.modifiers.new("WT", 'DATA_TRANSFER')
+dt.object = src; dt.use_vert_data = True; dt.data_types_verts = {'VGROUP_WEIGHTS'}
+dt.vert_mapping = 'POLYINTERP_NEAREST'; dt.layers_vgroup_select_src = 'ALL'; dt.layers_vgroup_select_dst = 'NAME'
+with bpy.context.temp_override(object=new, active_object=new):
+    bpy.ops.object.modifier_apply(modifier=dt.name)
+bpy.data.objects.remove(src, do_unlink=True)
+
+names = [g.name for g in new.vertex_groups]
+segs = {pb.name: (pb.head.copy(), pb.tail.copy()) for pb in rig.pose.bones}
+def seg_dist(p, a, b):
+    ab = b - a; t = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-9)))
+    return (a + ab * t - p).length
+ed = np.empty(len(new.data.edges) * 2, np.int32); new.data.edges.foreach_get("vertices", ed)
+adj = [[] for _ in new.data.vertices]
+for a, b in ed.reshape(-1, 2).tolist(): adj[a].append(b); adj[b].append(a)
+vco = [rwi @ v.co for v in new.data.vertices]
+
+def grow(chain_dist, seed_r, grow_r):
+    """The limb: vertices within seed_r of the measured chain, grown along the mesh's edges to all within grow_r."""
+    near = {}; stack = []
+    for i, p in enumerate(vco):
+        d = chain_dist(p)
+        if min(d) <= seed_r: near[i] = d; stack.append(i)
+    while stack:
+        i = stack.pop()
+        for k in adj[i]:
+            if k in near: continue
+            d = chain_dist(vco[k])
+            if min(d) <= grow_r: near[k] = d; stack.append(k)
+    return near
+
+def setw(i, pairs):
+    v = new.data.vertices[i]
+    for ge in list(v.groups): new.vertex_groups[ge.group].remove([i])
+    for n, w in pairs:
+        if w > 1e-4: new.vertex_groups[n].add([i], w, 'REPLACE')
+
+R_ARM = C.get("arm_r", 0.08 * HEIGHT / 3)            # radii of the limbs' tubes (scaled to a 3 m body)
+R_LEG = C.get("leg_r", 0.12 * HEIGHT / 3)
+limb = np.zeros(len(vco), np.int8)                   # 1 arm, 2 leg
+stats = {}
+for sd in ("L", "R"):
+    j = J[sd]
+    if "elbow" in j:
+        sh_z = j["shoulder"].z
+        def arm_d(p, j=j, sh_z=sh_z):
+            du = seg_dist(p, j["shoulder"], j["elbow"]) if p.z < sh_z - 0.05 * HEIGHT / 3 else 9.0
+            return du, seg_dist(p, j["elbow"], j["wrist"]), seg_dist(p, j["wrist"], j["tip"]) * 0.85
+        near = grow(arm_d, R_ARM * C.get("arm_seed", 0.8), R_ARM * C.get("arm_grow", 1.4))
+        blend_w = 0.05 * HEIGHT / 3
+        for i, (du, dl, dh) in near.items():
+            p = vco[i]
+            if du < min(dl, dh):
+                k = max(0.0, min(1.0, 0.5 + (du - dl) / (2 * blend_w) if dl < 9 else 0.0))
+                setw(i, [(f"{ARM[0]}.{sd}", 1 - k * 0), (f"{ARM[1]}.{sd}", 0)] if dl - du > blend_w else
+                        [(f"{ARM[0]}.{sd}", 0.5 + (dl - du) / (2 * blend_w)), (f"{ARM[1]}.{sd}", 0.5 - (dl - du) / (2 * blend_w))])
+            elif dl < dh:
+                setw(i, [(f"{ARM[1]}.{sd}", 1.0)])
+            else:
+                setw(i, [(f"{ARM[2]}.{sd}", 1.0)])
+            limb[i] = 1
+        stats["arm_" + sd] = len(near)
+    if "knee" in j and LEG:
+        def leg_d(p, j=j):
+            return seg_dist(p, j["hip"], j["knee"]), seg_dist(p, j["knee"], j["ankle"])
+        near = grow(leg_d, R_LEG * 0.8, R_LEG * 1.3)
+        n_leg = 0
+        for i, (dt_, ds_) in near.items():
+            if limb[i] == 1: continue
+            p = vco[i]
+            if p.z > j["hip"].z - 0.05 * HEIGHT / 3: continue          # the hip itself keeps the body's weights
+            names_here = [names[ge.group] for ge in new.data.vertices[i].groups if ge.weight > 0.3]
+            if any(n.startswith(("Foot", "Toe")) for n in names_here): continue   # the foot keeps its own
+            setw(i, [(f"{LEG[0]}.{sd}", 1.0)] if dt_ < ds_ else [(f"{LEG[1]}.{sd}", 1.0)])
+            limb[i] = 2; n_leg += 1
+        stats["leg_" + sd] = n_leg
+
+# ---- 3c. nothing but the arms keeps forearm or hand weights; the upper arm only a little of the shoulder
+TRUNK = [n for n in C.get("trunk", ("Hips", "Spine", "Chest", "Neck")) if n in segs]
+ARM_PREFIX = (ARM[1], ARM[2], "Finger", "Thumb")
+freed = 0
+for i, v in enumerate(new.data.vertices):
+    if limb[i] == 1: continue
+    p = vco[i]; lost = 0.0
+    for ge in list(v.groups):
+        n = names[ge.group]
+        if n.startswith(ARM_PREFIX):
+            lost += ge.weight; new.vertex_groups[n].remove([i])
+        elif n.startswith(ARM[0] + "."):
+            sd = n[-1]
+            keep = min(ge.weight, 0.5) if "elbow" in J[sd] and seg_dist(p, J[sd]["shoulder"], J[sd]["elbow"]) < 1.6 * R_ARM \
+                and p.z > J[sd]["elbow"].z else 0.0
+            lost += ge.weight - keep
+            if keep > 0: new.vertex_groups[n].add([i], keep, 'REPLACE')
+            else: new.vertex_groups[n].remove([i])
+    if lost > 1e-4:
+        best = min(TRUNK, key=lambda n: seg_dist(p, *segs[n]))
+        g = new.vertex_groups[best]
+        try: w0 = g.weight(i)
+        except RuntimeError: w0 = 0.0
+        g.add([i], w0 + lost, 'REPLACE'); freed += 1
+stats["freed"] = freed
+
+# ---- 3d. cut the faces joining an arm to anything below the shoulders, and a leg to the other leg
+low_z = min(J[sd]["shoulder"].z for sd in ("L", "R") if "shoulder" in J[sd]) - 0.1 * HEIGHT / 3 if any("elbow" in J[s_] for s_ in J) else -9
+bm = bmesh.new(); bm.from_mesh(new.data); bm.faces.ensure_lookup_table()
+cut = []
+for f in bm.faces:
+    ls = {int(limb[v.index]) for v in f.verts}
+    if 1 in ls and len(ls) > 1 and min(vco[v.index].z for v in f.verts) < low_z: cut.append(f)
+stats["bridges"] = len(cut)
+bmesh.ops.delete(bm, geom=cut, context='FACES_ONLY')
+bm.to_mesh(new.data); bm.free()
+
+# ---- 4. inverse skinning
+skin = {n: rig.pose.bones[n].matrix @ rig.pose.bones[n].bone.matrix_local.inverted() for n in names if n in rig.pose.bones}
+rw = rig.matrix_world
+unweighted = 0
+for v in new.data.vertices:
+    acc = Matrix(((0, 0, 0, 0),) * 4); tot = 0.0
+    for ge in v.groups:
+        n = names[ge.group]
+        if ge.weight > 0 and n in skin: acc += skin[n] * ge.weight; tot += ge.weight
+    if tot <= 1e-6: unweighted += 1; continue
+    v.co = rw @ ((acc * (1.0 / tot)).inverted() @ (rwi @ v.co))
+for pb in rig.pose.bones: pb.matrix_basis = Matrix.Identity(4)
+bpy.context.view_layer.update()
+stats["unweighted"] = unweighted
+
+# ---- tidy: tiny loose islands
+bm = bmesh.new(); bm.from_mesh(new.data); bm.verts.ensure_lookup_table()
+seen = set(); loose = []
+for v0 in bm.verts:
+    if v0.index in seen: continue
+    comp = []; stack = [v0]; seen.add(v0.index)
+    while stack:
+        v = stack.pop(); comp.append(v)
+        for e in v.link_edges:
+            o = e.other_vert(v)
+            if o.index not in seen: seen.add(o.index); stack.append(o)
+    if len(comp) < 40: loose.extend(comp)
+bmesh.ops.delete(bm, geom=loose, context='VERTS')
+bm.to_mesh(new.data); bm.free()
+stats["loose"] = len(loose)
+
+# ---- 5. material slots: 0 ink (the texture under it), 1 crimson (whole red areas, not the texture's speckle), 2 eyes
+eyes = C.get("eyes")                                   # ((x, y, z), radius) round the glowing eyes, or None
+slot = []
+for f in new.data.polygons:
+    r, g, b = face_rgb(f)
+    red = r > C.get("red_min", 0.16) and r > 3.0 * max(g, b)
+    if red and eyes and (rwi @ f.center - Vector(eyes[0])).length < eyes[1] and r > 0.3: slot.append(2)
+    else: slot.append(1 if red else 0)
+bm = bmesh.new(); bm.from_mesh(new.data); bm.faces.ensure_lookup_table()
+for _ in range(3):
+    nxt = list(slot)
+    for f in bm.faces:
+        if slot[f.index] != 1: continue
+        nb = {o.index for e in f.edges for o in e.link_faces if o.index != f.index}
+        if nb and sum(1 for i in nb if slot[i] != 0) < 0.6 * len(nb): nxt[f.index] = 0
+    slot = nxt
+bm.free()
+new.data.materials.clear()
+for suffix in ("Ink", "Crimson", "Eyes"):
+    nm = NAME + suffix
+    new.data.materials.append(bpy.data.materials.get(nm) or bpy.data.materials.new(nm))
+new.data.polygons.foreach_set("material_index", slot)
+stats["slots_ink_crimson_eyes"] = [slot.count(i) for i in range(3)]
+
+# ---- bind in place of the old body, keep the rig's other parts (weapons, props), export
+for o in olds:
+    o.hide_set(True); o.hide_render = True; o.name = o.name + "Old"; o.data.name = o.name
+new.parent = rig
+new.modifiers.new("Armature", 'ARMATURE').object = rig
+new.name = new.data.name = NAME
+bpy.ops.wm.save_as_mainfile(filepath=ROOT + "\\ArtSource\\" + NAME + "AI.blend")
+if C.get("export", True):
+    sel = [rig, new] + [bpy.data.objects[n] for n in C.get("keep", [])]
+    for o in bpy.context.scene.objects: o.select_set(o in sel)
+    with bpy.context.temp_override(active_object=rig, selected_objects=sel):
+        bpy.ops.export_scene.fbx(filepath=ROOT + "\\Assets\\_CrimsonVeil\\Art\\Enemy\\" + NAME + ".fbx", use_selection=True,
+                                 object_types={'ARMATURE', 'MESH'}, add_leaf_bones=False, primary_bone_axis='Y',
+                                 secondary_bone_axis='X', axis_forward='-Z', axis_up='Y', apply_scale_options='FBX_SCALE_ALL',
+                                 bake_anim=False, mesh_smooth_type='FACE', use_armature_deform_only=True, path_mode='STRIP')
+stats.update(tris=sum(len(p.vertices) - 2 for p in new.data.polygons), verts=len(new.data.vertices), scale=round(float(s), 4))
+print("RESULT", json.dumps(stats))

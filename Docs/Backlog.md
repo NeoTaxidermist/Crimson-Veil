@@ -410,6 +410,28 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - **Můra:** stejné riziko, zkontrolovat zboku.
   - **Bludička:** v náhledu nesvítí plamen v lucerně, protože jde o materiál. Ve hře dostane karmínový materiál podle textury.
   - **Oběšenec:** koncept je mírnější (ChatGPT odmítl doslovné znaky smrti oběšením). Jazyk a oprátku případně doplnit v Blenderu.
+- **Sázení modelů do hry (v0.164.0, `ArtSource/ai_fit.py`):**
+  - Hotové: smrtka, řezník.
+  - Na řadě: popravčí, morový doktor, šašek, ent, pak nepřátelé. Postup pro každého:
+    1. `<jméno>_ai_fit.py -- measure`;
+    2. změřit klouby na renderech;
+    3. fit a export;
+    4. prefab, snímky z jeho místnosti a testy.
+  - **Řezník, zbývá:**
+    - nemá svítící oči (v textuře je slot nenašel);
+    - kůže je ve hře světle šedá, světlejší než dřív (posoudí uživatel);
+    - sekáček a hák jsou zatím staré;
+    - prsty jsou pevně na ruce.
+  - **Ent, havran, kořenolez a můra** nejsou lidské postavy, `ai_fit.py` pro ně bude potřebovat vlastní řetězy kostí (větve, křídla, nohy).
+- **Zbraně z TRELLIS (v0.164.0):** všech 13 je vygenerovaných.
+  - Lahvička ztratila karmínovou tekutinu (sklo vyšlo šedé) a má navíc tenkou plochu.
+  - Sekáček leží naplocho.
+  - Při sázení do hry se natočí a zmenší na dnešní předměty.
+- **Animace z AI pro bosse** (uživatel 2026-12-01: „a nějaká jiná AI to neumí? včetně animace pohybu?“):
+  - **Co nástroje umí:** Mixamo (zdarma) automaticky vyrobí kostru i animace, ale jen pro lidské postavy a jen obecné pohyby. Meshy a Tripo to umí za kredity. AccuRIG je zdarma, ale také jen pro lidské postavy. UniRig dělá jen kostru.
+  - **Proč ne naplno:** útoky bossů jsou naše kódem psané pózy na našich kostrách, na ně jsou navázané zásahové zóny a testy.
+  - **Možnost:** lidští bossové (řezník, popravčí, morový doktor, šašek) by mohli dostat chůzi, stání a zásah z Mixamo, stejně jako hrdina.
+  - **Stav:** nápad, rozhodne uživatel.
 - **Pravidlo uživatele (2026-12-01):** „příště ho ještě pošleš pro zkontrolování.“ Každý koncept z ChatGPT nejdřív poslat uživateli ke schválení, teprve potom TRELLIS. Koncept smrtky uživatel dodatečně schválil.
 - **v0.163.0 – smrtka z TRELLIS ve hře:** `ArtSource/reaper_ai_fit.py`, 99 tisíc trojúhelníků, textura pod tuší, stará kostra i kosa. Uživatel ji zatím ve hře neviděl.
   - **Zbývá:**

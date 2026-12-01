@@ -388,7 +388,10 @@ namespace CrimsonVeil.EditorTools
                 {
                     string n = mats[i] != null ? mats[i].name : "";
                     // a boss's crimson is painted like the scarf (v0.123); only his "Eyes" slot glows
-                    mats[i] = pick?.Invoke(r, n) ?? (n.Contains("Eyes") ? M.wraithEyes : n.Contains("Crimson") ? (boss ? M.bossCrimson : M.wraithEyes) : M.wraith);
+                    // (v0.163) a body made from an AI base mesh shows its own texture under the ink (the body is the
+                    // renderer named as the model; weapons and props beside it keep the plain ink)
+                    var albedo = r.name == fbx && !n.Contains("Eyes") ? M.CreatureAlbedo(fbx, n.Contains("Crimson")) : null;
+                    mats[i] = pick?.Invoke(r, n) ?? albedo ?? (n.Contains("Eyes") ? M.wraithEyes : n.Contains("Crimson") ? (boss ? M.bossCrimson : M.wraithEyes) : M.wraith);
                 }
                 r.sharedMaterials = mats;
                 r.shadowCastingMode = ShadowCastingMode.Off;
@@ -467,9 +470,7 @@ namespace CrimsonVeil.EditorTools
         {
             var go = Creature("Reaper", pos);
             Capsule(go, new Vector3(0f, 1.5f, 0f), 3f, 0.45f);
-            // (his body, from TRELLIS.2 since v0.163, shows its own texture under the ink: the bone, the rope, the hourglass)
-            if (RiggedCreature(go, "Reaper", 7f, 2f, 3f, boss: true, pick: (r, n) => r.name != "Reaper" ? null
-                    : n.Contains("Eyes") ? M.wraithEyes : n.Contains("Crimson") ? M.reaperCrimson : M.reaperInk) == null)
+            if (RiggedCreature(go, "Reaper", 7f, 2f, 3f, boss: true) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
             var reaper = go.AddComponent<CrimsonVeil.Combat.Reaper>();
             var wraith = LevelKitCatalog.Entries.Find(e => e.id == "Wraith");

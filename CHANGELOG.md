@@ -5,6 +5,22 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.164.0] – 2026-12-01
+### Změněno
+- **Řezník z TRELLIS je ve hře** (uživatel: „udělejme 1“, tedy sázet modely do hry, nejdřív bosse). `Art/Enemy/Butcher.fbx` má nové tělo: pytel se zašitými ústy, zakrvácená zástěra, háky a nože na opasku, 97 tisíc trojúhelníků. Textura `ButcherAlbedo.png` je pod tuší. Kostra, sekáček, hák a kusy masa zůstaly.
+- **Obecný skript `ArtSource/ai_fit.py`** pro posazení AI modelu na kostru (zobecněný `reaper_ai_fit.py`). Každá postava má krátký soubor s nastavením (`ArtSource/butcher_ai_fit.py`: kostra, změřené klouby a co ponechat):
+  - `-- measure` srovná model na výšku staré postavy a vyrenderuje ho zepředu a zboku s mřížkou po 0,1 m (`ArtSource/ai/<jméno>_measure_*.png`). Podle toho se změří klouby.
+  - **Kosti paží a nohou dostanou délky nového modelu** a směry v klidové póze se nemění. Bez toho by se předloktí ohýbalo jinde než loket modelu.
+  - Paže a nohy se vyberou podle sítě kolem změřené kosti. Plášť a zástěru nese trup. Spoje ruky s tělem pod rameny se rozříznou (u řezníka 1 185 trojúhelníků u boku). Následuje inverzní skinning a karmín jen na souvislých místech.
+- `LevelKitMaterials.CreatureAlbedo(jméno, crimson)`: každá postava s texturou `Art/Enemy/<Jméno>Albedo.png` dostane materiály `<Jméno>Ink` a `<Jméno>Crimson` s texturou pod tuší. Platí jen pro tělo (renderer pojmenovaný jako model), zbraně a předměty zůstávají v tuši. Zvláštní kód smrtky je pryč, smrtka používá stejnou cestu.
+
+### Přidáno
+- Modely zbraní z TRELLIS (`ArtSource/ai/<předmět>_v1.glb`, přehled `weapons_v1_sheet.png`): sekáček, hák, sekera, kosa, štít, násada a hlavice cepu, hůl, kadidelnice, lahvička, marotte, nůž, krabička s čertíkem. Do hry zatím nejdou.
+
+### Testy
+- EditMode 753/753, PlayMode `ButcherPlayTests` a `ReaperPlayTests` 25/25.
+- Snímky ze hry v `ButcherRoom.unity` pořídil dočasný test `TempBossShots`. Test je smazaný a do gitu nešel.
+
 ## [0.163.5] – 2026-12-01
 ### Přidáno
 - Modely z TRELLIS pro všech 12 postav jsou hotové. Přibyli oběšenec, kořenolez, havran, můra a bludička (`ArtSource/ai/*_v1.glb`), mnich dostal náhled.

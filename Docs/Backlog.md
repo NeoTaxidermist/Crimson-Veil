@@ -394,6 +394,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
     - smrtka (hotová).
   - **Nepřátelé:** přízrak, mnich se štítem, oběšenec, kořenolez, havran, popelavá můra, bludička. Stínový dvojník je kopie hrdiny, papírový drak je předmět.
   - **Nové bosse (do počtu asi 10)** musí navrhnout uživatel: kdo a do kterého kruhu (Dante).
+  - **Stav v0.163.3:** koncepty všech 12 postav jsou hotové a čekají na schválení. Vícenásobné stahování uživatel povolil.
   - **Stažení z ChatGPT:** Chrome po třech souborech zablokoval automatické stahování. Uživatel ho musí povolit (ikona v adresním řádku → „Vždy povolit“).
 - **Pravidlo uživatele (2026-12-01):** „příště ho ještě pošleš pro zkontrolování.“ Každý koncept z ChatGPT nejdřív poslat uživateli ke schválení, teprve potom TRELLIS. Koncept smrtky uživatel dodatečně schválil.
 - **v0.163.0 – smrtka z TRELLIS ve hře:** `ArtSource/reaper_ai_fit.py`, 99 tisíc trojúhelníků, textura pod tuší, stará kostra i kosa. Uživatel ji zatím ve hře neviděl.

@@ -5,6 +5,18 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.163.3] – 2026-12-01
+### Přidáno
+- Další koncepty z ChatGPT pro TRELLIS v `ArtSource/ref/`:
+  - bossové: šašek (`jester_turnaround.png`) a ent (`ent_turnaround.png`);
+  - nepřátelé: přízrak (`wraith_`), mnich se štítem (`monk_`), oběšenec (`hanged_`), kořenolez (`rootcrawler_`), havran (`crow_`), popelavá můra (`moth_`) a bludička (`wisp_`).
+- U oběšence ChatGPT odmítl doslovné znaky smrti oběšením. Koncept je proto mírnější: vyzáblé tělo, nakloněná hlava, roztřepený provaz kolem krku.
+- Uživatel povolil v Chromu vícenásobné stahování z chatgpt.com.
+- Všech 12 konceptů čeká na schválení uživatelem, teprve pak půjdou do TRELLIS.
+
+### Testy
+- Kód se neměnil, testy se nespouštěly.
+
 ## [0.163.2] – 2026-12-01
 ### Opraveno
 - `Docs/Rozpracovano.md`: překlep v cestě k `gen.py`.

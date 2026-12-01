@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.171.3] – 2026-12-01
+### Opraveno
+- `Docs/Rozpracovano.md`: překlep v cestě k nástrojům TRELLIS.
+
+### Testy
+- Jen dokumentace.
+
 ## [0.171.2] – 2026-12-01
 ### Změněno
 - `Docs/Rozpracovano.md`: předávka (uživatel: „super, předej práci“). Shrnutí dne: modely z TRELLIS a skripty pro jejich posazení, hotové připomínky, co čeká na uživatele a další kroky.

@@ -26,7 +26,7 @@ Nikdo. **DELL předal práci 2026-12-01 odpoledne** (v0.171.2), vše je commitnu
   - `ai_fit.py` + `<jméno>_ai_fit.py`: lidské postavy. `-- measure` vyrenderuje mřížku, klouby se měří **zepředu i z boku**, pak kontrola v Blenderu s pohnutými pažemi.
   - `ai_parts.py`: zvířata z pevných dílů.
   - `ai_weapons.py`: předměty do pěstí, `Objekt=předmět!` obrátí hlavu předmětu.
-  - Nástroje mimo repozitář jsou v `C:\Dev\CrimsonVeil-tools	rellis`: `crop_front.py`, `batch.ps1`, `sheet.py`, `crop_items.py`.
+  - Nástroje mimo repozitář jsou v `C:\Dev\CrimsonVeil-tools\trellis`: `crop_front.py`, `batch.ps1`, `sheet.py`, `crop_items.py`.
 - **Hotové připomínky uživatele:**
   - ent oběšence vyvolává;
   - ent má korunu do všech stran, čisté houpající se oprátky jen na větvích a kořeny z TRELLIS;

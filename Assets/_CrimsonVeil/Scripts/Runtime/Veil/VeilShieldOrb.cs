@@ -18,6 +18,8 @@ namespace CrimsonVeil.Veil
         public const float WashAlpha = 0.72f;   // (light pink-red washes: darker and thin, the grade turned them grey)
         /// <summary>How far a swirl is set as a crisp stroke (the Veil shader's hardness): a ribbon, not a cloud.</summary>
         public const float SwirlSet = 0.5f;
+        /// <summary>How far (m) behind him the sphere's body and swirls lie.</summary>
+        public const float BehindHim = 0.35f;
 
         enum Kind { Body, Rim, Swirl }
 
@@ -32,9 +34,9 @@ namespace CrimsonVeil.Veil
         // inside: great washes swirling round
         static readonly Stroke[] Strokes =
         {
-            new Stroke { kind = Kind.Body, start = 0f, sweep = 6.6f, from = 0.2f, to = 0.2f, width = 0.42f, alpha = 0.3f, tint = 1.05f, spin = 0.2f },
-            new Stroke { kind = Kind.Body, start = 1f, sweep = 6.6f, from = 0.48f, to = 0.48f, width = 0.38f, alpha = 0.36f, tint = 1.0f, spin = 0.25f },
-            new Stroke { kind = Kind.Body, start = 2f, sweep = 6.6f, from = 0.72f, to = 0.72f, width = 0.32f, alpha = 0.44f, tint = 0.97f, spin = 0.3f },
+            new Stroke { kind = Kind.Body, start = 0f, sweep = 6.6f, from = 0.16f, to = 0.16f, width = 0.3f, alpha = 0.5f, tint = 1.05f, spin = 0.2f },
+            new Stroke { kind = Kind.Body, start = 1f, sweep = 6.6f, from = 0.44f, to = 0.44f, width = 0.48f, alpha = 0.52f, tint = 1.0f, spin = 0.25f },
+            new Stroke { kind = Kind.Body, start = 2f, sweep = 6.6f, from = 0.72f, to = 0.72f, width = 0.32f, alpha = 0.55f, tint = 0.97f, spin = 0.3f },
             new Stroke { kind = Kind.Body, start = 3f, sweep = 6.6f, from = 0.88f, to = 0.88f, width = 0.2f, alpha = 0.55f, tint = 0.95f, spin = 0.35f },
             new Stroke { kind = Kind.Rim, start = 0.4f, sweep = 5.9f, from = 0.95f, to = 0.97f, width = 0.07f, alpha = 0.9f, tint = 0.85f, spin = 0.7f },
             new Stroke { kind = Kind.Rim, start = 2.5f, sweep = 5.6f, from = 1.0f, to = 0.99f, width = 0.05f, alpha = 0.85f, tint = 0.8f, spin = -0.5f },
@@ -122,7 +124,9 @@ namespace CrimsonVeil.Veil
                     float r = radius * Mathf.Lerp(st.from, st.to, u) * Mathf.Lerp(0.6f, 1f, shown);
                     // (a breath of the ink: it swells and settles as it turns)
                     r *= 1f + (st.kind == Kind.Rim ? 0.012f : 0.04f) * Mathf.Sin(time * 1.3f + w * 1.7f + u * 3f);
-                    float depth = st.kind == Kind.Body ? -0.06f : st.kind == Kind.Rim ? -0.08f : 0.02f * (w - Strokes.Length * 0.5f);
+                    // (the body and the swirls lie behind him, as the concept's: he stands dark inside the sphere - in
+                    // front of him they dyed his head and his arm red)
+                    float depth = st.kind == Kind.Body ? BehindHim + 0.06f : st.kind == Kind.Rim ? -0.08f : BehindHim + 0.02f * w;
                     Vector3 c = centre + new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, depth);
                     Vector3 radial = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
                     float ends = Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp01(u)));

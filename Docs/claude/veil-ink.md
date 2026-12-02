@@ -46,8 +46,11 @@ Uživatel chce šálu „prostě jako na obrázku“. Každou změnu porovnávej
   - Tělo kreslí shader jako pevný tah (`_WeaponSolid`, jen v `Veil.mat`): vlastní sytá karmínová, ne barva průsvitné
     tuše, hřbet, okraj, linky vrstev. Platí pro všechno s tvrdostí (`uv2.x`) nad 0,3. Tahy užší než asi 14 px
     (plamínky) jsou jednolitá čára.
-  - Plamínky jsou `VeilWeaponInk.Flame`: tah se kreslí natáčením směru (otevřený oblouk, háček jen v posledních 24 %),
-    takže nikdy nemá ostrý zlom. Šířka a dosah pro každou zbraň jsou v `VeilWeaponInk.Profile`. Mají tvrdost 1.
+  - Plamínky jsou `VeilWeaponInk.Flame` a **kreslí se stejným kódem jako šála** (uživatel: „jde o stejný design“):
+    oblouk natáčením směru (`FlameBend`), konec vírem šály `VeilRenderer.BuildCurl`, kapky shaderem `InkDrop` jako
+    `VeilDrops`, šířka nejméně pixel přes `VeilRenderer.VisibleHalf`, tah štětce z řádku 2. Tvrdost `FlameSet` 0,5:
+    textura šály, ale hustá karmínová barva zbraně. Šířka, dosah a podíl hořících jsou v `Profile` a `Burning`.
+    Staré jazyky pramenů jsou na zbraních vypnuté, kromě štítu. **Nový prvek zbraní nejdřív hledat v kódu šály.**
   - Víry štítu mají tvrdost 0,5 (`SwirlSet`), takže mají ostrý okraj a zároveň zůstávají průsvitné.
 - Srovnání celku: `Tools/veil/cmp6.ps1 -Tag <tag>` dá koncept a hru vedle sebe a hrdinu zarovná v každém panelu zvlášť.
 - Srovnání tvaru zbraní: `Tools/veil/cmpweapon.ps1 -Tag <tag>` dá detail každé zbraně vedle panelu konceptu, oba

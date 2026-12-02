@@ -529,7 +529,7 @@ namespace CrimsonVeil.Veil
                 if (sh != null) dropMaterial = new Material(sh);
             }
             if (dropMaterial != null) drops = new VeilDrops(dropMaterial);
-            if (material != null) { shieldOrb = new VeilShieldOrb(material); weaponInk = new VeilWeaponInk(material); }
+            if (material != null) { shieldOrb = new VeilShieldOrb(material); weaponInk = new VeilWeaponInk(material, dropMaterial); }
         }
 
         VeilDrops drops;
@@ -1128,9 +1128,9 @@ namespace CrimsonVeil.Veil
 
                     // Tendrils emerge from the ribbon: thin where they split, then full.
                     float sw = w * Mathf.Lerp(st.width * LooseInkWidth, main ? 1f : 0.3f, hard) * burn;
-                    // (a braided layer on a whip runs out into a fine point where it ends, as the concept's strokes:
-                    // ending at full width, the layers left a blunt blob in the coil's spiral)
-                    if (!main && coiled > 0f) sw *= Mathf.Lerp(1f, Mathf.Lerp(0.1f, 1f, Mathf.SmoothStep(0f, 1f, (end - f) / 0.1f)), coiled);
+                    // (a braided layer on a weapon runs out into a fine point where it ends, as the concept's strokes:
+                    // ending at full width, the layers left a blunt blob in the whip's spiral and shards by a blade)
+                    if (!main && !shield && !bow) sw *= Mathf.Lerp(1f, Mathf.Lerp(0.1f, 1f, Mathf.SmoothStep(0f, 1f, (end - f) / 0.1f)), hard);
                     if (!main) sw *= (1f + 1.6f * set) * (1f - 0.3f * lick); // bold tongues, broad brush strokes
                     // (opened out into the concept's sheaf, InkFan, the layers widen with it: each wash broadens towards
                     // the tail so they still overlap into one mass, not a fan of separate ribbons)
@@ -1210,7 +1210,10 @@ namespace CrimsonVeil.Veil
                 // closed into little hoops on the blade)
                 float turns = Mathf.Lerp((main ? st.curlSign * 0.2f : -WeaponTongueTurns) * flicker, LooseCurl(st) * breathe * unroll, looseEnd);
                 // A pointed weapon ends in its point: the core gets no flame tongue curling off the tip.
-                float tongue = main && Pointed(veil.ShapeForm) ? 0f : FlameTongueLength(main) * (1f - coiled);
+                // (nor do the braided layers: a weapon's flames are VeilWeaponInk's, drawn as the scarf's strokes - their
+                // own tongues stood off a blade as pale shards and wound into a blob in the whip's spiral; the shield's
+                // ring keeps its licking tongues)
+                float tongue = (main && (Pointed(veil.ShapeForm) || veil.ShapeForm == VeilForm.Whip)) || (!main && !shield) ? 0f : FlameTongueLength(main) * (1f - coiled);   // (the whip's too: its spiral winds into a hairline, not a blob)
                 // (unrolled in a fall the whorl is a straight stroke: at its full length it stood out as a broad flat
                 // wedge with hard edges, CurlLengthInTilt)
                 float length = Mathf.Lerp(tongue * flicker, st.curlLength * curlScale * (1f - 0.6f * walled) * CurlLengthInTilt(sim.TrailTilt), looseEnd) * Mathf.Lerp(0.5f, 1f, reach);
@@ -1339,6 +1342,7 @@ namespace CrimsonVeil.Veil
                              && DrawnPoint(MainStrand, (strings.x + strings.y) * 0.5f, true, out nock, out _, out _, out _, out _);
                 // (nocked at the height of his fist, level across it, as the concept's - the bow is held in its upper third)
                 if (arrow && wrist != null) nock.y = wrist.position.y;
+                weaponInk.MinHalfWidth = minHalfWidth;   // (its hairlines kept a pixel wide, as the scarf's)
                 weaponInk.Update(count, veil.ShapeForm, armKnown ? shoulderT.position : Vector3.zero, armKnown ? elbowT.position : Vector3.zero,
                     armKnown ? wrist.position : Vector3.zero, armKnown, facing, time, inkShown, arrow, arrow ? nock : Vector3.zero);
             }

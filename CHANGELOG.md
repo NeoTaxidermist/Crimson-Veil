@@ -5,6 +5,23 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.189.0] – 2026-12-02
+### Změněno (plamínky zbraní z kódu šály)
+Uživatel: „ty plamínky počítáš znova? Vždyť se dá použít kód ze šály, jde o stejný design… a řeš ty detaily.“
+- **Plamínky se kreslí jako vlasové tahy šály** (`VeilWeaponInk`):
+  - konec se stáčí do stejného víru jako konce šály (Eulerova spirála `VeilRenderer.BuildCurl`): háček, u každého desátého celá smyčka;
+  - kapky jsou kapky šály (shader `InkDrop` jako `VeilDrops`): kulatá hlavička a ztenčující se ocásek, odlétají za koncem plamínku. Dřív to byl zmáčknutý kousek tahu;
+  - tah je namalovaný tah štětce šály (vlasový řádek `VeilStroke.png`) a nikdy není tenčí než pixel, jen slábne (`VisibleHalf`);
+  - je napůl ztuhlý (`FlameSet` 0,5), takže má hustou karmínovou barvu zbraně. Jako úplně volná tuš byl bledě růžový.
+- **Tvar plamínků podle konceptu:** stoupají vzhůru a jen zvolna se stáčejí zpět podél zbraně (`FlameBend` 0,8). Dřív se vracely k čepeli a dělaly kolem ní kroužky. Většina je jednou přerušená, jako tahy na konceptu.
+  - U meče jich hoří jen 65 % (`Burning`), jsou kratší (0,62 m) a vyšší, takže čepel je mezi nimi vidět. Dřív ji zakrývaly.
+  - Luk má vlákna na obou ramenech, dřív jen na horním.
+- **Staré jazyky pramenů jsou na zbraních vypnuté.** Plamínky dělá `VeilWeaponInk`, jazyky trčely od čepele jako bledé střepy a ve spirále biče se stáčely do kapky. Štít je má dál. Prameny kolem zbraně se ke svému konci zužují do špičky.
+- **Štít:** výplň koule a víry leží za hrdinou (`VeilShieldOrb.BehindHim` 0,35 m), takže hrdina je uvnitř tmavý jako na konceptu. Dřív měl červenou hlavu a paži. Výplň je plnější růžová, střed už není bělavý.
+
+### Testy
+- Jen cílené (celé běhy až po schválení designu uživatelem): EditMode 757/757, `WithAWeaponInHand_HeHasNoScarf_OnlyFibresRoundHisArm` prošel.
+
 ## [0.188.0] – 2026-12-02
 ### Změněno (styl zbraní podle konceptu)
 Uživatel: „styl těch zbraní absolutně neodpovídá koncept artům. Potřebuju, aby měly stejnou eleganci jako má šála. Vždyť jsou tam jiné tvary a ty plamínky.“ Každý krok je porovnaný s panelem konceptu ve stejném měřítku (`Tools/veil/cmpweapon.ps1`).

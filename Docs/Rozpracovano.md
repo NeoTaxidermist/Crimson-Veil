@@ -84,6 +84,11 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - kopí: plamínky jsou hustší a rovnější než vlnité tahy konceptu;
     - štít: uvnitř je bělavý mrak místo průsvitné růžové a hlavu hrdiny zakrývá červený tah. Okraj je jeden těžký pás, na konceptu je to několik soustředných tahů;
     - luk: ramena jsou plná, na konceptu jsou štětcová s vlákny. Dolní rameno je oblejší a háčky na koncích jsou malé.
+  - **v0.189.0:** uživatel: „plamínky počítáš znova? Vždyť se dá použít kód ze šály, jde o stejný design… a řeš ty detaily.“ Plamínky se kreslí kódem šály (vír `BuildCurl`, kapky `InkDrop`, tah štětce, `VisibleHalf`), stoupají a jsou přerušované. Staré jazyky pramenů jsou na zbraních vypnuté, výplň štítu je za hrdinou. Porovnání `zbrane_styl_h7.png` poslané. **Pravidlo uživatele:** celé běhy testů až ve chvíli, kdy uživatel řekne, že je s designem spokojený, ne po každém kole. **Proti konceptu ještě nesedí:**
+    - meč: plamínky stoupají strměji a jsou pravidelnější, na konceptu jsou zvlněnější, víc se kloní dozadu přes ruku a mají víc kapek. Záštita je ostnatá, na konceptu je jílec omotaný tuší;
+    - bič: menší než na konceptu (délka daná hratelností), pás je jednolitější, ve spirále je ještě malé zesílení;
+    - štít: okraj je jeden těžký pás, na konceptu několik soustředných tahů. Výplň je pořád místy světlá;
+    - luk: ramena nejsou štětcová a háčky na koncích jsou malé.
   - **V celém PlayMode** (258 testů) padly dva testy, které samostatně i v kategorii Veil procházejí: zlom šály ve skoku z běhu (70 mm) a „Sword: nic z šály za ním“. Závisí na tom, co běželo před nimi. Neopravené.
 - **Zbraně, co ještě nesedí proti konceptu (stav před v0.184.0):**
   - luk: ramena se na koncích stáčí do smyček, tětiva je tlustá tmavá tyč, šíp při natažení není vidět;

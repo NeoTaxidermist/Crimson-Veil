@@ -189,9 +189,9 @@ namespace CrimsonVeil.Tests
             VeilFormLibrary.SwordHilt(out float pommel, out float fist, out float guard);
             Assert.Less(pommel, fist); Assert.Less(fist, guard);
             Assert.Less(VeilRenderer.TipProfile(VeilForm.Sword, Mathf.Lerp(pommel, guard, 0.55f)), 0.45f, "a slim grip in the fist");
-            Assert.Greater(VeilRenderer.TipProfile(VeilForm.Sword, guard), 2f, "a broad crossguard in front of the fist");
+            Assert.Greater(VeilRenderer.TipProfile(VeilForm.Sword, guard), 1.3f, "a crossguard in front of the fist (a small one, as the concept's)");
             Assert.Greater(VeilRenderer.TipProfile(VeilForm.Sword, pommel), 0.5f, "a knob of a pommel behind it");
-            Assert.AreEqual(1f, VeilRenderer.TipProfile(VeilForm.Sword, guard + (guard - pommel) * 2f), 1e-3f, "then the full blade");
+            Assert.That(VeilRenderer.TipProfile(VeilForm.Sword, guard + (guard - pommel) * 2f), Is.InRange(0.8f, 1.001f), "then the blade at its broadest");
         }
 
         [Test]
@@ -255,7 +255,9 @@ namespace CrimsonVeil.Tests
         [Test]
         public void Sword_EndsInASharpPoint()
         {
-            Assert.AreEqual(1f, VeilRenderer.TipProfile(VeilForm.Sword, 0.6f), 1e-4f, "full blade");
+            // (the concept's blade narrows all along from the guard into its point)
+            Assert.Greater(VeilRenderer.TipProfile(VeilForm.Sword, 0.4f), VeilRenderer.TipProfile(VeilForm.Sword, 0.75f), "narrowing along the blade");
+            Assert.Greater(VeilRenderer.TipProfile(VeilForm.Sword, 0.75f), 0.5f, "still a blade, not a needle");
             Assert.AreEqual(0f, VeilRenderer.TipProfile(VeilForm.Sword, 1f), 1e-4f, "comes to a point");
             Assert.IsTrue(VeilRenderer.Pointed(VeilForm.Sword), "no flame curl over the point");
         }
@@ -311,8 +313,10 @@ namespace CrimsonVeil.Tests
         public void Spear_HasALeafShapedHead()
         {
             float max = 0f;
-            for (float t = 0.86f; t <= 1f; t += 0.005f) max = Mathf.Max(max, VeilRenderer.TipProfile(VeilForm.Spear, t));
-            Assert.Greater(max, 2.5f, "the head is much wider than the slim shaft");
+            for (float t = 0.6f; t <= 1f; t += 0.001f) max = Mathf.Max(max, VeilRenderer.TipProfile(VeilForm.Spear, t));
+            // (the concept's head: narrow barbs a hand's breadth across, a long needle point)
+            Assert.That(max, Is.InRange(2f, 3.2f), "the barbs stand out from the slim shaft, narrowly");
+            Assert.Less(VeilRenderer.TipProfile(VeilForm.Spear, 0.97f), 0.5f, "a fine needle of a point");
             Assert.AreEqual(1f, VeilRenderer.TipProfile(VeilForm.Spear, 0.7f), 1e-4f, "plain shaft");
             Assert.AreEqual(0f, VeilRenderer.TipProfile(VeilForm.Spear, 1f), 1e-4f, "sharp point");
             Assert.IsTrue(VeilRenderer.Pointed(VeilForm.Spear));

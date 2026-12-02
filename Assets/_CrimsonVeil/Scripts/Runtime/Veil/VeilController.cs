@@ -697,10 +697,10 @@ namespace CrimsonVeil.Veil
         /// </summary>
         // (the same ring round the crouched body as before the shield was drawn after the concept: its centre and
         // radius changed, these keep the crouched ring where it was)
-        public static readonly Vector2 LowShieldScale = new Vector2(0.643f, 0.699f);
+        public static readonly Vector2 LowShieldScale = new Vector2(0.707f, 0.769f);
 
         /// <summary>How far (m) the crouched ring's centre rides up from the standing one's (to the crouched body's middle).</summary>
-        public const float LowShieldLift = 0.2f;
+        public const float LowShieldLift = 0.27f;
 
         /// <summary>The shield ring's centre from the neck (facing right): it rides up round the crouched body.</summary>
         public Vector2 ShieldCentre => VeilFormLibrary.ShieldCenter + new Vector2(0f, LowShieldLift * Mathf.SmoothStep(0f, 1f, ShieldLow));

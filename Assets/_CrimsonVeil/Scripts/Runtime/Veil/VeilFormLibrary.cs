@@ -41,7 +41,7 @@ namespace CrimsonVeil.Veil
         {
             switch (form)
             {
-                case VeilForm.Whip: return 0.17f;  // (the concept's lash is a broad stroke, not a cord)
+                case VeilForm.Whip: return 0.13f;  // (the concept's lash: a stroke of ink with fibres round it)
                 case VeilForm.Sword: return 0.2f;   // (the concept's broad blade: the ink's soft edges take a third)
                 case VeilForm.Spear: return 0.07f; // a slim shaft
                 case VeilForm.Shield: return 0.3f; // one firm ring (the concept's rim: a bold band of strokes)
@@ -188,10 +188,19 @@ namespace CrimsonVeil.Veil
 
             // (held as a coil hanging from the fist it read as a rope; the concept's whip is a flourish of ink in the air)
             var pts = new List<Vector2> { Vector2.zero, Shoulder, Hand - new Vector2(WhipPommel, 0f), Hand, stockEnd };
+            // (the measured path is 4.5 m of lash, ours 3.4: its approach to the loop is drawn in and the loop kept
+            // near the concept's size - scaled down whole, the loop came out half as big)
+            var path = new Vector2[WhipFlourish.Length];
+            for (int i = 0; i < path.Length; i++)
+            {
+                Vector2 q = WhipFlourish[i] - WhipFlourish[0];
+                path[i] = i < WhipLoopFrom ? new Vector2(q.x * WhipApproach, q.y) : q;
+                if (i >= WhipLoopFrom) path[i].x -= (WhipFlourish[WhipLoopFrom].x - WhipFlourish[0].x) * (1f - WhipApproach);
+            }
             float pathLength = 0f;
-            for (int i = 1; i < WhipFlourish.Length; i++) pathLength += Vector2.Distance(WhipFlourish[i - 1], WhipFlourish[i]);
-            float k = lash / pathLength;   // the measured path, scaled to the lash's own length
-            for (int i = 1; i < WhipFlourish.Length; i++) pts.Add(stockEnd + (WhipFlourish[i] - WhipFlourish[0]) * k);
+            for (int i = 1; i < path.Length; i++) pathLength += Vector2.Distance(path[i - 1], path[i]);
+            float k = lash / pathLength;
+            for (int i = 1; i < path.Length; i++) pts.Add(stockEnd + path[i] * k);
             return Resample(pts, 2, output);
         }
 
@@ -242,6 +251,11 @@ namespace CrimsonVeil.Veil
             }
         }
 
+        /// <summary>Where the resting lash's loop begins (a point of <see cref="WhipFlourish"/>), and how far its approach
+        /// to it is drawn in.</summary>
+        public const int WhipLoopFrom = 9;
+        public const float WhipApproach = 1f;   // (drawn in, the loop sat at his fist; the concept's whole shape, scaled, reads truer)
+
         /// <summary>
         /// The resting whip's lash as the concept draws it (veil_forms_v1 panel 3, measured in metres from the fist, x
         /// ahead, y up): out and down to below the hand, then up into a loop of some 0.6 m that winds into a spiral.
@@ -263,42 +277,58 @@ namespace CrimsonVeil.Veil
         /// </summary>
         // (the concept's bow, veil_forms_v1 panel 6: a big deep arc held out at arm's length, its string back by his
         // chest - shallower, the string ran just behind his fist and the bow read as a small hoop)
+        // (measured on the concept's panel in metres from the fist: the limbs rise almost straight off the grip with
+        // a slight swell forward, then sweep back to their tips; the upper limb 0.57 m, the lower 0.73 m - held in its
+        // upper third)
         static readonly Vector2[] BowLimb =
         {
-            new Vector2(-0.02f, 0.17f), new Vector2(-0.07f, 0.33f), new Vector2(-0.14f, 0.48f),
-            new Vector2(-0.22f, 0.61f), new Vector2(-0.29f, 0.71f), new Vector2(-0.32f, 0.77f), new Vector2(-0.27f, 0.84f),
+            new Vector2(0.02f, 0.1f), new Vector2(0.03f, 0.2f), new Vector2(0.02f, 0.3f), new Vector2(-0.02f, 0.4f),
+            new Vector2(-0.1f, 0.49f), new Vector2(-0.22f, 0.55f), new Vector2(-0.32f, 0.57f), new Vector2(-0.4f, 0.565f),
+        };
+        static readonly Vector2[] BowLowerLimb =
+        {
+            new Vector2(0.02f, 0.1f), new Vector2(0.04f, 0.2f), new Vector2(0.05f, 0.3f), new Vector2(0.03f, 0.4f),
+            new Vector2(-0.03f, 0.5f), new Vector2(-0.1f, 0.6f), new Vector2(-0.2f, 0.665f), new Vector2(-0.3f, 0.705f),
+            new Vector2(-0.38f, 0.73f),
         };
 
         /// <summary>
-        /// The bow as one ribbon: neck → hand (grip) → upper limb → the string straight down → lower limb back
-        /// into the grip. Returns the point indices where the string starts (upper tip) and ends (lower tip).
+        /// The bow as one ribbon: neck → hand (grip) → upper limb → the string, drawn back into a V to his chest as
+        /// the concept's → lower limb back into the grip. Returns the point indices where the string starts (upper
+        /// tip) and ends (lower tip).
         /// </summary>
         static void AddBow(List<Vector2> pts, out int stringStart, out int stringEnd)
         {
             // The grip sits in the fist, a little ahead of the wrist.
             Vector2 grip = Hand + BowGripOffset;
             pts.Add(grip);
-            foreach (var p in BowLimb) pts.Add(grip + Bend(p));
+            foreach (var p in BowLimb) pts.Add(grip + Upper(p));
             stringStart = pts.Count - 1;
-            var tip = Bend(BowLimb[BowLimb.Length - 1]);
-            Vector2 top = pts[stringStart], bottom = grip + new Vector2(tip.x, -tip.y);
-            const int stringSteps = 10;
-            for (int i = 1; i <= stringSteps; i++) pts.Add(Vector2.Lerp(top, bottom, (float)i / stringSteps));
+            var tip = Lower(BowLowerLimb[BowLowerLimb.Length - 1]);
+            Vector2 top = pts[stringStart], bottom = grip + new Vector2(tip.x, -tip.y), nock = grip + BowNock;
+            const int half = 6;
+            for (int i = 1; i <= half; i++) pts.Add(Vector2.Lerp(top, nock, (float)i / half));
+            for (int i = 1; i <= half; i++) pts.Add(Vector2.Lerp(nock, bottom, (float)i / half));
             stringEnd = pts.Count - 1;
-            for (int i = BowLimb.Length - 2; i >= 0; i--) { var b = Bend(BowLimb[i]); pts.Add(grip + new Vector2(b.x, -b.y)); }
+            for (int i = BowLowerLimb.Length - 2; i >= 0; i--) { var b = Lower(BowLowerLimb[i]); pts.Add(grip + new Vector2(b.x, -b.y)); }
             pts.Add(grip);
         }
 
-        /// <summary>Size of the bow relative to the limb template (1 = 1.66 m tall).</summary>
-        public const float BowScale = 0.95f;
-        /// <summary>Extra sweep of the limbs towards the archer, so there is a clear gap between grip and string.</summary>
-        public const float BowDepth = 1f;
-        public static readonly Vector2 BowGripOffset = new Vector2(0.07f, 0f);
-
+        /// <summary>Size of the bow against the limb templates (the concept's metres: the hero grows in the world as the veil does).</summary>
+        public const float BowScale = 1f;
+        /// <summary>The limbs' sweep back against the concept's: his arm in the game reaches less far than the concept's
+        /// long drawn arm, and the bow keeps its proportion to it (the string's V to his chest stays a V).</summary>
+        public const float BowDepth = 0.75f;
+        /// <summary>Where the string is drawn back to, from the grip: at his chest, level with the fist (the arrow
+        /// is nocked there).</summary>
+        public static readonly Vector2 BowNock = new Vector2(-0.6f, 0.02f);
+        public static readonly Vector2 BowGripOffset = new Vector2(0.03f, 0f);   // (in the fist: the concept's limbs run through it)
         static Vector2 Bend(Vector2 limbPoint) => new Vector2(limbPoint.x * BowDepth, limbPoint.y) * BowScale;
+        static Vector2 Upper(Vector2 limbPoint) => Bend(limbPoint);
+        static Vector2 Lower(Vector2 limbPoint) => Bend(limbPoint);
 
-        /// <summary>Gap (m) between the grip and the string at rest (brace height).</summary>
-        public static float BowBraceHeight => -Bend(BowLimb[BowLimb.Length - 1]).x;
+        /// <summary>Gap (m) between the grip and the string where the arrow is nocked.</summary>
+        public static float BowBraceHeight => -BowNock.x;
 
         /// <summary>How far (m) the bow's limb tips reach back from the grip towards the hero.</summary>
         public static float BowLimbReachBack
@@ -307,6 +337,7 @@ namespace CrimsonVeil.Veil
             {
                 float min = 0f;
                 foreach (var p in BowLimb) min = Mathf.Min(min, Bend(p).x + BowGripOffset.x);
+                foreach (var p in BowLowerLimb) min = Mathf.Min(min, Bend(p).x + BowGripOffset.x);
                 return -min;
             }
         }
@@ -341,7 +372,7 @@ namespace CrimsonVeil.Veil
         /// <summary>The blade: its angle above the forearm's line (degrees) and length (m).</summary>
         // (the concept, veil_forms_v1 panel 2: held low at his side, the blade points down and ahead of him, some 19
         // degrees below level - stood 36 degrees up off the forearm it pointed at the sky)
-        public const float SwordAngle = -12f, SwordLength = 1.55f;
+        public const float SwordAngle = -3f, SwordLength = 1.53f;   // (measured in the game against the concept: -19 degrees, 1.6 m from the fist)
         /// <summary>The hilt: the pommel this far (m) behind the fist, the crossguard this far in front of it.</summary>
         public const float SwordPommel = 0.13f, SwordGuard = 0.06f;
 
@@ -368,9 +399,10 @@ namespace CrimsonVeil.Veil
         /// <summary>Centre of the shield bubble: the middle of the body (the veil anchor is at the neck).</summary>
         // (the concept, veil_forms_v1 panel 5: a sphere round the whole hero, its middle at his middle and its foot on
         // the ground - at 1.22 m round a point lower down it sank into the floor and reached far out past him)
-        public static readonly Vector2 ShieldCenter = new Vector2(0f, -0.4f);
+        // (measured against the concept: a sphere 2 m across, its foot on the ground, its top just over his head)
+        public static readonly Vector2 ShieldCenter = new Vector2(0f, -0.47f);
         /// <summary>Radius of the shield bubble round the hero.</summary>
-        public const float ShieldRadius = 1.1f; // clear of the head and the outstretched arm, its foot on the ground
+        public const float ShieldRadius = 1.0f; // just clear of the head, round the outstretched arm, its foot on the ground
 
         /// <summary>How much of the circle the shield's ring covers: almost all of it, leaving a small gap.</summary>
         public const float ShieldTurns = 1.03f;   // (the concept's rim is whole: it closes on itself)

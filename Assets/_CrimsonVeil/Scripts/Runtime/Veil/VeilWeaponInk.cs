@@ -19,7 +19,7 @@ namespace CrimsonVeil.Veil
         public const int PathPoints = 48;
 
         /// <summary>The bow's arrow, nocked on the string (the concept, panel 6): its length and its head (m).</summary>
-        public const float ArrowLength = 1.55f, ArrowHead = 0.22f, ArrowHeadWidth = 0.13f, ArrowShaft = 0.032f;
+        public const float ArrowLength = 1.3f, ArrowHead = 0.22f, ArrowHeadWidth = 0.13f, ArrowShaft = 0.032f;
 
         const int Arrow = Fibres + Wraps;
         const int Strokes = Fibres + Wraps + 1;

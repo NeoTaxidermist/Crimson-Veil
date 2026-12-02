@@ -797,7 +797,7 @@ namespace CrimsonVeil.Veil
                 if (rope && t >= hf) weaponProfile = Mathf.Max(weaponProfile, RopeWidth);
                 weaponProfile *= 1f + 0.08f * Mathf.Sin(t * 14f - time * 5f);
                 // The bow's string is part of the same ribbon: a thin glowing thread between the limb tips.
-                if (bow) weaponProfile *= Mathf.Lerp(1f, 0.32f, VeilFormLibrary.BowStringWeight(t));
+                if (bow) weaponProfile *= Mathf.Lerp(1f, BowStringWidth, VeilFormLibrary.BowStringWeight(t));
                 // Keeps its volume until nearly set, so the transformation reads as the scarf winding in, not thinning out.
                 // The loose ribbon twists for real (RibbonSide): it turns edge-on and over, showing its dark reverse.
                 // (mirror-true: the other way round when the hero faces the other way)
@@ -1334,6 +1334,8 @@ namespace CrimsonVeil.Veil
                 Vector3 nock = Vector3.zero;
                 bool arrow = veil.ShapeForm == VeilForm.Bow && inkShown > 0.001f
                              && DrawnPoint(MainStrand, (strings.x + strings.y) * 0.5f, true, out nock, out _, out _, out _, out _);
+                // (nocked at the height of his fist, level across it, as the concept's - the bow is held in its upper third)
+                if (arrow && wrist != null) nock.y = wrist.position.y;
                 weaponInk.Update(count, veil.ShapeForm, armKnown ? shoulderT.position : Vector3.zero, armKnown ? elbowT.position : Vector3.zero,
                     armKnown ? wrist.position : Vector3.zero, armKnown, facing, time, inkShown, arrow, arrow ? nock : Vector3.zero);
             }
@@ -1497,8 +1499,13 @@ namespace CrimsonVeil.Veil
                         float grip = t < guard ? SwordGripWidth : Mathf.Lerp(SwordGripWidth, 1f, Mathf.SmoothStep(0f, 1f, (t - guard) / (span * 0.35f)));
                         return Mathf.Max(grip, Mathf.Max(knob, cross));
                     }
-                    float x = Mathf.Clamp01((t - 0.84f) / 0.16f);
-                    return Mathf.Pow(1f - x, 0.7f) * (1f + 0.15f * Mathf.Sin(x * Mathf.PI));
+                    // (the concept's blade narrows all along from the guard and runs into a long fine point - kept
+                    // full to its last sixth it read as a plank with a short tip)
+                    float bladeFrom = guard + span * 0.35f;
+                    float x = Mathf.Clamp01((t - bladeFrom) / Mathf.Max(1e-3f, 1f - bladeFrom));
+                    if (x < SwordPointFrom) return 1f - SwordNarrows * x;
+                    float atPoint = 1f - SwordNarrows * SwordPointFrom;
+                    return atPoint * Mathf.Pow(1f - (x - SwordPointFrom) / (1f - SwordPointFrom), 0.85f);
                 }
                 case VeilForm.Whip:
                 {
@@ -1517,10 +1524,12 @@ namespace CrimsonVeil.Veil
                     // flares at once into its barbs, tapers, flares again into a second pair and runs to the point.
                     float x = Mathf.Clamp01((t - SpearHeadFrom) / (1f - SpearHeadFrom));
                     if (x <= 0f) return 1f;
-                    if (x < 0.06f) return Mathf.Lerp(1f, SpearHeadWidth, Mathf.SmoothStep(0f, 1f, x / 0.06f));
-                    if (x < 0.45f) return SpearHeadWidth * (1f - 0.55f * (x - 0.06f) / 0.39f);
-                    if (x < 0.5f) return Mathf.Lerp(SpearHeadWidth * 0.45f, SpearHeadWidth * 0.8f, Mathf.SmoothStep(0f, 1f, (x - 0.45f) / 0.05f));
-                    return SpearHeadWidth * 0.8f * (1f - (x - 0.5f) / 0.5f);
+                    // (narrow, as the concept's: its barbs a hand's breadth across, its point a long needle - at 4.5
+                    // shafts wide and running straight to the point it was a broad blunt wedge)
+                    if (x < 0.05f) return Mathf.Lerp(1f, SpearHeadWidth, Mathf.SmoothStep(0f, 1f, x / 0.05f));
+                    if (x < 0.32f) return SpearHeadWidth * (1f - 0.6f * (x - 0.05f) / 0.27f);
+                    if (x < 0.37f) return Mathf.Lerp(SpearHeadWidth * 0.4f, SpearHeadWidth * 0.85f, Mathf.SmoothStep(0f, 1f, (x - 0.32f) / 0.05f));
+                    return SpearHeadWidth * 0.85f * Mathf.Pow(1f - (x - 0.37f) / 0.63f, 1.7f);
                 }
                 default:
                     return 1f - Mathf.SmoothStep(0f, 1f, (t - 0.86f) / 0.14f) * 0.85f;
@@ -1528,13 +1537,18 @@ namespace CrimsonVeil.Veil
         }
 
         /// <summary>The sword's hilt, in blade widths: the grip in the fist, the pommel's knob, the crossguard.</summary>
-        public const float SwordGripWidth = 0.32f, SwordPommelWidth = 0.6f, SwordGuardWidth = 2.6f;
+        public const float SwordGripWidth = 0.32f, SwordPommelWidth = 0.6f, SwordGuardWidth = 1.5f;
+        /// <summary>How much the blade narrows from the guard to where its point begins, and where (of the blade) that is.</summary>
+        public const float SwordNarrows = 0.5f, SwordPointFrom = 0.78f;
+
+        /// <summary>The bow string's width, in the limbs' width: a fine line, as the concept's.</summary>
+        public const float BowStringWidth = 0.1f;
 
         /// <summary>The whip, in its width: the stock of the handle, the knob at its butt, the collar, the lash.</summary>
-        public const float WhipLashWidth = 0.85f;
+        public const float WhipLashWidth = 0.8f;
 
         /// <summary>The spearhead's widest point, in shaft widths.</summary>
-        public const float SpearHeadWidth = 4.5f;
+        public const float SpearHeadWidth = 2.6f;
         /// <summary>Where along the spear (0 neck .. 1 point) its head begins.</summary>
         public const float SpearHeadFrom = 0.71f;
 

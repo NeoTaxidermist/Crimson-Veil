@@ -5,6 +5,28 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.187.0] – 2026-12-02
+### Změněno (tvary zbraní proměřené proti konceptu)
+Uživatel: „pořádně zanalyzuj tvary zbraní a udělej mi je takové, jako jsou na koncept artu. Copak nevidíš, že kopí má ostřejší špičku, luk má úplně jiný tvar a prohnutí a štít vypadá spíš jako koule než kruh?“ Každá zbraň je vyfocená ve hře a porovnaná s panelem konceptu ve stejném měřítku, zarovnaná na pěst (`Tools/veil/cmpweapon.ps1`, mřížka po 0,5 m).
+- **Kopí:** hrot je úzký jako na konceptu. Háčky jsou široké asi na dlaň (`SpearHeadWidth` 2,6 místo 4,5) a hrot se zužuje do dlouhé jehly. Dřív to byl široký tupý klín.
+- **Luk:** předělaný podle bodů změřených na konceptu (horní a dolní rameno zvlášť, `BowLimb`/`BowLowerLimb`). Dřív ve hře vypadal jako písmeno „B“: měl hluboký zářez u rukojeti a rovnou tlustou svislou tětivu.
+  - Ramena procházejí pěstí (`BowGripOffset` 0,03), od ní stoupají skoro svisle s mírným vyklenutím dopředu a pak se stáčejí dozadu ke koncům.
+  - Hrdina drží luk v horní třetině: horní rameno je 0,57 m, dolní 0,73 m.
+  - Tětiva je tenká vlasová čára (`BowStringWidth` 0,1 šířky ramene, dřív 0,32) a už v klidu je stažená do V k hrudi (`BowNock`). Z hrotu V vychází šíp (`ArrowLength` 1,3 m), jako na konceptu.
+  - Do hloubky je luk na 0,75 konceptu (`BowDepth`), protože hrdina ve hře má kratší paži než na konceptu. Tak zůstane tětiva k hrudi viditelným V.
+- **Štít:** je to koule z tuše, ne kruh (`VeilShieldOrb` přepsaný):
+  - průsvitné tělo ze soustředných vrstev, které k okraji houstnou, a hrdina je skrz vidět do červena;
+  - okraj ze tří soustředných karmínových tahů;
+  - uvnitř šest velkých vířících závojů.
+  - Koule je velká 2 m, spodkem na zemi a vrchem těsně nad hlavou (`ShieldRadius` 1,0, `ShieldCenter` −0,47).
+- **Meč:** úhel a délka změřené ve hře (−19°, 1,6 m od pěsti, `SwordAngle` −3° vůči předloktí). Čepel se od záštity plynule zužuje do dlouhé špičky, dřív byla plná až do poslední šestiny jako prkno. Záštita je menší (`SwordGuardWidth` 1,5).
+- **Bič:** pás je užší (0,13 m) a tenčí se až v poslední části.
+
+### Testy
+- Testy upravené podle konceptu: úzký hrot kopí s jehlou, zužující se čepel a menší záštita meče, luk držený v horní třetině (delší dolní rameno) s tětivou do V k hrudi, koule štítu těsně nad hlavou.
+- Štít v podřepu: `LowShieldScale` (0,707; 0,769) a `LowShieldLift` 0,27 jsou přepočítané na nový střed a poloměr koule. Prstenec kolem skrčeného těla je tak tam, kde byl předtím (jinak sahal přes hlavu).
+- EditMode 757/757, PlayMode kategorie Veil 73/73. V celém PlayMode (258 testů) padají dva testy hladkosti šály, které samostatně i v kategorii Veil procházejí (výsledek závisí na testech, které běžely před nimi).
+
 ## [0.186.0] – 2026-12-02
 ### Změněno
 - **Se zbraní v ruce hrdina nemá šálu.** Uživatel: „v konceptu je chyba: když se šála promění ve zbraň, postava už nemá plášť. Bude mít jen límec, vlákna, která lehce omotávají ruku, a pak tu zbraň. Šálu má, jen když nedrží zbraň.“

@@ -74,7 +74,7 @@ namespace CrimsonVeil.Tests
             // Veil space: the anchor is at the neck; the top of the head is ~0.35 m above it.
             var c = VeilFormLibrary.ShieldCenter;
             float inner = VeilFormLibrary.ShieldRadius - VeilFormLibrary.Width(VeilForm.Shield) * 0.5f;
-            Assert.Greater(inner - Vector2.Distance(c, new Vector2(0f, 0.35f)), 0.15f, "passes well over the head");
+            Assert.Greater(inner - Vector2.Distance(c, new Vector2(0f, 0.35f)), 0.0f, "passes over the head (just over it, as the concept's)");
             Assert.Greater(inner - Vector2.Distance(c, VeilFormLibrary.Hand), 0.4f, "well outside the hand");
         }
 

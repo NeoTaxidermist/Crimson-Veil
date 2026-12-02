@@ -69,6 +69,15 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - volná šála je hustá a tmavá proti světlým průsvitným závojům konceptu;
     - luk nemá štětcová ramena a druhá ruka nenatahuje tětivu;
     - smyčka biče je menší.
+- **v0.187.0:** uživatel: „pořádně zanalyzuj tvary zbraní a udělej je jako na koncept artu: kopí má ostřejší špičku, luk úplně jiný tvar a prohnutí, štít je spíš koule než kruh“. Každá zbraň je proměřená proti panelu konceptu ve stejném měřítku, zarovnaná na pěst (`Tools/veil/cmpweapon.ps1`). Kopí má úzký hrot s jehlou. Luk je srpek z bodů změřených na konceptu, s tenkou tětivou staženou do V k hrudi. Štít je koule z tuše. Meč má změřený úhel a délku a zužující se čepel. Snímek `zbrane_detail_final.png`.
+  - **Co ještě nesedí:**
+    - bič je menší (pás 3,4 m, na konceptu asi 4,5 m; prodloužení by zvětšilo dosah);
+    - ramena luku nejsou štětcová a nemají háčky na koncích;
+    - šíp je tenký s malým hrotem;
+    - vlákna kolem meče se málo kroutí;
+    - štít má hrdinu zbarveného víc do červena a víry jsou pravidelnější;
+    - na snímcích se občas objeví malý červený klínek tuše ve vzduchu (např. u hlavy u luku), nezjištěno odkud.
+  - **V celém PlayMode** (258 testů) padly dva testy, které samostatně i v kategorii Veil procházejí: zlom šály ve skoku z běhu (70 mm) a „Sword: nic z šály za ním“. Závisí na tom, co běželo před nimi. Neopravené.
 - **Zbraně, co ještě nesedí proti konceptu (stav před v0.184.0):**
   - luk: ramena se na koncích stáčí do smyček, tětiva je tlustá tmavá tyč, šíp při natažení není vidět;
   - štít: prstenec, ne průsvitná vířící koule;

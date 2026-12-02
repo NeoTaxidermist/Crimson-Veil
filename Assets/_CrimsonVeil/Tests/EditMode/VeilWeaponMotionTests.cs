@@ -303,13 +303,13 @@ namespace CrimsonVeil.Tests
         }
 
         [Test]
-        public void Bow_LimbsAreEqual_StringIsVisible()
+        public void Bow_HeldInItsUpperThird_StringIsVisible()
         {
             var range = VeilFormLibrary.BowStringRange;
             var pts = new Vector2[64];
             float hf = VeilFormLibrary.BuildShape(VeilForm.Bow, pts);
-            // Upper limb (grip → upper tip) and lower limb (lower tip → grip) take the same share of the ribbon.
-            Assert.AreEqual(range.x - hf, 1f - range.y, 0.03f);
+            // Held in its upper third, as the concept's bow: the lower limb (lower tip → grip) is the longer.
+            Assert.Greater(1f - range.y, range.x - hf, "the lower limb is the longer");
             Assert.Greater(VeilFormLibrary.BowBraceHeight, 0.15f, "a clear gap between grip and string");
             Assert.Less(VeilFormLibrary.Width(VeilForm.Bow), VeilFormLibrary.BowBraceHeight, "limbs thinner than the gap: it reads as a bow");
         }
@@ -332,8 +332,13 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(VeilFormLibrary.Hand + VeilFormLibrary.BowGripOffset, pts[pts.Count - 1], "the lower limb ends back in the grip");
             float top = float.MinValue, bottom = float.MaxValue;
             foreach (var p in pts) { top = Mathf.Max(top, p.y); bottom = Mathf.Min(bottom, p.y); }
-            Assert.That(top - VeilFormLibrary.Hand.y, Is.InRange(0.5f, 0.8f), "upper limb: a bow, not a pole");
-            Assert.That(VeilFormLibrary.Hand.y - bottom, Is.InRange(0.5f, 0.8f), "lower limb");
+            // (held in its upper third, as the concept's: 0.57 m over the fist, 0.73 m under it)
+            Assert.That(top - VeilFormLibrary.Hand.y, Is.InRange(0.5f, 0.65f), "upper limb: a bow, not a pole");
+            Assert.That(VeilFormLibrary.Hand.y - bottom, Is.InRange(0.65f, 0.8f), "lower limb, the longer");
+            // the string drawn back into a V to his chest, the arrow nocked at its point (the concept's)
+            float back = float.MaxValue;
+            for (int i = grip; i < pts.Count; i++) back = Mathf.Min(back, pts[i].x);
+            Assert.Less(back, VeilFormLibrary.Hand.x - 0.4f, "the string's V reaches back to his chest");
 
             var range = VeilFormLibrary.BowStringRange;
             Assert.That(range.x, Is.InRange(0.2f, 0.6f));

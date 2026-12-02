@@ -34,12 +34,20 @@ Uživatel chce šálu „prostě jako na obrázku“. Každou změnu porovnávej
   (`VeilWeaponInk`, tenké) a zbraň. Šála je jen tehdy, když nedrží zbraň. **Šála vedle zbraní na konceptu (panely
   2–6) je chyba konceptu, nekopírovat ji.** Hlídá to `WithAWeaponInHand_HeHasNoScarf_OnlyFibresRoundHisArm`.
 - Tvary jsou změřené z panelů v metrech od pěsti (1 px panelu ≈ 5,8 mm):
-  - meč: 19° dolů a dopředu;
-  - kopí: z pěsti dopředu, háčkovitý hrot 0,7 m;
+  - meč: 19° dolů a dopředu, 1,6 m od pěsti, čepel se od záštity zužuje do dlouhé špičky;
+  - kopí: z pěsti dopředu, úzké háčky (2,6 šířky ratiště) a dlouhá jehla hrotu;
   - bič: v klidu `WhipFlourish`;
-  - štít: kruh kolem hrdiny se spodkem u země;
-  - luk: tvar D a šíp.
-- Srovnání: `Tools/veil/cmp6.ps1 -Tag <tag>` dá koncept a hru vedle sebe a hrdinu zarovná v každém panelu zvlášť.
+  - štít: koule 2 m (`VeilShieldOrb`: průsvitné tělo, karmínový okraj, vířící závoje), spodek na zemi, vrch těsně nad hlavou;
+  - luk: srpek z bodů změřených na konceptu (`BowLimb`, `BowLowerLimb`), držený v horní třetině, tenká tětiva
+    stažená do V k hrudi (`BowNock`), z jejíhož hrotu vychází šíp. Do hloubky 0,75 konceptu (`BowDepth`), protože
+    hrdina má ve hře kratší paži.
+- Srovnání celku: `Tools/veil/cmp6.ps1 -Tag <tag>` dá koncept a hru vedle sebe a hrdinu zarovná v každém panelu zvlášť.
+- Srovnání tvaru zbraní: `Tools/veil/cmpweapon.ps1 -Tag <tag>` dá detail každé zbraně vedle panelu konceptu, oba
+  zarovnané na pěst, ve stejném měřítku a s mřížkou po 0,5 m. Pozice pěsti a px/m bere z `<Tag>_marks.txt`, který
+  zapisuje dočasný test snímků.
+- Ve hře vychází zbraň asi 1,13× větší než kanonický tvar v `VeilFormLibrary`, protože hrdina je ve hře stejně
+  zvětšený. **Metry z konceptu (hrdina 1,8 m) se proto do `VeilFormLibrary` zapisují přímo, bez dělení 1,13**
+  (dělením vyšel luk o 12 % menší).
 
 ## Plynulost (v0.179.3): co dělalo zlomy
 Hledání: zmrazit čas (`Time.timeScale = 0`), pak fotit každý pramen zvlášť. Ostatní prameny se schovají šířkou
@@ -75,4 +83,5 @@ vrstva a **není to odbočka** (`branch = start > 0`).
 ## Ještě nesedí (v0.179.0)
 - Konec má méně spirál než koncept (tam jsou dvě velké a háčky). Kapky tuše chybí: jako krátké pásy vypadaly jako
   šmouhy, potřebovaly by vlastní kreslení.
-- Zbraně (koncept panely 2–6) zatím nezačaté.
+- Zbraně: tvar podle konceptu (v0.187.0). Proti konceptu ještě nesedí: bič je menší (pás 3,4 m, na konceptu asi
+  4,5 m), ramena luku nejsou štětcová a nemají háčky na koncích, šíp je tenký, vlákna kolem meče se málo kroutí.

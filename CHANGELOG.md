@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.185.1] – 2026-12-02
+### Změněno
+- Materiál kouře `VeilSmoke` má stejnou hustotu tuše jako šála (0,72, zapsal ji generátor materiálů). Na vzhled to vliv nemá, kouř tuš nepoužívá.
+
 ## [0.185.0] – 2026-12-02
 ### Změněno (další kolo podle konceptu)
 Uživatel: „pokračuj opravami, co nesedí s konceptem“.

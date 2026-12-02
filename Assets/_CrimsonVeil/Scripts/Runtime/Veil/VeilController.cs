@@ -159,6 +159,9 @@ namespace CrimsonVeil.Veil
         public float TransformProgress { get; private set; }
         public float HandFraction { get; private set; }
         public bool IsAttacking => attackTime >= 0f;
+        /// <summary>The bow is formed and held ready between shots: drawn, its string in the drawing hand at his chest
+        /// (the user: held in the outstretched hand, the other hand draws the string).</summary>
+        public bool BowAtTheReady => ShapeForm == VeilForm.Bow && Form == VeilForm.Bow && TransformProgress > 0.6f && !IsAttacking;
         /// <summary>Normalised progress of the current attack (0..1), or -1 when not attacking.</summary>
         public float AttackProgress { get; private set; } = -1f;
         /// <summary>When (Time.time) the last arrow was loosed: the nocked one on the string is gone until it is
@@ -1601,7 +1604,7 @@ namespace CrimsonVeil.Veil
             }
 
             // Drawing the bow: the drawing hand pulls the middle of the string back into a V.
-            float pull = ShapeForm == VeilForm.Bow && drawHand != null ? VeilWeaponPose.BowDraw(t) : 0f;
+            float pull = ShapeForm == VeilForm.Bow && drawHand != null ? Mathf.Max(VeilWeaponPose.BowDraw(t), BowAtTheReady ? 1f : 0f) : 0f;
             if (pull > 0f)
             {
                 float sx = Mathf.Abs(facingScale) < 0.3f ? Facing : facingScale;

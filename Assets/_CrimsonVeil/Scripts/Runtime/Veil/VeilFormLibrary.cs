@@ -318,7 +318,7 @@ namespace CrimsonVeil.Veil
         public const float BowScale = 1f;
         /// <summary>The limbs' sweep back against the concept's: the bow keeps the concept's shape whole (user: "the
         /// same shape" - only the concept's arm is drawn unrealistically long, not the bow).</summary>
-        public const float BowDepth = 1f;
+        public const float BowDepth = 0.62f;   // (the user: held out, drawn by the other hand - with his real arm the string is drawn 0.5 m, and the tips reaching back 0.42 m left no V; the concept's tips lie halfway back to the drawing hand)
         /// <summary>Where the string is drawn back to, from the grip: at his chest as it is in the game (his real arm,
         /// not the concept's overlong one), level with the fist; the arrow is nocked there.</summary>
         public static readonly Vector2 BowNock = new Vector2(-0.6f, 0.02f);

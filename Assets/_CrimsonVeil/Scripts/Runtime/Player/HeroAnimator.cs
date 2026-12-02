@@ -211,7 +211,9 @@ namespace CrimsonVeil.Player
                 if (health.BlockCount != lastBlocks) { ctx.sinceBlock = 0f; lastBlocks = health.BlockCount; }
                 if (health.AbsorbCount != lastAbsorbs) { ctx.sinceFlinch = 0f; lastAbsorbs = health.AbsorbCount; }
             }
-            ctx.drawing = veil != null && veil.Drawing;
+            // (the user: a bow is held in the outstretched hand while the other hand draws the string - so whenever he
+            // holds it ready, the drawing hand is on the string at his chest, as the concept's)
+            ctx.drawing = veil != null && (veil.Drawing || veil.BowAtTheReady);
             ctx.shieldHeld = veil != null && veil.ShieldHeld;
             ctx.dashProgress = player.Motor.DashProgress;
             if (s.swinging)
@@ -523,6 +525,33 @@ namespace CrimsonVeil.Player
             GripRopeHand(upperArmL, lowerArmL, handL, grip + up * HeroPoseSolver.RopeHighHand, up, forward);
         }
 
+        float drawWeight;
+
+        /// <summary>
+        /// The bow held as the concept's archer holds it (the user: held in the outstretched hand while the other hand
+        /// draws the string): the drawing hand is set on the string back by his chest, level with the bow hand, its
+        /// elbow out behind him - whenever the bow is ready or drawn. (The mocap aim held it up by his face, a hand's
+        /// breadth behind the bow, and the string was dragged forward to it.)
+        /// </summary>
+        void DrawTheString(float dt)
+        {
+            bool want = veil != null && veil.ShapeForm == VeilForm.Bow && (veil.BowAtTheReady || veil.Drawing) && veil.Hand != null;
+            drawWeight = Mathf.MoveTowards(drawWeight, want ? 1f : 0f, dt / DrawSetTime);
+            if (drawWeight <= 0f || veil == null || veil.Hand == null || veil.DrawHand == null) return;
+            bool left = veil.DrawHand == handL;
+            Transform upper = left ? upperArmL : upperArmR, lower = left ? lowerArmL : lowerArmR, hand = left ? handL : handR;
+            if (upper == null || lower == null || hand == null) return;
+            float facing = player.BodyFacing >= 0 ? 1f : -1f;
+            Vector3 bow = veil.Hand.position;
+            var target = new Vector3(bow.x - facing * DrawBack, bow.y + DrawRise, upper.position.z);
+            var pole = upper.position + new Vector3(-facing * 0.8f, -0.25f, 0f);   // the elbow out behind him, at his shoulder (up, it stood over his head)
+            LimbReach.Solve(upper, lower, hand, target, pole, Mathf.SmoothStep(0f, 1f, drawWeight));
+        }
+
+        /// <summary>How far (m) behind the bow hand the drawing hand holds the string, how far above it, and how long (s)
+        /// it takes to set it there.</summary>
+        public const float DrawBack = 0.48f, DrawRise = 0.04f, DrawSetTime = 0.2f;
+
         static void GripRopeHand(Transform upper, Transform lower, Transform hand, Vector3 onRope, Vector3 up, Vector3 forward)
         {
             if (upper == null) return;
@@ -608,11 +637,12 @@ namespace CrimsonVeil.Player
             if (s.wallSliding) BraceOnWall();
             if (s.hanging || s.climbing) ReachLip(s);
             if (s.swinging) GripRope();
+            if (!s.hanging && !s.climbing && !s.swinging) DrawTheString(Time.deltaTime);
             if (Hands != null)
             {
                 // the drawing hand pinches the string from the moment it reaches it until it lets go
                 bool drawing = veil != null && veil.ShapeForm == VeilForm.Bow
-                               && (veil.Drawing || (veil.IsAttacking && veil.AttackProgress > 0.1f && veil.AttackProgress < 0.4f));
+                               && (veil.Drawing || veil.BowAtTheReady || (veil.IsAttacking && veil.AttackProgress > 0.1f && veil.AttackProgress < 0.4f));
                 HeroHands.Targets(s.attackForm, s.weaponHeld, drawing, out float r, out float l);
                 // on the whip both fists are closed round the rope
                 if (s.swinging) { r = 1f; l = 1f; }

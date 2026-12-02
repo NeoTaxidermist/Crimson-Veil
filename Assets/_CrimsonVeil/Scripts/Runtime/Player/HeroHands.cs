@@ -13,9 +13,9 @@ namespace CrimsonVeil.Player
     public sealed class HeroHands
     {
         /// <summary>Extra curl (degrees) of the three finger joints in a full fist, on top of the modelled relaxed curl.</summary>
-        public static readonly float[] FistCurl = { 48f, 62f, 34f };
+        public static readonly float[] FistCurl = { 80f, 95f, 60f };
         /// <summary>The thumb's second joint, closing over the fingers.</summary>
-        public const float ThumbCurl = 35f;
+        public const float ThumbCurl = 45f;
         /// <summary>The thumb's tip joint in a fist (the thumb has three joints like a real one).</summary>
         public const float ThumbTipCurl = 30f;
 
@@ -79,10 +79,11 @@ namespace CrimsonVeil.Player
             foreach (var f in bones) mid += f[0].position;
             Vector3 down = (mid / count - handBone.position).normalized;
             Vector3 front = (bones[0][0].position - bones[count - 1][0].position).normalized;
-            Vector3 palmIn = Vector3.Cross(front, down).normalized;
-            Vector3 toBody = bodyCentre != null ? bodyCentre.position - handBone.position : -handBone.right;
-            toBody -= Vector3.Project(toBody, down);
-            if (Vector3.Dot(palmIn, toBody) < 0f) palmIn = -palmIn; // the palm faces the body
+            // The palm's side from the hand's own make: fingers down, the index finger at the front - the palm of a
+            // right hand faces down x front, of a left one front x down. (It was told from the way to the body, but in
+            // the bind pose's T the arm points at the body: that way lay along the hand, its side came out at random,
+            // and the hero's fingers curled back over the back of his hand - every weapon lay in an open hand.)
+            Vector3 palmIn = (side == "R" ? Vector3.Cross(down, front) : Vector3.Cross(front, down)).normalized;
 
             var hand = new Hand { fingers = new Joint[count][] };
             for (int i = 0; i < count; i++)

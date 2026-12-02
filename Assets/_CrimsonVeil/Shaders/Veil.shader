@@ -378,6 +378,9 @@ Shader "CrimsonVeil/Veil"
                         bc = lerp(bc, _WashDeep.rgb * 1.05, smoothstep(0.5, 0.8, lay) * 0.7 * broad);
                         bc = lerp(bc, _WashLight.rgb * 1.1, (1.0 - smoothstep(0.1, 0.3, lay)) * 0.2 * broad);
                         bc = lerp(bc, _WashLight.rgb * 1.2, (1.0 - smoothstep(0.0, 0.25, edge)) * 0.45 * broad);   // the bright rim
+                        // a stroke laid over the weapon keeps its own tint (VeilWeaponInk.Layer: below 1 a deeper
+                        // crimson) - solid, every stroke came out one colour and the layers vanished
+                        bc = lerp(bc, _WashDeep.rgb * 0.85, saturate((0.95 - lum) * 4.0) * 0.8);
                         // (a fading flame thins out, it does not pale: its alpha straight from its own)
                         float ba = max(wa, smoothstep(0.0, aa * 1.6, edge) * lerp(saturate(i.color.a), saturate(i.color.a * 2.5), broad) * 0.94);   // (a weapon is dense ink: its braided layers at their own light alpha left the blade a pale pink by the hilt)
                         wc = lerp(wc, bc, solid);

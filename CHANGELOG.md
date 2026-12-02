@@ -5,6 +5,24 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.191.0] – 2026-12-02
+### Změněno (zbraně v rukou, luk, vrstvy tuše)
+Uživatel: „obecně ty zbraně nesedí do rukou. Nejvíc je to vidět u luku. To jako nevíš, že luk se drží v napnuté ruce a druhá ruka natahuje tětivu?“ a „koukej už to udělat pořádně tak, jak to bylo zamýšlené“.
+- **Oprava kostry rukou hrdiny** (`HeroHandRigFix`, AssetPostprocessor pro `Hero.fbx`):
+  - kosti ruky ležely v modelu o 5,5 cm dál než kůže (zápěstí uprostřed dlaně, první klouby prstů u konečků);
+  - kůže prstů byla navázaná jen na kost ruky, takže se prsty nikdy nesevřely a každá zbraň ležela na konečcích otevřené ruky;
+  - kosti ruky se teď při importu posunou zpět na zápěstí (i s bind pózami, takže v klidu je tělo stejné) a kůže každého prstu i palce se naváže na jeho vlastní kosti;
+  - ve hře je pěst se zbraní sevřená: nic nesahá dál než 10,8 cm od zápěstí, klouby jsou na 9 cm.
+- **Pěst** (`HeroHands`): plné sevření prstů 80/95/60° (dřív 48/62/34°), palec 45°. Strana dlaně se určuje z rozložení ruky samotné, ne podle směru k tělu (v T-póze vycházela náhodně a prsty se stáčely přes hřbet ruky).
+- **Luk:**
+  - držení: ruka s lukem je napnutá, druhá ruka natahuje tětivu k hrudi (`HeroAnimator.DrawTheString`, IK paže) a sevře ji. Luk je napnutý už v pohotovosti (`VeilController.BowAtTheReady`);
+  - tětiva do V k ruce (`BowDepth` 0,62);
+  - ramena: zúžení u držadla, nabírají směrem ven, vrstvené tahy tuše a háčky na koncích stočené od držadla.
+- **Vrstvy tuše na zbraních** (`VeilWeaponInk.Layer`): tmavší a světlejší tahy podél luku, biče a okraje štítu. Shader v plném režimu zbraně zachová ztmavující odstín tahu. Dřív byly všechny tahy jedné barvy a vrstvy zmizely.
+
+### Testy
+- Jen cílené (celé běhy až po schválení designu): EditMode `HeroHandsTests`, `VeilWeaponMotionTests`, `VeilWeaponLookTests`, `VeilRendererTests`, `ShieldMonkFlailTests`, `WraithModelTests` (86/86); PlayMode `CastingPlayTests` a `WithAWeaponInHand_HeHasNoScarf_OnlyFibresRoundHisArm` (25/25).
+
 ## [0.190.0] – 2026-12-02
 ### Změněno (směr plamínků, šíp, víry ve štítu)
 Uživatel: „plamínky jsou naprd: u meče jemnější a směrem od rukojeti ke špičce, u biče je máš taky obráceně, jen u kopí jdou od špičky k postavě, u luku máš taky špatný směr. Nemůžeš nechávat animovaný šíp po tom, co vystřelil. A u štítu proč uvnitř kreslíš ten druhý kruh, místo aby tam zasahovaly ty krouživé plameny.“

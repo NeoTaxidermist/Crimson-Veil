@@ -1330,7 +1330,7 @@ namespace CrimsonVeil.Veil
                     for (int k = 0; k < VeilWeaponInk.PathPoints; k++)
                     {
                         float u = Mathf.Lerp(from, 1f, (float)k / (VeilWeaponInk.PathPoints - 1));
-                        if (DrawnPoint(MainStrand, u, true, out var at, out _, out _, out _, out _)) path[count++] = at;
+                        if (DrawnPoint(MainStrand, u, true, out var at, out _, out _, out float half, out _)) { weaponInk.PathHalf[count] = half; path[count++] = at; }
                     }
                 }
                 Transform wrist = veil.Hand, elbowT = wrist != null ? wrist.parent : null, shoulderT = elbowT != null ? elbowT.parent : null;
@@ -1503,7 +1503,7 @@ namespace CrimsonVeil.Veil
                     if (t <= s.x) w = Mathf.InverseLerp(s.x, g, t);
                     else if (t >= s.y) w = Mathf.InverseLerp(s.y, 1f, t);
                     else return 1f;   // the string (BowStringWidth)
-                    return Mathf.Lerp(BowTipWidth, BowGripWidth, Mathf.SmoothStep(0f, 1f, Mathf.Pow(w, 0.7f)));
+                    return Mathf.Lerp(BowTipWidth, BowGripWidth, BowLimbSwell(1f - w));
                 }
                 case VeilForm.Shield:
                     // A firm ring: full width almost to its end, rounded off only at the very tip.
@@ -1573,6 +1573,17 @@ namespace CrimsonVeil.Veil
         public const float BowStringWidth = 0.1f;
         /// <summary>The bow's limbs, in its width: broad at the grip, fine at the tips.</summary>
         public const float BowGripWidth = 1.15f, BowTipWidth = 0.22f;
+
+        /// <summary>A bow limb's width (0 tip .. 1 broadest) at <paramref name="fromGrip"/> (0 grip .. 1 tip): the concept's
+        /// limbs are slim at the grip in the fist, swell to their broadest a third of the way out and taper to the hooked
+        /// tips (broadest at the grip, the bow read as a D of tube).</summary>
+        public static float BowLimbSwell(float fromGrip)
+        {
+            float x = Mathf.Clamp01(fromGrip);
+            if (x < BowSwellAt) return Mathf.Lerp(BowWaist, 1f, Mathf.SmoothStep(0f, 1f, x / BowSwellAt));
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.Pow((x - BowSwellAt) / (1f - BowSwellAt), 0.9f));
+        }
+        public const float BowSwellAt = 0.35f, BowWaist = 0.45f;
 
         /// <summary>The whip, in its width: the stock of the handle, the knob at its butt, the collar, the lash.</summary>
         public const float WhipLashWidth = 0.8f;

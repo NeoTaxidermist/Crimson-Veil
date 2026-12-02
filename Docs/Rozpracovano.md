@@ -93,6 +93,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - meč: na konceptu začínají plamínky hned u jílce a víc se vlní, ve hře hlavně od půlky čepele;
     - štít: víry jsou pravidelnější a měkčí než na konceptu (tam mají ostřejší tmavší hrany), okraj je pořád jeden těžký pás;
     - bič a luk jako u v0.189.0.
+  - **v0.191.0:** uživatel: „zbraně nesedí do rukou, luk se drží v napnuté ruce a druhá ruka natahuje tětivu“. Kostra rukou se opravuje při importu (`HeroHandRigFix`: kosti ruky o 5,5 cm zpět na zápěstí, kůže prstů navázaná na prsty), pěsti se svírají. Luk drží napnutá paže, druhá ruka natahuje tětivu k hrudi do V, ramena luku jsou vrstvená a mají háčky. Porovnání `zbrane_j10.png` poslané. **Uživatel nechce výčty rozdílů, chce, abych se konceptu přibližoval.** Dál: bič (větší pás a spirála, víc tahů), meč (tuš kolem jílce, plamínky od jílce), štít (uvolněné paže jako na konceptu).
   - **V celém PlayMode** (258 testů) padly dva testy, které samostatně i v kategorii Veil procházejí: zlom šály ve skoku z běhu (70 mm) a „Sword: nic z šály za ním“. Závisí na tom, co běželo před nimi. Neopravené.
 - **Zbraně, co ještě nesedí proti konceptu (stav před v0.184.0):**
   - luk: ramena se na koncích stáčí do smyček, tětiva je tlustá tmavá tyč, šíp při natažení není vidět;

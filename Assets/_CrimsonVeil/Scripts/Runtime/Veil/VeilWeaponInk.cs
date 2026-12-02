@@ -23,8 +23,13 @@ namespace CrimsonVeil.Veil
         /// <summary>The bow's arrow, nocked on the string (the concept, panel 6): its length and its head (m).</summary>
         public const float ArrowLength = 1.3f, ArrowHead = 0.22f, ArrowHeadWidth = 0.13f, ArrowShaft = 0.032f;
 
+        /// <summary>Brush strokes laid along the weapon over its body, and the bow's two hooked tips.</summary>
+        public const int Layers = 8, Hooks = 2;
+
         const int Arrow = Fibres + Wraps;
-        const int Strokes = Fibres + Wraps + 1;
+        const int LayerBase = Arrow + 1;
+        const int HookBase = LayerBase + Layers;
+        const int Strokes = HookBase + Hooks;
         const int MaxSamples = WrapSamples;
 
         readonly Mesh mesh;
@@ -33,6 +38,8 @@ namespace CrimsonVeil.Veil
         readonly Color[] colors;
         readonly Vector3[] path = new Vector3[PathPoints];
         readonly float[] pathAt = new float[PathPoints];
+        readonly float[] pathHalf = new float[PathPoints];
+        readonly Vector3[] hookCurl = new Vector3[WrapSamples];
         readonly Vector3[] line = new Vector3[MaxSamples];
         readonly float[] seeds = new float[Fibres];
         readonly float[] lineW = new float[MaxSamples];
@@ -77,7 +84,8 @@ namespace CrimsonVeil.Veil
                     // the flames and the wound fibres are the scarf's loose ink (its hairline strokes); the arrow is set
                     // (a flame half set, FlameSet: the scarf's painted hairline stroke, but in the weapon's dense crimson -
                     // all loose, as thin as the scarf's hairlines, it read a pale pink beside the concept's red flames)
-                    data[v] = data[v + 1] = new Vector2(k == Arrow ? 1f : k < Fibres ? FlameSet : 0f, 0.11f * k + 0.05f);
+                    // (the layered strokes and the hooks are set as the weapon is: solid crimson strokes laid over it)
+                    data[v] = data[v + 1] = new Vector2(k >= Arrow ? 1f : k < Fibres ? FlameSet : 0f, 0.11f * k + 0.05f);
                     // the fibres take the hairline row of the painted strokes, the wound bands the narrower ribbon
                     rows[v] = rows[v + 1] = k < Fibres ? new Vector2(2f, 2f) : new Vector2(1f, 3f);
                     if (i == MaxSamples - 1) continue;
@@ -137,6 +145,8 @@ namespace CrimsonVeil.Veil
 
         /// <summary>The weapon's line (grip to tip) to dress: <paramref name="count"/> points into <see cref="Path"/>.</summary>
         public Vector3[] Path => path;
+        /// <summary>The weapon's drawn half width (m) at each point of <see cref="Path"/>.</summary>
+        public float[] PathHalf => pathHalf;
 
         /// <summary>
         /// Dresses the weapon whose line is in <see cref="Path"/> (<paramref name="count"/> points) as
@@ -178,6 +188,11 @@ namespace CrimsonVeil.Veil
                 dropMesh.SetUVs(1, dropShapes);
                 dropMesh.RecalculateBounds();
             }
+
+            // brush strokes laid over the weapon's body (the concept's weapons are strokes laid over strokes) and the
+            // bow's tips hooked as the scarf's ends are
+            for (int j = 0; j < Layers; j++) Layer(LayerBase + j, j, form, count, total, time, shown);
+            for (int h = 0; h < Hooks; h++) Hook(HookBase + h, h, form, count, total, facing, time, shown);
 
             // the fibres lightly wound round the arm, from the shoulder to the fist
             for (int b = 0; b < Wraps; b++)
@@ -428,6 +443,142 @@ namespace CrimsonVeil.Veil
         /// <summary>How far (m) the bands of ink stand off the arm's bones, and their width.</summary>
         // (the user: fibres that lightly wind round the arm - not bands of ink)
         public const float WrapRadius = 0.07f, WrapWidth = 0.011f;
+
+        /// <summary>
+        /// One brush stroke laid along the weapon, over its body (the concept: the bow's limbs, the whip's band and the
+        /// shield's rim are each a few strokes of crimson laid over one another, darker and lighter, a little off each
+        /// other, crossing): it follows the weapon's line between two points, wanders across it and tapers at its ends.
+        /// </summary>
+        void Layer(int k, int j, VeilForm form, int count, float total, float time, float shown)
+        {
+            if (!LayerSpec(form, j, out float a, out float b, out float o0, out float o1, out float w, out float alpha, out float tint, out int limb))
+            {
+                Lay(k, WrapSamples, 0f, 0f, Color.white);
+                return;
+            }
+            // (the bow: a limb's fraction from the grip (0) to its tip (1) along the weapon's line)
+            float g = VeilFormLibrary.GripFraction(VeilForm.Bow);
+            Vector2 s = VeilFormLibrary.BowStringRange;
+            float upTip = Mathf.Clamp01((s.x - g) / Mathf.Max(1e-3f, 1f - g)), lowTip = Mathf.Clamp01((s.y - g) / Mathf.Max(1e-3f, 1f - g));
+            float sd = 0.37f * j + 0.11f;
+            for (int i = 0; i < WrapSamples; i++)
+            {
+                float u = (float)i / (WrapSamples - 1);
+                float f = Mathf.Lerp(a, b, u);
+                if (limb == 0) f *= upTip;
+                else if (limb == 1) f = 1f - f * (1f - lowTip);
+                float d = Mathf.Clamp01(f) * total;
+                Vector3 at = At(d, count, out Vector3 dir);
+                float half = HalfAt(d, count);
+                Vector3 across = new Vector3(-dir.y, dir.x, 0f);
+                // (it wanders across the weapon, slowly, as a brush laid by hand)
+                float off = Mathf.Lerp(o0, o1, u) + 0.15f * Mathf.Sin(u * 5f + sd * 9f + time * 0.4f);
+                Vector3 p = at + across * (half * off);
+                line[i] = new Vector3(p.x, p.y, at.z - 0.01f - 0.002f * j);
+                lineW[i] = 2f * half * w * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(u, 0.03f, 0.97f)), 0.5f);
+                lineA[i] = alpha * Mathf.SmoothStep(0f, 1f, u / 0.08f) * Mathf.SmoothStep(0f, 1f, (1f - u) / 0.08f);
+            }
+            LayShaped(k, WrapSamples, shown, new Color(tint, tint, tint));
+        }
+
+        /// <summary>
+        /// Brush stroke <paramref name="j"/> over <paramref name="form"/>: from <paramref name="a"/> to <paramref name="b"/>
+        /// along it (its line's fraction; on the bow a <paramref name="limb"/>'s, 0 upper, 1 lower, from the grip to the
+        /// tip), across it from <paramref name="o0"/> to <paramref name="o1"/> (in its half widths), its width (of the
+        /// weapon's), how opaque and its tint (below 1 a deeper crimson, above a lighter).
+        /// </summary>
+        public static bool LayerSpec(VeilForm form, int j, out float a, out float b, out float o0, out float o1, out float w,
+            out float alpha, out float tint, out int limb)
+        {
+            a = b = o0 = o1 = w = alpha = 0f; tint = 1f; limb = -1;
+            switch (form)
+            {
+                case VeilForm.Bow:
+                {
+                    // three strokes a limb: a deep one down its back, a light one along its belly, a third crossing them
+                    if (j >= 6) return false;
+                    limb = j / 3;
+                    switch (j % 3)
+                    {
+                        case 0: a = 0.08f; b = 1f; o0 = -0.35f; o1 = 0.25f; w = 0.5f; alpha = 0.8f; tint = 0.78f; return true;
+                        case 1: a = 0.12f; b = 0.9f; o0 = 0.45f; o1 = -0.3f; w = 0.35f; alpha = 0.65f; tint = 1.18f; return true;
+                        default: a = 0.3f; b = 1f; o0 = -0.6f; o1 = 0.55f; w = 0.25f; alpha = 0.75f; tint = 0.9f; return true;
+                    }
+                }
+                case VeilForm.Whip:
+                    // the concept's whip: a band of strokes, plaited loosely, darker and lighter
+                    switch (j)
+                    {
+                        case 0: a = 0.02f; b = 0.85f; o0 = -0.4f; o1 = 0.35f; w = 0.45f; alpha = 0.75f; tint = 0.78f; return true;
+                        case 1: a = 0.08f; b = 0.78f; o0 = 0.45f; o1 = -0.4f; w = 0.35f; alpha = 0.65f; tint = 1.12f; return true;
+                        case 2: a = 0.2f; b = 0.85f; o0 = -0.6f; o1 = 0.6f; w = 0.25f; alpha = 0.7f; tint = 0.9f; return true;
+                        case 3: a = 0.4f; b = 0.8f; o0 = 0.7f; o1 = -0.2f; w = 0.22f; alpha = 0.6f; tint = 1.1f; return true;
+                        default: return false;
+                    }
+                case VeilForm.Shield:
+                    // the rim: concentric strokes a little off each other, inside and outside the ring (from where the
+                    // line has come round from the hand onto the ring - before it they crossed him)
+                    switch (j)
+                    {
+                        case 0: a = 0.2f; b = 0.8f; o0 = -1.3f; o1 = -1.1f; w = 0.28f; alpha = 0.8f; tint = 0.8f; return true;
+                        case 1: a = 0.3f; b = 0.98f; o0 = 1.25f; o1 = 1.4f; w = 0.22f; alpha = 0.75f; tint = 0.9f; return true;
+                        case 2: a = 0.55f; b = 1f; o0 = -1.6f; o1 = -1.5f; w = 0.16f; alpha = 0.6f; tint = 1.1f; return true;
+                        case 3: a = 0.18f; b = 0.5f; o0 = 1.6f; o1 = 1.5f; w = 0.15f; alpha = 0.6f; tint = 0.85f; return true;
+                        default: return false;
+                    }
+                default: return false;
+            }
+        }
+
+        /// <summary>Turns, length (m) and width (m) of the bow's hooked tips: each limb runs on past the string and winds
+        /// up as the scarf's ends do (the concept, panel 6).</summary>
+        public const float HookTurns2 = 1.05f, HookLength = 0.34f, HookWidth = 0.055f;
+
+        /// <summary>The bow's limb tip <paramref name="h"/> (0 upper, 1 lower) hooked: the limb runs on past where the string
+        /// is tied and winds up, away from the bow, into the scarf's whorl (VeilRenderer.BuildCurl).</summary>
+        void Hook(int k, int h, VeilForm form, int count, float total, float facing, float time, float shown)
+        {
+            if (form != VeilForm.Bow) { Lay(k, WrapSamples, 0f, 0f, Color.white); return; }
+            float g = VeilFormLibrary.GripFraction(VeilForm.Bow);
+            Vector2 s = VeilFormLibrary.BowStringRange;
+            float tipF = Mathf.Clamp01(((h == 0 ? s.x : s.y) - g) / Mathf.Max(1e-3f, 1f - g));
+            float dTip = tipF * total;
+            // the limb's way out at its tip (towards the tip from a little down the limb)
+            const float back = 0.1f;
+            Vector3 tip = At(dTip, count, out _);
+            Vector3 before = At(h == 0 ? Mathf.Max(0f, dTip - back) : Mathf.Min(total, dTip + back), count, out _);
+            Vector3 grip = path[0];
+            Vector3 dir = tip - before; dir.z = 0f;
+            dir = dir.sqrMagnitude > 1e-10f ? dir.normalized : Vector3.left;
+            // it winds away from the bow: to the side the grip is not on
+            Vector3 toGrip = grip - tip;
+            float cross = dir.x * toGrip.y - dir.y * toGrip.x;
+            float sign = cross >= 0f ? -1f : 1f;
+            // the stroke: from a little down the limb, through the tip, on into the whorl
+            int lead = 10, curlN = WrapSamples - 1 - lead;
+            for (int i = 0; i <= lead; i++) line[i] = Vector3.Lerp(before, tip, (float)i / lead);
+            float sway = 0.06f * Mathf.Sin(time * 1.1f + h * 2f);
+            var whorl = hookCurl;
+            VeilRenderer.BuildCurl(tip, Mathf.Atan2(dir.y, dir.x) + sway, sign, HookLength, HookTurns2, curlN, whorl);
+            for (int c = 1; c <= curlN; c++) line[lead + c] = whorl[c];
+            for (int i = 0; i < WrapSamples; i++)
+            {
+                line[i].z = tip.z - 0.012f;
+                float u = (float)i / (WrapSamples - 1);
+                // (as broad as the limb's tip where it leaves it, thinning through its whorl to a fine end)
+                lineW[i] = HookWidth * Mathf.Lerp(1f, 0.15f, Mathf.Pow(u, 0.8f));
+                lineA[i] = 0.92f * Mathf.SmoothStep(0f, 1f, u / 0.1f) * Mathf.SmoothStep(0f, 1f, (1f - u) / 0.06f);
+            }
+            LayShaped(k, WrapSamples, shown, new Color(0.9f, 0.9f, 0.9f));
+        }
+
+        float HalfAt(float d, int count)
+        {
+            int i = 1;
+            while (i < count - 1 && pathAt[i] < d) i++;
+            float span = Mathf.Max(1e-5f, pathAt[i] - pathAt[i - 1]);
+            return Mathf.Lerp(pathHalf[i - 1], pathHalf[i], Mathf.Clamp01((d - pathAt[i - 1]) / span));
+        }
 
         Vector3 At(float d, int count, out Vector3 dir)
         {

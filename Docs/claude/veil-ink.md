@@ -51,6 +51,9 @@ Uživatel chce šálu „prostě jako na obrázku“. Každou změnu porovnávej
     `VeilDrops`, šířka nejméně pixel přes `VeilRenderer.VisibleHalf`, tah štětce z řádku 2. Tvrdost `FlameSet` 0,5:
     textura šály, ale hustá karmínová barva zbraně. Šířka, dosah a podíl hořících jsou v `Profile` a `Burning`.
     Staré jazyky pramenů jsou na zbraních vypnuté, kromě štítu. **Nový prvek zbraní nejdřív hledat v kódu šály.**
+    Ruce: `Hero.fbx` má vadnou kostru rukou, opravuje ji při importu `HeroHandRigFix` (kosti ruky zpět na zápěstí,
+    kůže prstů na prsty). Sevření kontrolovat přes `BakeMesh`, snímek SkinnedMeshRendereru kamerou v editoru změnu neukáže.
+    Luk: napnutá paže s lukem, druhá ruka IK k hrudi (`HeroAnimator.DrawTheString`), tětiva do V (`BowDepth`).
     Směr: u meče, biče a luku tečou od rukojeti ke špičce, u kopí zpět k hrdinovi (`FlowsToTip`, uživatel).
     Štít (`VeilShieldOrb`): jedna slabá výplň, okraj ze soustředných tahů, uvnitř krouživé plameny od okraje dovnitř,
     žádné vnitřní kruhy (uživatel). **Pozor:** `Mathf.SmoothStep(a, b, t)` interpoluje mezi a a b, není to shaderový

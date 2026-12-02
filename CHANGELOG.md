@@ -5,9 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
-## [0.187.2] ??? 2026-12-02
+## [0.187.3] – 2026-12-02
 ### Opraveno
-- `CHANGELOG.md` je zase bez BOM na za????tku (ve v0.187.1 ho tam omylem zapsal PowerShell).
+- Záznam verze 0.187.2 měl rozbitá česká písmena (skript byl uložený v ASCII). Opravené.
+
+## [0.187.2] – 2026-12-02
+### Opraveno
+- `CHANGELOG.md` je zase bez BOM na začátku (ve v0.187.1 ho tam omylem zapsal PowerShell).
 
 ## [0.187.1] – 2026-12-02
 ### Změněno

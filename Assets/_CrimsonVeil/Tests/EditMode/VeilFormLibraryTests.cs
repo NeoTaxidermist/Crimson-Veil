@@ -63,7 +63,7 @@ namespace CrimsonVeil.Tests
                 if (i > start) swept += Vector2.SignedAngle(pts[i - 1] - c, pts[i] - c);
                 minY = Mathf.Min(minY, pts[i].y); maxY = Mathf.Max(maxY, pts[i].y);
             }
-            Assert.That(Mathf.Abs(swept), Is.InRange(335f, 355f), "nearly all the way round, leaving a small gap");
+            Assert.That(Mathf.Abs(swept), Is.InRange(355f, 375f), "all the way round, closing on itself (the concept's rim is whole)");
             Assert.Greater(maxY, 0.15f, "over the head");
             Assert.Less(minY, -1.4f, "down to the feet");
         }

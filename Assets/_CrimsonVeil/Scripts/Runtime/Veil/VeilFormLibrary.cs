@@ -266,7 +266,7 @@ namespace CrimsonVeil.Veil
         static readonly Vector2[] BowLimb =
         {
             new Vector2(-0.02f, 0.17f), new Vector2(-0.07f, 0.33f), new Vector2(-0.14f, 0.48f),
-            new Vector2(-0.22f, 0.61f), new Vector2(-0.29f, 0.71f), new Vector2(-0.33f, 0.78f), new Vector2(-0.32f, 0.84f),
+            new Vector2(-0.22f, 0.61f), new Vector2(-0.29f, 0.71f), new Vector2(-0.32f, 0.77f), new Vector2(-0.27f, 0.84f),
         };
 
         /// <summary>
@@ -373,7 +373,7 @@ namespace CrimsonVeil.Veil
         public const float ShieldRadius = 1.1f; // clear of the head and the outstretched arm, its foot on the ground
 
         /// <summary>How much of the circle the shield's ring covers: almost all of it, leaving a small gap.</summary>
-        public const float ShieldTurns = 0.97f;
+        public const float ShieldTurns = 1.03f;   // (the concept's rim is whole: it closes on itself)
         /// <summary>How fast the shield's ring circles round the hero (degrees per second, + = anticlockwise).</summary>
         public const float ShieldSpin = 330f;
 

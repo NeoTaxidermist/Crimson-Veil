@@ -19,7 +19,8 @@ namespace CrimsonVeil.Veil
         public const float WidthScale = 1.25f;   // (the concept's: broad light washes, not a narrow dark streak)
 
         /// <summary>Its layers: which of the loose scarf's strands (VeilRenderer.Strands) it is drawn with.</summary>
-        static readonly int[] Layers = { 0, 17, 2, 4, 1, 5, 18, 6, 9, 11 };
+        // (fewer layers spread wider: all ten laid over one another blurred into a smudge)
+        static readonly int[] Layers = { 0, 17, 2, 4, 1, 5, 18 };
 
         readonly Mesh mesh;
         readonly GameObject meshObject;
@@ -114,7 +115,7 @@ namespace CrimsonVeil.Veil
                     flow.z = 0f;
                     Vector3 across = flow.sqrMagnitude > 1e-10f ? new Vector3(-flow.y, flow.x, 0f).normalized : Vector3.up;
                     // its layers above and below the band, opening out towards its end (the loose scarf's sheaf)
-                    float off = (VeilRenderer.InkFan(f, st.side) * 1.6f + st.side * 0.07f * Mathf.SmoothStep(0f, 1f, f * 2f)) * (hair ? 0.6f : 1f);
+                    float off = (VeilRenderer.InkFan(f, st.side) * 2.2f + st.side * 0.1f * Mathf.SmoothStep(0f, 1f, f * 2f)) * (hair ? 0.6f : 1f);
                     off *= Mathf.SmoothStep(0f, 1f, u / 0.35f);
                     c += Vector3.down * off;
                     c.z += 0.01f * l;

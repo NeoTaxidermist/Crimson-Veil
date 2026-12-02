@@ -134,7 +134,7 @@ namespace CrimsonVeil.Veil
 
         /// <summary>The loose scarf's strokes are broad washes of ink (ArtSource/ref/veil/veil_forms_v1.png): every strand a
         /// third wider than the slim bands of the cloth it was, so the layers merge into one wide flowing stroke.</summary>
-        public const float LooseInkWidth = 1.1f;
+        public const float LooseInkWidth = 1.3f;
 
         /// <summary>The row of the painted ink strokes (Art/Veil/VeilStroke.png, from ArtSource/ref/veil/veil_stroke_v1.png) a
         /// strand of this width is drawn with: 0 the wide layered wash, 1 the narrower ribbon, 2 the bundle of hairline
@@ -159,7 +159,9 @@ namespace CrimsonVeil.Veil
             return side * InkFanReach * (0.45f * ramp + 0.4f * Mathf.Exp(-d * d));
         }
 
-        public const float InkFanReach = 0.22f, InkFanWiden = 0.7f, InkSwellWiden = 0.25f;
+        // (the concept's sheaf is broad translucent layers opened well apart - at 0.22 and its layers 1.1 wide it was
+        // one dense dark band of streaks)
+        public const float InkFanReach = 0.3f, InkFanWiden = 0.7f, InkSwellWiden = 0.25f;
         /// <summary>The share of its whorl a broad wash keeps on the spine: a short tapering point.</summary>
         public const float WashTipLength = 0.3f;
         /// <summary>The share of its length over which a broad wash narrows to its point on the spine.</summary>
@@ -1514,7 +1516,9 @@ namespace CrimsonVeil.Veil
                     VeilFormLibrary.WhipHandleSpan(out _, out _, out float stockEnd);
                     if (t <= stockEnd) return WhipLashWidth;
                     float x = Mathf.Clamp01((t - stockEnd) / Mathf.Max(1e-3f, 1f - stockEnd));
-                    return Mathf.Lerp(WhipLashWidth, 0.15f, Mathf.SmoothStep(0f, 1f, x));
+                    // (the concept's lash keeps its breadth out to its loop and thins only as it winds into the
+                    // spiral - tapering all along, it was a thread before it reached the loop)
+                    return Mathf.Lerp(WhipLashWidth, 0.15f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.6f, 1f, x)));
                 }
                 case VeilForm.Spear:
                 {
@@ -1536,7 +1540,7 @@ namespace CrimsonVeil.Veil
         public const float SwordGripWidth = 0.32f, SwordPommelWidth = 0.6f, SwordGuardWidth = 2.6f;
 
         /// <summary>The whip, in its width: the stock of the handle, the knob at its butt, the collar, the lash.</summary>
-        public const float WhipLashWidth = 0.62f;
+        public const float WhipLashWidth = 0.85f;
 
         /// <summary>The spearhead's widest point, in shaft widths.</summary>
         public const float SpearHeadWidth = 4.5f;

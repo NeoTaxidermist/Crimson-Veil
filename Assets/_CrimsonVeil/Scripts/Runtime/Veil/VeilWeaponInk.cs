@@ -19,7 +19,7 @@ namespace CrimsonVeil.Veil
         public const int PathPoints = 48;
 
         /// <summary>The bow's arrow, nocked on the string (the concept, panel 6): its length and its head (m).</summary>
-        public const float ArrowLength = 1.55f, ArrowHead = 0.2f, ArrowHeadWidth = 0.1f, ArrowShaft = 0.02f;
+        public const float ArrowLength = 1.55f, ArrowHead = 0.22f, ArrowHeadWidth = 0.13f, ArrowShaft = 0.032f;
 
         const int Arrow = Fibres + Wraps;
         const int Strokes = Fibres + Wraps + 1;
@@ -126,7 +126,9 @@ namespace CrimsonVeil.Veil
                     Vector3 across = new Vector3(-dir.y, dir.x, 0f) * (side * Mathf.Sign(facing == 0f ? 1f : facing));
                     if (across.y * side < 0f && form != VeilForm.Shield) across = -across;
                     // out from the weapon in a swelling arc, its end winding into a little whorl
-                    float lift = out0 * Mathf.SmoothStep(0f, 1f, u) * (1f + 0.15f * flick);
+                    // (rising gently as it trails back, a fibre of the concept's; lifted straight off the weapon in the
+                    // first stretch, the fibres stood along it like spikes)
+                    float lift = out0 * Mathf.Pow(u, 1.15f) * (1f + 0.15f * flick);
                     float a = curl * Mathf.PI * 1.4f * Mathf.Pow(u, 2.2f);
                     Vector3 p = at + across * lift + (Mathf.Cos(a) - 1f) * across * out0 * 0.35f * u - dir * Mathf.Sin(a) * out0 * 0.35f * u;
                     p.z = at.z - 0.02f;
@@ -196,7 +198,7 @@ namespace CrimsonVeil.Veil
         {
             switch (form)
             {
-                case VeilForm.Sword: from = 0.08f; to = 0.8f; reach = 0.32f; length = 0.55f; upShare = 0.7f; width = 0.022f; return;
+                case VeilForm.Sword: from = 0.15f; to = 0.95f; reach = 0.36f; length = 0.8f; upShare = 0.7f; width = 0.024f; return;
                 case VeilForm.Spear: from = 0.05f; to = 0.78f; reach = 0.24f; length = 0.7f; upShare = 0.55f; width = 0.02f; return;
                 case VeilForm.Whip: from = 0.1f; to = 0.98f; reach = 0.14f; length = 0.8f; upShare = 0.5f; width = 0.02f; return;
                 case VeilForm.Bow: from = 0.03f; to = 0.97f; reach = 0.12f; length = 0.35f; upShare = 0.5f; width = 0.022f; return;

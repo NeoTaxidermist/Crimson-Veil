@@ -5,6 +5,20 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.185.0] – 2026-12-02
+### Změněno (další kolo podle konceptu)
+Uživatel: „pokračuj opravami, co nesedí s konceptem“.
+- **Bič:** pás si drží šířku až ke smyčce a tenčí se teprve ve spirále (`WhipLashWidth` 0,85). Dřív se ztenčoval po celé délce a ke smyčce dorazil jako nit.
+- **Štít:** okraj je uzavřený kruh (`ShieldTurns` 1,03), bez mezery dole.
+- **Meč:** vlákna splývají podél čepele a zvedají se postupně. Dřív stála na čepeli jako hroty.
+- **Luk:** konce ramen se stáčejí dopředu, šíp je silnější a má větší hrot.
+- **Šála:** vrstvy jsou širší (`LooseInkWidth` 1,3), víc rozevřené (`InkFanReach` 0,3) a průsvitnější (`_WashDensity` 0,72, také v `LevelKitMaterials.WashDensity`).
+- **Šála u krku:** má méně vrstev a víc rozevřených (bez vlasových tahů, které se kreslily jako rovné čárky) a je průsvitnější. Dřív byla rozmazaná šmouha.
+
+### Testy
+- Testy upravené podle konceptu: štít je uzavřený kruh, ne kruh s mezerou.
+- EditMode 757/757.
+
 ## [0.184.0] – 2026-12-01
 ### Změněno (zbraně přestavěné podle změřených panelů konceptu)
 Uživatel: „přestav všechny zbraně“. Každá zbraň je změřená ze svého panelu `veil_forms_v1` v metrech od pěsti. Hrdina je 1,8 m vysoký, 1 px panelu ≈ 5,8 mm.

@@ -221,6 +221,8 @@ namespace CrimsonVeil.EditorTools
 
         /// <summary>How much of the ink wash the weapons take (0 a glossy solid, 1 all ink).</summary>
         public const float WeaponWash = 0.85f;
+        /// <summary>How dense the loose scarf's ink is (the concept's layers are translucent veils).</summary>
+        public const float WashDensity = 0.72f;
         /// <summary>The ink wash of the loose scarf (linear): its deep core, its crimson and its pale pink edge.</summary>
         public static readonly Color WashDeep = new Color(0.3f, 0f, 0.008f), WashMid = new Color(0.78f, 0.006f, 0.016f),
                                      WashLight = new Color(1f, 0.09f, 0.09f);
@@ -255,7 +257,7 @@ namespace CrimsonVeil.EditorTools
             m.SetColor("_WashDeep", WashDeep);
             m.SetColor("_WashMid", WashMid);
             m.SetColor("_WashLight", WashLight);
-            m.SetFloat("_WashDensity", 0.85f);   // (translucent as the concept's washes)
+            m.SetFloat("_WashDensity", WashDensity);   // (translucent as the concept's washes)
             // the concept's shades: deeper cores, wine under-layers, brighter upper washes, a deeper heart mid-scarf
             m.SetFloat("_StrokeContrast", 1.35f);
             m.SetFloat("_StrokeWine", 0.35f);

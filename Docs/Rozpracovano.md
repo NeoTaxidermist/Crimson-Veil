@@ -55,6 +55,14 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - luk: šíp je tenký, ramena jsou bez štětcových tahů a zahnutých konců a druhá ruka nenatahuje tětivu k hrudi;
     - štít: v okraji je mezera dole a závoje uvnitř jsou menší než velké spirály konceptu;
     - šála u krku i volná šála: rozmazanější a méně průsvitné vrstvy než na konceptu.
+- **v0.185.0 (uživatel: „pokračuj opravami, co nesedí s konceptem“):** bič má široký pás až ke smyčce, štít má uzavřený okraj, vlákna meče splývají podél čepele, luk má zahnuté konce a silnější šíp, šála je průsvitnější a víc rozevřená, šála u krku už není šmouha. Srovnání `zbrane_koncept_4.png`.
+  - **Pořád nesedí:**
+    - volná šála je stále hustší a tmavší pás s mnoha vlasovými tahy; koncept má světlé průsvitné závoje s velkým objemem;
+    - v šále u krku se u zbraní kreslí rovné tmavé čárky (nejspíš zbytky pramenů volné šály, nezjištěno);
+    - vlákna meče jsou slabá;
+    - šíp je tenký;
+    - luk nemá štětcová ramena a druhá ruka nenatahuje tětivu;
+    - smyčka biče je menší než na konceptu.
 - **Zbraně, co ještě nesedí proti konceptu (stav před v0.184.0):**
   - luk: ramena se na koncích stáčí do smyček, tětiva je tlustá tmavá tyč, šíp při natažení není vidět;
   - štít: prstenec, ne průsvitná vířící koule;

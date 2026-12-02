@@ -5,6 +5,29 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.193.0] – 2026-12-02
+### Změněno (dokumentace natočená znovu)
+Uživatel: „aktualizuj mi dokumentaci v gitu. Natočíš všechno nově a budou tam natočení všichni nepřátelé a bossové, pohyby a útoky, a to samé u postavy. Proměny šály ve zbraně a zase zpět. Prostě všechno, abych to mohl někomu ukázat.“
+- **Showreel** `Docs/video/CrimsonVeil_showreel.mp4` (4,9 min, 960 × 540, 23 MB), natočený ve hře:
+  - hrdina: chůze, běh, skoky, dash, skluz, hrana, plížení;
+  - proměny šály v meč, bič, kopí, štít a luk, útok každou zbraní a návrat zpět do šály;
+  - osm druhů nepřátel: hrdina čeká, kryje se štítem, a pak na ně útočí;
+  - všech šest bossů v jejich místnostech: řezník, ent, popravčí, šašek, morový doktor, smrtka;
+  - před každým klipem je černá titulková karta.
+- **README:** všech 18 GIFů pohybů a boje je natočených znovu v novém vzhledu (tmavé siluety, šála a zbraně z tuše) a mají 15 snímků za sekundu místo 12. Tvrdý dopad je opravdu z 10 m.
+- **Nové obrázky:**
+  - portréty všech devíti bytostí;
+  - obrázky všech šesti bossů, poprvé i enta, popravčího a smrtky;
+  - nový úvodní obrázek a čtyři snímky světa z ruin.
+- **Nová sekce o smrtce** (útoky, obrana, fáze). V popisu vize je nový vzhled.
+- **Nástroje** jsou v `Tools/media/`:
+  - natáčecí testy jako `.txt`, do `Assets` se kopírují jen dočasně;
+  - kódování MP4 přes Blender bez ffmpeg;
+  - vlastní kodér GIFů v C#;
+  - náhledové archy.
+- Postup a úskalí jsou v `Docs/claude/readme-media.md`. Například `ButcherRoom` má nad částí podlahy neviditelný strop.
+- Kód hry se nemění. Testy se nespouštěly, natáčení běželo jen přes dočasné PlayMode testy (všechny prošly).
+
 ## [0.192.0] – 2026-12-02
 ### Změněno (postavy zase tmavé, skoro siluety)
 Uživatel: „tím, že jsme předělali modely hráče, bossů a nepřátel… jsou super, ale teď má hráč třeba nahnědlý obličej a ruce. A řezník a ent jsou úplně šediví. Prostě to rozbilo ten temný, téměř siluetový vibe, co to mělo předtím.“

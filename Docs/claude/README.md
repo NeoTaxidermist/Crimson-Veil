@@ -34,6 +34,7 @@ Poznámky, které si Claude vedl během vývoje: pravidla od uživatele, rozhodn
 - [Butcher boss](butcher-boss.md) – v0.117/v0.118 first boss: every attack (chop/sweep/grab/hook/meat/belly), guard, feeding, phases (rage hooks, frenzy spin), boss bar, sounds, numbers, decision order, pitfalls
 - [Plague Doctor boss](plague-doctor-boss.md) – v0.119 model, v0.120 fight in his own room (PlagueRoom, a menu card): cane (shield bounces), miasma (scarf drain, pace; whip/shield scatter), vials + poison pools, vanish behind the hero, hop, breakable censer; IBoss bar; v0.122 crows from his coat, phases (cracked mask, hall mist)
 - [Jester boss](jester-boss.md) – v0.121 model, v0.122 fight in his own room (JesterRoom, 4th menu card): knife fan (shield throws it back at him), flip over the hero + stab, laugh ring (jump it), shadows, dodge; spin-about-the-middle pitfall
+- [README media and showreel](readme-media.md) – Tools/media: record in PlayMode (Temp*.cs.txt, never commit as .cs), MP4 via headless Blender, GIF via C# Add-Type, the ButcherRoom invisible ceiling
 - [Sound judging](crimson-veil-sound-judging.md) – CLAP model + LUFS instead of ears; sine thumps and digital silence sounded fake; mix targets
 
 ## Prostředí (zjištěno na Lenovu, na jiném počítači ověř)

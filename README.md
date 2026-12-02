@@ -2,10 +2,12 @@
 
 2.5D akční plošinovka v Unity 6.3 (URP). Pohyb a boj ve stylu *Prince of Persia: The Lost Crown*, atmosféra a vyprávění beze slov ve stylu *Limbo*.
 
-![Crimson Veil – rudý strom, přízrak a hrdina se šálou](Docs/hero.jpg)
+![Crimson Veil – hrdina se šálou v ruinách](Docs/hero.jpg)
+
+**Video:** [CrimsonVeil_showreel.mp4](Docs/video/CrimsonVeil_showreel.mp4) (asi 5 minut, 960 × 540) ukazuje hrdinu a jeho pohyby, proměny šály ve všechny zbraně a zpět, všech osm druhů nepřátel a všech šest bossů. Všechno je natočené přímo ve hře.
 
 ## Vize
-- **Vizuál:** černobílý svět v odstínech šedi, vrstvy v mlze, siluety v popředí. Jedinou barvou je **ruda**: šála hrdiny, listí, prapory, oči nepřátel a všechno, na co šála dosáhne.
+- **Vizuál:** černobílý svět v odstínech šedi, vrstvy v mlze, siluety v popředí. Postavy jsou tmavé, skoro černé siluety z tuše, jejichž modely jen jemně prokreslují záhyby, švy a kůru. Jedinou barvou je **ruda**: šála hrdiny, listí, prapory, oči nepřátel a všechno, na co šála dosáhne. Šála i zbraně z ní jsou kreslené jako průsvitná karmínová tuš s vlákny a spirálami.
 - **Šála (Veil):** kouzelná látka, která víří jako Kármánova vírová stezka. Na stisk klávesy „ztvrdne“ do zbraně, ale pořád je to tatáž látka napojená na krk a ruku hrdiny. Formy: **bič, meč, kopí, štít, luk**. Je zároveň ukazatelem zdraví: při zranění se ztenčuje, tmavne a třepí.
 - **Hratelnost:** extrémně plynulý pohyb, kombo napříč zbraněmi, hádanky a příběh vyprávěný beze slov.
 - **Vlastní tvorba:** postavy, prostředí i nepřátelé jsou modelovaní a animovaní v projektu (Blender skripty v `ArtSource/`), bez hotových asset packů. Pohyb hrdiny je procedurální póza, přes kterou se prolíná motion capture převedený na jeho vlastní kostru.
@@ -17,7 +19,7 @@
 | ![Plošina v mlze](Docs/world/3.jpg) | ![Konec úrovně](Docs/world/4.jpg) |
 
 ## Pohyb a boj
-Natočeno přímo ve hře (12 snímků za sekundu, převážně ve zkušební místnosti). Stav k verzi 0.109.
+Natočeno přímo ve hře (15 snímků za sekundu, v místnosti řezníka bez řezníka). Stav k verzi 0.193.
 
 | | |
 |---|---|
@@ -27,12 +29,12 @@ Natočeno přímo ve hře (12 snímků za sekundu, převážně ve zkušební m�
 | **Plížení** tunelem vysokým 1,35 m<br>![Plížení](Docs/moves/krceni.gif) | **Skluz** z běhu rovnou pod strop<br>![Skluz](Docs/moves/skluz.gif) |
 | **Dash**: krátký výpad rychlostí 19 m/s<br>![Dash](Docs/moves/dash.gif) | **Kombo**: dva seky mečem a dokončení kopím<br>![Kombo](Docs/moves/kombo.gif) |
 | **Bič**: dvě šlehnutí, druhé nízko po zemi<br>![Bič](Docs/moves/bic.gif) | **Luk**: výstřel na stisk a míření nad hlavu<br>![Luk](Docs/moves/luk.gif) |
-| **Štít**: šála se rozvine do kruhu kolem těla<br>![Štít](Docs/moves/stit.gif) | **Míření**: sek nahoru, úder pod nohy, bodnutí vzhůru<br>![Míření](Docs/moves/mireni.gif) |
+| **Štít**: šála se rozvine do vířící koule kolem těla<br>![Štít](Docs/moves/stit.gif) | **Míření**: sek nahoru, úder pod nohy, bodnutí vzhůru<br>![Míření](Docs/moves/mireni.gif) |
 | **Houpání na biči**: rozhoupání šipkami, seskok s hybností<br>![Houpání](Docs/moves/houpani.gif) | **Přízrak útočí**: ohlásí útok zábleskem, hrdina se pod ranou zapotácí<br>![Přízrak útočí](Docs/moves/zjev.gif) |
-| **Šála v klidu**: víry na jejím konci<br>![Šála v klidu](Docs/moves/sala.gif) | **Tělo ze tří čtvrtin**: chůze a sek z mocapu<br>![Tělo ze tří čtvrtin](Docs/moves/telo.gif) |
+| **Šála v klidu**: esovitá vlna z vrstev tuše, spirály na konci<br>![Šála v klidu](Docs/moves/sala.gif) | **Tělo ze tří čtvrtin**: chůze a sek z mocapu<br>![Tělo ze tří čtvrtin](Docs/moves/telo.gif) |
 
 ## Nepřátelé a bytosti
-Všichni jsou postavení znovu na úroveň detailu hrdiny (tvář, ruce s prsty, látka) a každý útok ohlásí stejným karmínovým zábleskem.
+Všichni mají nové modely na úrovni detailu hrdiny a každý útok ohlásí stejným karmínovým zábleskem. Jak se pohybují a útočí, ukazuje [showreel](Docs/video/CrimsonVeil_showreel.mp4).
 | | | |
 |---|---|---|
 | ![Přízrak](Docs/enemies/Wraith.jpg)<br>**Přízrak**: hlídkuje, pronásleduje, napřáhne drápy a udeří. | ![Mnich se štítem](Docs/enemies/ShieldMonk.jpg)<br>**Mnich se štítem**: zepředu nezranitelný, úder se od štítu odrazí. Útočí nárazem štítu a řemdihem. Obejdi ho, nebo mu bičem vytrhni štít. | ![Kořenolez](Docs/enemies/RootCrawler.jpg)<br>**Kořenolez**: visí ze stropu, zachvěje se a seskočí na hrdinu. Kopí ho přišpendlí. |
@@ -123,6 +125,8 @@ Vytáhlý akrobat v harlekýnské tunice s rolničkami, s hladkou černou maskou
 Místnost se postaví přes menu **Crimson Veil → Build Jester Room**.
 
 ### Boss: Popravčí
+![Popravčí](Docs/enemies/Executioner.jpg)
+
 Obrovský svalnatý muž v karmínové kápi se dvěma štěrbinami, ve kterých září oči, s pelerínou přes ramena a s popravčí sekerou. Je pomalý a rozvážný, má obrovský dosah a trestá zbrklost: každá rána, kterou dostane, živí jeho hněv. Má vlastní zkušební místnost, v menu je to karta **Popravčí**.
 
 **Útoky** (každý ohlásí karmínový záblesk):
@@ -144,6 +148,8 @@ Obrovský svalnatý muž v karmínové kápi se dvěma štěrbinami, ve kterých
 Místnost se postaví přes menu **Crimson Veil → Build Executioner Room**.
 
 ### Boss: Ent
+![Ent](Docs/enemies/Ent.jpg)
+
 Chodící strom z lesa sebevrahů, asi pět metrů vysoký, s tváří v kůře a rudě žhnoucíma očima. Z jeho dlouhých větví visí oběšenci. Má vlastní zkušební místnost, v menu je to karta **Ent**.
 
 **Útoky:**
@@ -162,8 +168,26 @@ Chodící strom z lesa sebevrahů, asi pět metrů vysoký, s tváří v kůře 
 
 Místnost se postaví přes menu **Crimson Veil → Build Ent Room**.
 
+### Boss: Smrtka
+![Smrtka](Docs/enemies/Reaper.jpg)
+
+Vznášející se shrbená postava v kutně, která se dole třepí do roztrhaných cárů. V hluboké kápi je lebka s karmínovými uhlíky v očích, z rukávů vychází kostlivé ruce s velkou kosou a na boku visí přesýpací hodiny s karmínovým pískem. Má vlastní zkušební místnost, v menu je to karta **Smrtka**.
+
+**Útoky** (každý ohlásí karmínový záblesk):
+- **Sek kosou:** nízko a široko, **musí se přeskočit**. Štít ho udrží, ale kosa za něj zahákne a hrdinu přitáhne.
+- **Hák:** zdálky hrdinu kosou přitáhne. Úder do háku ho srazí a smrtka zůstane otevřená.
+- **Přesýpací hodiny:** otočí je a hrdina je 3 s poloviční rychlostí. **Šíp do hodin**, zatímco je otáčí, ji omráčí.
+- **Průchod tmou:** na vzdáleného hrdinu zmizí a vynoří se na jeho druhé straně. Napřed se tam rozsvítí její oči.
+- **Duše:** u hrdiny vyvolá dva přízraky. Za každého zabitého se vrátí čtvrtina života.
+
+**Obrana:** je nehmotná a rány jí projdou. Pevná je jen při svých útocích a chvíli po nich. Lebka v kápi bere víc.
+
+**Fáze:**
+- **Pod polovinou** prasknou hodiny, sype se z nich karmínový písek, smrtka zrychlí a hází kosou, která se jí vrací.
+- **Pod pětinou** se spustí odpočet 30 s (je vidět u jejího jména). Když doběhne, poslední sek vezme 3 životy, ať hrdina stojí kdekoli. Neudrží ho štít ani šála.
+
 ## Ovládání
-Hra startuje do hlavního menu (Hrát, Nastavení, Konec). **Hrát** ukáže kapitoly jako galerii karet s náhledem (vybraná uprostřed, A D posouvají řadu): **Zkušební místnost** (všechny zbraně, hrany, tunel, kruhy pro bič a řezník), zkušebny bossů **Morový doktor**, **Šašek**, **Popravčí** a **Ent** a **Kapitola 1: Ruiny pod rudým stromem**. V menu potvrzuje mezerník, Enter nebo A na ovladači, Esc vrací zpět. V **Nastavení** (záložky Ovládání, Zvuk, Obraz) jde každou klávesu i tlačítko ovladače přemapovat a nastavit hlasitost, rozlišení, režim okna, VSync a kvalitu; ve hře otevře **Esc** (Start) pauzu s nastavením. Výchozí rozložení je pro dvě ruce: levá se pohybuje, pravá bojuje.
+Hra startuje do hlavního menu (Hrát, Nastavení, Konec). **Hrát** ukáže kapitoly jako galerii karet s náhledem (vybraná uprostřed, A D posouvají řadu): **Zkušební místnost** (všechny zbraně, hrany, tunel, kruhy pro bič a řezník), zkušebny bossů **Morový doktor**, **Šašek**, **Popravčí**, **Ent** a **Smrtka** a **Kapitola 1: Ruiny pod rudým stromem**. V menu potvrzuje mezerník, Enter nebo A na ovladači, Esc vrací zpět. V **Nastavení** (záložky Ovládání, Zvuk, Obraz) jde každou klávesu i tlačítko ovladače přemapovat a nastavit hlasitost, rozlišení, režim okna, VSync a kvalitu; ve hře otevře **Esc** (Start) pauzu s nastavením. Výchozí rozložení je pro dvě ruce: levá se pohybuje, pravá bojuje.
 
 | Akce | Klávesnice | Gamepad |
 |---|---|---|
@@ -223,7 +247,7 @@ Assets/_CrimsonVeil/
   LevelKit/    prefaby pro stavbu úrovní
   Tests/EditMode, Tests/PlayMode
 ArtSource/     zdrojové .blend soubory a Blender skripty (mimo Assets)
-Docs/          obrázky a GIFy pro toto README, poznámky pro vývoj (claude/), předávka a backlog
+Docs/          obrázky, GIFy a showreel (video/) pro toto README, poznámky pro vývoj (claude/), předávka a backlog
 Tools/         benchmark, hooky předávky mezi počítači, keep-awake
 .githooks/     hlídání verzí a CHANGELOGu
 ```

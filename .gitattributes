@@ -21,3 +21,4 @@
 # Git hooks need LF
 .githooks/*  text eol=lf
 *.gif  binary
+*.mp4  binary

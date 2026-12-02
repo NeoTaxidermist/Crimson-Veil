@@ -95,6 +95,11 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - bič a luk jako u v0.189.0.
   - **v0.191.0:** uživatel: „zbraně nesedí do rukou, luk se drží v napnuté ruce a druhá ruka natahuje tětivu“. Kostra rukou se opravuje při importu (`HeroHandRigFix`: kosti ruky o 5,5 cm zpět na zápěstí, kůže prstů navázaná na prsty), pěsti se svírají. Luk drží napnutá paže, druhá ruka natahuje tětivu k hrudi do V, ramena luku jsou vrstvená a mají háčky. Porovnání `zbrane_j10.png` poslané. **Uživatel nechce výčty rozdílů, chce, abych se konceptu přibližoval.** Dál: bič (větší pás a spirála, víc tahů), meč (tuš kolem jílce, plamínky od jílce), štít (uvolněné paže jako na konceptu).
   - **v0.192.0 (odbočka):** uživatel: nové AI modely rozbily temný, skoro siluetový vzhled (hnědá pleť hrdiny, šedý řezník a ent). Textura teď jde do tuše jen světlem a stínem (`_AlbedoInk`), karmínové části nepřátel si nechávají svou barvu. Snímky (`postavy_tma.png`) poslané, odpověď uživatele zatím nepřišla.
+  - **v0.193.0 (uživatel: „aktualizuj dokumentaci v gitu, natoč všechno znovu, abych to mohl někomu ukázat“):**
+    - nový showreel `Docs/video/CrimsonVeil_showreel.mp4`: hrdina, proměny šály, 8 nepřátel, 6 bossů;
+    - 18 nových GIFů, portréty všech bytostí a bossů, nové snímky světa, sekce o smrtce v README;
+    - nástroje jsou v `Tools/media/`, postup v `Docs/claude/readme-media.md`;
+    - showreel (velká verze i 540p) je poslaný uživateli. Velká 720p verze (65 MB) je jen ve scratchpadu.
   - **V celém PlayMode** (258 testů) padly dva testy, které samostatně i v kategorii Veil procházejí: zlom šály ve skoku z běhu (70 mm) a „Sword: nic z šály za ním“. Závisí na tom, co běželo před nimi. Neopravené.
 - **Zbraně, co ještě nesedí proti konceptu (stav před v0.184.0):**
   - luk: ramena se na koncích stáčí do smyček, tětiva je tlustá tmavá tyč, šíp při natažení není vidět;

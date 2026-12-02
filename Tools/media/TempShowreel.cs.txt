@@ -1,0 +1,277 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using CrimsonVeil.Combat;
+using CrimsonVeil.Player;
+using CrimsonVeil.Veil;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace CrimsonVeil.Tests
+{
+    /// <summary>TEMPORARY (do not commit): a showreel - the hero's moves, the scarf turning into each weapon and back,
+    /// every creature and every boss fighting him - through the game's own camera look, as PNG frames for a video.</summary>
+    public class TempShowreel
+    {
+        public static string Root = Path.Combine(Path.GetTempPath(), "cv_media", "reel");
+        const string Prefabs = "Assets/_CrimsonVeil/LevelKit/Prefabs/";
+        const int Fps = 30, W = 1280, H = 720;
+
+        GameObject player;
+        ScriptedInput input;
+        VeilController veil;
+        PlayerHealth health;
+        Camera cam;
+        RenderTexture rt;
+        Texture2D tex;
+        Vector3 camAt;
+        float camDist;
+
+        [TearDown]
+        public void TearDown()
+        {
+            Time.captureFramerate = 0;
+            DormancyWatch.Enabled = true;
+            if (cam != null) Object.Destroy(cam.gameObject);
+            if (rt != null) rt.Release();
+        }
+
+        IEnumerator Room(string scene, bool keepCreatures)
+        {
+            Application.runInBackground = true;
+            DormancyWatch.Enabled = false;
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/_CrimsonVeil/Scenes/" + scene + ".unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var pc = Object.FindAnyObjectByType<PlayerController>();
+            Assert.IsNotNull(pc, "no hero in " + scene);
+            player = pc.gameObject;
+            var reader = player.GetComponent<PlayerInputReader>();
+            if (reader != null) Object.Destroy(reader);
+            input = player.AddComponent<ScriptedInput>();
+            pc.InputSource = input;
+            veil = player.GetComponent<VeilController>();
+            var f = typeof(VeilController).GetField("input", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            if (f != null && f.FieldType.IsAssignableFrom(typeof(ScriptedInput))) f.SetValue(veil, input);
+            foreach (VeilForm v in Enum.GetValues(typeof(VeilForm))) if (v != VeilForm.Flow) veil.Unlock(v);
+            health = player.GetComponent<PlayerHealth>();
+            if (!keepCreatures)
+            {
+                foreach (var c in Object.FindObjectsByType<CreatureBase>(FindObjectsSortMode.None)) Object.Destroy(c.gameObject);
+                foreach (var c in Object.FindObjectsByType<Enemy>(FindObjectsSortMode.None)) Object.Destroy(c.gameObject);
+            }
+            var main = Camera.main;
+            Assert.IsNotNull(main, "no camera in " + scene);
+            var go = Object.Instantiate(main.gameObject);
+            foreach (var mb in go.GetComponents<MonoBehaviour>()) mb.enabled = false;
+            foreach (var l in go.GetComponents<AudioListener>()) l.enabled = false;
+            cam = go.GetComponent<Camera>();
+            cam.enabled = false;
+            camDist = Mathf.Abs(main.transform.position.z - player.transform.position.z);
+            rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            tex = new Texture2D(W, H, TextureFormat.RGB24, false);
+            float end = Time.realtimeSinceStartup + 1.5f;
+            while (Time.realtimeSinceStartup < end) yield return null;
+        }
+
+        GameObject Spawn(string prefab, Vector3 at)
+        {
+            var holder = new GameObject("Holder"); holder.SetActive(false);
+            var go = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + prefab + ".prefab"), holder.transform);
+            go.transform.position = at;
+            go.transform.SetParent(null, true);
+            Object.Destroy(holder);
+            go.SetActive(true);
+            return go;
+        }
+
+        /// <summary>Records <paramref name="seconds"/> of play at 30 fps; <paramref name="cues"/> fire at their times;
+        /// the camera follows <paramref name="focus"/> smoothly, <paramref name="zoom"/> times the game's distance.</summary>
+        IEnumerator Record(string clip, float seconds, Func<Vector3> focus, float zoom, List<(float t, Action a)> cues)
+        {
+            string dir = Path.Combine(Root, clip);
+            if (Directory.Exists(dir)) foreach (var old in Directory.GetFiles(dir, "*.png")) File.Delete(old);
+            Directory.CreateDirectory(dir);
+            cues.Sort((x, y) => x.t.CompareTo(y.t));
+            int next = 0, frames = Mathf.RoundToInt(seconds * Fps);
+            camAt = focus();
+            var waitEnd = new WaitForEndOfFrame();
+            Time.captureFramerate = Fps;
+            for (int fr = 0; fr < frames; fr++)
+            {
+                float t = fr / (float)Fps;
+                while (next < cues.Count && cues[next].t <= t) { cues[next].a(); next++; }
+                if (health != null && health.Model != null && health.Model.Current < health.Model.Max) health.Model.Restore();
+                yield return waitEnd;
+                camAt = fr == 0 ? focus() : Vector3.Lerp(camAt, focus(), 0.12f);
+                float d = camDist * zoom;
+                cam.transform.SetPositionAndRotation(new Vector3(camAt.x, camAt.y + 1.0f, camAt.z - d), Quaternion.identity);
+                cam.targetTexture = rt;
+                cam.Render();
+                cam.targetTexture = null;
+                var prev = RenderTexture.active; RenderTexture.active = rt;
+                tex.ReadPixels(new Rect(0, 0, W, H), 0, 0);
+                RenderTexture.active = prev;
+                File.WriteAllBytes(Path.Combine(dir, $"f{fr:0000}.png"), tex.EncodeToPNG());
+            }
+            Time.captureFramerate = 0;
+            input.moveX = 0f; input.held = null; input.aimY = 0f; input.jumpHeld = false;
+            Debug.Log($"REEL {clip} {frames} frames");
+        }
+
+        Vector3 Hero() => player.transform.position;
+
+        static void Add(List<(float, Action)> c, float t, Action a) => c.Add((t, a));
+
+        // ---- the hero ------------------------------------------------------------------------------------------------
+
+        [UnityTest]
+        public IEnumerator A_HeroMoves()
+        {
+            yield return Room("Prototype_Ruins", false);
+            var c = new List<(float, Action)>();
+            Add(c, 0.6f, () => input.moveX = 0.45f);
+            Add(c, 2.0f, () => input.moveX = 1f);
+            Add(c, 3.4f, () => { input.jump = true; input.jumpHeld = true; });
+            Add(c, 3.9f, () => input.jumpHeld = false);
+            Add(c, 4.3f, () => { input.jump = true; input.jumpHeld = true; });
+            Add(c, 4.8f, () => input.jumpHeld = false);
+            Add(c, 5.8f, () => input.dash = true);
+            Add(c, 6.6f, () => input.moveX = 0f);
+            Add(c, 7.4f, () => input.moveX = -1f);
+            Add(c, 8.2f, () => input.dash = true);
+            Add(c, 9.0f, () => { input.jump = true; input.jumpHeld = true; });
+            Add(c, 9.6f, () => input.jumpHeld = false);
+            Add(c, 10.6f, () => input.moveX = 0f);
+            yield return Record("01_hrdina_pohyby", 12.5f, Hero, 0.55f, c);
+        }
+
+        [UnityTest]
+        public IEnumerator B_HeroWeapons()
+        {
+            yield return Room("ButcherRoom", false);
+            var c = new List<(float, Action)>();
+            float t = 0.8f;
+            foreach (var form in new[] { VeilForm.Sword, VeilForm.Whip, VeilForm.Spear, VeilForm.Shield, VeilForm.Bow })
+            {
+                var fm = form;
+                Add(c, t, () => veil.SetForm(fm));
+                t += 1.4f;
+                if (fm == VeilForm.Shield)
+                {
+                    Add(c, t, () => input.held = VeilForm.Shield);
+                    Add(c, t + 1.6f, () => input.held = null);
+                    t += 2.2f;
+                }
+                else if (fm == VeilForm.Bow)
+                {
+                    for (int k = 0; k < 2; k++)
+                    {
+                        float tk = t;
+                        Add(c, tk, () => { input.held = VeilForm.Bow; input.cast = VeilForm.Bow; });
+                        Add(c, tk + 1.0f, () => input.held = null);
+                        t += 1.6f;
+                    }
+                }
+                else
+                {
+                    int hits = fm == VeilForm.Sword ? 3 : 2;
+                    float gap = fm == VeilForm.Sword ? 0.38f : 0.75f;
+                    for (int k = 0; k < hits; k++) { Add(c, t, () => input.cast = fm); t += gap; }
+                    t += 0.9f;
+                }
+                Add(c, t, () => veil.SetForm(VeilForm.Flow));
+                t += 1.8f;
+            }
+            yield return Record("02_hrdina_zbrane_a_promeny_saly", t + 0.5f, Hero, 0.5f, c);
+        }
+
+        // ---- the creatures ---------------------------------------------------------------------------------------------
+
+        IEnumerator Creature(string clip, string prefab, float dx, float y)
+        {
+            yield return Room("ButcherRoom", false);
+            var h = Hero();
+            var go = Spawn(prefab, new Vector3(h.x + dx, h.y + y, 0f));
+            var c = new List<(float, Action)>();
+            Add(c, 0.2f, () => input.moveX = 0.2f);
+            Add(c, 0.5f, () => input.moveX = 0f);
+            Add(c, 3.5f, () => input.held = VeilForm.Shield);
+            Add(c, 5.0f, () => input.held = null);
+            for (float t = 7.0f; t < 11.5f; t += 0.15f)
+            {
+                float tt = t; bool hit = Mathf.Repeat(t - 7f, 0.45f) < 0.1f;
+                Add(c, tt, () =>
+                {
+                    if (go == null) { input.moveX = 0f; return; }
+                    float d = go.transform.position.x - Hero().x;
+                    input.moveX = Mathf.Abs(d) > 1.6f ? Mathf.Sign(d) : 0f;
+                    if (hit && Mathf.Abs(d) < 2.6f) { input.aimY = go.transform.position.y - Hero().y > 1.2f ? 1f : 0f; input.cast = VeilForm.Sword; }
+                });
+            }
+            Func<Vector3> focus = () =>
+            {
+                var hp = Hero();
+                if (go == null) return hp;
+                var e = go.transform.position;
+                return new Vector3((hp.x + e.x) * 0.5f, hp.y + Mathf.Clamp(e.y - hp.y, 0f, 2.5f) * 0.4f, 0f);
+            };
+            yield return Record(clip, 12.5f, focus, y > 0f ? 0.8f : 0.6f, c);
+        }
+
+        [UnityTest] public IEnumerator C01_Wraith() { yield return Creature("10_nepritel_prizrak", "Wraith", 5f, 0f); }
+        [UnityTest] public IEnumerator C02_ShieldMonk() { yield return Creature("11_nepritel_mnich_se_stitem", "ShieldMonk", 5f, 0f); }
+        [UnityTest] public IEnumerator C03_HangedMan() { yield return Creature("12_nepritel_obeseny", "HangedMan", 5f, 0f); }
+        [UnityTest] public IEnumerator C04_RootCrawler() { yield return Creature("13_nepritel_korenovy_plaz", "RootCrawler", 5f, 0f); }
+        [UnityTest] public IEnumerator C05_AshMoth() { yield return Creature("14_nepritel_popelava_mura", "AshMoth", 5f, 2f); }
+        [UnityTest] public IEnumerator C06_LanternWisp() { yield return Creature("15_nepritel_lucernova_bludicka", "LanternWisp", 5f, 2f); }
+        [UnityTest] public IEnumerator C07_CrowSwarm() { yield return Creature("16_nepritel_hejno_vran", "CrowSwarm", 5f, 2.5f); }
+        [UnityTest] public IEnumerator C08_ShadowDouble() { yield return Creature("17_nepritel_stinovy_dvojnik", "ShadowDouble", 5f, 0f); }
+
+        // ---- the bosses ------------------------------------------------------------------------------------------------
+
+        IEnumerator Boss(string clip, string scene, float seconds)
+        {
+            yield return Room(scene, true);
+            IBoss boss = null; GameObject bossGo = null;
+            foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+                if (mb is IBoss b) { boss = b; bossGo = mb.gameObject; break; }
+            Assert.IsNotNull(bossGo, "no boss in " + scene);
+            // the hero walks up to the boss, waits through its attacks, then fights back
+            float bx = bossGo.transform.position.x;
+            var c = new List<(float, Action)>();
+            Add(c, 0.2f, () => input.moveX = Mathf.Sign(bx - Hero().x));
+            Add(c, 0f, () => { });
+            yield return null;
+            float stopAt = 0f;
+            for (float t = 0.3f; t < seconds * 0.5f; t += 0.1f)
+            {
+                float tt = t;
+                Add(c, tt, () => { if (Mathf.Abs(bossGo.transform.position.x - Hero().x) < 6f) input.moveX = 0f; });
+            }
+            for (float t = seconds * 0.55f; t < seconds - 1f; t += 0.45f)
+            {
+                float tt = t;
+                Add(c, tt, () =>
+                {
+                    float d = bossGo.transform.position.x - Hero().x;
+                    input.moveX = Mathf.Abs(d) > 2.5f ? Mathf.Sign(d) : 0f;
+                    input.cast = VeilForm.Sword;
+                });
+            }
+            yield return Record(clip, seconds, () => (Hero() + bossGo.transform.position) * 0.5f, 0.9f, c);
+        }
+
+        [UnityTest] public IEnumerator D01_Butcher() { yield return Boss("20_boss_reznik", "ButcherRoom", 22f); }
+        [UnityTest] public IEnumerator D02_Ent() { yield return Boss("21_boss_ent", "EntRoom", 22f); }
+        [UnityTest] public IEnumerator D03_Executioner() { yield return Boss("22_boss_popravci", "ExecutionerRoom", 22f); }
+        [UnityTest] public IEnumerator D04_Jester() { yield return Boss("23_boss_sasek", "JesterRoom", 22f); }
+        [UnityTest] public IEnumerator D05_Plague() { yield return Boss("24_boss_morovy_doktor", "PlagueRoom", 22f); }
+        [UnityTest] public IEnumerator D06_Reaper() { yield return Boss("25_boss_smrtka", "ReaperRoom", 22f); }
+    }
+}

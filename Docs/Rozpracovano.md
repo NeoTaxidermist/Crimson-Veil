@@ -89,6 +89,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - bič: menší než na konceptu (délka daná hratelností), pás je jednolitější, ve spirále je ještě malé zesílení;
     - štít: okraj je jeden těžký pás, na konceptu několik soustředných tahů. Výplň je pořád místy světlá;
     - luk: ramena nejsou štětcová a háčky na koncích jsou malé.
+  - **v0.190.0:** uživatel: plamínky mají u meče, biče a luku téct od rukojeti ke špičce (u kopí zpět k hrdinovi), u meče jemnější. Šíp nesmí zůstat na tětivě po výstřelu. Štít nemá mít uvnitř druhý kruh, ale krouživé plameny. Hotovo (`FlowsToTip`, `ArrowNocked`, víry od okraje dovnitř). Porovnání `zbrane_i7.png` poslané. **Pozor:** `Mathf.SmoothStep(a, b, t)` není shaderový `smoothstep`. **Proti konceptu ještě nesedí:**
+    - meč: na konceptu začínají plamínky hned u jílce a víc se vlní, ve hře hlavně od půlky čepele;
+    - štít: víry jsou pravidelnější a měkčí než na konceptu (tam mají ostřejší tmavší hrany), okraj je pořád jeden těžký pás;
+    - bič a luk jako u v0.189.0.
   - **V celém PlayMode** (258 testů) padly dva testy, které samostatně i v kategorii Veil procházejí: zlom šály ve skoku z běhu (70 mm) a „Sword: nic z šály za ním“. Závisí na tom, co běželo před nimi. Neopravené.
 - **Zbraně, co ještě nesedí proti konceptu (stav před v0.184.0):**
   - luk: ramena se na koncích stáčí do smyček, tětiva je tlustá tmavá tyč, šíp při natažení není vidět;

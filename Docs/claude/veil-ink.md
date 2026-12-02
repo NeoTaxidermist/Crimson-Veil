@@ -51,6 +51,10 @@ Uživatel chce šálu „prostě jako na obrázku“. Každou změnu porovnávej
     `VeilDrops`, šířka nejméně pixel přes `VeilRenderer.VisibleHalf`, tah štětce z řádku 2. Tvrdost `FlameSet` 0,5:
     textura šály, ale hustá karmínová barva zbraně. Šířka, dosah a podíl hořících jsou v `Profile` a `Burning`.
     Staré jazyky pramenů jsou na zbraních vypnuté, kromě štítu. **Nový prvek zbraní nejdřív hledat v kódu šály.**
+    Směr: u meče, biče a luku tečou od rukojeti ke špičce, u kopí zpět k hrdinovi (`FlowsToTip`, uživatel).
+    Štít (`VeilShieldOrb`): jedna slabá výplň, okraj ze soustředných tahů, uvnitř krouživé plameny od okraje dovnitř,
+    žádné vnitřní kruhy (uživatel). **Pozor:** `Mathf.SmoothStep(a, b, t)` interpoluje mezi a a b, není to shaderový
+    `smoothstep(a, b, x)`; pro náběh použít `Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, x))`.
   - Víry štítu mají tvrdost 0,5 (`SwirlSet`), takže mají ostrý okraj a zároveň zůstávají průsvitné.
 - Srovnání celku: `Tools/veil/cmp6.ps1 -Tag <tag>` dá koncept a hru vedle sebe a hrdinu zarovná v každém panelu zvlášť.
 - Srovnání tvaru zbraní: `Tools/veil/cmpweapon.ps1 -Tag <tag>` dá detail každé zbraně vedle panelu konceptu, oba

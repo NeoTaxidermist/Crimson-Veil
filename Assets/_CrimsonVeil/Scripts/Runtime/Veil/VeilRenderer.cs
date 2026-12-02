@@ -1342,7 +1342,10 @@ namespace CrimsonVeil.Veil
                              && DrawnPoint(MainStrand, (strings.x + strings.y) * 0.5f, true, out nock, out _, out _, out _, out _);
                 // (nocked at the height of his fist, level across it, as the concept's - the bow is held in its upper third)
                 if (arrow && wrist != null) nock.y = wrist.position.y;
-                weaponInk.MinHalfWidth = minHalfWidth;   // (its hairlines kept a pixel wide, as the scarf's)
+                weaponInk.MinHalfWidth = minHalfWidth;
+                // (the user: an arrow left on the string after the shot is nonsense - it is gone as it flies, and a new
+                // one is nocked half a second later)
+                weaponInk.ArrowShown = ArrowNocked(Time.time - veil.LastArrowAt);   // (its hairlines kept a pixel wide, as the scarf's)
                 weaponInk.Update(count, veil.ShapeForm, armKnown ? shoulderT.position : Vector3.zero, armKnown ? elbowT.position : Vector3.zero,
                     armKnown ? wrist.position : Vector3.zero, armKnown, facing, time, inkShown, arrow, arrow ? nock : Vector3.zero);
             }
@@ -1561,6 +1564,10 @@ namespace CrimsonVeil.Veil
         public const float SwordGripWidth = 0.32f, SwordPommelWidth = 0.6f, SwordGuardWidth = 1.5f;
         /// <summary>How much the blade narrows from the guard to where its point begins, and where (of the blade) that is.</summary>
         public const float SwordNarrows = 0.5f, SwordPointFrom = 0.78f;
+
+        /// <summary>How far a new arrow is nocked (0..1) <paramref name="sinceShot"/> s after the last one was loosed.</summary>
+        public static float ArrowNocked(float sinceShot) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(ArrowRenockFrom, ArrowRenockFrom + 0.25f, sinceShot));
+        public const float ArrowRenockFrom = 0.5f;
 
         /// <summary>The bow string's width, in the limbs' width: a fine line, as the concept's.</summary>
         public const float BowStringWidth = 0.1f;

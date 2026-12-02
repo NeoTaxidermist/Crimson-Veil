@@ -161,6 +161,9 @@ namespace CrimsonVeil.Veil
         public bool IsAttacking => attackTime >= 0f;
         /// <summary>Normalised progress of the current attack (0..1), or -1 when not attacking.</summary>
         public float AttackProgress { get; private set; } = -1f;
+        /// <summary>When (Time.time) the last arrow was loosed: the nocked one on the string is gone until it is
+        /// nocked again (VeilRenderer).</summary>
+        public float LastArrowAt { get; private set; } = -100f;
         /// <summary>The veil's glow (0..1): dimmed while smothered by ash. (Life itself is shown by the HUD.)</summary>
         public float Vitality { get; set; } = 1f;
 
@@ -1703,6 +1706,7 @@ namespace CrimsonVeil.Veil
             float aim = Mathf.Abs(aimTiltTarget) > 1f ? aimTiltTarget * Mathf.Deg2Rad : 0.06f;
             Vector3 dir = new Vector3(facing * Mathf.Cos(aim), Mathf.Sin(aim), 0f);
             VeilArrow.Spawn(pos, dir.normalized * arrowSpeed, arrowMaterial, gameObject);
+            LastArrowAt = Time.time;
             CrimsonVeil.Combat.GameSound.Play(CrimsonVeil.Combat.Cue.BowLoose);
         }
 

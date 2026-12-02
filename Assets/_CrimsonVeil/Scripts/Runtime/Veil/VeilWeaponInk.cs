@@ -52,6 +52,10 @@ namespace CrimsonVeil.Veil
         /// never drawn thinner, only fainter - as the scarf's.</summary>
         public float MinHalfWidth;
 
+        /// <summary>How far the nocked arrow is shown (0..1): gone the moment it is loosed - it flies as VeilArrow - and
+        /// nocked again a moment later.</summary>
+        public float ArrowShown = 1f;
+
         public VeilWeaponInk(Material material, Material dropMaterial = null)
         {
             int per = MaxSamples * 2;
@@ -219,7 +223,7 @@ namespace CrimsonVeil.Veil
                     if (d >= ArrowHead && d < ArrowHead + 0.03f) w = Mathf.Lerp(ArrowHeadWidth * 0.5f, ArrowShaft, (d - ArrowHead) / 0.03f);
                     verts[v] = line[i] + Vector3.up * (w * 0.5f);
                     verts[v + 1] = line[i] - Vector3.up * (w * 0.5f);
-                    colors[v] = colors[v + 1] = new Color(0.9f, 0.85f, 0.85f, arrow ? shown : 0f);
+                    colors[v] = colors[v + 1] = new Color(0.9f, 0.85f, 0.85f, arrow ? shown * ArrowShown : 0f);
                 }
             }
 
@@ -244,6 +248,9 @@ namespace CrimsonVeil.Veil
         /// <summary>How far a flame's arc turns back from its rise (of the rise): as the concept's, it keeps rising as
         /// flames do and eases back along the weapon (turned all the way back, it rang the blade in little circles).</summary>
         public const float FlameBend = 0.8f;
+        /// <summary>The sword's flames ease back less: they rise over the blade on their way to its tip (the concept's) - bent
+        /// as far as the others they sank under it.</summary>
+        public const float SwordBend = 0.4f;
 
         /// <summary>
         /// One flame of ink off the weapon as the concept paints them, drawn as the scarf draws its hairline strokes:
@@ -267,17 +274,24 @@ namespace CrimsonVeil.Veil
             // (only so many burn at once: the concept's sword has some fifteen flames and its blade shows between them -
             // all of them alight, they lay over the blade and hid it)
             if (Mathf.Repeat(sd * 13.7f, 1f) > Burning(form)) fade = 0f;
-            float s0 = Mathf.Clamp01(Mathf.Lerp(from, to, sd) - 0.04f * life);
+            // Which way it streams (the user: on the sword, the whip and the bow the concept's flames run from the grip
+            // out to the tip - with the grain; only the spear's stream back from its point to the hero): it drifts that
+            // way along the weapon as it burns.
+            bool toTip = FlowsToTip(form);
+            float s0 = Mathf.Clamp01(Mathf.Lerp(from, to, sd) + (toTip ? 0.04f : -0.04f) * life);
             // (a bow's limbs are both brush strokes frayed into fibres, as the concept's: half the flames on the lower one
-            // - its line runs grip, upper limb, string, lower limb back to the grip)
-            if (form == VeilForm.Bow && r1 > 0.5f) s0 = Mathf.Clamp01(1f - Mathf.Lerp(from, to, sd) + 0.04f * life);
+            // - its line runs grip, upper limb, string, lower limb back to the grip, so there the tip lies behind)
+            bool lowerLimb = form == VeilForm.Bow && r1 > 0.5f;
+            if (lowerLimb) s0 = Mathf.Clamp01(1f - Mathf.Lerp(from, to, sd) - 0.04f * life);
             Vector3 at0 = At(s0 * total, count, out Vector3 dir0);
             Vector3 up = new Vector3(-dir0.y, dir0.x, 0f) * fs;
             if (up.y < 0f && form != VeilForm.Shield) up = -up;
             Vector3 across = up * side;
-            Vector3 back = -dir0;
+            Vector3 back = toTip != lowerLimb ? dir0 : -dir0;   // (the way it streams along the weapon)
             bool weave = form == VeilForm.Spear && r4 < 0.55f;
             float L = lengthOf * Mathf.Lerp(0.45f, 1f, r3) * Mathf.Lerp(0.35f, 1f, grow);
+            // (streaming to the tip it ends by it, not out past the point into the air)
+            if (toTip && !lowerLimb) L = Mathf.Min(L, Mathf.Max(0.08f, (1f - s0) * total));
             // (how high it rises off the weapon: the concept's flames are long open arcs, a fountain of ink over it)
             float rise = Mathf.Lerp(0.5f, 1.5f, r2) * Mathf.Clamp01(reach / Mathf.Max(0.05f, lengthOf) * 2.2f);
             bool loop = r4 > 0.9f;   // (one in ten: more, and the loops ringed the blade in circles)
@@ -295,7 +309,7 @@ namespace CrimsonVeil.Veil
                 float u = (float)i / bodyEnd;
                 // (gentle S-curves round the shaft: weaving harder, they coiled round it like a spring)
                 float a = weave ? 0.5f * Mathf.Sin(u * Mathf.PI * wobble + sd * 6f + time * 0.8f) + sway * 0.5f
-                                : heading - FlameBend * heading * u;   // up in one open arc, easing back along the weapon
+                                : heading - (form == VeilForm.Sword ? SwordBend : FlameBend) * heading * u;   // up in one open arc, easing back along the weapon
                 d = back * Mathf.Cos(a) + across * Mathf.Sin(a);
                 p += d * step;
                 line[i] = new Vector3(p.x, p.y, at0.z - 0.02f);
@@ -376,6 +390,10 @@ namespace CrimsonVeil.Veil
             dropShapes[v] = dropShapes[v + 1] = dropShapes[v + 2] = dropShapes[v + 3] = new Vector2(head, 0f);
         }
 
+        /// <summary>Whether <paramref name="form"/>'s flames stream from the grip out to its tip (the sword, the whip, the
+        /// bow - the concept's) rather than back from its point to the hero (the spear).</summary>
+        public static bool FlowsToTip(VeilForm form) => form == VeilForm.Sword || form == VeilForm.Whip || form == VeilForm.Bow;
+
         /// <summary>The share of the flames that burn on <paramref name="form"/>.</summary>
         public static float Burning(VeilForm form)
         {
@@ -398,7 +416,7 @@ namespace CrimsonVeil.Veil
             {
                 // (the concept's flames: the sword's rise up to 0.4 m off the blade and sweep back to the hilt; the
                 // spear's weave along the shaft's front half; the whip's and the bow's are small licks off the stroke)
-                case VeilForm.Sword: from = 0.04f; to = 0.8f; reach = 0.38f; length = 0.62f; upShare = 0.8f; width = 0.014f; return;
+                case VeilForm.Sword: from = 0.04f; to = 0.75f; reach = 0.3f; length = 0.62f; upShare = 0.92f; width = 0.009f; return;
                 case VeilForm.Spear: from = 0.22f; to = 0.86f; reach = 0.24f; length = 0.8f; upShare = 0.55f; width = 0.012f; return;
                 case VeilForm.Whip: from = 0.1f; to = 0.98f; reach = 0.12f; length = 0.35f; upShare = 0.5f; width = 0.01f; return;
                 case VeilForm.Bow: from = 0.03f; to = 0.28f; reach = 0.14f; length = 0.35f; upShare = 0.5f; width = 0.01f; return;   // (on the limb: laid on the string they flew off it as wedges)

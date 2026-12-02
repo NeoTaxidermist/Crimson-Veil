@@ -5,6 +5,22 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.190.0] – 2026-12-02
+### Změněno (směr plamínků, šíp, víry ve štítu)
+Uživatel: „plamínky jsou naprd: u meče jemnější a směrem od rukojeti ke špičce, u biče je máš taky obráceně, jen u kopí jdou od špičky k postavě, u luku máš taky špatný směr. Nemůžeš nechávat animovaný šíp po tom, co vystřelil. A u štítu proč uvnitř kreslíš ten druhý kruh, místo aby tam zasahovaly ty krouživé plameny.“
+- **Směr plamínků** (`VeilWeaponInk.FlowsToTip`):
+  - u meče, biče a luku tečou od rukojeti ke špičce: během hoření se posouvají k ní a stáčejí se jejím směrem. U ramen luku tečou od držadla ke konci ramene. Ke špičce dobíhají, ne za ni do vzduchu;
+  - u kopí zůstávají jako dřív, od hrotu zpět k hrdinovi.
+- **Meč:** plamínky jsou jemnější (šířka 0,009 místo 0,014), kratší dosah a stoupají nad čepelí (`SwordBend` 0,4, 92 % nahoře). Dřív visely pod čepelí.
+- **Šíp po výstřelu zmizí z tětivy** (`VeilController.LastArrowAt`, `VeilRenderer.ArrowNocked`): letí jen vystřelený šíp, nový se nasadí po 0,5 s.
+- **Štít:**
+  - vnitřní soustředné kruhy jsou pryč. Zůstala jedna slabá výplň, jejíž okraj leží pod okrajem koule;
+  - místo nich se od okraje dovnitř stáčí pět průsvitných krouživých plamenů. Jsou různě dlouhé, u okraje široké, ke konci se zužují a stáčejí;
+  - opravená chyba: `Mathf.SmoothStep(a, b, t)` v Unity interpoluje mezi a a b, není to shaderový `smoothstep`. Víry proto měly alfu skoro nulovou a nebyly vidět.
+
+### Testy
+- Jen cílené (celé běhy až po schválení designu): `VeilRendererTests` 25/25 (nové: šíp po výstřelu, směr plamínků), `WithAWeaponInHand_HeHasNoScarf_OnlyFibresRoundHisArm`.
+
 ## [0.189.0] – 2026-12-02
 ### Změněno (plamínky zbraní z kódu šály)
 Uživatel: „ty plamínky počítáš znova? Vždyť se dá použít kód ze šály, jde o stejný design… a řeš ty detaily.“

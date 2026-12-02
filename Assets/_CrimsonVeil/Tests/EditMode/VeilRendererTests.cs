@@ -8,6 +8,26 @@ namespace CrimsonVeil.Tests
     public class VeilRendererTests
     {
         [Test]
+        public void LoosedArrow_IsGoneFromTheString_UntilTheNextIsNocked()
+        {
+            // (the user: an arrow left on the string after the shot is nonsense)
+            Assert.That(VeilRenderer.ArrowNocked(0f), Is.EqualTo(0f));
+            Assert.That(VeilRenderer.ArrowNocked(0.4f), Is.EqualTo(0f));
+            Assert.That(VeilRenderer.ArrowNocked(1.5f), Is.EqualTo(1f));
+            Assert.That(VeilRenderer.ArrowNocked(100f), Is.EqualTo(1f), "long after a shot (or none) the arrow is nocked");
+        }
+
+        [Test]
+        public void Flames_StreamToTheTip_OnSwordWhipAndBow_BackToTheHeroOnTheSpear()
+        {
+            // (the user: on the sword, the whip and the bow they run from the grip to the tip; only the spear's run back)
+            Assert.That(VeilWeaponInk.FlowsToTip(VeilForm.Sword), Is.True);
+            Assert.That(VeilWeaponInk.FlowsToTip(VeilForm.Whip), Is.True);
+            Assert.That(VeilWeaponInk.FlowsToTip(VeilForm.Bow), Is.True);
+            Assert.That(VeilWeaponInk.FlowsToTip(VeilForm.Spear), Is.False);
+        }
+
+        [Test]
         public void Tendrils_StartOnTheMainRibbon_SoTheSwirlStaysConnected()
         {
             foreach (var st in VeilRenderer.Strands)

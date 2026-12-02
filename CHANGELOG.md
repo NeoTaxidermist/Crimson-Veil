@@ -1,9 +1,13 @@
-﻿# Changelog
+# Changelog
 
 Všechny podstatné změny projektu Crimson Veil.
 Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), verze podle [SemVer](https://semver.org/lang/cs/).
 
 ## [Unreleased]
+
+## [0.187.2] ??? 2026-12-02
+### Opraveno
+- `CHANGELOG.md` je zase bez BOM na za????tku (ve v0.187.1 ho tam omylem zapsal PowerShell).
 
 ## [0.187.1] – 2026-12-02
 ### Změněno

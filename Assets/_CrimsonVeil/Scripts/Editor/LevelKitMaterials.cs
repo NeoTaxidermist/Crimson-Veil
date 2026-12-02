@@ -133,6 +133,10 @@ namespace CrimsonVeil.EditorTools
         /// <summary>A creature's generated texture (v0.163, the AI base meshes: Art/Enemy/&lt;Name&gt;Albedo.png).</summary>
         public static string CreatureAlbedoPath(string name) => Root + "/Art/Enemy/" + name + "Albedo.png";
         public const float CreatureAlbedoMix = 1f;
+        /// <summary>How far a character's texture goes into the ink (Silhouette's _AlbedoInk): 1 - only its light and
+        /// shade, on the ink's own colour. Its colours (the hero's brown skin, the butcher's and the ent's grey) broke
+        /// the dark, almost silhouette look the game had before the AI models (the user).</summary>
+        public const float AlbedoInk = 1f;
 
         readonly System.Collections.Generic.Dictionary<string, Material> creatureAlbedo = new System.Collections.Generic.Dictionary<string, Material>();
 
@@ -148,6 +152,8 @@ namespace CrimsonVeil.EditorTools
             m = crimson ? BossCrimson(InkStreaks(Sil(key, sil, HeroCrimson, 0.05f, 0.6f)))
                         : Creature(Sil(key, sil, new Color(0.075f, 0.075f, 0.082f), 0.15f, 0.3f), 0.8f, 0.55f, 3f, 0.6f);
             m = Albedo(m, CreatureAlbedoPath(name), CreatureAlbedoMix);
+            // (its crimson keeps the texture's own: put on the ink, the ent's leaves and the blood went black)
+            if (crimson) m.SetFloat("_AlbedoInk", 0f);
             creatureAlbedo[key] = m;
             return m;
         }
@@ -160,6 +166,7 @@ namespace CrimsonVeil.EditorTools
             m.SetTexture("_AlbedoMap", tex);
             m.SetFloat("_AlbedoMix", mix);
             m.SetFloat("_AlbedoGain", gain);
+            m.SetFloat("_AlbedoInk", AlbedoInk);
             m.EnableKeyword("_ALBEDO_ON");
             return m;
         }

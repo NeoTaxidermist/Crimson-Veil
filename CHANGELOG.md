@@ -5,6 +5,20 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.192.0] – 2026-12-02
+### Změněno (postavy zase tmavé, skoro siluety)
+Uživatel: „tím, že jsme předělali modely hráče, bossů a nepřátel… jsou super, ale teď má hráč třeba nahnědlý obličej a ruce. A řezník a ent jsou úplně šediví. Prostě to rozbilo ten temný, téměř siluetový vibe, co to mělo předtím.“
+- **Textura modelu jde do tuše jen světlem a stínem** (`Silhouette.shader`, nová vlastnost `_AlbedoInk`):
+  - při 1 si shader z vygenerované textury vezme jen její jas. Ten tuš postavy trochu ztmaví nebo zesvětlí, takže záhyby, švy, přezky a kůra zůstanou naznačené;
+  - barva zůstane tušová: žádná hnědá pleť, žádný šedý kámen ani kůra.
+- **Nastavení** (`LevelKitMaterials.AlbedoInk` = 1):
+  - hrdina (`HeroInk`, `HeroPale`, `HeroCrimson`) a těla všech nepřátel a bossů z AI modelů (`<Jméno>Body`);
+  - karmínové části nepřátel (`<Jméno>BodyCrimson`) si nechávají vlastní barvu textury (na tuši zčernaly listy enta i krev).
+- Ověřeno snímky herní kamerou ve Full HD (řezník, ent, hrdina v místnostech i v ruinách).
+
+### Testy
+- Cílené: EditMode `HeroLookTests`, `CreatureModelTests`, `HeroFaceTests`, `InkGrainTextureTests`, `LevelKit*` (90/90).
+
 ## [0.191.0] – 2026-12-02
 ### Změněno (zbraně v rukou, luk, vrstvy tuše)
 Uživatel: „obecně ty zbraně nesedí do rukou. Nejvíc je to vidět u luku. To jako nevíš, že luk se drží v napnuté ruce a druhá ruka natahuje tětivu?“ a „koukej už to udělat pořádně tak, jak to bylo zamýšlené“.

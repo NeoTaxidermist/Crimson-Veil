@@ -11,6 +11,7 @@ Shader "CrimsonVeil/Silhouette"
         [NoScaleOffset] _AlbedoMap ("Albedo Detail (the generated character texture)", 2D) = "grey" {}
         _AlbedoMix ("Albedo Detail Mix (0 flat ink .. 1 the texture)", Range(0, 1)) = 0
         _AlbedoGain ("Albedo Detail Gain", Range(0, 2)) = 1
+        _AlbedoInk ("Albedo to Ink (0 its own colours .. 1 only its light and shade, on the ink)", Range(0, 1)) = 0
         [Toggle] _AlphaClip ("Alpha Clip", Float) = 0
         _Cutoff ("Cutoff", Range(0, 1)) = 0.5
         _GrainScale ("Ink Grain Scale", Float) = 0.6
@@ -69,6 +70,7 @@ Shader "CrimsonVeil/Silhouette"
             half4 _BaseColor;
             float _AlbedoMix;
             float _AlbedoGain;
+            float _AlbedoInk;
             float _AlphaClip;
             float _Cutoff;
             float _GrainScale;
@@ -178,7 +180,13 @@ Shader "CrimsonVeil/Silhouette"
                 half3 col = _BaseColor.rgb * (1.0 + (grain - 0.65) * _GrainStrength * 2.0);
                 #if defined(_ALBEDO_ON)
                     half3 albedo = SAMPLE_TEXTURE2D(_AlbedoMap, sampler_AlbedoMap, i.uv).rgb * _AlbedoGain;
-                    col = lerp(col, albedo * (1.0 + (grain - 0.65) * _GrainStrength * 2.0), _AlbedoMix);
+                    half3 painted = albedo * (1.0 + (grain - 0.65) * _GrainStrength * 2.0);
+                    // On the ink: the texture's light and shade only (folds, seams, buckles, bark) darken or lift the
+                    // ink's own colour a little - its colours (the skin's brown, the stone's and bark's grey) would
+                    // break the dark, almost silhouette look (the user, after the AI models came in)
+                    half lum = dot(albedo, half3(0.299, 0.587, 0.114));
+                    half3 inked = col * lerp(0.45, 1.8, saturate(lum * 1.6));
+                    col = lerp(col, lerp(painted, inked, _AlbedoInk), _AlbedoMix);
                 #endif
                 // Per-vertex tone (masonry): each dressed stone its own shade, the mortar behind them darker.
                 // Meshes without vertex colours read as white here, i.e. unchanged.

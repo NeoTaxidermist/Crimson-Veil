@@ -70,7 +70,9 @@ pro modely udržet stejný koherentní styl“), proto se zadání píšou podle
 - **Předměty do pěstí:** `ArtSource/ai_weapons.py -- <Jméno> Objekt=předmět`. `!` za předmětem obrátí jeho hlavu (kořeny enta).
 - **Vzhled ve hře:** textura modelu jde pod tuš (`LevelKitMaterials.CreatureAlbedo`, materiály `<Jméno>Body` a
   `<Jméno>BodyCrimson`, textury `Art/Enemy/<Jméno>[<Předmět>]Albedo.png`). Karmín je jen na souvislých červených místech,
-  oči svítí (`WraithEyes`).
+  oči svítí (`WraithEyes`). Z textury se bere jen světlo a stín (`_AlbedoInk` 1, `LevelKitMaterials.AlbedoInk`),
+  karmínové sloty (`BodyCrimson`) mají 0. Barvy textury (hnědá pleť, šedý kámen) rozbíjely temný, skoro siluetový
+  vzhled (uživatel, v0.192.0).
 - **V Unity:**
   1. Ověřit, že neběží hra.
   2. `refresh_unity`, přestavět prefab přes `LevelKitCatalog.Find(id).build()` + `PrefabUtility.SaveAsPrefabAsset`.

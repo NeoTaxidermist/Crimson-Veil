@@ -77,6 +77,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - vlákna kolem meče se málo kroutí;
     - štít má hrdinu zbarveného víc do červena a víry jsou pravidelnější;
     - na snímcích se občas objeví malý červený klínek tuše ve vzduchu (např. u hlavy u luku), nezjištěno odkud.
+  - **v0.187.1:** uživatel: „u luku chci stejný tvar, ale v konceptu je nereálně dlouhá ruka.“ Luk má plnou hloubku konceptu (`BowDepth` 1), tětiva vede k hrudi hrdiny ve hře. Zbývá: háčky na koncích ramen, štětcová ramena, silnější šíp.
   - **V celém PlayMode** (258 testů) padly dva testy, které samostatně i v kategorii Veil procházejí: zlom šály ve skoku z běhu (70 mm) a „Sword: nic z šály za ním“. Závisí na tom, co běželo před nimi. Neopravené.
 - **Zbraně, co ještě nesedí proti konceptu (stav před v0.184.0):**
   - luk: ramena se na koncích stáčí do smyček, tětiva je tlustá tmavá tyč, šíp při natažení není vidět;

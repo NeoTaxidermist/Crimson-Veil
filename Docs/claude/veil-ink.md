@@ -39,8 +39,9 @@ Uživatel chce šálu „prostě jako na obrázku“. Každou změnu porovnávej
   - bič: v klidu `WhipFlourish`;
   - štít: koule 2 m (`VeilShieldOrb`: průsvitné tělo, karmínový okraj, vířící závoje), spodek na zemi, vrch těsně nad hlavou;
   - luk: srpek z bodů změřených na konceptu (`BowLimb`, `BowLowerLimb`), držený v horní třetině, tenká tětiva
-    stažená do V k hrudi (`BowNock`), z jejíhož hrotu vychází šíp. Do hloubky 0,75 konceptu (`BowDepth`), protože
-    hrdina má ve hře kratší paži.
+    stažená do V k hrudi (`BowNock`), z jejíhož hrotu vychází šíp. **Pravidlo uživatele:** tvar luku má být celý
+    jako na konceptu (`BowDepth` 1), jen paže je na konceptu nereálně dlouhá. Dlouhou paži nekopírovat, tětiva vede
+    k hrudi hrdiny ve hře, takže V je mělčí.
 - Srovnání celku: `Tools/veil/cmp6.ps1 -Tag <tag>` dá koncept a hru vedle sebe a hrdinu zarovná v každém panelu zvlášť.
 - Srovnání tvaru zbraní: `Tools/veil/cmpweapon.ps1 -Tag <tag>` dá detail každé zbraně vedle panelu konceptu, oba
   zarovnané na pěst, ve stejném měřítku a s mřížkou po 0,5 m. Pozice pěsti a px/m bere z `<Tag>_marks.txt`, který

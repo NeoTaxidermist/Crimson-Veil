@@ -316,11 +316,11 @@ namespace CrimsonVeil.Veil
 
         /// <summary>Size of the bow against the limb templates (the concept's metres: the hero grows in the world as the veil does).</summary>
         public const float BowScale = 1f;
-        /// <summary>The limbs' sweep back against the concept's: his arm in the game reaches less far than the concept's
-        /// long drawn arm, and the bow keeps its proportion to it (the string's V to his chest stays a V).</summary>
-        public const float BowDepth = 0.75f;
-        /// <summary>Where the string is drawn back to, from the grip: at his chest, level with the fist (the arrow
-        /// is nocked there).</summary>
+        /// <summary>The limbs' sweep back against the concept's: the bow keeps the concept's shape whole (user: "the
+        /// same shape" - only the concept's arm is drawn unrealistically long, not the bow).</summary>
+        public const float BowDepth = 1f;
+        /// <summary>Where the string is drawn back to, from the grip: at his chest as it is in the game (his real arm,
+        /// not the concept's overlong one), level with the fist; the arrow is nocked there.</summary>
         public static readonly Vector2 BowNock = new Vector2(-0.6f, 0.02f);
         public static readonly Vector2 BowGripOffset = new Vector2(0.03f, 0f);   // (in the fist: the concept's limbs run through it)
         static Vector2 Bend(Vector2 limbPoint) => new Vector2(limbPoint.x * BowDepth, limbPoint.y) * BowScale;

@@ -1,9 +1,17 @@
-# Changelog
+﻿# Changelog
 
 Všechny podstatné změny projektu Crimson Veil.
 Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), verze podle [SemVer](https://semver.org/lang/cs/).
 
 ## [Unreleased]
+
+## [0.187.1] – 2026-12-02
+### Změněno
+- **Luk má celý tvar konceptu.** Uživatel: „u luku chci stejný tvar, ale v konceptu je pravděpodobně nakreslená nereálně dlouhá ruka.“ Luk už není kvůli kratší paži zploštělý (`BowDepth` 1, dřív 0,75). Ramena se stáčejí dozadu jako na konceptu, 0,4 m za pěst. Dlouhou paži z konceptu hra nepřebírá: tětiva vede do V k hrudi tam, kde hrudník hrdiny ve hře opravdu je, takže V je mělčí než na konceptu.
+
+### Testy
+- `Bow_IsHeldOutInFront_NotHiddenByTheBody`: ramena smí sahat 0,45 m za pěst (dřív 0,35), protože tolik ukazuje koncept a trup je asi 0,5 m za pěstí.
+- EditMode 757/757, PlayMode kategorie Veil 73/73.
 
 ## [0.187.0] – 2026-12-02
 ### Změněno (tvary zbraní proměřené proti konceptu)

@@ -320,7 +320,8 @@ namespace CrimsonVeil.Tests
             Assert.Greater(HeroPoseSolver.HoldArmFor(VeilForm.Bow), 65f, "bow arm extended forward");
             HeroPoseSolver.WeaponHold(VeilForm.Bow, 0f, out _, out float elbow);
             Assert.Less(elbow, 15f, "arm nearly straight");
-            Assert.Less(VeilFormLibrary.BowLimbReachBack, 0.35f, "the limbs don't curl back into the torso");
+            // (the concept's limbs sweep 0.4 m back from the fist; his torso is some 0.5 m behind it)
+            Assert.Less(VeilFormLibrary.BowLimbReachBack, 0.45f, "the limbs don't curl back into the torso");
             Assert.AreEqual(0f, VeilWeaponPose.ForearmFollow(VeilForm.Bow), "stays upright");
         }
 

@@ -138,14 +138,14 @@ namespace CrimsonVeil.Veil
                 Lay(k, FibreSamples, w0, 0.95f * shown, new Color(0.95f, 0.9f, 0.9f));
             }
 
-            // the bands of ink wound round the arm, from the shoulder to the fist
+            // the fibres lightly wound round the arm, from the shoulder to the fist
             for (int b = 0; b < Wraps; b++)
             {
                 int k = Fibres + b;
                 if (!armKnown) { Lay(k, WrapSamples, 0f, 0f, Color.white); continue; }
                 float upper = Vector3.Distance(shoulder, elbow), lower = Vector3.Distance(elbow, wrist);
                 float arm = Mathf.Max(1e-3f, upper + lower);
-                float turns = 2.4f + 0.5f * b, phase = b * 2.1f + time * (0.6f + 0.2f * b);
+                float turns = 1.6f + 0.4f * b, phase = b * 2.1f + time * (0.6f + 0.2f * b);
                 for (int i = 0; i < WrapSamples; i++)
                 {
                     float u = (float)i / (WrapSamples - 1);
@@ -161,7 +161,7 @@ namespace CrimsonVeil.Veil
                     p.z = c.z - Mathf.Cos(th) * r - 0.05f;   // round in front of the arm (toward the camera) and behind it
                     line[i] = p;
                 }
-                Lay(k, WrapSamples, WrapWidth, 0.85f * shown, new Color(1f, 0.95f, 0.95f), wrap: true, phase: phase, turns: turns);
+                Lay(k, WrapSamples, WrapWidth, 0.7f * shown, new Color(1.05f, 1f, 1f), wrap: true, phase: phase, turns: turns);
             }
 
             // the arrow: a straight shaft from the string ahead past the bow, a barbed head at its point
@@ -201,14 +201,15 @@ namespace CrimsonVeil.Veil
                 case VeilForm.Sword: from = 0.15f; to = 0.95f; reach = 0.36f; length = 0.8f; upShare = 0.7f; width = 0.024f; return;
                 case VeilForm.Spear: from = 0.05f; to = 0.78f; reach = 0.24f; length = 0.7f; upShare = 0.55f; width = 0.02f; return;
                 case VeilForm.Whip: from = 0.1f; to = 0.98f; reach = 0.14f; length = 0.8f; upShare = 0.5f; width = 0.02f; return;
-                case VeilForm.Bow: from = 0.03f; to = 0.97f; reach = 0.12f; length = 0.35f; upShare = 0.5f; width = 0.022f; return;
+                case VeilForm.Bow: from = 0.03f; to = 0.28f; reach = 0.12f; length = 0.25f; upShare = 0.5f; width = 0.018f; return;   // (on the limb: laid on the string they flew off it as wedges)
                 case VeilForm.Shield: from = 0f; to = 1f; reach = 0.24f; length = 0.6f; upShare = 0.5f; width = 0.022f; return;
                 default: from = 0f; to = 1f; reach = 0.1f; length = 0.3f; upShare = 0.5f; width = 0.01f; return;
             }
         }
 
         /// <summary>How far (m) the bands of ink stand off the arm's bones, and their width.</summary>
-        public const float WrapRadius = 0.075f, WrapWidth = 0.022f;
+        // (the user: fibres that lightly wind round the arm - not bands of ink)
+        public const float WrapRadius = 0.07f, WrapWidth = 0.011f;
 
         Vector3 At(float d, int count, out Vector3 dir)
         {
@@ -235,7 +236,7 @@ namespace CrimsonVeil.Veil
                 d.z = 0f;
                 Vector3 across = d.sqrMagnitude > 1e-10f ? new Vector3(-d.y, d.x, 0f).normalized : Vector3.up;
                 // tapering to nothing at both ends (a fibre is a flick of the brush)
-                float w = width * Mathf.Sin(Mathf.PI * Mathf.Clamp(u, 0.02f, 0.98f)) * (wrap ? 1f : Mathf.Lerp(1.6f, 0.4f, u));
+                float w = width * Mathf.Sin(Mathf.PI * Mathf.Clamp(u, 0.02f, 0.98f)) * (wrap ? 1f : Mathf.Lerp(1.15f, 0.4f, u));
                 verts[v] = p + across * (w * 0.5f);
                 verts[v + 1] = p - across * (w * 0.5f);
                 float a = alpha * Mathf.SmoothStep(0f, 1f, u / 0.15f) * Mathf.SmoothStep(0f, 1f, (1f - u) / 0.15f);

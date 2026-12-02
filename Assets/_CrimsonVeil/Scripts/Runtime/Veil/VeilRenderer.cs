@@ -529,20 +529,19 @@ namespace CrimsonVeil.Veil
                 if (sh != null) dropMaterial = new Material(sh);
             }
             if (dropMaterial != null) drops = new VeilDrops(dropMaterial);
-            if (material != null) { neckScarf = new VeilNeckScarf(material); shieldOrb = new VeilShieldOrb(material); weaponInk = new VeilWeaponInk(material); }
+            if (material != null) { shieldOrb = new VeilShieldOrb(material); weaponInk = new VeilWeaponInk(material); }
         }
 
         VeilDrops drops;
-        VeilNeckScarf neckScarf;
         VeilShieldOrb shieldOrb;
         VeilWeaponInk weaponInk;
 
-        /// <summary>How much of the scarf at the neck shows (VeilNeckScarf) when the veil is <paramref name="weapon"/> a
+        /// <summary>How much of the weapon's dressing shows (VeilWeaponInk) when the veil is <paramref name="weapon"/> a
         /// weapon (0..1): it appears as the band from the neck melts into the weapon.</summary>
-        public static float NeckScarfShown(float weapon) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.9f, weapon));
+        // (the user: with a weapon in hand he has no scarf - only his collar, fibres lightly wound round his arm and the
+        // weapon; the concept's scarf beside the weapons is its mistake)
+        public static float WeaponInkShown(float weapon) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.9f, weapon));
 
-        /// <summary>How far (m) behind the neck's anchor the scarf at the neck leaves the collar.</summary>
-        public const float NeckScarfBehind = 0.06f;
 
         /// <summary>
         /// A point of strand <paramref name="s"/>'s body as last drawn, <paramref name="u"/> of the way from its start to its
@@ -580,7 +579,6 @@ namespace CrimsonVeil.Veil
         void OnDestroy()
         {
             drops?.Destroy();
-            neckScarf?.Destroy();
             shieldOrb?.Destroy();
             weaponInk?.Destroy();
             if (meshObject != null) Destroy(meshObject);
@@ -1314,17 +1312,10 @@ namespace CrimsonVeil.Veil
 
             float weaponNow = Mathf.Clamp01(veil.Hardness / formHardness);
             drops?.Update(this, Time.deltaTime, 1f - weaponNow);
-            // the scarf that stays at his neck while the veil is a weapon (VeilNeckScarf)
-            if (neckScarf != null && veil.Anchor != null)
-            {
-                Vector3 collar = veil.Anchor.position + Vector3.up * VeilSpine.CollarLift + Vector3.right * (-facing * NeckScarfBehind);
-                neckScarf.Update(collar, -facing, time, new Vector2(sim.AnchorVelocity.x, sim.AnchorVelocity.y),
-                    veil.Form == VeilForm.Flow && weaponNow < 0.01f ? 0f : NeckScarfShown(weaponNow));
-            }
             // the fibres dressing the weapon and the ink wound round his arm (VeilWeaponInk)
             if (weaponInk != null)
             {
-                float inkShown = veil.Form == VeilForm.Flow && weaponNow < 0.01f ? 0f : NeckScarfShown(weaponNow);
+                float inkShown = veil.Form == VeilForm.Flow && weaponNow < 0.01f ? 0f : WeaponInkShown(weaponNow);
                 int count = 0;
                 if (inkShown > 0.001f)
                 {

@@ -97,34 +97,33 @@ namespace CrimsonVeil.Tests
         }
 
         [UnityTest]
-        public IEnumerator WithAWeaponInHand_AScarfStillStreamsFromHisNeck()
+        public IEnumerator WithAWeaponInHand_HeHasNoScarf_OnlyFibresRoundHisArm()
         {
-            // the concept (veil_forms_v1, panels 2-6): whatever weapon he holds, a scarf of ink still streams back
+            // the user: the scarf becomes the weapon - with it in hand he has only his collar, fibres lightly wound
+            // round his arm and the weapon (the concept's scarf beside the weapons is its mistake)
             yield return Watch("idle", 1f);
-            var neck = GameObject.Find("VeilNeckScarf");
-            Assert.IsTrue(neck == null || !neck.activeSelf, "no second scarf while the veil is the scarf itself");
             var veil = player.GetComponent<VeilController>();
             foreach (VeilForm f in System.Enum.GetValues(typeof(VeilForm))) if (f != VeilForm.Flow) veil.Unlock(f);
-            veil.SetForm(VeilForm.Sword);
-            yield return Watch("sword", 1.2f);
-            neck = GameObject.Find("VeilNeckScarf");
-            Assert.IsNotNull(neck, "a scarf at his neck");
-            Assert.IsTrue(neck.activeSelf, "shown while he holds the sword");
-            var mesh = neck.GetComponent<MeshFilter>().sharedMesh;
-            var verts = mesh.vertices;
-            var cols = mesh.colors;
-            float neckX = veil.Anchor.position.x, farthest = 0f, maxA = 0f;
-            for (int v = 0; v < verts.Length; v++)
+            foreach (var form in new[] { VeilForm.Sword, VeilForm.Spear, VeilForm.Bow })
             {
-                if (cols[v].a < 0.05f) continue;
-                maxA = Mathf.Max(maxA, cols[v].a);
-                farthest = Mathf.Max(farthest, (verts[v].x - neckX) * -veil.Facing);
+                veil.SetForm(form);
+                yield return Watch(form.ToString(), 1.4f);
+                Assert.IsNull(GameObject.Find("VeilNeckScarf"), "no scarf drawn at the neck");
+                var cloth = GameObject.Find("VeilCloth").GetComponent<MeshFilter>().sharedMesh;
+                var verts = cloth.vertices;
+                var cols = cloth.colors;
+                float neckX = veil.Anchor.position.x;
+                int behind = 0;
+                for (int v = 0; v < verts.Length; v++)
+                    if (cols[v].a > 0.15f && (verts[v].x - neckX) * veil.Facing < -0.35f) behind++;
+                Assert.AreEqual(0, behind, $"{form}: nothing of the veil streams behind him");
+                var ink = GameObject.Find("VeilWeaponInk");
+                Assert.IsNotNull(ink, "the fibres round his arm and the weapon");
+                Assert.IsTrue(ink.activeSelf, $"{form}: shown while he holds it");
+                veil.SetForm(VeilForm.Flow);
+                yield return Watch("loose again", 1.5f);
+                Assert.IsFalse(ink.activeSelf, "gone once the veil is the scarf again");
             }
-            Assert.Greater(maxA, 0.5f, "drawn, not a ghost");
-            Assert.Greater(farthest, 1.2f, "it streams back behind him");
-            veil.SetForm(VeilForm.Flow);
-            yield return Watch("loose again", 1.5f);
-            Assert.IsFalse(neck.activeSelf, "gone once the veil is the scarf again");
         }
 
         [UnityTest]

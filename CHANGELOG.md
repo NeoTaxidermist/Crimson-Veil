@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.186.0] – 2026-12-02
+### Změněno
+- **Se zbraní v ruce hrdina nemá šálu.** Uživatel: „v konceptu je chyba: když se šála promění ve zbraň, postava už nemá plášť. Bude mít jen límec, vlákna, která lehce omotávají ruku, a pak tu zbraň. Šálu má, jen když nedrží zbraň.“
+  - Šála u krku během zbraně (`VeilNeckScarf` z v0.182.0) je odstraněná. S ní zmizely i rovné tmavé čárky, které se v ní kreslily.
+  - Kolem paže zůstávají jen tenká vlákna, lehce ovinutá (`WrapWidth` 0,011 m, méně závitů), ne pásy tuše.
+- **Vlákna luku** jsou jen na ramenech. Na přímé části dráhy luku vylétala dozadu jako tmavý klínek u hlavy. Vlákna všech zbraní začínají užší.
+
+### Testy
+- Test `WithAWeaponInHand_HeHasNoScarf_OnlyFibresRoundHisArm` (nahradil test šály u krku): u meče, kopí a luku se za hrdinou nekreslí nic z šály, jen vlákna kolem paže a zbraň.
+- EditMode 757/757, PlayMode kategorie Veil 73/73.
+
 ## [0.185.1] – 2026-12-02
 ### Změněno
 - Materiál kouře `VeilSmoke` má stejnou hustotu tuše jako šála (0,72, zapsal ji generátor materiálů). Na vzhled to vliv nemá, kouř tuš nepoužívá.

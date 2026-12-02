@@ -63,6 +63,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - šíp je tenký;
     - luk nemá štětcová ramena a druhá ruka nenatahuje tětivu;
     - smyčka biče je menší než na konceptu.
+- **v0.186.0:** uživatel opravil koncept: **se zbraní v ruce hrdina šálu nemá**, jen límec, vlákna lehce ovinutá kolem paže a zbraň. Šála u krku je pryč, zmizely i rovné tmavé čárky. Snímek `zbrane_bez_saly.png`.
+  - **Co ještě nesedí:**
+    - pod kopím u ruky je malý tmavý zbytek (nejspíš jazyk pramene, nezjištěno);
+    - volná šála je hustá a tmavá proti světlým průsvitným závojům konceptu;
+    - luk nemá štětcová ramena a druhá ruka nenatahuje tětivu;
+    - smyčka biče je menší.
 - **Zbraně, co ještě nesedí proti konceptu (stav před v0.184.0):**
   - luk: ramena se na koncích stáčí do smyček, tětiva je tlustá tmavá tyč, šíp při natažení není vidět;
   - štít: prstenec, ne průsvitná vířící koule;

@@ -29,6 +29,18 @@ Uživatel chce šálu „prostě jako na obrázku“. Každou změnu porovnávej
 - Průsvitné vrstvy se kreslí odzadu dopředu po kouscích. Každá změna hloubky nebo pořadí dělá rovný šev, proto má
   tuš na kostře stálou hloubku.
 
+## Zbraně (v0.184.0+): podle změřených panelů, ale bez šály
+- **Pravidlo uživatele:** se zbraní v ruce hrdina šálu nemá. Má jen límec, vlákna tuše lehce ovinutá kolem paže
+  (`VeilWeaponInk`, tenké) a zbraň. Šála je jen tehdy, když nedrží zbraň. **Šála vedle zbraní na konceptu (panely
+  2–6) je chyba konceptu, nekopírovat ji.** Hlídá to `WithAWeaponInHand_HeHasNoScarf_OnlyFibresRoundHisArm`.
+- Tvary jsou změřené z panelů v metrech od pěsti (1 px panelu ≈ 5,8 mm):
+  - meč: 19° dolů a dopředu;
+  - kopí: z pěsti dopředu, háčkovitý hrot 0,7 m;
+  - bič: v klidu `WhipFlourish`;
+  - štít: kruh kolem hrdiny se spodkem u země;
+  - luk: tvar D a šíp.
+- Srovnání: `Tools/veil/cmp6.ps1 -Tag <tag>` dá koncept a hru vedle sebe a hrdinu zarovná v každém panelu zvlášť.
+
 ## Plynulost (v0.179.3): co dělalo zlomy
 Hledání: zmrazit čas (`Time.timeScale = 0`), pak fotit každý pramen zvlášť. Ostatní prameny se schovají šířkou
 0,0001, protože `alpha` se na volné látce nepoužívá (`OpaqueLoose` = 1). Pak vypsat body podezřelého pramene

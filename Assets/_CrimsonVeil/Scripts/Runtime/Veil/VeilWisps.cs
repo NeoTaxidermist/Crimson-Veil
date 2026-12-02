@@ -257,9 +257,12 @@ namespace CrimsonVeil.Veil
             w.age = 0f;
             // The swirl itself is drawn by VeilRenderer as connected tendrils; detached smoke is only rare,
             // fine filaments (thick loose curls read as flying petals, not as part of the veil).
-            bool filament = Random.value < 0.85f;
+            // (off a weapon only the fine flecks: a thick curl hung beside it as a dark red lens, a stray in the air)
+            bool filament = weapon || Random.value < 0.85f;
             w.life = lifetime * Random.Range(0.6f, 1.2f) * (filament ? 1.35f : 1f);
-            w.width = filament ? Random.Range(0.02f, 0.05f) : Random.Range(widthRange.x, widthRange.y);
+            // (off a weapon a hairline, as the concept's flecks round its flames: 2-5 cm wide it flew beside the blade as a
+            // dark dart or a pale shard)
+            w.width = weapon ? Random.Range(0.006f, 0.012f) : filament ? Random.Range(0.02f, 0.05f) : Random.Range(widthRange.x, widthRange.y);
             w.seed = Random.value;
             w.spin = (Random.value < 0.5f ? -1f : 1f) * Random.Range(0.6f, 1.4f) * (filament ? 1.5f : 1f) * (weapon ? WeaponSpin : 1f);
             w.sampleTimer = sampleInterval;

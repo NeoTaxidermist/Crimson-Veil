@@ -5,6 +5,26 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.188.0] – 2026-12-02
+### Změněno (styl zbraní podle konceptu)
+Uživatel: „styl těch zbraní absolutně neodpovídá koncept artům. Potřebuju, aby měly stejnou eleganci jako má šála. Vždyť jsou tam jiné tvary a ty plamínky.“ Každý krok je porovnaný s panelem konceptu ve stejném měřítku (`Tools/veil/cmpweapon.ps1`).
+- **Plamínky tuše** (`VeilWeaponInk.Flame`): každý plamínek je tah štětce. Odlepí se od zbraně, v otevřeném oblouku se vrací podél ní a teprve konec se stočí do malého háčku, občas do celé smyčky. Některé končí kulatou kapkou tuše. Každý plamínek se rozhoří, hoří a dohasíná ve vlastním čase, takže zbraň plápolá. Na kopí se část plamínků vine kolem ratiště v mírných vlnách.
+  - Plamínky jsou tenké vlasové tahy (meč 9 mm, kopí 8 mm, bič a luk 7 mm). Dřív to byly tlusté dráty nebo bledé kroužky.
+  - Mají sytou karmínovou barvu jako tělo zbraně. Jako volná průsvitná tuš vypadaly bledě růžové.
+  - Dohasínající plamínek se ztenčuje, nebledne. Bledé dohasínající plamínky dělaly přes čepel růžový opar.
+- **Tělo zbraní je pevný tah tuše** (nový přepínač shaderu `_WeaponSolid`): sytá karmínová, tmavší hřbet uprostřed, světlejší okraj a ostrá hrana. Podél zbraně běží tmavší linky vrstvených tahů. Tenké tahy (plamínky) jsou jednolitá čára bez okraje. Dřív byly zbraně rozmazané a bledé jako pírko.
+- **Kopí:** jeden velký hrot jako na konceptu, 0,19 m přes háčky (`SpearHeadWidth` 4,2), hned za háčky menší druhý pár a pak dlouhé zúžení do špičky. Hrot začíná ve čtvrtině kopí před pěstí (`SpearHeadFrom` 0,75). Dřív byl hrot úzký a druhý pár háčků v polovině hrotu vypadal jako dva hroty za sebou.
+- **Bič:** spirála na konci se stáčí do vlasové linky. Vrstvy kolem biče se na svém konci zužují do špičky, dřív končily tupě a ve spirále z nich byla kapka.
+- **Luk:** ramena jsou u rukojeti široká a ke koncům se zužují do jemných háčků (`BowGripWidth` 1,15, `BowTipWidth` 0,22). Dřív byl luk stejně široký trubkový oblouk.
+- **Štít:** víry uvnitř koule jsou štíhlé stuhy s ostrým okrajem (`VeilShieldOrb.SwirlSet`), dřív to byly mraky.
+- Prameny kolem zbraně dobíhají až k poslední části čepele, už netrčí od jílce jako bledé střepy.
+- Odletující vlákna od zbraně jsou tenká (6–12 mm). Dřív letěla vedle čepele jako tmavé šipky nebo bledé střepy.
+
+### Testy
+- `Spear_HasALeafShapedHead`: háčky 3,5–5 šířky ratiště (rozměr z konceptu).
+- `TheStrands_RunOnToTheBladesLastStretch_TheFlamesAreTheirOwnStrokes` (dřív `FlameTongues_PeelOffAlongTheBlade_NotOnlyAtTheTip`): prameny nekončí u jílce.
+- EditMode 757/757. Celý PlayMode 255/258: padly `NoStrandOfTheScarf_EverBendsSharply` (52 mm při dopadu), `WithAWeaponInHand_HeHasNoScarf_OnlyFibresRoundHisArm` a časový limit `Swinging_IsHeardAsHePassesUnderTheRing_AndNowhereElse`. Samostatně všechny tři prošly, závisí na pořadí testů (známý problém).
+
 ## [0.187.3] – 2026-12-02
 ### Opraveno
 - Záznam verze 0.187.2 měl rozbitá česká písmena (skript byl uložený v ASCII). Opravené.

@@ -78,6 +78,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - štít má hrdinu zbarveného víc do červena a víry jsou pravidelnější;
     - na snímcích se občas objeví malý červený klínek tuše ve vzduchu (např. u hlavy u luku), nezjištěno odkud.
   - **v0.187.1:** uživatel: „u luku chci stejný tvar, ale v konceptu je nereálně dlouhá ruka.“ Luk má plnou hloubku konceptu (`BowDepth` 1), tětiva vede k hrudi hrdiny ve hře. Zbývá: háčky na koncích ramen, štětcová ramena, silnější šíp.
+  - **v0.188.0:** uživatel: „styl zbraní absolutně neodpovídá konceptu, chci stejnou eleganci jako má šála, jiné tvary a ty plamínky. Testy jen drobné a průběžně, celé až na konci.“ Plamínky jsou tenké karmínové tahy s otevřeným obloukem, háčkem a kapkou. Zbraně jsou pevný tah tuše (`_WeaponSolid`). Kopí má jeden velký hrot, luk ramena zužující se ke koncům, bič spirálu do vlasové linky a štít štíhlé víry. Porovnání `zbrane_styl_g6.png` poslané uživateli. **Proti konceptu ještě nesedí:**
+    - meč: plamínků je víc a jsou rovnoměrněji rozložené, na konceptu jich je méně a víc se drží u čepele. Čepel je užší a světlejší než tmavá široká čepel konceptu;
+    - bič: je menší než na konceptu (asi 0,78×), protože délka biče je daná hratelností. Pás je jednolitější, na konceptu je z mnoha tahů. Vnitřek spirály je pořád silnější kapka;
+    - kopí: plamínky jsou hustší a rovnější než vlnité tahy konceptu;
+    - štít: uvnitř je bělavý mrak místo průsvitné růžové a hlavu hrdiny zakrývá červený tah. Okraj je jeden těžký pás, na konceptu je to několik soustředných tahů;
+    - luk: ramena jsou plná, na konceptu jsou štětcová s vlákny. Dolní rameno je oblejší a háčky na koncích jsou malé.
   - **V celém PlayMode** (258 testů) padly dva testy, které samostatně i v kategorii Veil procházejí: zlom šály ve skoku z běhu (70 mm) a „Sword: nic z šály za ním“. Závisí na tom, co běželo před nimi. Neopravené.
 - **Zbraně, co ještě nesedí proti konceptu (stav před v0.184.0):**
   - luk: ramena se na koncích stáčí do smyček, tětiva je tlustá tmavá tyč, šíp při natažení není vidět;

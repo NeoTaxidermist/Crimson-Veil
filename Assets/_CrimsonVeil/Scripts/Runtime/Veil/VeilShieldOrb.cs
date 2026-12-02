@@ -16,6 +16,8 @@ namespace CrimsonVeil.Veil
         public const float Spin = 0.55f;
         /// <summary>Opacity of a swirling wash (veils the hero is seen through).</summary>
         public const float WashAlpha = 0.72f;   // (light pink-red washes: darker and thin, the grade turned them grey)
+        /// <summary>How far a swirl is set as a crisp stroke (the Veil shader's hardness): a ribbon, not a cloud.</summary>
+        public const float SwirlSet = 0.5f;
 
         enum Kind { Body, Rim, Swirl }
 
@@ -68,7 +70,9 @@ namespace CrimsonVeil.Veil
                     float u = 0.9f * i / (Samples - 1);
                     uvs[v] = new Vector2(u, 0f); uvs[v + 1] = new Vector2(u, 1f);
                     normals[v] = normals[v + 1] = Vector3.back;
-                    data[v] = data[v + 1] = new Vector2(0f, 0.13f * w + 0.07f);
+                    // (the swirls are ribbons of ink with a crisp edge, as the concept's - as loose wash they were clouds;
+                    // half set, a stroke takes the weapons' crisp edge and keeps some of the wash)
+                    data[v] = data[v + 1] = new Vector2(Strokes[w].kind == Kind.Swirl ? SwirlSet : 0f, 0.13f * w + 0.07f);
                     // the wide wash of the painted strokes for the body and the swirls, the narrower ribbon for the rim
                     rows[v] = rows[v + 1] = Strokes[w].kind == Kind.Rim ? new Vector2(1f, 4f) : new Vector2(0f, 2f);
                     if (i == Samples - 1) continue;
@@ -125,7 +129,7 @@ namespace CrimsonVeil.Veil
                     // a closed ring runs on round past its start and fades out over it (no seam); the others taper to
                     // a point at both ends
                     float shape = closed ? 1f : Mathf.Pow(ends, st.kind == Kind.Rim ? 0.25f : 0.6f);
-                    float wd = st.width * radius * 0.5f * shape + 0.004f;
+                    float wd = st.width * radius * 0.5f * shape * (st.kind == Kind.Swirl ? 0.6f : 1f) + 0.004f;   // (the concept's swirls: slim ribbons)
                     if (st.kind == Kind.Rim) wd = st.width * 0.5f * shape + 0.003f;
                     int v = w * per + i * 2;
                     verts[v] = c + radial * wd;

@@ -131,7 +131,7 @@ namespace CrimsonVeil.Tests
         }
 
         [Test]
-        public void FlameTongues_PeelOffAlongTheBlade_NotOnlyAtTheTip()
+        public void TheStrands_RunOnToTheBladesLastStretch_TheFlamesAreTheirOwnStrokes()
         {
             const float hand = 0.3f;
             float min = 1f, max = 0f;
@@ -144,7 +144,8 @@ namespace CrimsonVeil.Tests
                 min = Mathf.Min(min, e);
                 max = Mathf.Max(max, e);
             }
-            Assert.Greater(max - min, 0.25f, "spread along the blade");
+            Assert.Greater(min, hand + 0.3f, "not ending by the hilt (they stood out of it in shards)");
+            Assert.Greater(max - min, 0.1f, "still ending at their own places, the tip a sheaf");
         }
 
         [Test]
@@ -314,8 +315,8 @@ namespace CrimsonVeil.Tests
         {
             float max = 0f;
             for (float t = 0.6f; t <= 1f; t += 0.001f) max = Mathf.Max(max, VeilRenderer.TipProfile(VeilForm.Spear, t));
-            // (the concept's head: narrow barbs a hand's breadth across, a long needle point)
-            Assert.That(max, Is.InRange(2f, 3.2f), "the barbs stand out from the slim shaft, narrowly");
+            // (the concept's head: barbs some 0.19 m across, measured on veil_forms_v1 panel 4, a long needle point)
+            Assert.That(max, Is.InRange(3.5f, 5f), "the barbs stand out from the slim shaft as the concept's");
             Assert.Less(VeilRenderer.TipProfile(VeilForm.Spear, 0.97f), 0.5f, "a fine needle of a point");
             Assert.AreEqual(1f, VeilRenderer.TipProfile(VeilForm.Spear, 0.7f), 1e-4f, "plain shaft");
             Assert.AreEqual(0f, VeilRenderer.TipProfile(VeilForm.Spear, 1f), 1e-4f, "sharp point");

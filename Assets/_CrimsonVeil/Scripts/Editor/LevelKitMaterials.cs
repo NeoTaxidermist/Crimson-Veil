@@ -254,6 +254,7 @@ namespace CrimsonVeil.EditorTools
             // (the concept's panels 2-6), mostly: they keep a little of their solid cloth's form.
             m.SetFloat("_InkWash", volume ? 1f : 0f);
             m.SetFloat("_WeaponWash", volume ? WeaponWash : 0f);
+            m.SetFloat("_WeaponSolid", volume ? 1f : 0f);   // (the concept's weapons: bold solid strokes)
             m.SetColor("_WashDeep", WashDeep);
             m.SetColor("_WashMid", WashMid);
             m.SetColor("_WashLight", WashLight);

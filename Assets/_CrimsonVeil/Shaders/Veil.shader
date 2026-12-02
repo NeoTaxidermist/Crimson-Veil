@@ -31,6 +31,7 @@ Shader "CrimsonVeil/Veil"
         _Glint ("Glint on Weapons (their ridge and edges catch the light)", Range(0, 2)) = 0.9
         _InkWash ("Ink Wash (the loose scarf as translucent layered red ink: veil_forms_v1)", Range(0, 1)) = 0
         _WeaponWash ("Ink Wash on the Weapons too (veil_forms_v1 panels 2-6: a weapon of the same translucent ink)", Range(0, 1)) = 0
+        _WeaponSolid ("Weapons as Solid Strokes (veil_forms_v1: crimson, a deep ridge, a bright rim, a crisp edge)", Range(0, 1)) = 0
         _WashDeep ("Wash Deep Ink", Color) = (0.2, 0.0, 0.006, 1)
         _WashMid ("Wash Crimson", Color) = (0.62, 0.004, 0.012, 1)
         _WashLight ("Wash Light", Color) = (0.9, 0.025, 0.035, 1)
@@ -75,6 +76,7 @@ Shader "CrimsonVeil/Veil"
                 float _Glint;
                 float _InkWash;
                 float _WeaponWash;
+                float _WeaponSolid;
                 half4 _WashDeep;
                 half4 _WashMid;
                 half4 _WashLight;
@@ -354,6 +356,33 @@ Shader "CrimsonVeil/Veil"
                 // loose scarf they read as pale ghosts of themselves)
                 wa = lerp(wa, saturate(wa * 2.2), smoothstep(0.3, 0.7, hard));
                     wc = lerp(wc, wc * 0.85, smoothstep(0.3, 0.7, hard) * smoothstep(0.4, 1.0, edge));
+                    // A weapon as the concept paints it: one bold stroke of saturated crimson, its ridge a fine deep
+                    // line down its middle, its rim a bright light red, its edge crisp - not the brush's fibres (with
+                    // them the blade read as a fuzzy feather).
+                    float solid = smoothstep(0.3, 0.7, hard) * _WeaponSolid;
+                    if (solid > 0.0)
+                    {
+                        float aa = max(fwidth(edge), 1e-4);
+                        // (its colour keeps the layered strokes of the ink - flat, a blade read as plastic and the whip
+                        // as a tube; the concept's weapons are strokes laid over strokes)
+                        // (a stroke only a few pixels wide - a flame - is one even crimson line: given a ridge and a
+                        // rim, it was all rim, and the faded flames laid a pale pink haze over the blade)
+                        float broad = smoothstep(5.0, 14.0, 1.0 / max(fwidth(i.uv.y), 1e-4));
+                        // (its own saturated crimson, not the wash's colour: through the wash a broad blade and the
+                        // spearhead came out a pale pink)
+                        half3 bc = lerp(_WashMid.rgb * 1.05, _WashDeep.rgb * 1.2, lerp(0.3, 0.2, broad));
+                        bc = lerp(bc, _WashDeep.rgb * 1.3, smoothstep(0.62, 0.97, edge) * 0.6 * broad);   // the ridge
+                        // strokes laid over strokes: long darker lines running along it (the concept's whip is a band
+                        // of them, its blade streaked by them), and a few lighter
+                        float lay = CV_ValueNoise(float2(across * 13.0 + seed * 5.0, along * 0.5 - t * 0.08));
+                        bc = lerp(bc, _WashDeep.rgb * 1.05, smoothstep(0.5, 0.8, lay) * 0.7 * broad);
+                        bc = lerp(bc, _WashLight.rgb * 1.1, (1.0 - smoothstep(0.1, 0.3, lay)) * 0.2 * broad);
+                        bc = lerp(bc, _WashLight.rgb * 1.2, (1.0 - smoothstep(0.0, 0.25, edge)) * 0.45 * broad);   // the bright rim
+                        // (a fading flame thins out, it does not pale: its alpha straight from its own)
+                        float ba = max(wa, smoothstep(0.0, aa * 1.6, edge) * lerp(saturate(i.color.a), saturate(i.color.a * 2.5), broad) * 0.94);   // (a weapon is dense ink: its braided layers at their own light alpha left the blade a pale pink by the hilt)
+                        wc = lerp(wc, bc, solid);
+                        wa = lerp(wa, ba, solid);
+                    }
                     // (all wash: the cloth's own colour and alpha are not blended in at all - a NaN in them, times 0,
                     // still turned the wash grey)
                     col = wash >= 0.999 ? wc : lerp(col, wc, wash);

@@ -35,13 +35,20 @@ Uživatel chce šálu „prostě jako na obrázku“. Každou změnu porovnávej
   2–6) je chyba konceptu, nekopírovat ji.** Hlídá to `WithAWeaponInHand_HeHasNoScarf_OnlyFibresRoundHisArm`.
 - Tvary jsou změřené z panelů v metrech od pěsti (1 px panelu ≈ 5,8 mm):
   - meč: 19° dolů a dopředu, 1,6 m od pěsti, čepel se od záštity zužuje do dlouhé špičky;
-  - kopí: z pěsti dopředu, úzké háčky (2,6 šířky ratiště) a dlouhá jehla hrotu;
+  - kopí: z pěsti dopředu, jeden hrot přes čtvrtinu kopí, háčky 0,19 m (4,2 šířky ratiště) a dlouhé zúžení do špičky;
   - bič: v klidu `WhipFlourish`;
   - štít: koule 2 m (`VeilShieldOrb`: průsvitné tělo, karmínový okraj, vířící závoje), spodek na zemi, vrch těsně nad hlavou;
   - luk: srpek z bodů změřených na konceptu (`BowLimb`, `BowLowerLimb`), držený v horní třetině, tenká tětiva
     stažená do V k hrudi (`BowNock`), z jejíhož hrotu vychází šíp. **Pravidlo uživatele:** tvar luku má být celý
     jako na konceptu (`BowDepth` 1), jen paže je na konceptu nereálně dlouhá. Dlouhou paži nekopírovat, tětiva vede
     k hrudi hrdiny ve hře, takže V je mělčí.
+- **Styl zbraní (v0.188.0):**
+  - Tělo kreslí shader jako pevný tah (`_WeaponSolid`, jen v `Veil.mat`): vlastní sytá karmínová, ne barva průsvitné
+    tuše, hřbet, okraj, linky vrstev. Platí pro všechno s tvrdostí (`uv2.x`) nad 0,3. Tahy užší než asi 14 px
+    (plamínky) jsou jednolitá čára.
+  - Plamínky jsou `VeilWeaponInk.Flame`: tah se kreslí natáčením směru (otevřený oblouk, háček jen v posledních 24 %),
+    takže nikdy nemá ostrý zlom. Šířka a dosah pro každou zbraň jsou v `VeilWeaponInk.Profile`. Mají tvrdost 1.
+  - Víry štítu mají tvrdost 0,5 (`SwirlSet`), takže mají ostrý okraj a zároveň zůstávají průsvitné.
 - Srovnání celku: `Tools/veil/cmp6.ps1 -Tag <tag>` dá koncept a hru vedle sebe a hrdinu zarovná v každém panelu zvlášť.
 - Srovnání tvaru zbraní: `Tools/veil/cmpweapon.ps1 -Tag <tag>` dá detail každé zbraně vedle panelu konceptu, oba
   zarovnané na pěst, ve stejném měřítku a s mřížkou po 0,5 m. Pozice pěsti a px/m bere z `<Tag>_marks.txt`, který

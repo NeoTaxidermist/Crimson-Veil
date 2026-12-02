@@ -105,6 +105,7 @@ Material:
     - _WashDensity: 0.72
     - _WeaponHeat: 0.25
     - _WeaponInk: 1
+    - _WeaponSolid: 1
     - _WeaponStroke: 0.3
     - _WeaponTone: 0.74
     - _WeaponWash: 0.85

@@ -1128,6 +1128,9 @@ namespace CrimsonVeil.Veil
 
                     // Tendrils emerge from the ribbon: thin where they split, then full.
                     float sw = w * Mathf.Lerp(st.width * LooseInkWidth, main ? 1f : 0.3f, hard) * burn;
+                    // (a braided layer on a whip runs out into a fine point where it ends, as the concept's strokes:
+                    // ending at full width, the layers left a blunt blob in the coil's spiral)
+                    if (!main && coiled > 0f) sw *= Mathf.Lerp(1f, Mathf.Lerp(0.1f, 1f, Mathf.SmoothStep(0f, 1f, (end - f) / 0.1f)), coiled);
                     if (!main) sw *= (1f + 1.6f * set) * (1f - 0.3f * lick); // bold tongues, broad brush strokes
                     // (opened out into the concept's sheaf, InkFan, the layers widen with it: each wash broadens towards
                     // the tail so they still overlap into one mass, not a fan of separate ribbons)
@@ -1417,7 +1420,9 @@ namespace CrimsonVeil.Veil
         /// <summary>Where along the veil a strand ends once it is a weapon: spread along the blade, so flame
         /// tongues peel off all along it rather than only at the tip.</summary>
         public static float WeaponStrandEnd(Strand st, float handFraction)
-            => Mathf.Lerp(Mathf.Min(handFraction + 0.12f, 0.95f), 0.99f, 0.15f + 0.85f * Mathf.Repeat(st.seed * 1.7f + st.phase * 0.13f, 1f));
+            => Mathf.Lerp(Mathf.Min(handFraction + 0.12f, 0.95f), 0.99f, 0.6f + 0.4f * Mathf.Repeat(st.seed * 1.7f + st.phase * 0.13f, 1f));
+        // (the strands run on to the blade's last stretch: ending all along it, from the hilt on, they stood out of it
+        // in pale shards - the concept's flames off a weapon are VeilWeaponInk's strokes)
 
         /// <summary>
         /// 0..1 how far a tongue of flame licks out of the shield's ring at veil fraction <paramref name="f"/>:
@@ -1482,7 +1487,17 @@ namespace CrimsonVeil.Veil
             switch (form)
             {
                 case VeilForm.Bow:
-                    return 1f;
+                {
+                    // (the concept's limbs are broad brush strokes at the grip, tapering to fine hooked tips - kept
+                    // even, the bow read as a bent tube)
+                    float g = VeilFormLibrary.GripFraction(VeilForm.Bow);
+                    Vector2 s = VeilFormLibrary.BowStringRange;
+                    float w;
+                    if (t <= s.x) w = Mathf.InverseLerp(s.x, g, t);
+                    else if (t >= s.y) w = Mathf.InverseLerp(s.y, 1f, t);
+                    else return 1f;   // the string (BowStringWidth)
+                    return Mathf.Lerp(BowTipWidth, BowGripWidth, Mathf.SmoothStep(0f, 1f, Mathf.Pow(w, 0.7f)));
+                }
                 case VeilForm.Shield:
                     // A firm ring: full width almost to its end, rounded off only at the very tip.
                     return 1f - Mathf.SmoothStep(0f, 1f, (t - 0.96f) / 0.04f) * 0.6f;
@@ -1516,7 +1531,7 @@ namespace CrimsonVeil.Veil
                     float x = Mathf.Clamp01((t - stockEnd) / Mathf.Max(1e-3f, 1f - stockEnd));
                     // (the concept's lash keeps its breadth out to its loop and thins only as it winds into the
                     // spiral - tapering all along, it was a thread before it reached the loop)
-                    return Mathf.Lerp(WhipLashWidth, 0.15f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.6f, 1f, x)));
+                    return Mathf.Lerp(WhipLashWidth, 0.04f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, x)));   // (its spiral winds in to a hairline, as the concept's - not a blob)
                 }
                 case VeilForm.Spear:
                 {
@@ -1526,10 +1541,12 @@ namespace CrimsonVeil.Veil
                     if (x <= 0f) return 1f;
                     // (narrow, as the concept's: its barbs a hand's breadth across, its point a long needle - at 4.5
                     // shafts wide and running straight to the point it was a broad blunt wedge)
+                    // (one head, as the concept's: its barbs swept back at its base, a small second pair just ahead
+                    // of them, then one long taper to the point - the second pair halfway up read as two heads)
                     if (x < 0.05f) return Mathf.Lerp(1f, SpearHeadWidth, Mathf.SmoothStep(0f, 1f, x / 0.05f));
-                    if (x < 0.32f) return SpearHeadWidth * (1f - 0.6f * (x - 0.05f) / 0.27f);
-                    if (x < 0.37f) return Mathf.Lerp(SpearHeadWidth * 0.4f, SpearHeadWidth * 0.85f, Mathf.SmoothStep(0f, 1f, (x - 0.32f) / 0.05f));
-                    return SpearHeadWidth * 0.85f * Mathf.Pow(1f - (x - 0.37f) / 0.63f, 1.7f);
+                    if (x < 0.15f) return SpearHeadWidth * (1f - 0.3f * (x - 0.05f) / 0.1f);
+                    if (x < 0.19f) return Mathf.Lerp(SpearHeadWidth * 0.7f, SpearHeadWidth * 0.85f, Mathf.SmoothStep(0f, 1f, (x - 0.15f) / 0.04f));
+                    return SpearHeadWidth * 0.85f * Mathf.Pow(1f - (x - 0.19f) / 0.81f, 1.1f);
                 }
                 default:
                     return 1f - Mathf.SmoothStep(0f, 1f, (t - 0.86f) / 0.14f) * 0.85f;
@@ -1543,14 +1560,16 @@ namespace CrimsonVeil.Veil
 
         /// <summary>The bow string's width, in the limbs' width: a fine line, as the concept's.</summary>
         public const float BowStringWidth = 0.1f;
+        /// <summary>The bow's limbs, in its width: broad at the grip, fine at the tips.</summary>
+        public const float BowGripWidth = 1.15f, BowTipWidth = 0.22f;
 
         /// <summary>The whip, in its width: the stock of the handle, the knob at its butt, the collar, the lash.</summary>
         public const float WhipLashWidth = 0.8f;
 
         /// <summary>The spearhead's widest point, in shaft widths.</summary>
-        public const float SpearHeadWidth = 2.6f;
+        public const float SpearHeadWidth = 4.2f;   // (the concept's head: 0.19 m across its barbs)
         /// <summary>Where along the spear (0 neck .. 1 point) its head begins.</summary>
-        public const float SpearHeadFrom = 0.71f;
+        public const float SpearHeadFrom = 0.75f;   // (the concept's head: a quarter of the spear ahead of the fist)
 
         /// <summary>
         /// Where a strand ends (veil fraction) for weapon-ness 0..1. The core ribbon always runs the whole weapon to

@@ -1013,6 +1013,7 @@ namespace CrimsonVeil.Veil
                 if (i < Count - 1) TargetRest[i] = FlowRestLength;
             }
             vortices.Clear();
+            airDirty = true;
             if (wallContact != null) Array.Clear(wallContact, 0, wallContact.Length);
             wallTiltPlus = wallTiltMinus = freeTiltPlus = freeTiltMinus = 0f;
             shedPhase = 0f;
@@ -1100,6 +1101,7 @@ namespace CrimsonVeil.Veil
                 if (v.age >= v.lifetime) vortices.RemoveAt(i);
                 else vortices[i] = v;
             }
+            airDirty = true;
 
             // 2) Shed alternating vortices at the Strouhal frequency f = St·U/D (+ idle magic).
             Vector2 rel = air - new Vector2(anchorVel.x, anchorVel.y);
@@ -1677,6 +1679,7 @@ namespace CrimsonVeil.Veil
 
             if (vortices.Count >= s.maxVortices) vortices.RemoveAt(0);
             vortices.Add(vortex);
+            airDirty = true;
             ShedCount++;
             nextSign = -nextSign;
         }
@@ -1684,14 +1687,50 @@ namespace CrimsonVeil.Veil
         /// <summary>Air velocity at a world point: wind + ambient drift + all vortices.</summary>
         public Vector2 SampleAirVelocity(Vector3 p)
         {
+            if (airDirty) GatherAir();
             Vector2 v = Wind + AmbientFlow;
             var q = new Vector2(p.x, p.y);
-            for (int i = 0; i < vortices.Count; i++)
+            for (int i = 0; i < airCount; i++)
+                v += Induced(q, airAt[i], airStrength[i], airCore2[i]);
+            return v;
+        }
+
+        // Each vortex's place, strength and squared core, as they are until the vortices next move: the air is sampled
+        // at every node of the scarf (and its strands and wisps), and worked out afresh at each the vortices' fade and
+        // core growth were a good part of the simulation (v0.205.9: the same numbers, to the bit).
+        Vector2[] airAt = new Vector2[0];
+        float[] airStrength = new float[0], airCore2 = new float[0];
+        int airCount;
+        bool airDirty = true;
+
+        void GatherAir()
+        {
+            airCount = vortices.Count;
+            if (airAt.Length < airCount)
+            {
+                airAt = new Vector2[airCount];
+                airStrength = new float[airCount];
+                airCore2 = new float[airCount];
+            }
+            for (int i = 0; i < airCount; i++)
             {
                 var vx = vortices[i];
-                v += InducedVelocity(q, vx.position, vx.Strength, vx.CoreRadius);
+                airAt[i] = vx.position;
+                airStrength[i] = vx.Strength;
+                float coreRadius = vx.CoreRadius;
+                airCore2[i] = Mathf.Max(1e-6f, coreRadius * coreRadius);
             }
-            return v;
+            airDirty = false;
+        }
+
+        /// <summary><see cref="InducedVelocity"/> with the squared core already worked out.</summary>
+        static Vector2 Induced(Vector2 point, Vector2 center, float circulation, float rc2)
+        {
+            Vector2 r = point - center;
+            float r2 = r.sqrMagnitude;
+            if (r2 < 1e-8f) return Vector2.zero;
+            float k = circulation / (2f * Mathf.PI * r2) * (1f - Mathf.Exp(-r2 / rc2));
+            return new Vector2(-r.y, r.x) * k;
         }
 
         /// <summary>

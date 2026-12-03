@@ -513,7 +513,12 @@ namespace CrimsonVeil.Veil
             mesh.normals = normals;
             mesh.uv = uvs;
             mesh.SetUVs(2, uv3);
-            mesh.triangles = tris;
+            // (32-bit indices written straight into the index buffer each frame, unchecked: SetTriangles validated
+            // every index and RecalculateBounds walked every vertex again - most of the upload, v0.205.9)
+            mesh.SetIndexBufferParams(tris.Length, UnityEngine.Rendering.IndexFormat.UInt32);
+            mesh.SetIndexBufferData(tris, 0, 0, tris.Length, Upload);
+            mesh.subMeshCount = 1;
+            mesh.SetSubMesh(0, new UnityEngine.Rendering.SubMeshDescriptor(0, tris.Length), Upload);
 
             meshObject = new GameObject("VeilCloth");
             meshObject.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -973,12 +978,13 @@ namespace CrimsonVeil.Veil
             }
             else System.Array.Copy(trisAll, trisSorted, trisAll.Length);
 
-            mesh.vertices = vertices;
-            mesh.normals = normals;
-            mesh.SetTriangles(trisSorted, 0, false);
-            mesh.colors = colors;
-            mesh.SetUVs(1, uv2);
-            mesh.RecalculateBounds();
+            int vn = vertices.Length;
+            mesh.SetVertices(vertices, 0, vn, Upload);
+            mesh.SetNormals(normals, 0, vn, Upload);
+            mesh.SetIndexBufferData(trisSorted, 0, 0, trisSorted.Length, Upload);
+            mesh.SetColors(colors, 0, vn, Upload);
+            mesh.SetUVs(1, uv2, 0, vn, Upload);
+            mesh.bounds = BoundsOf(vertices);
 
             partMarker.Dispose();
             partMarker = CrimsonVeil.Core.Perf.Begin(CrimsonVeil.Core.Perf.Id.VeilDrawInk);
@@ -2047,6 +2053,26 @@ namespace CrimsonVeil.Veil
         /// strand a little nearer, LayerBias); <paramref name="order"/> comes out farthest first. Sorted in place by
         /// insertion: from one frame to the next it is nearly sorted already.
         /// </summary>
+        const UnityEngine.Rendering.MeshUpdateFlags Upload = UnityEngine.Rendering.MeshUpdateFlags.DontValidateIndices
+            | UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds | UnityEngine.Rendering.MeshUpdateFlags.DontResetBoneBounds;
+
+        /// <summary>The box round <paramref name="v"/>, as <see cref="Mesh.RecalculateBounds()"/> makes it.</summary>
+        public static Bounds BoundsOf(Vector3[] v)
+        {
+            if (v.Length == 0) return default;
+            Vector3 min = v[0], max = v[0];
+            for (int i = 1; i < v.Length; i++)
+            {
+                Vector3 p = v[i];
+                if (p.x < min.x) min.x = p.x; else if (p.x > max.x) max.x = p.x;
+                if (p.y < min.y) min.y = p.y; else if (p.y > max.y) max.y = p.y;
+                if (p.z < min.z) min.z = p.z; else if (p.z > max.z) max.z = p.z;
+            }
+            var b = new Bounds();
+            b.SetMinMax(min, max);
+            return b;
+        }
+
         public static void PaintOrder(Vector3[] verts, int[] firstV, int[] countV, float[] key, int[] order, Vector3 eye, Vector3 forward, int chunksPerStrand, bool wholeStrands = false)
         {
             for (int ch = 0; ch < key.Length; ch++)

@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.205.9] – 2026-12-03
+### Změněno
+- **Rychlejší vzduch šály a nahrávání její sítě, beze změny vzhledu.**
+  - **Víry:** síla a jádro vírů ve vzduchu kolem šály se počítají jednou, když se víry pohnou, ne znovu na každém uzlu. Otisk simulace je bit po bitu stejný.
+  - **Nahrávání sítě:** síť šály se nahrává přímo do bufferů bez kontroly indexů a obálka se počítá ze stejných vrcholů. Nahrání trvá 0,15 ms místo 0,20 ms.
+  - **Výsledek:** vývojový build na PC (1080p, start) má snímek 3,62–3,67 ms místo 3,80 ms.
+
 ## [0.205.8] – 2026-12-03
 ### Změněno
 - **Simulace šály je o třetinu rychlejší, beze změny pohybu.** Tvrdost, volnost a hloubka uzlů a klidové délky úseků se počítají jednou za krok, ne v každém ze 14 průchodů omezení. Měřicí běh v editoru (6000 kroků: běh, skoky, otočky, zbraně, zdi, tělo, salto) trval 0,93 ms na krok, teď 0,62 ms. Otisk všech poloh uzlů zůstal bit po bitu stejný.

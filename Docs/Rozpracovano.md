@@ -239,6 +239,14 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - `VeilAimTests.AnAimedSwing_TurnsTheArm`: kolena 95,9 místo více než 99,9.
     - `VeilMeltTests.BigShapes_TakeAFewFramesToForm`: čas tvoření meče je 0,08, test čeká `CastMorphTime` 0,14.
     - Opravit je při plném běhu testů.
+- **v0.205.9: vzduch a nahrávání sítě**
+  - **Vzduch:** `SampleAirVelocity` čte víry z polí `airAt`, `airStrength` a `airCore2`. Plní je `GatherAir` a znovu se plní jen při `airDirty`, tedy po pohybu, vzniku nebo smazání vírů.
+  - **Nahrávání:** `VeilRenderer` nahrává přes `SetVertices`/`SetIndexBufferData` s příznaky `Upload` (bez kontroly indexů a bez přepočtu obálky). Index buffer je UInt32, obálka se počítá v `BoundsOf`.
+  - **Slepá ulička:** přepsat omezení po složkách (bez Vector3 operátorů) změnilo v editoru poslední bity. Mono tam počítá `float` místy v dvojnásobné přesnosti. Vráceno.
+  - **Rozpis vývojového buildu (1080p, start), snímek 3,62–3,67 ms:**
+    - LateUpdate 1,9 ms, FinishFrameRendering 1,0 ms.
+    - VeilRenderer 0,85 ms, z toho prameny 0,64 a nahrávání 0,15.
+    - Veil 0,29, HeroAnimator 0,35, SpringBones 0,30, Mocap 0,21 ms. Canvasy 0,2 + 0,2 ms.
   - **Další krok:**
     - Změřit telefon s v0.205.7 (vývojový build).
     - Další páky: simulace šály (`CV.Veil`, na telefonu 0,9–1,7 ms), FinishFrameRendering, UGUI canvasy, HeroAnimator/SpringBones.

@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.204.2] – 2026-12-03
+### Změněno
+- **Předávka:** zapsané rozhodnutí uživatele, že kopí dál míří na střed nepřítele („Zatím to necháme tak, jak to je“).
+
 ## [0.204.1] – 2026-12-03
 ### Přidáno
 Uživatel: „Udělej, co zbývá“ (zbytky po v0.204.0).

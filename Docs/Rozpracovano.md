@@ -469,4 +469,4 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 Všechno, co se má, může nebo čeká na rozhodnutí, je v **`Docs/Backlog.md`** (s dopady a odkazy). V sekci „Musí se“ zbývá jen posouzení přestavěných tvorů uživatelem.
 
 ## Rozhodnutí uživatele, která ještě nejsou v CHANGELOGu
-- (zatím nic)
+- 2026-12-03: kopí při bodnutí dál míří na střed nepřítele (pomoc s mířením), ne vždy vodorovně. Uživatel: „Zatím to necháme tak, jak to je.“

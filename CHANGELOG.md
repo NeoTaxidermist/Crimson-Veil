@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.205.2] – 2026-12-03
+### Změněno
+- **Předávka:** výsledek prvního buildu pro telefon. APK má 160 MB, build trval 10 minut bez chyb. Na telefonu zatím vyzkoušený není.
+
 ## [0.205.1] – 2026-12-03
 ### Opraveno
 - **Build pro Android:** build skript sám zapne Javu (JDK) dodanou s Unity. Dřív se build zastavil na dialogu „JDK not found“, protože Preferences ukazovaly na starou Javu 8.

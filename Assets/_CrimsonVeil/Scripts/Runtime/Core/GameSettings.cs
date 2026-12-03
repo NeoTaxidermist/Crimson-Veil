@@ -198,7 +198,8 @@ namespace CrimsonVeil.Core
                 QualityPresets.ApplyDetail(QualitySettings.renderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset, Custom);
             QualityPresets.ApplyToCameras();
             QualitySettings.vSyncCount = VSync ? 1 : 0;
-            if (Resolution.x > 0 && Resolution.y > 0)
+            // (not on a phone: its screen is its own - 1920 x 1080 forced on a wider one stretched the whole picture, v0.205.3)
+            if (Resolution.x > 0 && Resolution.y > 0 && !Application.isMobilePlatform)
                 Screen.SetResolution(Resolution.x, Resolution.y, ToUnity(Mode));
         }
 

@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.205.3] – 2026-12-03
+### Opraveno
+- **Telefon, roztažený obraz:** hra na telefonu nevynucuje rozlišení 1920×1080. Obraz je v rozlišení displeje, takže se nenatahuje. V Nastavení se na telefonu neukazuje rozlišení, režim okna ani VSync.
+- **Telefon, menu:**
+  - Výběr kapitoly jde ovládat prsty. Klepnutí na boční kartu ji posune doprostřed, klepnutí na prostřední kartu ji spustí a tažením do strany se listuje.
+  - Nahoře vlevo je tlačítko Zpět a nápovědy mluví o klepání místo kláves.
+  - Oltář má na telefonu tlačítko Zavřít.
+- **Myš:** i na PC klik na boční kartu kapitolu nespustí, jen ji posune doprostřed.
+
 ## [0.205.2] – 2026-12-03
 ### Změněno
 - **Předávka:** výsledek prvního buildu pro telefon. APK má 160 MB, build trval 10 minut bez chyb. Na telefonu zatím vyzkoušený není.

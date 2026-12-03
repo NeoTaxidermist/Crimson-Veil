@@ -53,6 +53,8 @@ namespace CrimsonVeil.UI
         public readonly List<Button> ChapterCards = new List<Button>();
         /// <summary>The chapter screen's gallery (v0.139).</summary>
         public ChapterGallery Gallery { get; private set; }
+        /// <summary>Zpět on the chapter screen (only when played with fingers).</summary>
+        public Button ChaptersBack { get; private set; }
         public bool ChaptersOpen => chapters != null && chapters.gameObject.activeSelf;
 
         RectTransform front, chapters, backdrop, frontBand;
@@ -117,7 +119,7 @@ namespace CrimsonVeil.UI
             Settings = Choice(column, "Nastavení", OpenSettings);
             Exit = Choice(column, "Konec", MenuKit.Quit);
 
-            Hint(front, "Mezerník / Enter · potvrdit      Esc · zpět      W S · výběr");
+            Hint(front, MenuKit.Touch ? "Klepni na volbu" : "Mezerník / Enter · potvrdit      Esc · zpět      W S · výběr");
 
             BuildChapters(root);
             SettingsPanel = SettingsPanel.Create(canvas.transform, CloseSettings);
@@ -196,7 +198,17 @@ namespace CrimsonVeil.UI
             foreach (var ch in Chapters) ChapterCards.Add(Card(row, ch));
             Gallery = row.gameObject.AddComponent<ChapterGallery>();
             Gallery.Build(ChapterCards, chapters);
-            Hint(chapters, "Mezerník / Enter · hrát      Esc · zpět      A D · výběr");
+            if (MenuKit.Touch)
+            {
+                // (v0.205.3, the phone: "nejde ovládat menu") a finger has no Esc: Zpět in the corner
+                ChaptersBack = MenuKit.Button(chapters, "‹  Zpět", CloseChapters, 240f, 72f, 34);
+                var br = (RectTransform)ChaptersBack.transform;
+                br.anchorMin = br.anchorMax = br.pivot = new Vector2(0f, 1f);
+                br.anchoredPosition = new Vector2(60f, -60f);
+                ChaptersBack.navigation = new Navigation { mode = Navigation.Mode.None };
+            }
+            Hint(chapters, MenuKit.Touch ? "Klepni na kartu uprostřed · hrát      Táhni do strany · další kapitoly"
+                                         : "Mezerník / Enter · hrát      Esc · zpět      A D · výběr");
             chapters.gameObject.SetActive(false);
         }
 
@@ -218,7 +230,9 @@ namespace CrimsonVeil.UI
             b.colors = c;
             b.targetGraphic = frame;
             string scene = ch.scene;
-            b.onClick.AddListener(() => StartChapter(scene));
+            // (a tap on a card beside the middle brings it to the middle; only the middle one starts)
+            b.onClick.AddListener(() => { if (Gallery != null && Gallery.TapAside(b)) return; StartChapter(scene); });
+            rt.gameObject.AddComponent<CardTap>();
             var nav = new Navigation { mode = Navigation.Mode.Horizontal };
             b.navigation = nav;
 
@@ -379,8 +393,11 @@ namespace CrimsonVeil.UI
     /// little away, as on a turning drum, and those further than <see cref="Visible"/> places are gone. Dots under it say
     /// which of how many is chosen; arrows at the edges say there are more beyond.
     /// </summary>
-    public sealed class ChapterGallery : MonoBehaviour
+    public sealed class ChapterGallery : MonoBehaviour, UnityEngine.EventSystems.IBeginDragHandler, UnityEngine.EventSystems.IDragHandler, UnityEngine.EventSystems.IEndDragHandler
     {
+        /// <summary>How far a finger draws the row (in the 1920 x 1080 canvas) to bring the next card to the middle.</summary>
+        public const float SwipeStep = 180f;
+        float drawn;
         public const float CardWidth = 520f, CardHeight = 400f, Step = 470f, Glide = 0.18f, Visible = 2.4f, Turn = 28f;
         readonly List<RectTransform> cards = new List<RectTransform>();
         readonly List<CanvasGroup> groups = new List<CanvasGroup>();
@@ -426,6 +443,57 @@ namespace CrimsonVeil.UI
             arrowL = Arrow(screen, "‹", -half); arrowR = Arrow(screen, "›", half);
             Chosen = buttons.Count - 1;
             SnapToChosen();
+            // (the row takes a finger drawn across it, between and beside the cards too)
+            var catcher = gameObject.AddComponent<Image>();
+            catcher.color = new Color(0f, 0f, 0f, 0f);
+        }
+
+        /// <summary>The next card (+1, to the right) or the one before (-1) brought to the middle.</summary>
+        public void Move(int dir)
+        {
+            FindChosen();
+            int i = Mathf.Clamp(Chosen + dir, 0, cards.Count - 1);
+            if (i != Chosen) MenuKit.Select(cards[i].GetComponent<Button>());
+        }
+
+        /// <summary>A card's click that was a tap on it while it stood beside the middle: it is brought to the middle
+        /// (true), and not started. Enter and the pad's A always start the chosen one.</summary>
+        public bool TapAside(Button card)
+        {
+            var tap = card.GetComponent<CardTap>();
+            if (tap == null || !tap.JustTapped) return false;
+            if (!tap.WasAside) return false;
+            MenuKit.Select(card);
+            return true;
+        }
+
+        /// <summary>Whether the card at <paramref name="card"/> stands in the middle now.</summary>
+        public bool InTheMiddle(Transform card)
+        {
+            int i = cards.IndexOf((RectTransform)card);
+            return i >= 0 && Mathf.Abs(i - scroll) < 0.5f;
+        }
+
+        bool stepped;
+
+        public void OnBeginDrag(UnityEngine.EventSystems.PointerEventData e) { drawn = 0f; stepped = false; }
+
+        public void OnDrag(UnityEngine.EventSystems.PointerEventData e)
+        {
+            var canvas = GetComponentInParent<Canvas>();
+            float scale = canvas != null && canvas.scaleFactor > 0f ? canvas.scaleFactor : 1f;
+            drawn += e.delta.x / scale;
+            // (drawn left, the cards from the right come to the middle)
+            while (drawn <= -SwipeStep) { drawn += SwipeStep; Move(+1); stepped = true; }
+            while (drawn >= SwipeStep) { drawn -= SwipeStep; Move(-1); stepped = true; }
+        }
+
+        public void OnEndDrag(UnityEngine.EventSystems.PointerEventData e)
+        {
+            // (a short flick still turns one card)
+            if (!stepped && drawn <= -SwipeStep * 0.35f) Move(+1);
+            else if (!stepped && drawn >= SwipeStep * 0.35f) Move(-1);
+            drawn = 0f;
         }
 
         /// <summary>An arrow beside the dots: more cards that way.</summary>
@@ -496,5 +564,23 @@ namespace CrimsonVeil.UI
                 arrowR.gameObject.SetActive(Chosen < cards.Count - 1);
             }
         }
+    }
+
+    /// <summary>A chapter card's tap (v0.205.3): whether it stood beside the middle as the finger came down (the
+    /// card is chosen as it is touched, so by the click it is already gliding in), and whether the click now is a
+    /// finger's or the mouse's (lifted this very frame) - not Enter's.</summary>
+    public sealed class CardTap : MonoBehaviour, UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IPointerUpHandler
+    {
+        public bool WasAside { get; private set; }
+        int upFrame = -10;
+        public bool JustTapped => Time.frameCount == upFrame;
+
+        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e)
+        {
+            var g = GetComponentInParent<ChapterGallery>();
+            WasAside = g != null && !g.InTheMiddle(transform);
+        }
+
+        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) => upFrame = Time.frameCount;
     }
 }

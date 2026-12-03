@@ -14,6 +14,8 @@ namespace CrimsonVeil.UI
     {
         public static AltarPanel Instance { get; private set; }
         public static bool IsOpen => Instance != null && Instance.gameObject.activeSelf;
+        /// <summary>Zavřít (only when played with fingers).</summary>
+        public Button CloseButton { get; private set; }
 
         readonly Button[] buy = new Button[3];
         readonly Text[] info = new Text[3];
@@ -54,7 +56,11 @@ namespace CrimsonVeil.UI
                 int k = i;
                 panel.buy[i] = MenuKit.Button(row, "Koupit", () => panel.Buy((HeroProgress.Upgrade)k), 340f, 64f, 26);
             }
-            MenuKit.Label(column, "F nebo Esc zavře oltář.", 20, MenuKit.Dim).rectTransform.sizeDelta = new Vector2(1100f, 40f);
+            if (MenuKit.Touch)
+                // (v0.205.3: a finger has neither F nor Esc)
+                panel.CloseButton = MenuKit.Button(column, "Zavřít", () => panel.Close(), 300f, 64f, 26);
+            else
+                MenuKit.Label(column, "F nebo Esc zavře oltář.", 20, MenuKit.Dim).rectTransform.sizeDelta = new Vector2(1100f, 40f);
             canvas.gameObject.SetActive(false);
         }
 

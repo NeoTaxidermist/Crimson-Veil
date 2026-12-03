@@ -184,6 +184,14 @@ namespace CrimsonVeil.UI
             vsync = MenuKit.Toggle(PictureRow(list, "Svislá synchronizace (VSync)"), GameSettings.VSync, GameSettings.SetVSync);
             var why = MenuKit.Label(list, "VSync: hra kreslí snímky v rytmu monitoru. Obraz se netrhá a karta se zbytečně nezahřívá; odezva je o chlup pomalejší.", 20, MenuKit.Dim);
             why.rectTransform.sizeDelta = new Vector2(1180f, 50f);
+            if (Application.isMobilePlatform)
+            {
+                // (a phone: its own screen, always full, synced by the system - the window's rows say nothing there, v0.205.3)
+                resolution.transform.parent.gameObject.SetActive(false);
+                mode.transform.parent.gameObject.SetActive(false);
+                vsync.transform.parent.gameObject.SetActive(false);
+                why.gameObject.SetActive(false);
+            }
         }
 
         void ChangeDetail(Func<QualityPresets.Detail, QualityPresets.Detail> edit)

@@ -165,6 +165,16 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Po buildu se editor přepne zpět na Windows.
     - První build na Lenovu stál 14 minut na dialogu „JDK not found“: Preferences ukazovaly na starou Javu 8 (`C:\Program Files\Java\jdk1.8.0_261`) a „JDK installed with Unity“ bylo vypnuté. Build skript ho teď zapíná sám (`EditorPrefs JdkUseEmbedded`).
     - **První APK (v0.205.1):** `Builds/Android/CrimsonVeil.apk` má 160 MB a build trval 10 minut bez chyb. Největší položky jsou meshe (114 MB nekomprimovaně, bossové 10–14 MB a hrdina 14,5 MB) a textury (81 MB). APK jsem na telefon nedostal, Remote Control přenese nejvýš 30 MB. Uživatel ho přenese kabelem nebo přes cloud. Na telefonu zatím nic není vyzkoušené (výkon ani ovládání).
+- **v0.205.3 (uživatel poslal snímek z telefonu: „Celé je to roztahané a nejde ovládat menu“):**
+  - **Roztažení:** `GameSettings.Apply` na telefonu vynucoval 1920×1080 (`Screen.SetResolution`). Na displeji 2000×924 se tím obraz roztáhl. Na mobilu se rozlišení teď nenastavuje a řádky rozlišení, režimu a VSync jsou v Nastavení skryté.
+  - **Menu prsty:**
+    - Výběr kapitoly: boční kartu klepnutí přivede doprostřed (`CardTap`, `ChapterGallery.TapAside`), tažení listuje (`ChapterGallery` drag, `SwipeStep` 180).
+    - Tlačítko Zpět (`MainMenu.ChaptersBack`) a dotykové nápovědy se ukazují jen při `MenuKit.Touch`.
+    - Oltář má Zavřít (`AltarPanel.CloseButton`).
+    - Delší práh tažení pro prsty (`pixelDragThreshold`).
+  - **Náhled:** `menu_phone2.png` (2000×924), uživatel ho dostal.
+  - **Testy:** nový `TouchMenuPlayTests`. PlayMode TouchMenu, Menu a TouchControls prošly 14 z 14.
+  - **Ještě neověřené na telefonu:** celé menu, hra, výkon. Nastavení (karta Ovládání) ukazuje přemapování kláves, které na telefonu nedává smysl.
   - **MCP** (`Editor/McpAutoReconnect.cs`): když běží server na 127.0.0.1:8080 a editor k němu není připojený, editor se připojí sám (dřív bylo potřeba klikat na Connect).
   - **Testy:** nový `TouchControlsPlayTests` (páčka hýbe hrdinou, skok skáče, menu schová ovládání a pustí tlačítko). PlayMode TouchControls, CombatFeel a HeroMoveSet prošly 52 z 52.
   - **Rizika pro výkon na telefonu:** hrdina má 147k trojúhelníků a šála asi 8 ms na snímek. Šálu jsem podle pokynu neměnil.

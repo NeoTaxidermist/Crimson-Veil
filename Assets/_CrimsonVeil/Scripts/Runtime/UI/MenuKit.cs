@@ -60,8 +60,14 @@ namespace CrimsonVeil.UI
             es = go.AddComponent<EventSystem>();
             go.AddComponent<InputSystemUIInputModule>();
             go.AddComponent<MenuSubmit>();   // (Space confirms too: v0.112)
+            // (on the glass a tap's finger wobbles further than a mouse: a tap must not turn into a drag)
+            if (Touch) es.pixelDragThreshold = Mathf.Max(es.pixelDragThreshold, Mathf.RoundToInt((Screen.dpi > 0f ? Screen.dpi : 400f) * 0.08f));
             return es;
         }
+
+        /// <summary>Played with fingers (a phone, or the editor with the phone's controls on): the menus show their
+        /// taps, not their keys (v0.205.3).</summary>
+        public static bool Touch => Application.isMobilePlatform || TouchControls.Forced;
 
         public static RectTransform Rect(string name, Transform parent)
         {

@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.198.0] – 2026-12-03
+### Přidáno
+Uživatel: „Stopa kopí a biče.“
+- **Stopa kopí a biče.** Kopí i bič teď po úderu nechávají stopu tuše, jako meč. Kreslí se ze stejných poloh zbraně, kterými se počítá zásah, a po 0,24 s zmizí.
+  - **Kopí:** bodnutí nechá tři rovné tenké tahy štětcem podél dráhy špičky. Nejvýraznější vede přesně po špičce, dva slabší a kratší jdou kousek nad ní a pod ní.
+  - **Bič:** šleh nechá oblouk po dráze konce biče a dva slabší tahy po dráhách míst kousek před koncem.
+  - **Jak se kreslí:** stopa je vyhlazená křivka (`SlashTrail.Mode.Path`, `SpearStreaks`, `WhipStreaks`). Meč dál kreslí srpky kolem ruky.
+- Nový test `CombatFeelPlayTests.TheSpearsThrust_AndTheWhipsLash_LeaveStreaksAlongTheWayTheyWent`. Dráha špičky kopí měří 1,6 m, dráha konce biče 7,6 m.
+
 ## [0.197.0] – 2026-12-03
 ### Změněno
 Uživatel k v0.196.1: „ano, udělej to oboje“ (hlubší výpad a rychlejší tvoření meče).

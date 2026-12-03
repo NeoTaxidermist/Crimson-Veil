@@ -47,7 +47,8 @@ namespace CrimsonVeil.Combat
             if (Trail != null) Destroy(Trail.gameObject);
         }
 
-        /// <summary>The crescent of the sword's cut: the way the blade swept while it could hit (SlashTrail).</summary>
+        /// <summary>The trail of a blow: the sword's crescent, the spear's and the whip's streaks - the way the weapon
+        /// swept while it could hit (SlashTrail).</summary>
         public SlashTrail Trail { get; private set; }
         bool trailing;
 
@@ -125,16 +126,19 @@ namespace CrimsonVeil.Combat
             int start = Mathf.Clamp(Mathf.FloorToInt(veil.HandFraction * (n - 1)), 0, n - 2);
             float radius = VeilCombatProfile.HitRadius(form);
             float z = transform.position.z;
-            // the cut's crescent is laid from the very blade the hits are tested with (a new swing begins a new one)
-            if (form == VeilForm.Sword && Trail != null)
+            // the blow's trail is laid from the very weapon the hits are tested with (a new swing begins a new one): the
+            // sword's crescents round the hand, the spear's and the whip's streaks along the way their points went
+            var laid = SlashTrail.ModeOf(form);
+            if (laid.HasValue && Trail != null)
             {
                 if (!trailing || newSwing)
                 {
-                    Trail.Begin(z);
-                    if (sweptValid && !newSwing) Trail.Add(swept[start], swept[n - 1], radius);
+                    Trail.Begin(z, laid.Value, form);
+                    if (laid == SlashTrail.Mode.Arc && sweptValid && !newSwing) Trail.Add(swept[start], swept[n - 1], radius);
                 }
                 trailing = true;
-                Trail.Add(p[start], p[n - 1], radius);
+                if (laid == SlashTrail.Mode.Arc) Trail.Add(p[start], p[n - 1], radius);
+                else Trail.AddPath(p, start, n);
             }
             if (swept == null || swept.Length != n) { swept = new Vector3[n]; sweptValid = false; }
 

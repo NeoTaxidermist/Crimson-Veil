@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CrimsonVeil.Veil;
 using UnityEngine;
 
 namespace CrimsonVeil.Combat
@@ -32,9 +33,42 @@ namespace CrimsonVeil.Combat
         /// filled in round the hand: at 30 fps a cut is three frames).</summary>
         public const float Step = 4f;
 
+        /// <summary>How a blow's trail is laid: round the hand (a cut: crescents), or along the way points of the weapon
+        /// went (a thrust, a lash: streaks).</summary>
+        public enum Mode { Arc, Path }
+
+        /// <summary>The spear's streaks: from where along the shaft each is drawn (1 the point), how far (m) to the side
+        /// of the thrust it runs, how thick it is at most (m), the share of the way it runs over and its ink. The point's
+        /// own runs the whole way the thrust reached; two fainter ones beside it make it read as one drive.</summary>
+        public static readonly (float share, float offset, float width, float from, float to, float ink)[] SpearStreaks =
+        {
+            (1f, 0f, 0.09f, 0f, 1f, 1f),
+            (0.94f, 0.1f, 0.045f, 0.12f, 0.96f, 0.7f),
+            (0.88f, -0.1f, 0.04f, 0.22f, 0.92f, 0.55f),
+        };
+
+        /// <summary>The whip's streaks: the way its end lashed and, inside it, the ways of two points a little further
+        /// back down the lash - one curve of brush strokes over the crack.</summary>
+        public static readonly (float share, float offset, float width, float from, float to, float ink)[] WhipStreaks =
+        {
+            (1f, 0f, 0.1f, 0f, 1f, 1f),
+            (0.92f, 0f, 0.05f, 0.08f, 0.95f, 0.75f),
+            (0.84f, 0f, 0.04f, 0.16f, 0.9f, 0.55f),
+        };
+
+        /// <summary>How the trail of a weapon is laid (null: it leaves none).</summary>
+        public static Mode? ModeOf(VeilForm form) =>
+            form == VeilForm.Sword ? Mode.Arc : form == VeilForm.Spear || form == VeilForm.Whip ? Mode.Path : (Mode?)null;
+
         struct Sample { public Vector2 hand; public float angle, length; }
 
         readonly List<Sample> samples = new List<Sample>();
+        // (Path: for each sample the points of the weapon each streak is drawn from)
+        readonly List<Vector2[]> path = new List<Vector2[]>();
+        readonly List<Vector2> rawPath = new List<Vector2>(), densePath = new List<Vector2>();
+        readonly List<float> along = new List<float>();
+        (float share, float offset, float width, float from, float to, float ink)[] streaks = SpearStreaks;
+        Mode mode;
         readonly List<Sample> arc = new List<Sample>(), smooth = new List<Sample>();
         readonly List<float> lengths = new List<float>();
         readonly List<Vector3> verts = new List<Vector3>();
@@ -48,9 +82,21 @@ namespace CrimsonVeil.Combat
         bool live;
 
         /// <summary>Is a crescent showing (being swept or fading) - for tests.</summary>
-        public bool Showing => samples.Count > 1 && (live || Time.time - endedAt < Life);
+        public bool Showing => Samples > 1 && (live || Time.time - endedAt < Life);
         /// <summary>How many blade positions the crescent is laid from (for tests).</summary>
-        public int Samples => samples.Count;
+        public int Samples => mode == Mode.Arc ? samples.Count : path.Count;
+        /// <summary>How the trail now showing is laid (for tests).</summary>
+        public Mode Laid => mode;
+        /// <summary>How long (m) the way of the point's streak is (Path; for tests).</summary>
+        public float PathLength
+        {
+            get
+            {
+                float l = 0f;
+                for (int i = 1; i < path.Count; i++) l += Vector2.Distance(path[i - 1][0], path[i][0]);
+                return l;
+            }
+        }
         /// <summary>How far (0 just ended .. 1 gone) the crescent has faded.</summary>
         public float Faded => live || endedAt < 0f ? 0f : Mathf.Clamp01((Time.time - endedAt) / Life);
 
@@ -70,9 +116,15 @@ namespace CrimsonVeil.Combat
         }
 
         /// <summary>A new cut: the last crescent is dropped.</summary>
-        public void Begin(float depth)
+        public void Begin(float depth) => Begin(depth, Mode.Arc, VeilForm.Sword);
+
+        /// <summary>A new blow of <paramref name="form"/>, its trail laid as <paramref name="laid"/>.</summary>
+        public void Begin(float depth, Mode laid, VeilForm form)
         {
             samples.Clear();
+            path.Clear();
+            mode = laid;
+            streaks = form == VeilForm.Whip ? WhipStreaks : SpearStreaks;
             live = true;
             endedAt = -1f;
             z = depth - Front;
@@ -95,6 +147,22 @@ namespace CrimsonVeil.Combat
                 if (Mathf.Abs(Mathf.DeltaAngle(last.angle, s.angle)) < 0.5f && (last.hand - s.hand).sqrMagnitude < 1e-4f) return;
             }
             samples.Add(s);
+        }
+
+        /// <summary>The weapon where it is now (Path): its points <paramref name="p"/>[<paramref name="start"/>] (the
+        /// hand) to [<paramref name="n"/> - 1] (its point).</summary>
+        public void AddPath(Vector3[] p, int start, int n)
+        {
+            if (!live || n - 1 <= start) return;
+            var at = new Vector2[streaks.Length];
+            for (int k = 0; k < streaks.Length; k++)
+            {
+                float f = start + streaks[k].share * (n - 1 - start);
+                int i = Mathf.Min(Mathf.FloorToInt(f), n - 2);
+                at[k] = Vector2.Lerp(p[i], p[i + 1], f - i);
+            }
+            if (path.Count > 0 && (path[path.Count - 1][0] - at[0]).sqrMagnitude < 1e-6f) return;
+            path.Add(at);
         }
 
         /// <summary>The cut is over: the crescent fades from now.</summary>
@@ -157,15 +225,21 @@ namespace CrimsonVeil.Combat
 
         void Build(float faded)
         {
-            Fill();
             verts.Clear(); normals.Clear(); colors.Clear(); uv.Clear(); uv2.Clear(); tris.Clear();
-            int m = arc.Count;
             // fading: it thins towards its edge and is eaten from where the cut began
             float thin = Mathf.Pow(1f - faded, 1.3f);
             float alpha = 1f - faded * faded;
             float from = faded * 0.7f;
-            for (int k = 0; k < Strokes.Length; k++)
-                Stroke(m, from, thin, Strokes[k], new Color(1f, 1f, 1f, alpha * Strokes[k].ink), k);
+            if (mode == Mode.Arc)
+            {
+                Fill();
+                int m = arc.Count;
+                for (int k = 0; k < Strokes.Length; k++)
+                    Stroke(m, from, thin, Strokes[k], new Color(1f, 1f, 1f, alpha * Strokes[k].ink), k);
+            }
+            else
+                for (int k = 0; k < streaks.Length; k++)
+                    Streak(k, from, thin, new Color(1f, 1f, 1f, alpha * streaks[k].ink));
             mesh.Clear();
             mesh.SetVertices(verts);
             mesh.SetNormals(normals);
@@ -175,6 +249,64 @@ namespace CrimsonVeil.Combat
             mesh.SetTriangles(tris, 0);
             mesh.RecalculateBounds();
         }
+
+        /// <summary>One streak (Path) along the way its point of the weapon went: smoothed, filled in as a curve through
+        /// the frames' points, drawn to a point at both ends of the share of the way it runs over.</summary>
+        void Streak(int index, float from, float thin, Color tint)
+        {
+            var k = streaks[index];
+            rawPath.Clear();
+            for (int i = 0; i < path.Count; i++)
+                rawPath.Add(i > 0 && i < path.Count - 1
+                    ? (path[i - 1][index] + path[i][index] * 2f + path[i + 1][index]) * 0.25f
+                    : path[i][index]);
+            densePath.Clear();
+            for (int i = 0; i < rawPath.Count - 1; i++)
+            {
+                Vector2 p0 = rawPath[Mathf.Max(0, i - 1)], p1 = rawPath[i], p2 = rawPath[i + 1], p3 = rawPath[Mathf.Min(rawPath.Count - 1, i + 2)];
+                for (int s = 0; s < PathSteps; s++)
+                {
+                    float t = (float)s / PathSteps, t2 = t * t, t3 = t2 * t;
+                    densePath.Add(0.5f * (2f * p1 + (p2 - p0) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (3f * p1 - p0 - 3f * p2 + p3) * t3));
+                }
+            }
+            densePath.Add(rawPath[rawPath.Count - 1]);
+            int m = densePath.Count;
+            along.Clear();
+            float total = 0f;
+            along.Add(0f);
+            for (int i = 1; i < m; i++) { total += Vector2.Distance(densePath[i - 1], densePath[i]); along.Add(total); }
+            if (total < 0.05f) return;
+            int start = verts.Count, made = 0;
+            for (int i = 0; i < m; i++)
+            {
+                float u = along[i] / total;
+                if (u < Mathf.Max(from, k.from) || u > k.to) continue;
+                float v = Mathf.InverseLerp(k.from, k.to, u);
+                Vector2 tangent = densePath[Mathf.Min(m - 1, i + 1)] - densePath[Mathf.Max(0, i - 1)];
+                if (tangent.sqrMagnitude < 1e-8f) continue;
+                tangent.Normalize();
+                var normal = new Vector2(-tangent.y, tangent.x);
+                float width = k.width * Mathf.Min(1f, Mathf.Sin(Mathf.PI * v) * 1.5f) * thin;
+                Vector2 c = densePath[i] + normal * k.offset;
+                Vector2 a = c - normal * (width * 0.5f), b = c + normal * (width * 0.5f);
+                verts.Add(new Vector3(a.x, a.y, z)); verts.Add(new Vector3(b.x, b.y, z));
+                normals.Add(Vector3.back); normals.Add(Vector3.back);
+                colors.Add(tint); colors.Add(tint);
+                uv.Add(new Vector2(v, 0f)); uv.Add(new Vector2(v, 1f));
+                uv2.Add(new Vector2(seed + index * 0.37f, 0f)); uv2.Add(new Vector2(seed + index * 0.37f, 0f));
+                if (made > 0)
+                {
+                    int w = start + (made - 1) * 2;
+                    tris.Add(w); tris.Add(w + 1); tris.Add(w + 2);
+                    tris.Add(w + 1); tris.Add(w + 3); tris.Add(w + 2);
+                }
+                made++;
+            }
+        }
+
+        /// <summary>Points a streak is filled in with between two frames' points.</summary>
+        const int PathSteps = 6;
 
         /// <summary>A point <paramref name="r"/> (m) out from the hand along the blade.</summary>
         static Vector2 Along(Sample s, float r)

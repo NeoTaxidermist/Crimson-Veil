@@ -55,6 +55,14 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - **Ještě nesedí:**
     - Kopí a bič nemají stopu.
     - Kombo opakováním a silnější zásah jsou odložené uživatelem.
+- **v0.198.0 (uživatel: „Stopa kopí a biče“):**
+  - **Co přibylo:** kopí a bič nechávají tahy tuše po dráze špičky (`SlashTrail.Mode.Path`).
+  - **Nahrávky:** nový klip `TempReadmeMedia.M31_SpearAndWhip` (kopi, bic60, 60 fps). Výstupy `kopi60.png`, `bic60.png`, `stopy_zoom.png`, `kopi_stopa.mp4`, `bic_stopa.mp4` dostal uživatel.
+  - **Testy:** PlayMode CombatFeel, Casting, HitFeel a Combat prošly 45 ze 45.
+  - **Ještě nesedí:**
+    - Spodní tah kopí začíná u boku hrdiny, protože dráha začíná ještě u staženého kopí.
+    - Štít stopu nemá.
+    - Kombo opakováním a silnější zásah jsou odložené uživatelem.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

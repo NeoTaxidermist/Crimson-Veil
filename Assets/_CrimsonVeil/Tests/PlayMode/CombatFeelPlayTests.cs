@@ -183,6 +183,35 @@ namespace CrimsonVeil.Tests
             Assert.Less(to - from, 0.14f, "in a flash");
         }
 
+        // The spear and the whip leave a trail too: streaks along the way their points went while they could hit.
+        [UnityTest]
+        public IEnumerator TheSpearsThrust_AndTheWhipsLash_LeaveStreaksAlongTheWayTheyWent()
+        {
+            foreach (var form in new[] { VeilForm.Spear, VeilForm.Whip })
+            {
+                yield return Wait(0.8f);
+                var trail = combat.Trail;
+                input.cast = form;
+                float until = Time.time + 1.5f, longest = 0f;
+                bool shown = false;
+                while (Time.time < until && !(shown && !trail.Showing))
+                {
+                    if (trail.Showing && veil.ShapeForm == form)
+                    {
+                        shown = true;
+                        Assert.AreEqual(SlashTrail.Mode.Path, trail.Laid, $"{form}: streaks, not a crescent round the hand");
+                        longest = Mathf.Max(longest, trail.PathLength);
+                    }
+                    yield return null;
+                }
+                Debug.Log($"[streak] {form}: the point's way {longest:F2} m");
+                Assert.IsTrue(shown, $"{form} leaves a trail");
+                Assert.Greater(longest, 0.3f, $"{form}: along the way its point went");
+                Assert.IsFalse(trail.Showing, $"{form}: and it is gone");
+                yield return Wait(1.2f);
+            }
+        }
+
         AshMoth SpawnMoth(Vector3 at)
         {
             var go = new GameObject("Moth");

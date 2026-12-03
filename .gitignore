@@ -64,3 +64,6 @@ Tools/trellis/.venv/
 Tools/trellis/work/
 # Veil look shots and comparisons (Tools/veil)
 Tools/veil/work/
+
+# Phone builds (Tools: Crimson Veil/Build/Android)
+/Builds/

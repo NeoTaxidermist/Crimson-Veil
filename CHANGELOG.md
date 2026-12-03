@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.205.0] – 2026-12-03
+### Přidáno
+- **Dotykové ovládání pro telefon:** vlevo plovoucí páčka, vpravo tlačítka zbraní, skoku, úskoku, obvazu a oltáře, nahoře mapa a pauza. Ovládání mačká virtuální gamepad, takže hrdina reaguje stejně jako na ovladač. Pod menu se ovládání schová. V editoru se dá zapnout v menu Crimson Veil.
+- **Mesh LOD:** modely nepřátel a ruin mají při importu 3 zjednodušené úrovně. Na kvalitě Mobile se kreslí hrubší. Po změně modelu se úrovně udělají samy.
+- **Build pro Android:** menu „Crimson Veil/Build/Android (telefon)“ vyrobí APK (IL2CPP, ARM64, na šířku) do `Builds/Android`.
+- **Editor:** sám se připojí k běžícímu MCP serveru.
+
 ## [0.204.2] – 2026-12-03
 ### Změněno
 - **Předávka:** zapsané rozhodnutí uživatele, že kopí dál míří na střed nepřítele („Zatím to necháme tak, jak to je“).

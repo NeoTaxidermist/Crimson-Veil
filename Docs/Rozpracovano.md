@@ -148,6 +148,24 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Oba testy ve hře selžou při dočasném vrácení chyby (`WhipBehind` 5, starý stav šípu). V `CombatFeelPlayTests` test biče chybu nechytil, protože tamní tělo nemá ruku a bič se za záda nenapřahuje.
     - Kvůli testům přibyly `VeilRenderer.ArrowShown`, `VeilWeaponInk.Mesh`, `ArrowFirstVertex` a `ArrowSamples`.
   - **Kopí:** sonda `M40_SpearProbe` ukázala, že „vodorovné“ bodnutí míří na střed nepřítele (`VeilAim.Assist`, u přízraka −12°). Bez nepřítele je bodnutí vodorovné a druhé bodnutí je o 24° výš. Postoj kopí jsem neměnil: hluboký výpad (`Stance`) platí pro všechna mířená bodnutí pod 35°, takže i pro druhé.
+- **v0.205.0 (uživatel: „vyřešil LOD, … Android, … dotykové ovládání a build pro telefon“, „Na šálu zatím nesahej“):**
+  - **Dotykové ovládání** (`UI/TouchControls.cs`):
+    - Vlevo je plovoucí páčka: kde palec dosedne, tam je střed.
+    - Vpravo jsou tlačítka Skok, Meč, Kopí, Bič, Luk, Štít, Úskok, Obvaz a Oltář, nahoře Mapa a pauza.
+    - Ovládání mačká virtuální gamepad (Input System `OnScreenControl`). Hrdina ho slyší přes stávající pad bindingy, takže `PlayerInputReader` se neměnil.
+    - Na telefonu se zapne samo (`Application.isMobilePlatform`). Pod menu (`InputBindings.GameplayBlocked`) se schová a pustí držená tlačítka.
+    - V editoru se zapíná přes menu „Crimson Veil/Dotykové ovládání v editoru“.
+    - Náhled ve Full HD: `dotyk_fullhd.png` (uživatel ho dostal).
+  - **Mesh LOD** (`Editor/MeshLodImport.cs`):
+    - Modely v `Art/Enemy` a `Art/Ruins` dostanou při importu 3 zjednodušené úrovně uvnitř meshe (Unity Mesh LOD). Změna modelu je tedy nezávislá: po reimportu se úrovně udělají znovu samy.
+    - Kvalita Mobile kreslí hrubší úrovně (`meshLodThreshold` 2).
+    - Hrdina je vynechaný kvůli `HeroHandRigFix`. Má 147 508 trojúhelníků, a to je pro telefon riziko.
+  - **Build pro Android** (`Editor/AndroidBuild.cs`, menu „Crimson Veil/Build/Android (telefon)“ a „… vývojový“):
+    - Nastavení se dělá v kódu při buildu: IL2CPP, ARM64, jen na šířku, APK `Builds/Android/CrimsonVeil.apk`. Proto se nemusí commitovat `ProjectSettings.asset`.
+    - Po buildu se editor přepne zpět na Windows.
+  - **MCP** (`Editor/McpAutoReconnect.cs`): když běží server na 127.0.0.1:8080 a editor k němu není připojený, editor se připojí sám (dřív bylo potřeba klikat na Connect).
+  - **Testy:** nový `TouchControlsPlayTests` (páčka hýbe hrdinou, skok skáče, menu schová ovládání a pustí tlačítko). PlayMode TouchControls, CombatFeel a HeroMoveSet prošly 52 z 52.
+  - **Rizika pro výkon na telefonu:** hrdina má 147k trojúhelníků a šála asi 8 ms na snímek. Šálu jsem podle pokynu neměnil.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

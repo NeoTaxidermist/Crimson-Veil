@@ -45,6 +45,16 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Meč se ze šály tvoří asi o 0,1 s déle.
     - Výpad v dokončení je mělčí než v ukázce.
     - Kopí a bič nemají stopu.
+- **v0.197.0 (uživatel: „ano, udělej to oboje“):**
+  - **Hluboký výpad:** sek mečem končí hlubokým drženým výpadem (`HeroAttackChoreography.SwordStance`). Hlava klesne o 23 cm a dole zůstane 0,3 s.
+  - **Mocap:** v drženém postoji mocap ustoupí (`HeroMocap.SwordStanceYield` 0,65). Bez toho výšku boků přebil mocap a srovnání chodidel s podlahou.
+  - **Výpad dopředu:** 8 m/s.
+  - **Tvoření meče:** meč se tvoří za 0,08 s (`VeilTransform.SwordFormTime`).
+  - **Nahrávky:** `sek60f.png`, `postoj_pred_ted.png`, `sek_vypad.mp4` (poslané uživateli).
+  - **Test bodnutí z přikrčení:** limit je 0,4 m, měří se jen hotová čepel.
+  - **Ještě nesedí:**
+    - Kopí a bič nemají stopu.
+    - Kombo opakováním a silnější zásah jsou odložené uživatelem.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

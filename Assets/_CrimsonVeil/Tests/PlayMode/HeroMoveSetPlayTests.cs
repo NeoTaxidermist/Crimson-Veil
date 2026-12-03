@@ -766,6 +766,28 @@ namespace CrimsonVeil.Tests
             Assert.Greater(least, -80f, "and ahead, not hanging");
         }
 
+        // The cut ends in a deep held lunge (the reference): the head goes well down and stays down a moment.
+        [UnityTest]
+        public IEnumerator TheSwordsCut_EndsInADeepHeldLunge()
+        {
+            yield return StartAt(new Vector3(-12f, 0.05f, 0f));
+            yield return Wait(0.3f);
+            float standing = head.position.y - Pos.y;
+            input.cast = VeilForm.Sword;
+            yield return Until(() => veil.IsAttacking, 2f);
+            float low = 9f, lowFor = 0f;
+            while (veil.IsAttacking)
+            {
+                float h = head.position.y - Pos.y;
+                low = Mathf.Min(low, h);
+                if (h < standing - 0.15f) lowFor += Time.deltaTime;
+                yield return null;
+            }
+            Debug.Log($"[lunge] head {standing:F2} m standing, {low:F2} m at the lowest, {lowFor:F2} s down");
+            Assert.Less(low, standing - 0.2f, "the head goes well down into the lunge");
+            Assert.Greater(lowFor, 0.12f, "and is held there a moment");
+        }
+
         [UnityTest]
         public IEnumerator TheSwordsCut_SweepsThroughDepth_WoundUpBehindHim_FollowingThroughInFront()
         {
@@ -1278,6 +1300,7 @@ namespace CrimsonVeil.Tests
                 if (t < 0f) return;
                 started = true;
                 if (t < 0.12f || t > 0.7f) return;   // (drawn back, driven out, held)
+                if (veil.TransformProgress < 0.99f) return;   // (the blade still growing out of the scarf is no stab)
                 var p = veil.Simulation.Positions;
                 int n = veil.Simulation.Count;
                 float ahead = (p[n - 1].x - Pos.x) * controller.BodyFacing;
@@ -1293,7 +1316,8 @@ namespace CrimsonVeil.Tests
             Assert.Less(steepest, 12f, "the blade lies level all through the thrust (going with the arm it stood up to 36 degrees up and 24 down)");
             Assert.Greater(lowest, 0.2f, "it does not come down onto the floor");
             Assert.Less(highest, 0.8f, "nor is its point raised (going with the arm it rose to 1.1 m)");
-            Assert.Greater(far - near, 0.5f, "its point is driven forward: a stab");
+            // (0.5 until v0.197: the blade then still grew out of the scarf as it was measured - formed at once, 0.44)
+            Assert.Greater(far - near, 0.4f, "its point is driven forward: a stab");
             yield return Wait(1.5f);
 
             input.aimY = -1f;

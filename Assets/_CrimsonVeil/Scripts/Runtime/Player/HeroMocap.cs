@@ -164,6 +164,8 @@ namespace CrimsonVeil.Player
         public const float HangIdleWeight = 1f, WallSlideWeight = 1f, HangCatchWeight = 1f;
         /// <summary>How much of a captured throw shows in a lash of the whip, standing.</summary>
         public const float WhipWeight = 0.85f;
+        /// <summary>How much of their weight the captured cuts give up to the game's deep finishing stance.</summary>
+        public const float SwordStanceYield = 0.65f;
         public const float HardLandingTime = 0.75f, LandRollTime = 1.2f, WallJumpTime = 0.55f, HangCatchTime = 0.45f,
                            HurtTime = 0.55f, BlockTime = 0.5f, GetUpTime = 2.5f,
                            StaggerTime = 0.8f, TurnTime = 0.6f, StopTime = 0.8f;
@@ -262,7 +264,10 @@ namespace CrimsonVeil.Player
                 switch (s.attackForm)
                 {
                     case VeilForm.Sword:
-                        return new Choice { key = k == 0 ? SlashA : k == 1 ? SlashB : SlashC, driven = true, time01 = s.attackT, weight = 0.7f, mask = mask };
+                        // (in the held finishing stance of a level cut the game's deep lunge has the body: the captured
+                        // cuts rise out of it at once - HeroAttackChoreography.SwordStance)
+                        float stance = Mathf.Abs(s.attackAim) < 35f ? HeroAttackChoreography.SwordStance(s.attackT) : 0f;
+                        return new Choice { key = k == 0 ? SlashA : k == 1 ? SlashB : SlashC, driven = true, time01 = s.attackT, weight = 0.7f * (1f - SwordStanceYield * stance), mask = mask };
                     case VeilForm.Whip:
                         // Standing, the lash is thrown by the whole body as a throw is (the captured throws: the hand
                         // back over the shoulder, driven through, the body behind it). (Until v0.158 the captured blows

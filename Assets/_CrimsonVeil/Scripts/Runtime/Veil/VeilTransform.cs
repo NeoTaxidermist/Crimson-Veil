@@ -62,9 +62,18 @@ namespace CrimsonVeil.Veil
             {
                 case VeilForm.Shield: return Mathf.Max(baseTime, 0.3f);
                 case VeilForm.Bow: return Mathf.Max(baseTime, 0.24f);
+                // the sword is there at once, as the wind-up starts: a scarf still drawing in swirled over his head
+                case VeilForm.Sword: return Mathf.Min(baseTime, SwordFormTime);
                 default: return baseTime;
             }
         }
+
+        /// <summary>Seconds a cast sword takes to form out of the scarf - morph and hardening alike.</summary>
+        public const float SwordFormTime = 0.08f;
+
+        /// <summary>Hardening time of a form (the gameplay pace: see <see cref="FormMorphTime"/>).</summary>
+        public static float FormHardenTime(VeilForm form, float baseTime)
+            => form == VeilForm.Sword ? Mathf.Min(baseTime, SwordFormTime) : baseTime;
 
         /// <summary>Seconds the cloth is led from a released weapon's shape back into the streaming scarf.</summary>
         public const float MeltGuideTime = 0.5f;

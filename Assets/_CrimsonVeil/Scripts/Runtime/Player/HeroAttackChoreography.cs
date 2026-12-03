@@ -471,7 +471,28 @@ namespace CrimsonVeil.Player
             pose.kneeL = Mathf.Lerp(pose.kneeL, k.kneeL, legs);
             pose.thighR = Mathf.Lerp(pose.thighR, k.thighR, legs);
             pose.kneeR = Mathf.Lerp(pose.kneeR, k.kneeR, legs);
+            // The cut ends in a deep held stance: the hips sink into the lunge, the front knee bends, and he holds
+            // it a moment before he rises (the reference: a deep finishing pose of 0.3-0.6 s).
+            if (form == VeilForm.Sword && Mathf.Abs(aim) < 35f)
+            {
+                float deep = SwordStance(t) * (1f - Mathf.Clamp01(run));
+                pose.bob -= SwordStanceDrop * deep;
+                pose.thighL += 14f * deep; pose.kneeL += 26f * deep;
+                pose.thighR -= 8f * deep; pose.kneeR += 14f * deep;
+                pose.spine += 6f * deep;
+            }
             return pose;
+        }
+
+        /// <summary>How far the hips sink in the sword's finishing stance (m).</summary>
+        public const float SwordStanceDrop = 0.16f;
+
+        /// <summary>0..1: the sword's deep finishing stance at blow progress t - taken with the cut, held through the
+        /// follow-through, let go as he returns.</summary>
+        public static float SwordStance(float t)
+        {
+            if (t < 0f || t >= 1f) return 0f;
+            return Mathf.SmoothStep(0f, 1f, (t - 0.3f) / 0.2f) * (1f - Mathf.SmoothStep(0f, 1f, (t - 0.72f) / 0.23f));
         }
 
         /// <summary>Forward step speed of the lunge (m/s) and the moment it happens.</summary>
@@ -479,7 +500,7 @@ namespace CrimsonVeil.Player
         {
             switch (form)
             {
-                case VeilForm.Sword: speed = 6.5f; at = 0.3f; return true;   // (with the cut, as it starts: 5 m/s until v0.195)
+                case VeilForm.Sword: speed = 8f; at = 0.3f; return true;   // (with the cut, as it starts: 5 m/s until v0.195, 6.5 until v0.197)
                 case VeilForm.Spear: speed = 8f; at = 0.34f; return true;
                 case VeilForm.Shield: speed = 6f; at = 0.22f; return true;
                 default: speed = 0f; at = 0f; return false;

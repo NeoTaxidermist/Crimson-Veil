@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.197.0] – 2026-12-03
+### Změněno
+Uživatel k v0.196.1: „ano, udělej to oboje“ (hlubší výpad a rychlejší tvoření meče).
+- **Hluboký držený výpad po seku.** Sek mečem končí hlubokým výpadem. Boky klesnou, přední koleno se pokrčí a zadní noha se natáhne. Hrdina postoj chvíli drží a pak se zvedne (`HeroAttackChoreography.SwordStance`). Hlava jde dolů asi o 23 cm, z 1,57 m na 1,34 m, a dole zůstane 0,3 s. Snímané seky (SlashA/B/C) v drženém postoji ustoupí hernímu postoji (`HeroMocap.SwordStanceYield`). Bez toho se z výpadu hned zvedaly. Výpad dopředu je rychlejší: 8 m/s místo 6,5 m/s.
+- **Meč se tvoří hned.** Ze šály se utvoří za 0,08 s místo 0,14 s (`VeilTransform.SwordFormTime`). Nad hlavou už v nápřahu nevíří dlouhá šála, je tam hned čepel.
+- Nový test `HeroMoveSetPlayTests.TheSwordsCut_EndsInADeepHeldLunge`. Test bodnutí z přikrčení měří posun špičky jen u hotové čepele, limit je 0,4 m místo 0,5 m. Dřív se do posunu počítalo i to, jak čepel ze šály dorůstala. Hotová čepel dojede 0,43 m.
+
 ## [0.196.1] – 2026-12-03
 ### Změněno
 Uživatel: „Doladit sek mečem.“

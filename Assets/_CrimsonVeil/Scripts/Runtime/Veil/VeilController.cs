@@ -863,7 +863,7 @@ namespace CrimsonVeil.Veil
             float goal = Form == VeilForm.Flow ? 0f : 1f;
             // A cast snaps into shape (the transformation is the blow's wind-up) and melts back into cloth quickly.
             float tTime = Form == VeilForm.Flow ? VeilCasting.MeltTime
-                : castMode ? VeilCasting.CastTransformTime : transformTime;
+                : castMode ? VeilTransform.FormHardenTime(Form, VeilCasting.CastTransformTime) : transformTime;
             float mTime = VeilTransform.FormMorphTime(ShapeForm, castMode ? VeilCasting.CastMorphTime : morphTime);
             TransformProgress = Mathf.SmoothDamp(TransformProgress, goal, ref progressVel, tTime * 0.4f, Mathf.Infinity, dt);
             if (Mathf.Abs(TransformProgress - goal) < 0.002f) { TransformProgress = goal; progressVel = 0f; }

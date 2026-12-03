@@ -31,6 +31,29 @@ namespace CrimsonVeil.Combat
 
         CombatTarget target;
         float knockX;
+        float lift, liftVelocity, floorTime;
+        int fallSide = 1;
+
+        /// <summary>Seconds a finisher leaves it on the floor (down, lying, back up).</summary>
+        public const float FlooredTime = 1.0f;
+        /// <summary>The fastest (m/s) a finisher throws it up.</summary>
+        public const float MaxLift = 7f;
+
+        /// <summary>How far it has fallen over (0 upright .. 1 lying), floored by a finisher.</summary>
+        public float Floored
+        {
+            get
+            {
+                if (floorTime <= 0f || IsDead) return 0f;
+                float down = Mathf.SmoothStep(0f, 1f, (FlooredTime - floorTime) / 0.18f);
+                float up = Mathf.SmoothStep(0f, 1f, floorTime / 0.3f);
+                return Mathf.Min(down, up);
+            }
+        }
+        /// <summary>Which way (+1 / -1 in x) it falls: the way it was thrown.</summary>
+        public int FallSide => fallSide;
+        /// <summary>How high (m) a finisher has thrown it off the ground.</summary>
+        public float Lift => lift;
         float fallVelocity;
         bool strikeLanded;
         CapsuleCollider body;
@@ -70,6 +93,8 @@ namespace CrimsonVeil.Combat
             Health.Tick(dt);
 
             var pos = transform.position;
+            pos.y -= lift;   // (the throw is laid over where it hovers)
+            if (floorTime > 0f) floorTime -= dt;
             bool hasTarget = target.IsValid;
             var senses = new EnemySenses
             {
@@ -101,6 +126,13 @@ namespace CrimsonVeil.Combat
                 fallVelocity -= 25f * dt;
                 pos.y += fallVelocity * dt;
             }
+            if (lift > 0f || liftVelocity > 0f)
+            {
+                lift += liftVelocity * dt;
+                liftVelocity -= 25f * dt;
+                if (lift <= 0f) { lift = 0f; liftVelocity = 0f; }
+            }
+            pos.y += lift;
             transform.position = pos;
             if (pos.y < killY && !IsDead) Kill();
 
@@ -160,6 +192,13 @@ namespace CrimsonVeil.Combat
             if (IsDead || !Health.TryDamage(info)) return false;
             knockX = info.knockback.x;
             Brain.OnHurt(Health.IsDead);
+            // a finisher throws it up along the blow and floors it (slain, it flies as it dissolves)
+            if (info.floors)
+            {
+                liftVelocity = Mathf.Clamp(info.knockback.y, 0f, MaxLift);
+                fallSide = info.knockback.x >= 0f ? 1 : -1;
+                if (!Health.IsDead) { floorTime = FlooredTime; Brain.OnFloored(FlooredTime); }
+            }
             Hurt?.Invoke(info);
             HitFlash.Flash(gameObject, HitFlash.Pale, HitFlash.FoeSeconds);
             CombatFx.Burst(info.point, info.knockback.normalized, CombatFx.Ink, 20, 5f);

@@ -126,6 +126,14 @@ namespace CrimsonVeil.Combat
             Enter(dead ? EnemyState.Dead : EnemyState.Hurt);
         }
 
+        /// <summary>Floored by a finisher: reeling for <paramref name="seconds"/> (it lies, then rises).</summary>
+        public void OnFloored(float seconds)
+        {
+            if (State == EnemyState.Dead) return;
+            Enter(EnemyState.Hurt);
+            StateTime = Mathf.Min(0f, Settings.hurtTime - seconds);
+        }
+
         /// <summary>Blocked by a shield: knocked out of the strike into a long recovery.</summary>
         public void OnStaggered()
         {

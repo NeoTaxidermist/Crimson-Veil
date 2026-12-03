@@ -519,12 +519,30 @@ namespace CrimsonVeil.Veil
         /// not left to the arm (the captured cuts and the arm's keys ended with the blade out level at the foe, a
         /// stick held out). Progress as <see cref="PoseTime"/> gives it; the active window is the sweep.
         /// </summary>
-        public static float SwordArc(float t)
+        public static float SwordArc(float t) => SwordArc(t, 0);
+
+        /// <summary>
+        /// The cut of the <paramref name="step"/>-th blow of a sword chain (VeilCombo): the first from over the head down
+        /// to the floor ahead, the second from below - down behind his feet - up over the front to above his head, the
+        /// finisher once right round him (the user: "meč má tři různé oblouky: shora dopředu, zespodu nahoru a jako
+        /// třetí otočku kolem sebe"). Each the same every time.
+        /// </summary>
+        public static float SwordArc(float t, int step)
         {
-            if (t < SwordArcTop) return SwordArcFrom;
-            if (t < 0.56f) return Mathf.Lerp(SwordArcFrom, SwordArcTo, MovementMath.EaseInOutSine(Mathf.InverseLerp(SwordArcTop, 0.56f, t)));
-            return Mathf.Lerp(SwordArcTo, SwordArcTo - 6f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.56f, 0.7f, t)));
+            var (from, to) = SwordArcs[Mathf.Clamp(step, 0, SwordArcs.Length - 1)];
+            if (t < SwordArcTop) return from;
+            if (t < 0.56f) return Mathf.Lerp(from, to, MovementMath.EaseInOutSine(Mathf.InverseLerp(SwordArcTop, 0.56f, t)));
+            return Mathf.Lerp(to, to + Mathf.Sign(to - from) * 6f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.56f, 0.7f, t)));
         }
+
+        /// <summary>The three cuts of a sword chain (<see cref="SwordArc(float, int)"/>): from and to (degrees, 0 ahead,
+        /// 90 up; the finisher goes once round, up over the head, behind, under and ahead again).</summary>
+        public static readonly (float from, float to)[] SwordArcs =
+        {
+            (SwordArcFrom, SwordArcTo),
+            (-130f, 100f),
+            (-20f, 340f),
+        };
 
         /// <summary>How far the written cut (<see cref="SwordArc"/>) has the blade (0 the arm's own, 1 the cut's): it is
         /// raised onto it over the wind-up and let back to the arm on the way back.</summary>

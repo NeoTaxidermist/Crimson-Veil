@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace CrimsonVeil.Tests
 {
-    /// <summary>The chain of blows: positions across weapons, the reset after a pause, the finisher, variety, the morph strike.</summary>
+    /// <summary>The chain of blows: one weapon pressed again and again, the reset after a pause or another weapon, the finisher.</summary>
     [Category("Veil")]
     [Category("Combat")]
     public class VeilComboTests
@@ -30,8 +30,10 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(1f, a.DamageScale, 1e-5f, "an ordinary blow");
             Assert.AreEqual(VeilCombo.FinisherDamage, f.DamageScale, 1e-5f, "the finisher hits harder");
             Assert.Greater(f.KnockbackScale, 1f, "and throws further");
-            Assert.Less(a.KnockbackScale, 0.5f, "the blows before it only rock the enemy: the next one still reaches it");
-            Assert.Less(b.KnockbackScale, 0.5f);
+            // (0.5 until v0.199: the user wanted the blows to hit harder - knocked back along the blow, the foe is still
+            // within the next one's reach)
+            Assert.Less(a.KnockbackScale, 1f, "the blows before it knock the enemy back less than the finisher throws it");
+            Assert.Less(b.KnockbackScale, 1f);
             Assert.Greater(f.ExtraRecovery, 0f, "and leaves the body longer to recover");
             Assert.AreEqual(0, Strike(c, VeilForm.Sword).step, "after the finisher a new chain");
         }
@@ -46,54 +48,24 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(1, Strike(c, VeilForm.Sword).step, "in rhythm it goes on");
         }
 
+        // The user: "kombo jen opakováním stejné zbraně ... jiná zbraň začne nové kombo". (Until v0.199 the chain went on
+        // across weapons - a morph strike, a finisher harder for each different weapon.)
         [Test]
-        public void TheChainGoesOnAcrossWeapons_AndTheFinisherOfTheLastOne()
+        public void AnotherWeapon_BeginsANewChain_OnlyTheSameOneGoesOn()
         {
             var c = new VeilCombo();
             Strike(c, VeilForm.Sword);
             Strike(c, VeilForm.Sword);
+            var w = Strike(c, VeilForm.Whip);
+            Assert.AreEqual(0, w.step, "sword, sword, whip: the whip begins a chain of its own");
+            Assert.IsFalse(w.finisher);
+            Assert.IsFalse(w.morph, "no morph strike");
+            Assert.AreEqual(1f, w.Speed);
+            Assert.AreEqual(1f, w.DamageScale, 1e-5f);
+            Assert.AreEqual(1, Strike(c, VeilForm.Whip).step, "the whip again goes on");
             var f = Strike(c, VeilForm.Whip);
-            Assert.IsTrue(f.finisher, "sword, sword, whip: one combo, the whip's finisher");
-            Assert.AreEqual(VeilForm.Whip, f.form);
-            Assert.AreEqual(2, f.variety);
-            Assert.IsTrue(f.morph, "the whip poured into mid-chain");
-        }
-
-        [Test]
-        public void TheMoreWeaponsInTheChain_TheHarderTheFinisher()
-        {
-            float Finisher(params VeilForm[] forms)
-            {
-                var c = new VeilCombo();
-                VeilCombo.Blow b = default;
-                foreach (var f in forms) b = Strike(c, f);
-                Assert.IsTrue(b.finisher);
-                return b.DamageScale;
-            }
-            float one = Finisher(VeilForm.Sword, VeilForm.Sword, VeilForm.Sword);
-            float two = Finisher(VeilForm.Whip, VeilForm.Whip, VeilForm.Whip) ;
-            float mixed = Finisher(VeilForm.Sword, VeilForm.Sword, VeilForm.Spear);
-            float three = Finisher(VeilForm.Sword, VeilForm.Whip, VeilForm.Spear);
-            Assert.AreEqual(one, two, 1e-5f, "one weapon throughout: the plain finisher");
-            Assert.Greater(mixed, one, "two weapons: harder");
-            Assert.Greater(three, mixed * 1.05f, "three: harder still (the morph strike adds to it too)");
-        }
-
-        [Test]
-        public void TheMorphStrike_IsQuickerAndAToucherHarder_ButNotTheFirstBlow()
-        {
-            var c = new VeilCombo();
-            var first = Strike(c, VeilForm.Spear);
-            Assert.IsFalse(first.morph, "a chain opened with the spear is no morph");
-            var m = Strike(c, VeilForm.Sword);
-            Assert.IsTrue(m.morph);
-            Assert.AreEqual(VeilCombo.MorphSpeed, m.Speed, 1e-5f);
-            Assert.AreEqual(VeilCombo.MorphDamage, m.DamageScale, 1e-5f);
-            Assert.IsFalse(Strike(c, VeilForm.Sword).morph, "the same weapon again is no morph");
-
-            var bow = new VeilCombo();
-            Strike(bow, VeilForm.Sword);
-            Assert.AreEqual(1f, Strike(bow, VeilForm.Bow).Speed, "the bow keeps its draw");
+            Assert.IsTrue(f.finisher, "and the third whip is its finisher");
+            Assert.AreEqual(VeilCombo.FinisherDamage, f.DamageScale, 1e-5f, "no bonus for variety: one weapon");
         }
 
         [Test]

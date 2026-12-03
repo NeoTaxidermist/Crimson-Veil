@@ -135,7 +135,9 @@ namespace CrimsonVeil.Tests
         }
 
         [UnityTest]
-        public IEnumerator SwordSwordWhip_IsOneCombo_EndingInTheWhipsFinisher()
+        // (until v0.199 sword, sword, whip was one combo ending in the whip's finisher; the user: "jiná zbraň začne nové
+        // kombo")
+        public IEnumerator SwordSwordWhip_TheWhipBeginsAChainOfItsOwn()
         {
             var blows = new System.Collections.Generic.List<VeilCombo.Blow>();
             veil.ComboBlow += b => blows.Add(b);
@@ -146,15 +148,14 @@ namespace CrimsonVeil.Tests
             float end = Time.time + 1.2f;
             while (blows.Count < 2 && Time.time < end) yield return null;
             yield return NearItsEnd();
-            input.cast = VeilForm.Whip;           // pours into the whip mid-chain
+            input.cast = VeilForm.Whip;           // another weapon mid-chain
             end = Time.time + 1.2f;
             while (blows.Count < 3 && Time.time < end) yield return null;
             Assert.AreEqual(3, blows.Count);
-            Assert.AreEqual(new[] { 0, 1, 2 }, blows.ConvertAll(b => b.step).ToArray());
-            Assert.IsTrue(blows[2].finisher);
+            Assert.AreEqual(new[] { 0, 1, 0 }, blows.ConvertAll(b => b.step).ToArray(), "the whip begins a new chain");
+            Assert.IsFalse(blows[2].finisher);
             Assert.AreEqual(VeilForm.Whip, blows[2].form);
-            Assert.IsTrue(blows[2].morph, "the whip's first blow is the morph strike");
-            Assert.AreEqual(2, blows[2].variety);
+            Assert.IsFalse(blows[2].morph);
             while (veil.IsAttacking) yield return null;
             yield return Wait(VeilCombo.ResetAfter + 0.5f);
             input.cast = VeilForm.Sword;

@@ -42,9 +42,11 @@ namespace CrimsonVeil.Combat
         /// own runs the whole way the thrust reached; two fainter ones beside it make it read as one drive.</summary>
         public static readonly (float share, float offset, float width, float from, float to, float ink)[] SpearStreaks =
         {
-            (1f, 0f, 0.09f, 0f, 1f, 1f),
-            (0.94f, 0.1f, 0.045f, 0.12f, 0.96f, 0.7f),
-            (0.88f, -0.1f, 0.04f, 0.22f, 0.92f, 0.55f),
+            // (the way begins with the spear still drawn back at his hip: the streaks beside it start further out, where
+            // the drive is - from its start the lower one ran out of his hip)
+            (1f, 0f, 0.09f, 0.1f, 1f, 1f),
+            (0.94f, 0.1f, 0.045f, 0.4f, 0.98f, 0.7f),
+            (0.88f, -0.1f, 0.04f, 0.5f, 0.95f, 0.55f),
         };
 
         /// <summary>The whip's streaks: the way its end lashed and, inside it, the ways of two points a little further

@@ -44,6 +44,8 @@ namespace CrimsonVeil.Combat
             return Mathf.Clamp01(brain.StateTime / Mathf.Max(0.01f, d));
         }
         float dissolve;
+        /// <summary>How far (degrees) a floored wraith lies over.</summary>
+        public const float FallOver = 78f;
         float hurtFlash;
         MaterialPropertyBlock block;
         int eyeSlots = -1;
@@ -146,7 +148,9 @@ namespace CrimsonVeil.Combat
             yaw = Mathf.LerpAngle(yaw, enemy.Facing > 0 ? 90f : -90f, 1f - Mathf.Exp(-10f * dt));
             hurtFlash = Mathf.MoveTowards(hurtFlash, 0f, dt * 4f);
             float shudder = hurtFlash * Mathf.Sin(t * 70f) * 0.06f;
-            visualRoot.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            // floored by a finisher: it topples over the way it was thrown, lies a moment, and rises
+            float floored = enemy.Floored;
+            visualRoot.localRotation = Quaternion.Euler(0f, 0f, -FallOver * floored * enemy.FallSide) * Quaternion.Euler(0f, yaw, 0f);
             visualRoot.localPosition = new Vector3(shudder + lungeA * enemy.Facing, 0.18f + liftA + Mathf.Sin(t * 2.6f) * 0.08f, 0f);
 
             if (state == EnemyState.Dead)

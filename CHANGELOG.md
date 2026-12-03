@@ -5,6 +5,22 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.199.0] – 2026-12-03
+### Změněno
+Uživatel: „Kombo jen opakováním stejné zbraně. Meč má tři různé oblouky … Silnější zásah, nepřítel odletí ve směru oblouku a po třetím seku padne.“
+- **Kombo jen jednou zbraní.** Řetěz pokračuje, jen když se znovu mačká stejná zbraň. Jiná zbraň začne nové kombo. Zrušený je úder přeměnou i bonus za různé zbraně (`VeilCombo`).
+- **Tři různé seky mečem** (`VeilWeaponPose.SwordArcs`, `VeilController.SwordCutStep`):
+  - první sek jde shora dopředu dolů;
+  - druhý zespodu nahoru;
+  - třetí je otočka čepele kolem hrdiny s kruhovým srpkem.
+- **Silnější zásah:**
+  - Nepřítel odletí ve směru, kterým šla čepel. Odhoz je u běžného seku 0,8 a u závěrečného 2 (dřív 0,4 a 1,6).
+  - Závěrečný úder (kromě luku) nepřítele vyhodí a srazí k zemi. Leží asi 1 s, nakloněný na bok (`DamageInfo.floors`, `Enemy.Floored`, `EnemyBrain.OnFloored`, `EnemyAnimator.FallOver`).
+- **Kopí:** boční tahy stopy začínají dál od těla, už ne u boku hrdiny.
+- **Testy:**
+  - Nové: `VeilWeaponMotionTests.TheSwordsChain_CutsDown_ThenUp_ThenOnceRoundHim` a `HeroMoveSetPlayTests.ThreeCutsOnAWraith_DownUpAndRound_TheFinisherThrowsItAndFloorsIt`.
+  - Upravené na kombo jednou zbraní: `VeilComboTests` a `CastingPlayTests.SwordSwordWhip_TheWhipBeginsAChainOfItsOwn`.
+
 ## [0.198.0] – 2026-12-03
 ### Přidáno
 Uživatel: „Stopa kopí a biče.“

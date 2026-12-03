@@ -141,6 +141,8 @@ namespace CrimsonVeil.Combat
                 else Trail.AddPath(p, start, n);
             }
             if (swept == null || swept.Length != n) { swept = new Vector3[n]; sweptValid = false; }
+            // the way the point is going: what it strikes is thrown along it
+            cutDirection = sweptValid && !newSwing ? (Vector2)(p[n - 1] - swept[n - 1]) : Vector2.zero;
 
             // The blade along its length this frame, and - so a fast tip at a low frame rate doesn't pass over a thin
             // foe between two frames - each of its joints along the way it came since the last one.
@@ -163,6 +165,25 @@ namespace CrimsonVeil.Combat
 
         Vector3[] swept;
         bool sweptValid;
+        Vector2 cutDirection;
+
+        /// <summary>How much "away from the hero" is mixed into the way of the blow a foe is thrown along (a cut that
+        /// meets it going straight up still throws it off him).</summary>
+        public const float AwayShare = 0.7f;
+
+        /// <summary>The push a blow gives what it strikes at <paramref name="point"/>: along the way the weapon went
+        /// (the user: "nepřítel odletí ve směru oblouku"), off the hero; the finisher throws it up too.</summary>
+        Vector2 Throw(VeilForm form, in VeilCombo.Blow blow, Vector3 point)
+        {
+            float side = point.x - transform.position.x;
+            var away = new Vector2(Mathf.Abs(side) > 0.05f ? Mathf.Sign(side) : veil.Facing, 0f);
+            Vector2 dir = away;
+            if (cutDirection.sqrMagnitude > 1e-6f && form != VeilForm.Shield)
+                dir = (cutDirection.normalized + away * AwayShare).normalized;
+            float strength = VeilCombatProfile.Knockback(form) * blow.KnockbackScale;
+            float up = upwardKnock * (blow.finisher ? 1.4f : 1f);
+            return new Vector2(dir.x * strength, blow.finisher ? Mathf.Max(up, dir.y * strength) : up);
+        }
 
         void EndTrail()
         {
@@ -193,11 +214,12 @@ namespace CrimsonVeil.Combat
                         // (a rising strike out of the crouch throws it up rather than away)
                         knockback = veil.Rising
                             ? new Vector2(veil.Facing * VeilCombatProfile.Knockback(form) * 0.3f, VeilController.RiseKnock * (blow.finisher ? 1.2f : 1f))
-                            : new Vector2(veil.Facing * VeilCombatProfile.Knockback(form) * blow.KnockbackScale,
-                                          upwardKnock * (blow.finisher ? 1.4f : 1f)),
+                            : Throw(form, blow, point),
                         point = point,
                         kind = VeilCombatProfile.Kind(form),
                         source = gameObject,
+                        // (the chain's last blow floors what it strikes: "po třetím seku padne")
+                        floors = blow.finisher && form != VeilForm.Bow,
                     };
                     if (target.ReceiveHit(info))
                     {

@@ -44,6 +44,9 @@ namespace CrimsonVeil.Combat
         public Vector3 point;
         public DamageKind kind;
         public GameObject source;
+        /// <summary>The finisher of a chain: it throws the receiver up along <see cref="knockback"/> and floors it (a
+        /// foe that can fall lies a moment before it rises).</summary>
+        public bool floors;
     }
 
     /// <summary>Anything the veil, arrows or enemies can hit.</summary>

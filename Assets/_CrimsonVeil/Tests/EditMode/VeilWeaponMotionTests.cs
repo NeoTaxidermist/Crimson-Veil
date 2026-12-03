@@ -439,6 +439,26 @@ namespace CrimsonVeil.Tests
             }
         }
 
+        // The user: "meč má tři různé oblouky: shora dopředu, zespodu nahoru a jako třetí otočku kolem sebe".
+        [Test]
+        public void TheSwordsChain_CutsDown_ThenUp_ThenOnceRoundHim()
+        {
+            float Swept(int step) => VeilWeaponPose.SwordArc(0.6f, step) - VeilWeaponPose.SwordArc(0.2f, step);
+            Assert.Less(Swept(0), -120f, "the first cuts down, from over the head");
+            Assert.Greater(VeilWeaponPose.SwordArc(0.2f, 0), 90f);
+            Assert.Greater(Swept(1), 200f, "the second up, from below");
+            Assert.Less(VeilWeaponPose.SwordArc(0.2f, 1), -90f, "(from down behind his feet)");
+            Assert.Greater(VeilWeaponPose.SwordArc(0.6f, 1), 90f, "(to above his head)");
+            Assert.GreaterOrEqual(Swept(2), 360f, "the finisher once right round him");
+            // each sweeps smoothly: no step of more than a few degrees between two frames at 120 fps
+            for (int s = 0; s < 3; s++)
+                for (int i = 1; i <= 120; i++)
+                {
+                    float a = VeilWeaponPose.SwordArc((i - 1) / 120f, s), b = VeilWeaponPose.SwordArc(i / 120f, s);
+                    Assert.Less(Mathf.Abs(b - a), 40f, $"cut {s} at {i / 120f:F2}");
+                }
+        }
+
         [Test]
         public void TheSwordsCut_IsWritten_FromOverTheHead_DownToTheFloorAhead_TheSameEveryTime()
         {

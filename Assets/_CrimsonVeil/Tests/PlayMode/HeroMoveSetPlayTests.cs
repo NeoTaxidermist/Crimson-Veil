@@ -726,21 +726,37 @@ namespace CrimsonVeil.Tests
         // --- fighting ----------------------------------------------------------------------------------------
 
         [UnityTest]
-        public IEnumerator SwordSwordSpear_OnAWraith_ThreeHits_TheFinisherThrowsItBack()
+        // The user: "meč má tři různé oblouky: shora dopředu, zespodu nahoru a jako třetí otočku kolem sebe ... nepřítel
+        // odletí ve směru oblouku a po třetím seku padne". (Until v0.199: sword, sword, spear as one chain.)
+        public IEnumerator ThreeCutsOnAWraith_DownUpAndRound_TheFinisherThrowsItAndFloorsIt()
         {
             yield return StartAt(new Vector3(-12f, 0.05f, 0f));
             var w = SpawnWraith(new Vector3(-10.7f, 0f, 0f), 10f);
+            w.Health.SetMax(10f); w.Health.Restore();
             yield return Wait(0.3f);
             var hits = new List<float>();
-            player.GetComponent<VeilCombat>().Hit += (t, d) => hits.Add(d.amount);
-            float x0 = w.transform.position.x;
-            yield return Chain(VeilForm.Sword, VeilForm.Sword, VeilForm.Spear);
-            yield return Wait(0.4f);
+            var steps = new List<int>();
+            float highest = 0f;
+            bool floors = false;
+            player.GetComponent<VeilCombat>().Hit += (t, d) =>
+            {
+                hits.Add(d.amount);
+                if (d.floors) { floors = true; highest = d.knockback.y; }
+            };
+            veil.ComboBlow += b => steps.Add(b.step);
+            float x0 = w.transform.position.x, floored = 0f;
+            yield return Chain(VeilForm.Sword, VeilForm.Sword, VeilForm.Sword);
+            yield return Wait(0.6f, () => { if (w != null) floored = Mathf.Max(floored, w.Floored); });
+            Debug.Log($"[chain] steps {string.Join(",", steps)}, hits {string.Join(",", hits)}, thrown {(w != null ? w.transform.position.x - x0 : 0f):F2} m, up {highest:F2} m/s, floored {floored:F2}");
+            Assert.AreEqual(new List<int> { 0, 1, 2 }, steps, "one chain of three cuts");
             Assert.AreEqual(3, hits.Count, "every blow of the combo lands");
-            Assert.Greater(hits[2], hits[0] * 2f, "the finisher hits hardest");
-            Assert.IsTrue(played.Contains(HeroMocap.SlashA) && played.Contains(HeroMocap.SlashB), "two different cuts");
-            Assert.IsTrue(played.Contains(HeroMocap.SpearC), "the spear's finishing thrust");
-            Assert.IsTrue(w == null || w.Health.IsDead || w.transform.position.x - x0 > 1.2f, "thrown back (or slain)");
+            Assert.Greater(hits[2], hits[0] * 1.4f, "the finisher hits hardest");
+            Assert.IsTrue(played.Contains(HeroMocap.SlashA) && played.Contains(HeroMocap.SlashB) && played.Contains(HeroMocap.SlashC), "three different cuts");
+            Assert.IsTrue(w != null && !w.Health.IsDead, "it lives through it (10 of health)");
+            Assert.Greater(w.transform.position.x - x0, 1.2f, "thrown off along the cut");
+            Assert.IsTrue(floors, "the finisher floors it");
+            Assert.Greater(highest, 3f, "thrown up");
+            Assert.Greater(floored, 0.9f, "and lying on the floor");
         }
 
         // Between blows the sword is held low, its point diagonally down and ahead (the concept) - not laid level at the

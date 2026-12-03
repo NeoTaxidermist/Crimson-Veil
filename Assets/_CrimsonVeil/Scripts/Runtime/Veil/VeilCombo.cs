@@ -3,11 +3,10 @@ using UnityEngine;
 namespace CrimsonVeil.Veil
 {
     /// <summary>
-    /// The chain of blows. A combo is a position in the chain - first, second, the finisher - not a weapon: the
-    /// veil may pour from one weapon into the next between blows and the chain goes on. A pause resets it, so a lone
-    /// blow is always the first. The finisher hits harder, throws further and leaves the body longer to recover;
-    /// the more different weapons the chain was woven from, the harder it hits. The first blow of a weapon poured
-    /// into mid-chain (the morph strike) is quicker, carried by the transformation itself.
+    /// The chain of blows: the same weapon pressed again and again - first, second, the finisher. Another weapon, or
+    /// a pause, begins a new chain, so a lone blow is always the first. The finisher hits harder, throws further and
+    /// leaves the body longer to recover. (The morph strike and the bonus for variety are of the old chain woven from
+    /// different weapons; a chain is one weapon now, so they never come.)
     /// </summary>
     public sealed class VeilCombo
     {
@@ -17,9 +16,10 @@ namespace CrimsonVeil.Veil
         public const float ResetAfter = 0.6f;
 
         /// <summary>The finisher's damage and knockback, before the bonus for variety.</summary>
-        public const float FinisherDamage = 1.5f, FinisherKnockback = 1.6f;
-        /// <summary>Knockback of the blows before the finisher: enough to rock the enemy, not to put it out of reach.</summary>
-        public const float ChainKnockback = 0.4f;
+        public const float FinisherDamage = 1.5f, FinisherKnockback = 2f;
+        /// <summary>Knockback of the blows before the finisher: it is knocked back along the blow, not out of reach of
+        /// the next one. (0.4 and a finisher of 1.6 until v0.199: the user wanted the blows to hit harder.)</summary>
+        public const float ChainKnockback = 0.8f;
         /// <summary>Added to the finisher's damage for each further different weapon in the chain.</summary>
         public const float VarietyBonus = 0.25f;
         /// <summary>Extra seconds of recovery after the finisher: the reward is a commitment.</summary>
@@ -78,7 +78,10 @@ namespace CrimsonVeil.Veil
         public Blow Begin(VeilForm form)
         {
             var last = Current;
-            bool goesOn = last.step >= 0 && !last.finisher && sinceBlow <= ResetAfter;
+            // (only the same weapon again goes on with the chain: another one begins a new one - the user: "kombo jen
+            // opakováním stejné zbraně, jiná zbraň začne nové kombo". Until v0.199 the veil poured from one weapon into
+            // the next mid-chain, the finisher harder for each different one)
+            bool goesOn = last.step >= 0 && !last.finisher && sinceBlow <= ResetAfter && last.form == form;
             int step = goesOn ? last.step + 1 : 0;
             if (step == 0) usedCount = 0;
             bool seen = false;

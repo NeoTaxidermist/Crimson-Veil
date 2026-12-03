@@ -662,6 +662,8 @@ namespace CrimsonVeil.Veil
             if (LowBlow) motor.HoldLow = true;
             // (a level cut of the sword is written: VeilWeaponPose.SwordArc - aimed, low and rising blows keep the arm's)
             SwordCutWritten = ShapeForm == VeilForm.Sword && !LowBlow && !Rising && Mathf.Abs(AttackAim) < SwordWrittenAim;
+            // (each blow of the chain its own cut: VeilWeaponPose.SwordArcs)
+            SwordCutStep = Mathf.Max(0, blow.step);
             ThrustingDown = ShapeForm == VeilForm.Spear && airborne && AttackAim <= -80f;
             // A strike under the feet in the air (sword or spear) bounces the hero up off what it hits.
             DownStrike = airborne && AttackAim <= -60f && (ShapeForm == VeilForm.Sword || ShapeForm == VeilForm.Spear);
@@ -685,6 +687,8 @@ namespace CrimsonVeil.Veil
 
         /// <summary>The blow under way is a level cut of the sword, laid on its written arc (VeilWeaponPose.SwordArc).</summary>
         public bool SwordCutWritten { get; private set; }
+        /// <summary>Which of the sword chain's cuts the blow under way is (0 down, 1 up, 2 round him).</summary>
+        public int SwordCutStep { get; private set; }
 
         /// <summary>Up to how steep an aim (degrees) a sword's cut is the written level one.</summary>
         public const float SwordWrittenAim = 35f;
@@ -1590,7 +1594,7 @@ namespace CrimsonVeil.Veil
             {
                 Vector2 blade = shape[n - 1] - VeilFormLibrary.Hand;
                 float held = Mathf.Atan2(blade.y, blade.x) * Mathf.Rad2Deg;
-                bladeTurn = Mathf.LerpAngle(baseTurn, VeilWeaponPose.SwordArc(t) + AttackAim - held, VeilWeaponPose.SwordArcWeight(t));
+                bladeTurn = Mathf.LerpAngle(baseTurn, VeilWeaponPose.SwordArc(t, SwordCutStep) + AttackAim - held, VeilWeaponPose.SwordArcWeight(t));
             }
             for (int i = 0; i < n; i++)
             {

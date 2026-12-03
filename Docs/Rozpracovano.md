@@ -63,6 +63,18 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Spodní tah kopí začíná u boku hrdiny, protože dráha začíná ještě u staženého kopí.
     - Štít stopu nemá.
     - Kombo opakováním a silnější zásah jsou odložené uživatelem.
+- **v0.199.0 (uživatel: „Pokračuj“ = kombo opakováním a silnější zásah podle jeho dřívějšího zadání):**
+  - **Kombo:** pokračuje jen se stejnou zbraní (`VeilCombo`), jiná zbraň začne nové.
+  - **Meč:** má tři oblouky (`VeilWeaponPose.SwordArcs`): shora dolů, zespodu nahoru a otočku 360°.
+  - **Silnější zásah:** nepřítel odletí ve směru čepele. Závěrečný úder ho vyhodí a srazí k zemi (`DamageInfo.floors`, `Enemy.Floored`, `EnemyBrain.OnFloored`, `EnemyAnimator.FallOver`).
+  - **Kopí:** boční tahy kopí začínají dál od těla.
+  - **Nahrávky:** klip `TempReadmeMedia.M32_SwordChain` (kombo_mec) → `kombo_mec_3.png` a `kombo_mec.mp4`, uživatel je dostal.
+  - **Testy:** EditMode cílené prošly a PlayMode CombatFeel, Casting, HitFeel, Combat a HeroMoveSet prošly 80 z 80.
+  - **Ještě nesedí:**
+    - Sražený přízrak leží kousek nad zemí, protože se vznáší.
+    - Pád umí jen `Enemy`. Ostatní nepřátelé a bossové dostanou jen odhoz.
+    - Stopa kopí po opravě není zkontrolovaná nahrávkou.
+    - Základní přízrak (3 životy) třetí sek zabije, takže místo pádu se rozpadá v letu.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

@@ -40,6 +40,11 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - **Bič:** tempo nechané, protože prásknutí je časované v sekundách.
   - **Nahrávka:** `sek60c.png`.
   - **Ještě nesedí:** kopí ani bič nemají vlastní stopu. Mezi seky drží stráž čepel vodorovně k nepříteli.
+- **v0.196.1 (uživatel: „Doladit sek mečem“):** stráž meče je šikmo dolů a dopředu (`VeilWeaponPose.SwordGuard` −40°, `swordGuard` ve `VeilController`), už ne vodorovný klacek. Test ukazuje −38°. Nahrávky jsou `sek60d.png`, `sek60d_po.png`, `kombo_straz.png` a `sek_straz.mp4` (poslané uživateli). Cílené testy prošly: EditMode 77 ze 77, PlayMode 77 ze 78 plus nový test zvlášť. Ten jeden pád byl první verze nového testu v CombatFeel, kde testovací tělo nemá ruku, a proto je test přesunutý do HeroMoveSet.
+  - **Ještě nesedí:**
+    - Meč se ze šály tvoří asi o 0,1 s déle.
+    - Výpad v dokončení je mělčí než v ukázce.
+    - Kopí a bič nemají stopu.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

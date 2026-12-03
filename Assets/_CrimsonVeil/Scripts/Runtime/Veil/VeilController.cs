@@ -39,6 +39,8 @@ namespace CrimsonVeil.Veil
         [SerializeField] float runGuardAngle = -25f;
         float forearmTurn;
         float carry;
+        float swordGuard; // 0..1: how far the sword is laid into its low guard (see UpdateTargets)
+        const float SwordGuardBlend = 0.1f;
         bool morphFromCloth;
         bool lunged;
         /// <summary>This blow's swing has been heard (it is heard as the blade cuts: <see cref="CrimsonVeil.Combat.GameSound.SwingSoundAt"/>).</summary>
@@ -1516,6 +1518,20 @@ namespace CrimsonVeil.Veil
                 }
             }
             bool armDriven = hand != null && hand.parent != null;
+            // Between blows the sword is held low, its point diagonally down and ahead (as the concept holds it), not
+            // laid level at the foe like a stick. The written cut starts from this guard and settles back into it; any
+            // other blow (aimed, rising, from the crouch) lets it go at its start and takes it up again after it.
+            // Running, the forward carry guard takes over.
+            bool guardHeld = ShapeForm == VeilForm.Sword && armDriven && (t < 0f || SwordCutWritten);
+            swordGuard = Mathf.MoveTowards(swordGuard, guardHeld ? 1f : 0f, dt / SwordGuardBlend);
+            float baseTurn = forearmTurn;
+            if (ShapeForm == VeilForm.Sword && armDriven && swordGuard > 0f)
+            {
+                Vector2 blade = shape[shape.Length - 1] - VeilFormLibrary.Hand;
+                float held = Mathf.Atan2(blade.y, blade.x) * Mathf.Rad2Deg;
+                baseTurn = Mathf.LerpAngle(forearmTurn, VeilWeaponPose.SwordGuard - held,
+                    Mathf.SmoothStep(0f, 1f, swordGuard) * (1f - carry));
+            }
             // the blow sweeps through depth about the hand
             Simulation.WeaponTilt = VeilWeaponPose.SweepTilt(ShapeForm, t);
             Simulation.WeaponPivot = hand != null ? PalmPoint(hand) : a;
@@ -1542,7 +1558,7 @@ namespace CrimsonVeil.Veil
             if (LowBlow && ShapeForm == VeilForm.Sword && armDriven && attackTime >= 0f)
             {
                 Vector2 blade = shape[n - 1] - VeilFormLibrary.Hand;
-                float raw = Mathf.Atan2(blade.y, blade.x) * Mathf.Rad2Deg + forearmTurn;
+                float raw = Mathf.Atan2(blade.y, blade.x) * Mathf.Rad2Deg + baseTurn;
                 // (a blade pointing down, as the concept holds it, is kept level all through the low blow: let back
                 // to its guard at the start and the end of it, it ran into the floor)
                 float level = Mathf.DeltaAngle(0f, raw);
@@ -1569,12 +1585,12 @@ namespace CrimsonVeil.Veil
             }
             // A level cut of the sword goes its own written way, the same every time (VeilWeaponPose.SwordArc): the
             // blade is laid onto the arc whatever the arm does, so the cut, its trail and what it hits read at a glance.
-            float bladeTurn = forearmTurn;
+            float bladeTurn = baseTurn;
             if (SwordCutWritten && ShapeForm == VeilForm.Sword && armDriven && t >= 0f)
             {
                 Vector2 blade = shape[n - 1] - VeilFormLibrary.Hand;
                 float held = Mathf.Atan2(blade.y, blade.x) * Mathf.Rad2Deg;
-                bladeTurn = Mathf.LerpAngle(forearmTurn, VeilWeaponPose.SwordArc(t) + AttackAim - held, VeilWeaponPose.SwordArcWeight(t));
+                bladeTurn = Mathf.LerpAngle(baseTurn, VeilWeaponPose.SwordArc(t) + AttackAim - held, VeilWeaponPose.SwordArcWeight(t));
             }
             for (int i = 0; i < n; i++)
             {

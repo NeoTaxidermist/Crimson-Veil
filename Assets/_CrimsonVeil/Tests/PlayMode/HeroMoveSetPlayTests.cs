@@ -743,6 +743,29 @@ namespace CrimsonVeil.Tests
             Assert.IsTrue(w == null || w.Health.IsDead || w.transform.position.x - x0 > 1.2f, "thrown back (or slain)");
         }
 
+        // Between blows the sword is held low, its point diagonally down and ahead (the concept) - not laid level at the
+        // foe like a stick.
+        [UnityTest]
+        public IEnumerator BetweenCuts_TheSwordIsHeldLow_ItsPointDownAndAhead()
+        {
+            yield return StartAt(new Vector3(-12f, 0.05f, 0f));
+            input.cast = VeilForm.Sword;
+            yield return Until(() => veil.IsAttacking, 2f);
+            yield return Until(() => veil.AttackProgress < 0f, 2f);
+            var log = new System.Text.StringBuilder();
+            float most = -999f, least = 999f, end = Time.time + 0.2f;
+            while (Time.time < end && veil.ShapeForm == VeilForm.Sword)
+            {
+                float a = WeaponPitch();
+                most = Mathf.Max(most, a); least = Mathf.Min(least, a);
+                log.Append($"{a:F0} ");
+                yield return null;
+            }
+            Debug.Log($"[guard] {log}");
+            Assert.Less(most, -15f, "the point is held down, not level at the foe");
+            Assert.Greater(least, -80f, "and ahead, not hanging");
+        }
+
         [UnityTest]
         public IEnumerator TheSwordsCut_SweepsThroughDepth_WoundUpBehindHim_FollowingThroughInFront()
         {

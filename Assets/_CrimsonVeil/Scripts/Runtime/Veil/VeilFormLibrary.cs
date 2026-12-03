@@ -537,6 +537,9 @@ namespace CrimsonVeil.Veil
         /// <summary>The cut's arc (<see cref="SwordArc"/>): from (degrees) over the head, to just over the floor ahead;
         /// the blade is up by (progress) and sweeps from there.</summary>
         public const float SwordArcFrom = 120f, SwordArcTo = -30f, SwordArcTop = 0.27f;
+        /// <summary>Between blows the sword's point is held diagonally down and ahead (degrees from the facing
+        /// direction), as the concept holds it: the written cut ends just above it and settles into it.</summary>
+        public const float SwordGuard = -40f;
 
         /// <summary>
         /// How much the weapon is swung (degrees, + = upwards) at attack progress t — the hero's arm follows it.

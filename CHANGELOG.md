@@ -5,6 +5,12 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.196.1] – 2026-12-03
+### Změněno
+Uživatel: „Doladit sek mečem.“
+- **Stráž meče šikmo dolů.** Mezi seky a po návratu ze seku drží hrdina meč špičkou šikmo dolů a dopředu (asi −40°), jako na konceptu. Dřív ho držel vodorovně proti nepříteli jako klacek. Sek z této stráže vychází a po dokončení se do ní plynule vrací. Mířené, zvedané a přikrčené seky stráž na začátku pustí a po skončení ji zase převezmou. Při běhu platí dál přední stráž za běhu (`VeilWeaponPose.SwordGuard`).
+- Nový test `HeroMoveSetPlayTests.BetweenCuts_TheSwordIsHeldLow_ItsPointDownAndAhead`.
+
 ## [0.196.0] – 2026-12-03
 ### Změněno
 Uživatel k v0.195.0: „srpek ztenčit a těch srpků by tam mělo být víc i z jiných míst čepele, ať to dělá hezký oblouk, který zapadne do vibu hry. A taky by se všechny útoky měly provádět rychleji, asi tak jako je to v Lost Crown.“

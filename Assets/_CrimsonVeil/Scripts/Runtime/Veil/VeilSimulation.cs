@@ -216,7 +216,7 @@ namespace CrimsonVeil.Veil
         /// picture plane (the bending constraint): the free ends of the pair take it, as they are free.</summary>
         void HoldBend(int i, float least)
         {
-            float wa = Free(i) * (1f - H(i)), wb = Free(i + 2) * (1f - H(i + 2));
+            float wa = bendWeight[i], wb = bendWeight[i + 2];
             float sum = wa + wb;
             if (sum < 1e-4f) return;
             float dx = Positions[i + 2].x - Positions[i].x, dy = Positions[i + 2].y - Positions[i].y;
@@ -241,9 +241,10 @@ namespace CrimsonVeil.Veil
             float lu = u.magnitude, lv = v.magnitude;
             if (lu < 1e-6f || lv < 1e-6f) return 0f;
             float cos = Vector3.Dot(u, v) / (lu * lv);
-            float limit = Mathf.Cos(MaxKink * Mathf.Deg2Rad);
+            float limit = KinkLimit;
             return cos >= limit ? 0f : (limit - cos) / (limit + 1f);
         }
+        static readonly float KinkLimit = Mathf.Cos(MaxKink * Mathf.Deg2Rad);
         /// <summary>
         /// Which way the scarf trails round the body while it is wound in the somersault (+1 anticlockwise,
         /// -1 clockwise; 0 = against <see cref="SwirlSpeed"/>). The body turns one way, the cloth lags the other.
@@ -958,6 +959,10 @@ namespace CrimsonVeil.Veil
         float Free(int i) => i == 0 ? 0f : 1f - WrapHold(i);
 
         readonly Vector3[] previous;
+        // Each node's hardness, freedom and weapon depth, and each segment's rest length, for the constraints of one
+        // substep: nothing they are made of changes while the constraints run, and worked out afresh in each of the
+        // passes they were most of the scarf's simulation (v0.205.8: the same numbers, to the bit).
+        readonly float[] nodeH, nodeFree, nodeDepth, bendWeight, segmentRest;
         readonly List<Vortex> vortices = new List<Vortex>();
         float shedPhase;
         int nextSign = 1;
@@ -990,6 +995,11 @@ namespace CrimsonVeil.Veil
             pieceLen = new float[Count];
             pieceAngle = new float[Count];
             pieceTurn = new float[Count];
+            nodeH = new float[Count];
+            nodeFree = new float[Count];
+            nodeDepth = new float[Count];
+            bendWeight = new float[Count];
+            segmentRest = new float[Count];
             FlowRestLength = Settings.length / (Count - 1);
             Reset(anchor);
         }
@@ -1274,21 +1284,30 @@ namespace CrimsonVeil.Veil
                 }
 
             // 6) Distance constraints (rest length morphs from cloth to weapon shape, node by node).
+            for (int i = 0; i < Count; i++)
+            {
+                nodeH[i] = H(i);
+                nodeFree[i] = Free(i);
+                nodeDepth[i] = WeaponDepthBlend(nodeH[i]);
+                bendWeight[i] = nodeFree[i] * (1f - nodeH[i]);
+            }
+            for (int i = 0; i < Count - 1; i++)
+                segmentRest[i] = Mathf.Lerp(FlowRestLength * LengthScale, TargetRest[i], 0.5f * (nodeH[i] + nodeH[i + 1]));
             for (int it = 0; it < s.constraintIterations; it++)
             {
                 for (int i = 0; i < Count - 1; i++)
                 {
                     if (i == DetachedAfter) continue; // a weapon that floats free of the hand (the shield's ring)
-                    float rest = Mathf.Lerp(FlowRestLength * LengthScale, TargetRest[i], 0.5f * (H(i) + H(i + 1)));
+                    float rest = segmentRest[i];
                     // (in three dimensions: the cloth swings round the body and out of the picture plane; set weapons
                     // keep their depth in step 7, so their shapes still measure in the plane)
                     Vector3 d = Positions[i + 1] - Positions[i];
-                    float hard = 0.5f * (WeaponDepthBlend(H(i)) + WeaponDepthBlend(H(i + 1)));
+                    float hard = 0.5f * (nodeDepth[i] + nodeDepth[i + 1]);
                     d.z *= 1f - hard;
                     float len = d.magnitude;
                     if (len < 1e-6f) continue;
                     // the anchor and the wrap round the neck are held: the free end of a segment takes it all
-                    float wa = Free(i), wb = Free(i + 1);
+                    float wa = nodeFree[i], wb = nodeFree[i + 1];
                     float sum = wa + wb;
                     if (sum < 1e-4f) continue;
                     Vector3 corr = d * ((len - rest) / len);
@@ -1303,7 +1322,7 @@ namespace CrimsonVeil.Veil
                 if (front > 0f)
                     for (int i = Mathf.Max(1, s.wrapNodes); i < Count; i++)
                     {
-                        float loose = (1f - H(i)) * Free(i);
+                        float loose = (1f - nodeH[i]) * nodeFree[i];
                         if (loose <= 0f) continue;
                         float ahead = (Positions[i].x - a.x) * FrontFacing - FrontReach;
                         if (ahead <= 0f) continue;
@@ -1324,7 +1343,7 @@ namespace CrimsonVeil.Veil
                 // turning round crumpled it node by node into a zigzag, drawn as broken pieces with gaps between them.
                 for (int i = 2; i < Count - 1; i++)
                 {
-                    float loose = (1f - H(i)) * Free(i) * Free(i - 1);
+                    float loose = (1f - nodeH[i]) * nodeFree[i] * nodeFree[i - 1];
                     if (loose <= 0f) continue;
                     float kink = KinkExcess(Positions[i - 1], Positions[i], Positions[i + 1]);
                     if (kink <= 0f) continue;
@@ -1341,7 +1360,7 @@ namespace CrimsonVeil.Veil
                 for (int i = Mathf.Max(1, s.wrapNodes) + 1; i < Count; i++)
                 {
                     if (i - 1 == DetachedAfter) break;
-                    float loose = (1f - H(i)) * (1f - H(i - 1)) * Free(i);
+                    float loose = (1f - nodeH[i]) * (1f - nodeH[i - 1]) * nodeFree[i];
                     if (loose < 0.999f) continue;
                     Vector3 d = Positions[i] - Positions[i - 1];
                     float len = d.magnitude;

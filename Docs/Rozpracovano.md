@@ -230,6 +230,15 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - VeilRenderer 1,89 → 0,93 ms. LateUpdate 2,04 ms, FinishFrameRendering 1,05 ms.
     - HeroAnimator 0,36, Veil 0,32, SpringBones 0,30, Mocap 0,21 ms. UGUI (canvasy) ~0,4 ms.
   - **Testy:** VeilParallel 1/1, VeilSmoothness + HeroMoveSet + CombatFeel + Casting 79/79 (včetně testu bez garbage).
+- **v0.205.8: konstanty omezení se počítají jednou za krok.**
+  - **Co se změnilo:** `VeilSimulation.SubStep` krok 6 bere tvrdost, volnost a hloubku uzlů a klidové délky z polí (`nodeH`, `nodeFree`, `nodeDepth`, `bendWeight`, `segmentRest`), spočítaných jednou za substep. `HoldBend` čte `bendWeight`.
+  - **Měření:** měřicí běh `scratchpad\simbench.cs` (6000 kroků) zrychlil z 0,93 na 0,62 ms na krok. Otisk poloh je stejný: 2387204008966314576.
+  - **Zbývající náklady:** při 1 průchodu omezení trvá krok 0,38 ms. To je zbytek: vzduch a víry, `LayShape`, kolize a `FreeTilt`.
+  - **Testy:** PlayMode VeilSmoothness a VeilParallel prošly 6 z 6.
+  - **Testy padající bez souvislosti se šálou** (pravděpodobně staré, ze změn boje v0.197–0.202):
+    - `VeilAimTests.AnAimedSwing_TurnsTheArm`: kolena 95,9 místo více než 99,9.
+    - `VeilMeltTests.BigShapes_TakeAFewFramesToForm`: čas tvoření meče je 0,08, test čeká `CastMorphTime` 0,14.
+    - Opravit je při plném běhu testů.
   - **Další krok:**
     - Změřit telefon s v0.205.7 (vývojový build).
     - Další páky: simulace šály (`CV.Veil`, na telefonu 0,9–1,7 ms), FinishFrameRendering, UGUI canvasy, HeroAnimator/SpringBones.

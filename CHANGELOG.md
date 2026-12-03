@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.205.8] – 2026-12-03
+### Změněno
+- **Simulace šály je o třetinu rychlejší, beze změny pohybu.** Tvrdost, volnost a hloubka uzlů a klidové délky úseků se počítají jednou za krok, ne v každém ze 14 průchodů omezení. Měřicí běh v editoru (6000 kroků: běh, skoky, otočky, zbraně, zdi, tělo, salto) trval 0,93 ms na krok, teď 0,62 ms. Otisk všech poloh uzlů zůstal bit po bitu stejný.
+
 ## [0.205.7] – 2026-12-03
 ### Změněno
 - **Šála se kreslí na více jádrech procesoru, beze změny vzhledu:** jejích 19 pramenů se počítá souběžně, protože každý zapisuje jen do svého kusu. PC (Lenovo, 1080p, Vysoká) je o 1 ms na snímek rychlejší: start 4,48 → 3,55 ms (223 → 282 fps), x72 4,23 → 3,31 ms, x112 4,16 → 3,18 ms. Zmizely i záseky nad 6,9 ms. Test porovnal 414 snímků (stání, běh, skok, otočka a všech pět zbraní) a souběžné kreslení je bit po bitu stejné jako postupné.

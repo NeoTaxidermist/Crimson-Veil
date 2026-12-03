@@ -103,6 +103,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - **v0.193.1:** Meshy je nastavené na Lenovu a rešerše je v `Docs/claude/ai-models.md`, oddíl 5. Návrh pilotu (zatím neschválený): řezník nebo popravčí s pohyby z Meshy přes retarget na jeho kostru.
   - **v0.194.0 (uživatel: „zkus to“ na hrdinovi, pak „vylepšuj dál“, commit schválený „jo, nacommituj“):** pilot Meshy na hrdinovi: klouzání po zdi, skok od zdi, natažení luku (37 kreditů). Tětiva drží v ruce, výstřel je pomalejší (1,0 s), ruka po výstřelu uvolněná u brady, trup při klouzání podél zdi, dopad bez natažených rukou, rytmická střelba neztrácí šípy. Úskalí v `Docs/claude/ai-models.md`, oddíl 5. **Ještě nesedí:** boky při klouzání 30 cm od zdi (blíž nejde kvůli kolenu), prsty po výstřelu v jednom snímku trochu hákovité. Při cílených bězích jednou spadl `TraversalPlayTests.Shaft_CanBeClimbedByAlternatingWallJumps` (6,62 m místo 7), sám prošel. Je to fyzika pohybu, kterou v0.194 nemění.
   - **v0.194.1 (uživatel: „vyřeš ještě ty prsty a to, co je potřeba“):** ruka po výstřelu pokračuje podél předloktí i do hloubky (dřív zlom 68°), prsty narovnané. Opravená garbage z v0.194.0. **Celé sady:** EditMode 760/760, PlayMode 255/257 (garbage opravená, „Sword: nic z šály za ním“ je známý test závislý na pořadí, sám prochází). Natáčecí `Temp*.cs` se před plným PlayMode přesouvají mimo projekt.
+  - **v0.194.2 (uživatel: „oprav ty prsty a zápěstí, jak si vůbec dovoluješ mi to vracet rozbité“):**
+    - **Skutečná příčina:** kostra prstů v `Hero.fbx` ležela vedle prstů modelu. Levé prsty se ohýbaly jen v kořeni jako tyčky, palec pravé ruky ležel v ukazováku. Proto žádná změna sevření ve v0.194.0 a v0.194.1 nepomohla.
+    - **Oprava:** `HeroHandRigFix` najde prsty a palec v síti, posadí na ně klouby a naváže kůži.
+    - **Luk:** tětivu drží hák (0,6), po výstřelu je ruka volně pokrčená (0,3). Trup se natočí bokem (60°), ruka jde k bradě se zápěstím rovně v ose šípu.
+    - Detaily ze tří úhlů jsou poslané uživateli.
+    - **Zbývá:** v plné pěsti pár drobných třísek kůže dole na pěsti. Pravá ruka má tenké třísky mezi prsty už v síti modelu.
   - **V celém PlayMode** (258 testů) padly dva testy, které samostatně i v kategorii Veil procházejí: zlom šály ve skoku z běhu (70 mm) a „Sword: nic z šály za ním“. Závisí na tom, co běželo před nimi. Neopravené.
 - **Zbraně, co ještě nesedí proti konceptu (stav před v0.184.0):**
   - luk: ramena se na koncích stáčí do smyček, tětiva je tlustá tmavá tyč, šíp při natažení není vidět;

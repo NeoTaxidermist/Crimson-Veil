@@ -51,8 +51,12 @@ Uživatel chce šálu „prostě jako na obrázku“. Každou změnu porovnávej
     `VeilDrops`, šířka nejméně pixel přes `VeilRenderer.VisibleHalf`, tah štětce z řádku 2. Tvrdost `FlameSet` 0,5:
     textura šály, ale hustá karmínová barva zbraně. Šířka, dosah a podíl hořících jsou v `Profile` a `Burning`.
     Staré jazyky pramenů jsou na zbraních vypnuté, kromě štítu. **Nový prvek zbraní nejdřív hledat v kódu šály.**
-    Ruce: `Hero.fbx` má vadnou kostru rukou, opravuje ji při importu `HeroHandRigFix` (kosti ruky zpět na zápěstí,
-    kůže prstů na prsty). Sevření kontrolovat přes `BakeMesh`, snímek SkinnedMeshRendereru kamerou v editoru změnu neukáže.
+    Ruce: `Hero.fbx` má vadnou kostru rukou, opravuje ji při importu `HeroHandRigFix`. Kosti ruky jdou zpět na zápěstí.
+    Prsty a palec se najdou přímo v síti (řez přes ruku, dvě skořepiny prstu sloučené), klouby se posadí na osu prstu
+    a kůže se na ně naváže (v0.194.2). Předtím se prsty ohýbaly jen v kořeni jako tyčky, takže každé sevření
+    vypadalo jako pařát a měnit hodnotu sevření nemělo smysl. **Když prsty vypadají špatně, nejdřív ověřit vazbu
+    kůže** (počty bodů na článcích, `BakeMesh` při sevření 0/0,6/1), až pak ladit sevření.
+    Sevření kontrolovat přes `BakeMesh`, snímek SkinnedMeshRendereru kamerou v editoru změnu neukáže.
     Luk: napnutá paže s lukem, druhá ruka IK k hrudi (`HeroAnimator.DrawTheString`), tětiva do V (`BowDepth`).
     Směr: u meče, biče a luku tečou od rukojeti ke špičce, u kopí zpět k hrdinovi (`FlowsToTip`, uživatel).
     Štít (`VeilShieldOrb`): jedna slabá výplň, okraj ze soustředných tahů, uvnitř krouživé plameny od okraje dovnitř,

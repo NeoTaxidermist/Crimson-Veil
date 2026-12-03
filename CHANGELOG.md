@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.194.2] – 2026-12-03
+### Opraveno
+Uživatel: „tak oprav ty prsty a zápěstí, jak si vůbec dovoluješ mi to vracet rozbité“. Měl pravdu: v0.194.1 prsty neopravila.
+- **Skutečná příčina pařátů a háků:** kostra prstů neležela v prstech modelu. U levé ruky byla o šířku prstu vedle a prostřední a koncové články měly dohromady 8 bodů kůže z 1300. Každý prst se proto ohýbal jen v kořenovém kloubu jako tuhá tyčka. Jakékoli sevření (0,4, 0,85 i 1) vypadalo jako pařát nebo hák na tětivě a všechny předchozí úpravy sevření nic neměnily. U pravé ruky ležela první kost palce v ukazováku a vzala mu kořen.
+- **Oprava při importu (`HeroHandRigFix`):** prsty a palec se teď hledají přímo v síti. Kůže se za kořeny prstů rozpadne na kusy a dvě skořepiny každého prstu (hřbet a dlaň) se sloučí. Každému prstu se proloží osa a podle ní se posadí klouby (45 % a 75 % délky, kořen 1,8 cm za kožní řasou). Kůže se váže podle polohy podél prstu a okraj kůže kolem prstů a palce jde s nimi jen zčásti. Výsledek: všech 5 prstů se ohýbá ve všech článcích. Při držení tětivy se žádná hrana kůže nenatáhne víc než 2,4× (dřív 5,2× a kůže se trhala do špiček).
+- **Sevření podle funkční ruky:** tětivu drží hák (0,6) místo pěsti (0,85). Po výstřelu i při sahání po tětivě jsou prsty volně pokrčené (0,3), dřív byly roztažené jako hrábě.
+- **Zápěstí při natažení:** trup se při natahování natočí bokem k cíli (`TurnSideOn`, 60°). Ruka se vede k bradě (`DrawToFace`) a loket jde vodorovně za ni, takže předloktí míří v ose šípu a zápěstí je rovné. Hřbet ruky je směrem ke kameře, dlaň k obličeji. Po výstřelu ruka odletí o 16 cm dozadu podél čelisti.
+- **Nový test** `EveryFingersSkin_BendsAtAllThreeJoints_AndACurledHandDoesNotTear`: každý článek prstu nese kůži a pokrčená ruka se netrhá.
+- **Celé sady:** EditMode 761/761, PlayMode 256/257. Spadl jen známý test závislý na pořadí („Sword: nic z šály za ním“), který sám prošel.
+- **Zbývá:** v plné pěsti (meč, luk v přední ruce) se dole na pěsti ještě trhá pár drobných třísek kůže. U pravé ruky mezi prsty trčí tenké světlé třísky, které má síť modelu už v klidu.
+
 ## [0.194.1] – 2026-12-03
 ### Opraveno
 Uživatel: „tak vyřeš ještě ty prsty a to, co je potřeba udělat“.

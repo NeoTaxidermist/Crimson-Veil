@@ -7,11 +7,16 @@ namespace CrimsonVeil.EditorTools
     /// <summary>
     /// Sets the hero's hands right as Hero.fbx is imported. In the model the hand's bones lie 5.5 cm beyond the hand's
     /// skin: the wrist bone in the middle of the palm, the fingers' first joints out at the fingertips - and the
-    /// fingers' skin was bound to the hand bone alone (1351 of its points; 25 on a finger). So the fingers could never
-    /// close (HeroHands curled bones with no skin on them) and every weapon, set at the hand bone, lay out at the
-    /// fingertips of an open hand (the user: "the weapons don't sit in the hands - the bow above all").
+    /// fingers' skin was bound to the hand bone alone. So the fingers could never close and every weapon, set at the
+    /// hand bone, lay out at the fingertips of an open hand (the user: "the weapons don't sit in the hands - the bow
+    /// above all").
     /// Here the hand's bones move back along the forearm onto the skin's wrist (their bind poses with them, so the
-    /// body is unchanged at rest) and the skin of each finger and of the thumb is bound to its own bones.
+    /// body is unchanged at rest); then the four fingers and the thumb are found in the skin itself, each one's joints
+    /// are set along it and its skin is bound to them.
+    /// (The finger and thumb bones lay beside the skin's: on the left hand a finger's breadth off, its middle and end
+    /// joints holding 8 points of 1300 - a finger could only swing whole at the knuckle, a rigid rod, and every grip
+    /// read as a claw or a hook on the string; on the right the thumb's first bone lay in the index finger and took its
+    /// root. Bound by position alone to bones that far off, a curled finger tore.)
     /// </summary>
     public class HeroHandRigFix : AssetPostprocessor
     {
@@ -20,7 +25,24 @@ namespace CrimsonVeil.EditorTools
         /// bones had the wrist at 0.94, the knuckles at 0.85).</summary>
         public const float HandShift = 0.055f;
 
-        public override uint GetVersion() => 1;
+        /// <summary>Where a finger's joints sit, as fractions of its length from the knuckle to the tip (a real
+        /// finger's three bones are about 45, 30 and 25 percent of it), and the thumb's end joint.</summary>
+        public const float MiddleJointAt = 0.45f, EndJointAt = 0.75f, ThumbEndJointAt = 0.55f;
+
+        /// <summary>How far (m) behind the skin's web between the fingers the knuckle lies (in a hand about 2 cm); how
+        /// far behind its own web the thumb's middle joint, and its root (in the palm, by the wrist).</summary>
+        public const float KnuckleBehindWeb = 0.018f, ThumbJointBehindWeb = 0.01f, ThumbRootBehindWeb = 0.035f;
+
+        /// <summary>The widest (m) a finger's skin is across the palm (wider, it is still the palm with fingers on it),
+        /// the furthest (m) apart the middles of a finger's two shells lie, and how far (m) round its line a finger's and
+        /// the thumb's skin reach below their webs.</summary>
+        public const float FingerWidth = 0.04f, ShellsApart = 0.012f, FingerRadius = 0.011f, ThumbRadius = 0.013f;
+
+        /// <summary>How far (m) behind the knuckles the palm starts to go with them, and how wide (m, each way) the soft
+        /// step of the skin across a joint is.</summary>
+        public const float PalmBlend = 0.015f, JointBlend = 0.006f;
+
+        public override uint GetVersion() => 6;
 
         void OnPostprocessModel(GameObject root)
         {
@@ -36,6 +58,7 @@ namespace CrimsonVeil.EditorTools
 
             var weights = mesh.boneWeights;
             var verts = mesh.vertices;
+            var tris = mesh.triangles;
             foreach (var side in new[] { "R", "L" })
             {
                 var hand = Find(root.transform, "Hand." + side);
@@ -50,84 +73,299 @@ namespace CrimsonVeil.EditorTools
                 Vector3 restM = meshToWorld.inverse.MultiplyPoint3x4(hand.position);
                 if ((restM - handM).sqrMagnitude > 1e-6f) { Debug.LogWarning($"HeroHandRigFix: Hand.{side} is not in its bind pose ({restM} vs {handM}) - left as it is"); continue; }
                 hand.position += meshToWorld.MultiplyVector((lowerM - handM).normalized * HandShift);
+                Rebind(side, hand, index, meshToWorld, verts, tris, weights);
                 foreach (var b in hand.GetComponentsInChildren<Transform>(true))
                     if (index.TryGetValue(b, out int bi)) bind[bi] = b.worldToLocalMatrix * meshToWorld;
-
-                Rebind(side, root.transform, bones, index, bind, verts, weights);
             }
             mesh.bindposes = bind;
             mesh.boneWeights = weights;
         }
 
-        /// <summary>Binds the skin of each finger and of the thumb to its own bones (it was all on the hand bone).</summary>
-        static void Rebind(string side, Transform root, Transform[] bones, Dictionary<Transform, int> index, Matrix4x4[] bind,
-            Vector3[] verts, BoneWeight[] weights)
+        /// <summary>A digit found in the skin: its points past its web, and the line it lies along.</summary>
+        sealed class Digit
         {
-            Vector3 At(Transform t) => bind[index[t]].inverse.MultiplyPoint3x4(Vector3.zero);
-            var hand = Find(root, "Hand." + side);
+            public List<int> points = new List<int>();
+            public Vector3 centre, dir, root;   // root: where the line leaves the palm (its first joint)
+            public float length;                 // from the root to the tip
+            public float lateral, width;
+        }
+
+        /// <summary>
+        /// Finds the four fingers and the thumb in the skin (cut across the hand past the knuckles, the skin falls apart
+        /// into one piece per digit), sets each one's joints along it and binds its skin to them. Moves the finger and
+        /// thumb bones (in the hierarchy; the caller then sets their bind poses).
+        /// </summary>
+        static void Rebind(string side, Transform hand, Dictionary<Transform, int> index, Matrix4x4 meshToWorld,
+            Vector3[] verts, int[] tris, BoneWeight[] weights)
+        {
+            Matrix4x4 worldToMesh = meshToWorld.inverse;
+            Vector3 M(Transform t) => worldToMesh.MultiplyPoint3x4(t.position);   // (the hand already moved: by the hierarchy)
             int handI = index[hand];
-            // the chains: four fingers and the thumb, each three bones and the tip beyond the last one
-            var chains = new List<int[]>();
-            var points = new List<Vector3[]>();
+            var fingerBones = new List<Transform[]>();
             for (int f = 0; f < 8; f++)
             {
                 var j = new Transform[3];
                 for (int k = 0; k < 3; k++) j[k] = Find(hand, $"Finger.{side}.{f}.{k}");
-                if (j[0] == null || j[1] == null || j[2] == null) break;
-                AddChain(j, index, At, chains, points);
+                if (j[0] == null || j[1] == null || j[2] == null || !index.ContainsKey(j[0]) || !index.ContainsKey(j[1]) || !index.ContainsKey(j[2])) break;
+                fingerBones.Add(j);
             }
             var thumb = new[] { Find(hand, $"Thumb.{side}.0"), Find(hand, $"Thumb.{side}.1"), Find(hand, $"Thumb.{side}.2") };
-            if (thumb[0] != null && thumb[1] != null && thumb[2] != null) AddChain(thumb, index, At, chains, points);
-            int fingers = chains.Count - 1;
+            bool hasThumb = thumb[0] != null && thumb[1] != null && thumb[2] != null && index.ContainsKey(thumb[0]) && index.ContainsKey(thumb[1]) && index.ContainsKey(thumb[2]);
+            int fingers = fingerBones.Count;
             if (fingers < 2) return;
-            // the knuckle line: a finger's skin starts past it (towards its tip), the palm's skin stays on the hand
-            Vector3 wrist = At(hand), knuckles = Vector3.zero;
-            for (int c = 0; c < fingers; c++) knuckles += points[c][0];
+
+            Vector3 wrist = M(hand), knuckles = Vector3.zero;
+            foreach (var j in fingerBones) knuckles += M(j[0]);
             knuckles /= fingers;
             Vector3 along = (knuckles - wrist).normalized;
-            float knuckleAt = Vector3.Dot(knuckles - wrist, along);
+            Vector3 lat = M(fingerBones[fingers - 1][0]) - M(fingerBones[0][0]);
+            lat = (lat - along * Vector3.Dot(lat, along)).normalized;
+            // (finger 0 is the index: the thumb lies on its side)
+            const float thumbSide = -1f;
 
-            var ownBones = new HashSet<int> { handI };
-            foreach (var ch in chains) foreach (var b in ch) ownBones.Add(b);
+            // the hand's skin: what the model bound to the hand, a finger or the thumb, near the wrist
+            var own = new HashSet<int> { handI };
+            foreach (var j in fingerBones) foreach (var b in j) own.Add(index[b]);
+            if (hasThumb) foreach (var b in thumb) own.Add(index[b]);
+            var digitBones = new HashSet<int>(own); digitBones.Remove(handI);
+
+            // the skin held together by its triangles (points at one place are one: the import splits them at seams)
+            var weld = new Dictionary<Vector3Int, int>();
+            var key = new Dictionary<int, int>();
             for (int v = 0; v < verts.Length; v++)
             {
-                if (!ownBones.Contains(weights[v].boneIndex0)) continue;
-                Vector3 p = verts[v];
-                if ((p - wrist).sqrMagnitude > 0.05f) continue;   // (within 22 cm of the wrist)
-                float best = float.MaxValue; int bc = -1, bs = 0; float bt = 0f;
-                for (int c = 0; c < chains.Count; c++)
-                    for (int s = 0; s < 3; s++)
+                if (!own.Contains(weights[v].boneIndex0) || (verts[v] - wrist).sqrMagnitude > 0.05f) continue;   // (22 cm)
+                var q = Vector3Int.RoundToInt(verts[v] * 5000f);   // (0.2 mm)
+                if (!weld.TryGetValue(q, out int w)) { w = weld.Count; weld[q] = w; }
+                key[v] = w;
+            }
+            var links = new List<(int a, int b)>();
+            for (int i = 0; i < tris.Length; i += 3)
+                for (int e = 0; e < 3; e++)
+                {
+                    int a = tris[i + e], b = tris[i + (e + 1) % 3];
+                    if (key.TryGetValue(a, out int ka) && key.TryGetValue(b, out int kb) && ka != kb) links.Add((ka, kb));
+                }
+            float At(int v) => Vector3.Dot(verts[v] - wrist, along);
+            float lo = float.MaxValue, hi = float.MinValue;
+            foreach (var kv in key) { float t = At(kv.Key); lo = Mathf.Min(lo, t); hi = Mathf.Max(hi, t); }
+
+            // The digits past a cut across the hand. (Each digit of the skin is two shells, its back and its palm side,
+            // not joined: pieces lying together are one digit.)
+            List<Digit> DigitsPast(float cut)
+            {
+                var got = Pieces(key, links, v => At(v) > cut, weld.Count);
+                var digits = new List<Digit>();
+                foreach (var p in got)
+                {
+                    if (p.Count < 12) continue;
+                    Vector3 c = Vector3.zero; foreach (int v in p) c += verts[v]; c /= p.Count;
+                    Digit into = null;
+                    foreach (var d in digits)
                     {
-                        float d = SegmentDistance(p, points[c][s], points[c][s + 1], out float t);
-                        if (d < best) { best = d; bc = c; bs = s; bt = t; }
+                        Vector3 gap = c - d.centre;
+                        if ((gap - along * Vector3.Dot(gap, along)).magnitude < ShellsApart) { into = d; break; }
                     }
-                float palm = SegmentDistance(p, wrist, knuckles, out _);
-                bool isThumb = bc == fingers;
-                // a finger's skin lies past the knuckle line; the thumb's wherever it is nearer the thumb than the palm
-                bool onFinger = isThumb ? best < palm * 0.8f : Vector3.Dot(p - wrist, along) > knuckleAt - 0.006f && best < palm;
-                if (!onFinger) continue;
-                int bone = chains[bc][bs];
-                // a soft joint: near the start of a bone it shares with the bone before (the hand for the first)
-                int prev = bs > 0 ? chains[bc][bs - 1] : handI;
-                float share = bs == 0 && !isThumb ? Mathf.SmoothStep(0.5f, 1f, bt / 0.35f) : Mathf.SmoothStep(0.5f, 1f, bt / 0.25f);
-                weights[v] = new BoneWeight { boneIndex0 = bone, weight0 = share, boneIndex1 = prev, weight1 = 1f - share };
+                    if (into == null) { into = new Digit { centre = c }; digits.Add(into); }
+                    into.points.AddRange(p);
+                }
+                foreach (var d in digits)
+                {
+                    float a = float.MaxValue, b = float.MinValue, s = 0f;
+                    Vector3 c = Vector3.zero;
+                    foreach (int v in d.points) { float l = Vector3.Dot(verts[v] - wrist, lat); a = Mathf.Min(a, l); b = Mathf.Max(b, l); s += l; c += verts[v]; }
+                    d.centre = c / d.points.Count; d.lateral = s / d.points.Count; d.width = b - a;
+                }
+                return digits;
+            }
+
+            // cut across the hand ever further out until the skin past it is the four fingers (and maybe the thumb), each
+            // apart: the cut then lies at the web between the fingers
+            List<Digit> found = null;
+            Digit thumbDigit = null;
+            float web = 0f;
+            for (float cut = lo + 0.02f; cut < hi - 0.02f && found == null; cut += 0.002f)
+            {
+                var ds = DigitsPast(cut);
+                if (ds.Count != fingers && ds.Count != fingers + 1) continue;
+                bool apart = true;
+                foreach (var d in ds) if (d.width > FingerWidth) { apart = false; break; }
+                if (!apart) continue;
+                ds.Sort((a, b) => (a.lateral * thumbSide).CompareTo(b.lateral * thumbSide));
+                if (ds.Count == fingers + 1) { thumbDigit = ds[ds.Count - 1]; ds.RemoveAt(ds.Count - 1); }
+                ds.Reverse();   // index first
+                found = ds; web = cut;
+            }
+            if (found == null) { Debug.LogWarning($"HeroHandRigFix: the {side} hand's fingers could not be told apart in the skin - left as they are"); return; }
+            // the thumb parts from the palm before the fingers do: the first piece out beyond the index finger
+            float thumbWeb = web;
+            if (hasThumb)
+                for (float cut = lo + 0.01f; cut < web; cut += 0.002f)
+                {
+                    Digit best = null;
+                    foreach (var d in DigitsPast(cut))
+                        if (d.width <= FingerWidth && d.points.Count >= 20 && (d.lateral - found[0].lateral) * thumbSide > ShellsApart
+                            && (best == null || d.lateral * thumbSide > best.lateral * thumbSide)) best = d;
+                    if (best != null) { thumbDigit = best; thumbWeb = cut; break; }
+                }
+
+            // the fingers' lines, their knuckles back in the palm behind the web, and their joints along them (the parent
+            // first: a child moves with it)
+            float knuckleT = web - KnuckleBehindWeb;
+            foreach (var d in found) Fit(d, verts, along);
+            for (int k = 0; k < fingers; k++)
+            {
+                var d = found[k];
+                d.root = d.centre + d.dir * ((knuckleT - Vector3.Dot(d.centre - wrist, along)) / Mathf.Max(0.3f, Vector3.Dot(d.dir, along)));
+                d.length = 0f; foreach (int v in d.points) d.length = Mathf.Max(d.length, Vector3.Dot(verts[v] - d.root, d.dir));
+                var j = fingerBones[k];
+                j[0].position = meshToWorld.MultiplyPoint3x4(d.root);
+                j[1].position = meshToWorld.MultiplyPoint3x4(d.root + d.dir * (d.length * MiddleJointAt));
+                j[2].position = meshToWorld.MultiplyPoint3x4(d.root + d.dir * (d.length * EndJointAt));
+                Debug.Log($"HeroHandRigFix: Finger.{side}.{k}: {d.points.Count} points past the web, {d.length * 100f:F1} cm from the knuckle");
+            }
+            // the thumb's line, from its root in the palm by the wrist out to its tip
+            if (thumbDigit != null && hasThumb)
+            {
+                Fit(thumbDigit, verts, thumbDigit.centre - wrist);
+                float near = float.MaxValue, far = float.MinValue;
+                foreach (int v in thumbDigit.points) { float s = Vector3.Dot(verts[v] - thumbDigit.centre, thumbDigit.dir); near = Mathf.Min(near, s); far = Mathf.Max(far, s); }
+                thumbDigit.root = thumbDigit.centre + thumbDigit.dir * (near - ThumbJointBehindWeb);
+                thumbDigit.length = far - near + ThumbJointBehindWeb;
+                thumb[0].position = meshToWorld.MultiplyPoint3x4(thumbDigit.root - thumbDigit.dir * (ThumbRootBehindWeb - ThumbJointBehindWeb));
+                thumb[1].position = meshToWorld.MultiplyPoint3x4(thumbDigit.root);
+                thumb[2].position = meshToWorld.MultiplyPoint3x4(thumbDigit.root + thumbDigit.dir * (thumbDigit.length * ThumbEndJointAt));
+                Debug.Log($"HeroHandRigFix: Thumb.{side}: {thumbDigit.points.Count} points past its web, {thumbDigit.length * 100f:F1} cm from its middle joint");
+            }
+            else if (hasThumb) Debug.LogWarning($"HeroHandRigFix: the {side} thumb was not found in the skin - its bones left as they are");
+
+            // the skin: a digit's past its web, or round its line below the web; the palm's otherwise (going half with
+            // the nearest finger at the knuckles: the knuckle bends there)
+            var inFinger = new Dictionary<int, int>();
+            for (int k = 0; k < fingers; k++) foreach (int v in found[k].points) inFinger[v] = k;
+            var inThumb = thumbDigit != null ? new HashSet<int>(thumbDigit.points) : new HashSet<int>();
+            foreach (var kv in key)
+            {
+                int v = kv.Key;
+                Vector3 p = verts[v];
+                float t = At(v);
+                if (inFinger.TryGetValue(v, out int fk)) { weights[v] = BindFinger(p, found[fk], fingerBones[fk], index, handI); continue; }
+                if (inThumb.Contains(v)) { weights[v] = BindThumb(p, thumbDigit, thumb, index, handI); continue; }
+                int k = 0; float bd = float.MaxValue;
+                for (int i = 0; i < fingers; i++) { float dd = Off(p, found[i]); if (dd < bd) { bd = dd; k = i; } }
+                float dt = thumbDigit != null && Vector3.Dot(p - thumbDigit.root, thumbDigit.dir) > -(ThumbRootBehindWeb - ThumbJointBehindWeb) ? Off(p, thumbDigit) : float.MaxValue;
+                if (dt < ThumbRadius && dt < bd) { weights[v] = BindThumb(p, thumbDigit, thumb, index, handI); continue; }
+                if (bd < FingerRadius && t > knuckleT) { weights[v] = BindFinger(p, found[k], fingerBones[k], index, handI); continue; }
+                // the palm (going half with the nearest finger at the knuckles: the knuckle bends there)
+                BoneWeight palm;
+                if (t > knuckleT - PalmBlend)
+                {
+                    float s = 0.5f * Mathf.Clamp01((t - (knuckleT - PalmBlend)) / PalmBlend);
+                    palm = Two(handI, 1f - s, index[fingerBones[k][0]], s);
+                }
+                else if (digitBones.Contains(weights[v].boneIndex0)) palm = Two(handI, 1f, handI, 0f);   // (once bound to a misplaced digit)
+                else palm = weights[v];
+                // and its skin round the edge of a digit's goes partly with the digit: bound to the palm alone, the edge
+                // of the thumb's skin stretched out of the fist in spikes
+                if (dt < 2f * ThumbRadius && dt <= bd)
+                    palm = Mix(palm, BindThumb(p, thumbDigit, thumb, index, handI), 1f - (dt - ThumbRadius) / ThumbRadius);
+                else if (bd < 2f * FingerRadius && t > knuckleT)
+                    palm = Mix(palm, BindFinger(p, found[k], fingerBones[k], index, handI), 1f - (bd - FingerRadius) / FingerRadius);
+                weights[v] = palm;
             }
         }
 
-        static void AddChain(Transform[] j, Dictionary<Transform, int> index, System.Func<Transform, Vector3> at,
-            List<int[]> chains, List<Vector3[]> points)
+        /// <summary>Two bones' weights, the heavier first (as the skinning reads them).</summary>
+        static BoneWeight Two(int a, float wa, int b, float wb)
         {
-            if (!index.ContainsKey(j[0]) || !index.ContainsKey(j[1]) || !index.ContainsKey(j[2])) return;
-            Vector3 a = at(j[0]), b = at(j[1]), c = at(j[2]);
-            chains.Add(new[] { index[j[0]], index[j[1]], index[j[2]] });
-            points.Add(new[] { a, b, c, c + (c - b) * 1.2f });
+            return wa >= wb ? new BoneWeight { boneIndex0 = a, weight0 = wa, boneIndex1 = b, weight1 = wb }
+                            : new BoneWeight { boneIndex0 = b, weight0 = wb, boneIndex1 = a, weight1 = wa };
         }
 
-        static float SegmentDistance(Vector3 p, Vector3 a, Vector3 b, out float t)
+        /// <summary><paramref name="a"/> blended a share <paramref name="f"/> of the way to <paramref name="b"/>: the four
+        /// heaviest bones, heaviest first, adding up to one.</summary>
+        static BoneWeight Mix(BoneWeight a, BoneWeight b, float f)
         {
-            Vector3 ab = b - a;
-            t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(1e-8f, ab.sqrMagnitude));
-            return Vector3.Distance(p, a + ab * t);
+            f = Mathf.Clamp01(f);
+            var w = new Dictionary<int, float>();
+            void Add(int i, float x) { if (x <= 0f) return; w.TryGetValue(i, out float o); w[i] = o + x; }
+            Add(a.boneIndex0, a.weight0 * (1f - f)); Add(a.boneIndex1, a.weight1 * (1f - f)); Add(a.boneIndex2, a.weight2 * (1f - f)); Add(a.boneIndex3, a.weight3 * (1f - f));
+            Add(b.boneIndex0, b.weight0 * f); Add(b.boneIndex1, b.weight1 * f); Add(b.boneIndex2, b.weight2 * f); Add(b.boneIndex3, b.weight3 * f);
+            var list = new List<KeyValuePair<int, float>>(w);
+            list.Sort((x, y) => y.Value.CompareTo(x.Value));
+            float sum = 0f; for (int i = 0; i < list.Count && i < 4; i++) sum += list[i].Value;
+            var r = new BoneWeight();
+            if (list.Count > 0) { r.boneIndex0 = list[0].Key; r.weight0 = list[0].Value / sum; }
+            if (list.Count > 1) { r.boneIndex1 = list[1].Key; r.weight1 = list[1].Value / sum; }
+            if (list.Count > 2) { r.boneIndex2 = list[2].Key; r.weight2 = list[2].Value / sum; }
+            if (list.Count > 3) { r.boneIndex3 = list[3].Key; r.weight3 = list[3].Value / sum; }
+            return r;
+        }
+
+        /// <summary>The digit's line: through the middle of its skin, along its greatest spread, pointing as
+        /// <paramref name="outward"/>.</summary>
+        static void Fit(Digit d, Vector3[] verts, Vector3 outward)
+        {
+            Vector3 c = Vector3.zero; foreach (int v in d.points) c += verts[v]; c /= d.points.Count;
+            Vector3 dir = outward.normalized;
+            for (int it = 0; it < 24; it++)
+            {
+                Vector3 next = Vector3.zero;
+                foreach (int v in d.points) { Vector3 g = verts[v] - c; next += g * Vector3.Dot(g, dir); }
+                if (next.sqrMagnitude < 1e-12f) break;
+                dir = next.normalized;
+            }
+            if (Vector3.Dot(dir, outward) < 0f) dir = -dir;
+            d.centre = c; d.dir = dir;
+        }
+
+        /// <summary>How far (m) a point lies off a digit's line.</summary>
+        static float Off(Vector3 p, Digit d)
+        {
+            Vector3 g = p - d.centre;
+            return (g - d.dir * Vector3.Dot(g, d.dir)).magnitude;
+        }
+
+        static BoneWeight BindFinger(Vector3 p, Digit d, Transform[] j, Dictionary<Transform, int> index, int handI)
+        {
+            float t = Vector3.Dot(p - d.root, d.dir);
+            float a1 = d.length * MiddleJointAt, a2 = d.length * EndJointAt;
+            int lo, hi; float on;
+            if (t < a1 * 0.5f) { lo = handI; hi = index[j[0]]; on = 0.5f + 0.5f * Mathf.Clamp01(t / KnuckleBehindWeb); }
+            else if (t < (a1 + a2) * 0.5f) { lo = index[j[0]]; hi = index[j[1]]; on = Mathf.SmoothStep(0f, 1f, (t - (a1 - JointBlend)) / (2f * JointBlend)); }
+            else { lo = index[j[1]]; hi = index[j[2]]; on = Mathf.SmoothStep(0f, 1f, (t - (a2 - JointBlend)) / (2f * JointBlend)); }
+            return Two(hi, on, lo, 1f - on);
+        }
+
+        static BoneWeight BindThumb(Vector3 p, Digit d, Transform[] j, Dictionary<Transform, int> index, int handI)
+        {
+            float t = Vector3.Dot(p - d.root, d.dir);
+            float back = ThumbRootBehindWeb - ThumbJointBehindWeb, a2 = d.length * ThumbEndJointAt;
+            int lo, hi; float on;
+            if (t < -JointBlend) { lo = handI; hi = index[j[0]]; on = 0.5f + 0.5f * Mathf.Clamp01((t + back) / (back - JointBlend)); }
+            else if (t < a2 * 0.5f) { lo = index[j[0]]; hi = index[j[1]]; on = Mathf.SmoothStep(0f, 1f, (t + JointBlend) / (2f * JointBlend)); }
+            else { lo = index[j[1]]; hi = index[j[2]]; on = Mathf.SmoothStep(0f, 1f, (t - (a2 - JointBlend)) / (2f * JointBlend)); }
+            return Two(hi, on, lo, 1f - on);
+        }
+
+        /// <summary>The pieces the kept skin falls into (vertex indices; welded points count as one).</summary>
+        static List<List<int>> Pieces(Dictionary<int, int> key, List<(int a, int b)> links, System.Func<int, bool> keep, int count)
+        {
+            var parent = new int[count];
+            for (int i = 0; i < count; i++) parent[i] = i;
+            int Root(int x) { while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+            var kept = new bool[count];
+            foreach (var kv in key) if (keep(kv.Key)) kept[kv.Value] = true;
+            foreach (var (a, b) in links) if (kept[a] && kept[b]) parent[Root(a)] = Root(b);
+            var groups = new Dictionary<int, List<int>>();
+            foreach (var kv in key)
+            {
+                if (!kept[kv.Value]) continue;
+                int r = Root(kv.Value);
+                if (!groups.TryGetValue(r, out var g)) groups[r] = g = new List<int>();
+                g.Add(kv.Key);
+            }
+            return new List<List<int>>(groups.Values);
         }
 
         static Transform Find(Transform root, string name)

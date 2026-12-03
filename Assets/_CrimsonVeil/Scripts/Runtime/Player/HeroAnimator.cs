@@ -548,10 +548,11 @@ namespace CrimsonVeil.Player
             Transform upper = left ? upperArmL : upperArmR, lower = left ? lowerArmL : lowerArmR, hand = left ? handL : handR;
             if (upper == null || lower == null || hand == null) return;
             float facing = player.BodyFacing >= 0 ? 1f : -1f;
+            TurnSideOn(upper, facing, Mathf.SmoothStep(0f, 1f, drawWeight));
             Vector3 bow = veil.Hand.position;
-            // in the bow's own plane, where its string is (in the shoulder's depth the string ran 0.7 m in front of the
-            // fist that should hold it: the drawing arm is the far one, the bow out in the near hand)
+            // from the bow's own plane most of the way in to his face (DrawToFace); the string follows the palm there
             float plane = VeilController.PalmPoint(veil.Hand).z;
+            if (neck != null) plane = Mathf.Lerp(plane, neck.position.z, DrawToFace);
             var target = new Vector3(bow.x - facing * DrawBack, bow.y + DrawRise, plane);
             // ...as far as the string is drawn: from where it runs straight between the tips back to the chest
             bool loosed = veil.IsAttacking && veil.AttackProgress >= CrimsonVeil.Veil.VeilWeaponPose.BowLooseAt;
@@ -561,35 +562,72 @@ namespace CrimsonVeil.Player
                 target += new Vector3(-facing * LooseFollowThrough, -LooseDrop, 0f);
             else if (veil.BowBraceMiddle is Vector3 brace)
                 target = Vector3.Lerp(new Vector3(brace.x, target.y, plane), target, veil.BowPull);
-            var pole = upper.position + new Vector3(-facing * 0.8f, -0.25f, 0f);   // the elbow out behind him, at his shoulder (up, it stood over his head)
+            // the elbow out behind him, level with the hand: the forearm in the arrow's line (0.25 m under the shoulder it
+            // stood the forearm up and the hand by his face pointed its fingers at the sky; over the head it stood up too)
+            var pole = new Vector3(upper.position.x - facing * 0.8f, target.y + DrawElbowRise, upper.position.z);
             LimbReach.Solve(upper, lower, hand, target, pole, Mathf.SmoothStep(0f, 1f, drawWeight));
-            // let go, the relaxed hand goes on along the forearm, its back up, in profile (seen on the palm the fingers
-            // fanned out like an open hand; the mocap's wrist had turned it palm up
-            // behind his head: an open hand held out as if offering something)
-            if (loosed)
-            {
-                var palm = left ? palmL : palmR;
-                if (!palm.known) return;
-                float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(CrimsonVeil.Veil.VeilWeaponPose.BowLooseAt,
-                                                                     CrimsonVeil.Veil.VeilWeaponPose.BowLooseAt + 0.05f, veil.AttackProgress));
-                Vector3 along = hand.position - lower.position;
-                // (in depth too: the forearm runs mostly into the picture, to the bow's plane - kept flat to the picture
-                // the hand stood at 68 degrees to it, a wrist broken back with the fingers hanging off it as a hook)
-                along = (along - Vector3.up * LooseWristDrop * along.magnitude).normalized;
-                var relaxed = Quaternion.LookRotation(along, Vector3.up) * Quaternion.Inverse(palm.frame);
-                hand.rotation = Quaternion.Slerp(hand.rotation, relaxed, k * drawWeight);
-            }
+            // The hand as an archer's: the wrist straight, the hand on along the forearm (in depth too - the forearm runs
+            // mostly into the picture, to the bow's plane), the palm to his face, the fingers hooked round the string;
+            // let go, the same hand, the fingers loosened, by his jaw. (The capture's wrist hung the drawing hand down
+            // off the string, and after the loose turned it palm up behind his head; turned only after the loose, and
+            // only in the picture's plane, the wrist broke 68 degrees with the fingers hanging off it.)
+            var palm = left ? palmL : palmR;
+            if (!palm.known || neck == null) return;
+            Vector3 along = hand.position - lower.position;
+            if (along.sqrMagnitude < 1e-6f) return;
+            along.Normalize();
+            // (level: the face is over the hand, and turned straight to it the palm lay face up)
+            Vector3 face = neck.position - hand.position;
+            face.y = 0f;
+            Vector3 toFace = face - along * Vector3.Dot(face, along);
+            if (toFace.sqrMagnitude < 1e-6f) return;
+            var archer = Quaternion.LookRotation(along, -toFace.normalized) * Quaternion.Inverse(palm.frame);
+            hand.rotation = Quaternion.Slerp(hand.rotation, archer, Mathf.SmoothStep(0f, 1f, drawWeight));
         }
 
-        /// <summary>How far down the relaxed hand droops from the forearm's line once the string is loosed.</summary>
-        public const float LooseWristDrop = 0.05f;
+        /// <summary>
+        /// An archer stands side-on to his mark, the shoulders in the arrow's line: the trunk is turned about the upright
+        /// so the drawing shoulder goes back and the bow shoulder forward, the arms keep the lines they had (the bow still
+        /// out at the mark) and the head is turned back to it. (Square to the picture, the drawing shoulder stood 0.2 m
+        /// behind the body in depth and only 0.13 m behind the hand: the arm folded, the forearm ran into the picture and
+        /// the hand at the string could not be in line with it.)
+        /// </summary>
+        void TurnSideOn(Transform drawShoulder, float facing, float weight)
+        {
+            if (leanSpine == null || leanChest == null || weight <= 0f) return;
+            float depth = drawShoulder.position.z - leanSpine.position.z;
+            if (Mathf.Abs(depth) < 0.02f) return;
+            // (about the upright a point at depth z comes to z sin(angle) along the picture: back, for the drawing one)
+            float angle = -facing * Mathf.Sign(depth) * BowSideOn * weight;
+            var half = Quaternion.AngleAxis(angle * 0.5f, Vector3.up);
+            Quaternion armL = upperArmL != null ? upperArmL.rotation : Quaternion.identity;
+            Quaternion armR = upperArmR != null ? upperArmR.rotation : Quaternion.identity;
+            Quaternion head = lookNeck != null ? lookNeck.rotation : Quaternion.identity;
+            leanSpine.rotation = half * leanSpine.rotation;
+            leanChest.rotation = half * leanChest.rotation;
+            if (upperArmL != null) upperArmL.rotation = armL;
+            if (upperArmR != null) upperArmR.rotation = armR;
+            if (lookNeck != null) lookNeck.rotation = head;
+        }
+
+        /// <summary>Degrees the trunk is turned side-on to the mark while the bow is drawn.</summary>
+        public const float BowSideOn = 60f;
+
+        /// <summary>How far (0 the bow's plane, 1 the neck's) the drawing hand takes the string in towards his face: an
+        /// archer draws to his jaw, the string slanting back from the bow to the hand. (Held in the bow's plane, 0.4 m
+        /// before the body, the forearm ran into the picture and the wrist could not be straight with the palm to the
+        /// face.) The string is drawn to the palm wherever it is (VeilController.UpdateBowString).</summary>
+        public const float DrawToFace = 0.7f;
+
+        /// <summary>How far (m) over the drawing hand its elbow is aimed (behind him): the forearm level, in the arrow's line.</summary>
+        public const float DrawElbowRise = 0.05f;
 
         /// <summary>How far (m) behind the bow hand the drawing hand holds the string, how far above it, and how long (s)
         /// it takes to set it there.</summary>
         public const float DrawBack = 0.48f, DrawRise = 0.04f, DrawSetTime = 0.2f;
 
         /// <summary>How far (m) past the full draw the drawing hand flies back as it lets the string go.</summary>
-        public const float LooseFollowThrough = 0.1f;
+        public const float LooseFollowThrough = 0.16f;
 
         /// <summary>How far (m) the drawing hand drops as it flies back, the forearm level by the jaw (raised, the forearm
         /// stood up and the hand over it read as a hook).</summary>
@@ -687,12 +725,10 @@ namespace CrimsonVeil.Player
                 bool drawing = veil != null && veil.ShapeForm == VeilForm.Bow
                                && (veil.Drawing || veil.BowPull > 0.05f);   // (open on the straight string: loosed, or a new arrow not yet drawn)
                 HeroHands.Targets(s.attackForm, s.weaponHeld, drawing, out float r, out float l);
-                // let go, the fingers open out a little past their modelled curl, along the hand (an archer's release)
-                if (!drawing && veil != null && veil.ShapeForm == VeilForm.Bow && veil.IsAttacking
-                    && veil.AttackProgress >= CrimsonVeil.Veil.VeilWeaponPose.BowLooseAt)
-                {
+                // off the string (let go, or reaching for it) the drawing hand's fingers stay loosely curled: wide open it
+                // reached for the string with the fingers splayed like a claw
+                if (!drawing && veil != null && veil.ShapeForm == VeilForm.Bow)
                     l = HeroHands.LooseGrip;   // (the drawing hand is the left one, as in Targets)
-                }
                 // on the whip both fists are closed round the rope
                 if (s.swinging) { r = 1f; l = 1f; }
                 // hanging and mantling, both hands grip the lip (then lie flat on the top as he presses over it)

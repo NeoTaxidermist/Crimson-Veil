@@ -118,8 +118,11 @@ namespace CrimsonVeil.Player
         /// <summary>Grip of the hand that raises the shield: half open, the ring floats off the palm.</summary>
         public const float ShieldGrip = 0.45f;
 
-        /// <summary>Grip of the drawing hand once it has let the string go: a little straighter than at rest (the model's fingers are modelled curled: open, they still hung off the hand as a hook; closed, the long fingers read as claws in the silhouette).</summary>
-        public const float LooseGrip = -0.2f;
+        /// <summary>Grip of the drawing hand once it has let the string go: the fingers loosened off the string, a little curled.</summary>
+        public const float LooseGrip = 0.3f;
+
+        /// <summary>Grip of the hand drawing the string: the fingers hooked round it, not a fist.</summary>
+        public const float DrawGrip = 0.6f;
 
         /// <summary>
         /// How far each hand closes: the sword hand round a formed weapon (half open under the shield, which floats
@@ -128,7 +131,7 @@ namespace CrimsonVeil.Player
         public static void Targets(VeilForm form, float weaponHeld, bool drawingString, out float rightGrip, out float leftGrip)
         {
             rightGrip = HeroPoseSolver.FistWeight(weaponHeld) * (form == VeilForm.Shield ? ShieldGrip : 1f);
-            leftGrip = drawingString ? 0.85f : 0f;
+            leftGrip = drawingString ? DrawGrip : 0f;
         }
 
         /// <summary>Close the hands towards the wanted grips (quickly: a hand snaps round a hilt).</summary>

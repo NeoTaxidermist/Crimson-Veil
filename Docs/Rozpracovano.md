@@ -203,7 +203,21 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Build s pojistkou (bez opravy) hlásil z telefonu `shader-unsupported: UberPost`, post-processing se vypnul a Prototype_Ruins se načetla bez chyby.
     - Build s opravou má `UberPost` 432 variant (gles3 i vulkan).
   - **Ještě neověřené:** build s opravou na telefonu (jestli se kreslí i s úpravou obrazu) a co uživatel na displeji vidí.
-  - **Další krok:** uživatel nainstaluje `CrimsonVeil-dev.apk` z `http://192.168.0.221:8765/`. V `phone.log` se musí objevit `[render-guard] …: all present` a žádná výjimka. Pak vydávací build, výkon, safe area (výřez displeje) a karta Ovládání v Nastavení na telefonu.
+  - **Ověřeno na telefonu:** `[render-guard] Prototype_Ruins: all present` bez výjimky a uživatel hru na displeji vidí.
+- **v0.205.6 (uživatel: „Přes mapu by asi nemělo být vidět ty herní tlačítka“, „A teď by to chtělo nějaké optimalizace. Ale nesmíme přijít o kvalitu šály nebo zbraní“, „Já myslel obecnou optimalizaci i na PC“):**
+  - **Mapa:** `Minimap.AnyOpen`. `TouchControls` pod mapou schová páčku a akce, nechá jen tlačítko Mapa a pauzu. Test je v `TouchControlsPlayTests`.
+  - **60 fps na telefonu:** `GameSettings.Apply` nastaví na mobilu `Application.targetFrameRate` 60. Android jinak drží 30 a na vSyncCount nebere ohled.
+  - **Měření na telefonu:** `PhoneLog` posílá každých 5 s řádek `[perf]`. Obsahuje FrameTimingManager (main/render/gpu, build zapne `enableFrameTimingStats`) a ProfilerRecorder pro části enginu a značky `Perf`.
+  - **Telefon (Prototype_Ruins, 60 fps):** main 9,8 ms, GPU 10–12 ms, LateUpdate 4–6 ms. Šála stojí 0,9–1,7 ms (sim) + 2,1–2,5 ms (kreslení), HeroAnimator 0,7 ms, SpringBones 0,4–0,7 ms.
+  - **PC (Lenovo, release IL2CPP, 1080p, Vysoká):**
+    - Start 4,48 ms (223 fps), x72 4,23, x112 4,16. Proti v0.114 (2,81/2,65/2,59) je to pomalejší o ~1,6 ms.
+    - Dev build: CPU-bound (GPU 1,6 ms, main 4,8 ms), LateUpdate 2,97 ms, z toho VeilRenderer 1,89 ms.
+  - **Rozpad kreslení šály:**
+    - Nové stálé značky `CV.VeilRenderer.Centre/Strands/Upload/Ink`. Smyčka přes prameny je 93 %.
+    - V editoru: tělo pramenů 2,6 ms, `ClampFolds` 2,2 ms, `SmoothLine` 1,6 ms, simulované dráhy 0,5 ms, curl 0,5 ms, cup 0,4 ms.
+  - **`ClampFolds`:** kroky a úhly se počítají jednou (`foldStep/foldLen/foldTurn`), takže v editoru 2,2 → 1,0 ms. Výsledek je bit po bitu stejný (`VeilFoldTests` drží původní verzi jako referenci).
+  - **Testy:** VeilFoldTests 1/1, VeilSmoothnessPlayTests 5/5, TouchControls + TouchMenu 4/4.
+  - **Další krok:** `SmoothLine` a tělo pramenů (Burst? pozor na bitovou shodu), zbytek LateUpdate na PC (proč +1,6 ms od v0.114), PC benchmark po optimalizacích. Pak safe area a karta Ovládání na telefonu.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

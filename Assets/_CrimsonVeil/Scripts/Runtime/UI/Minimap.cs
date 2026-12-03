@@ -170,9 +170,14 @@ namespace CrimsonVeil.UI
 
         public void Toggle() => SetOpen(!IsOpen);
 
+        /// <summary>The map open on the screen (the phone's controls step aside under it, v0.205.6).</summary>
+        public static bool AnyOpen => shown != null && shown.IsOpen && shown.isActiveAndEnabled;
+        static Minimap shown;
+
         public void SetOpen(bool open)
         {
             IsOpen = open;
+            if (open) shown = this;
             if (open && Model == null) Scan();
             panel.gameObject.SetActive(open);
             if (open) { Layout(); Redraw(); Place(); }

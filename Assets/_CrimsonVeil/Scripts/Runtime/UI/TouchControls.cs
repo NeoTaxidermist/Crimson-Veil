@@ -107,7 +107,18 @@ namespace CrimsonVeil.UI
             }
             bool show = Wanted && hero != null && hero.isActiveAndEnabled && !InputBindings.GameplayBlocked;
             if (root.activeSelf != show) root.SetActive(show);
+            // (under the open map only its own button and the pause stay: the stick and the actions would cover the
+            // map, and a thumb on them would play blind - v0.205.6; a hidden control lets go of its button)
+            bool playing = !Minimap.AnyOpen;
+            if (play.Count > 0 && play[0].activeSelf != playing)
+                foreach (var go in play) go.SetActive(playing);
         }
+
+        /// <summary>The stick and the action buttons: what steps aside under the map (not the map's button, not pause).</summary>
+        readonly System.Collections.Generic.List<GameObject> play = new System.Collections.Generic.List<GameObject>();
+
+        /// <summary>For the tests: is the stick on the screen?</summary>
+        public bool PlayShowing => Showing && play.Count > 0 && play[0].activeSelf;
 
         // ---- the pieces ---------------------------------------------------------------------------------------------
 
@@ -115,6 +126,7 @@ namespace CrimsonVeil.UI
         {
             // the zone: the left half, below the top fifth (the top is left free for the HUD's health and scarf)
             var zone = MenuKit.Rect("StickZone", parent);
+            play.Add(zone.gameObject);
             zone.anchorMin = new Vector2(0f, 0f);
             zone.anchorMax = new Vector2(0.45f, 0.8f);
             zone.offsetMin = zone.offsetMax = Vector2.zero;
@@ -156,6 +168,7 @@ namespace CrimsonVeil.UI
             rt.anchorMin = rt.anchorMax = s.top ? new Vector2(1f, 1f) : new Vector2(1f, 0f);
             rt.sizeDelta = Vector2.one * (s.radius * 2f);
             rt.anchoredPosition = s.at;
+            if (!s.top) play.Add(rt.gameObject);
             var disc = rt.gameObject.AddComponent<Image>();
             disc.sprite = TouchArt.Disc;
             disc.color = new Color(MenuKit.Ink.r, MenuKit.Ink.g, MenuKit.Ink.b, 0.45f);

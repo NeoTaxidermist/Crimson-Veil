@@ -60,6 +60,8 @@ namespace CrimsonVeil.EditorTools
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
             EditorUserBuildSettings.buildAppBundle = false;
+            // (the CPU's and GPU's time per frame, for the development build's log: PhoneLog)
+            PlayerSettings.enableFrameTimingStats = true;
             KeepUberPost();
         }
 

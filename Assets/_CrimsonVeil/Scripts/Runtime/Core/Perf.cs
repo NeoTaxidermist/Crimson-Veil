@@ -12,14 +12,14 @@ namespace CrimsonVeil.Core
     /// </summary>
     public static class Perf
     {
-        public enum Id { Player, Animator, Pose, Mocap, MocapSample, Ground, Walls, TouchUp, Springs, Veil, VeilDraw, Face, Enemy }
+        public enum Id { Player, Animator, Pose, Mocap, MocapSample, Ground, Walls, TouchUp, Springs, Veil, VeilDraw, Face, Enemy, VeilDrawCentre, VeilDrawStrands, VeilDrawUpload, VeilDrawInk }
 
         /// <summary>The markers' names, by <see cref="Id"/>.</summary>
         public static readonly string[] Names =
         {
             "CV.Player", "CV.HeroAnimator", "CV.HeroAnimator.Pose", "CV.HeroMocap", "CV.HeroMocap.Sample",
             "CV.HeroAnimator.Ground", "CV.HeroAnimator.Walls", "CV.HeroWallTouchUp", "CV.SpringBones", "CV.Veil", "CV.VeilRenderer",
-            "CV.HeroFace", "CV.EnemyAnimator",
+            "CV.HeroFace", "CV.EnemyAnimator", "CV.VeilRenderer.Centre", "CV.VeilRenderer.Strands", "CV.VeilRenderer.Upload", "CV.VeilRenderer.Ink",
         };
 
         static readonly ProfilerMarker[] Markers = Make();

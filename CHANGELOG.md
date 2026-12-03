@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.205.6] – 2026-12-03
+### Změněno
+- **Telefon, 60 fps:** Android držel hru na 30 snímcích za sekundu, protože hra si o víc neřekla. Teď si řekne o 60 a telefon (Xiaomi, Mali-G925) je drží.
+- **Šála rychleji, beze změny vzhledu:** hlídání přeložení širokého pruhu na ohybech (`ClampFolds`) počítá každý úhel jednou místo osmkrát. Vykreslení šály je v editoru o 1 ms rychlejší. Výsledek je bit po bitu stejný (test proti původní verzi).
+### Opraveno
+- **Telefon, mapa:** pod otevřenou mapou se schová páčka a tlačítka akcí. Zůstane jen tlačítko Mapa a pauza.
+### Přidáno
+- **Měření na telefonu:** vývojový build posílá každých 5 s časy CPU a GPU a časy jednotlivých částí hry (hrdina, šála, animace).
+
 ## [0.205.5] – 2026-12-03
 ### Opraveno
 - **Telefon, po menu zůstal obraz menu:** hra pod ním běžela, ale každý snímek spadl v dodatečné úpravě obrazu (post-processing). Mobilní nastavení grafiky mělo zapnutý rychlý převod barev (fast sRGB) a URP kvůli tomu při buildu vyřadil všechny varianty hlavního shaderu úpravy obrazu (UberPost). Build pro telefon tenhle převod teď vypíná.

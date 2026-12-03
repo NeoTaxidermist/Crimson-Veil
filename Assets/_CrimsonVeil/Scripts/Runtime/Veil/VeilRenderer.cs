@@ -671,6 +671,7 @@ namespace CrimsonVeil.Veil
             // (The cloth itself is still kept out of it by the simulation.)
             float keepOut = KeepOutInTilt(sim.TrailTilt);
 
+            var partMarker = CrimsonVeil.Core.Perf.Begin(CrimsonVeil.Core.Perf.Id.VeilDrawCentre);
             // Smooth centre line + per-sample hardness.
             for (int seg = 0; seg < n - 1; seg++)
             {
@@ -918,6 +919,8 @@ namespace CrimsonVeil.Veil
                 normalAt[i] = Vector3.Lerp(new Vector3(-tan.y, tan.x, 0f), normalAt[i], hardAt[i]).normalized;
             }
 
+            partMarker.Dispose();
+            partMarker = CrimsonVeil.Core.Perf.Begin(CrimsonVeil.Core.Perf.Id.VeilDrawStrands);
             int per = perStrand * 2;
             // How far the veil is into its weapon form (0 cloth .. 1 weapon).
             float weaponness = Mathf.Clamp01(veil.Hardness / formHardness);
@@ -1275,6 +1278,7 @@ namespace CrimsonVeil.Veil
             }
 
             curlsStarted = true;
+            partMarker.Dispose();
 
             // Loose cloth stays behind the hero: when he stops, the swinging band and its layers must not sweep
             // out in front of the body. Anything past the chest line is softly folded back (not cut).
@@ -1298,6 +1302,7 @@ namespace CrimsonVeil.Veil
             sim.FrontHold = veil.Form == VeilForm.Flow && veil.Hardness <= 0.001f ? settleNow : 0f;
             sim.FrontFacing = facing;
 
+            partMarker = CrimsonVeil.Core.Perf.Begin(CrimsonVeil.Core.Perf.Id.VeilDrawUpload);
             if (viewer == null || !viewer.isActiveAndEnabled) viewer = Camera.main;
             if (viewer != null)
             {
@@ -1319,6 +1324,8 @@ namespace CrimsonVeil.Veil
             mesh.SetUVs(1, uv2);
             mesh.RecalculateBounds();
 
+            partMarker.Dispose();
+            partMarker = CrimsonVeil.Core.Perf.Begin(CrimsonVeil.Core.Perf.Id.VeilDrawInk);
             float weaponNow = Mathf.Clamp01(veil.Hardness / formHardness);
             drops?.Update(this, Time.deltaTime, 1f - weaponNow);
             // the fibres dressing the weapon and the ink wound round his arm (VeilWeaponInk)
@@ -1377,6 +1384,7 @@ namespace CrimsonVeil.Veil
             // the swirling ink inside the shield's ring (VeilShieldOrb)
             shieldOrb?.Update(shieldCentre, VeilFormLibrary.ShieldRadius, facing, time,
                 veil.ShapeForm == VeilForm.Shield ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.4f, 0.9f, weaponNow)) : 0f);
+            partMarker.Dispose();
         }
 
         /// <summary>
@@ -1663,8 +1671,27 @@ namespace CrimsonVeil.Veil
         /// </summary>
         public static void ClampFolds(Vector3[] verts, Vector2[] data, int baseV, int count)
         {
-            if (foldLimit.Length < count) foldLimit = new float[count];
+            if (foldLimit.Length < count)
+            {
+                foldLimit = new float[count]; foldStep = new Vector3[count]; foldLen = new float[count]; foldTurn = new float[count];
+            }
             for (int k = 0; k < count; k++) foldLimit[k] = float.MaxValue;
+            // The line's steps and the turn between each two, once (v0.205.6): measured afresh for every sample over the
+            // reach either side, each turn's atan2 was taken eight times - a quarter of the scarf's drawing. The sums
+            // below add the same values in the same order, so the limits are the same to the bit (VeilFoldTests).
+            for (int j = 0; j < count - 1; j++)
+            {
+                int ja = baseV + j * 2, jb = ja + 2;
+                Vector3 step = (verts[jb] + verts[jb + 1] - verts[ja] - verts[ja + 1]) * 0.5f;
+                step.z = 0f;
+                foldStep[j] = step;
+                foldLen[j] = step.magnitude;
+            }
+            for (int j = 1; j < count - 1; j++)
+            {
+                Vector3 a = foldStep[j - 1], b = foldStep[j];
+                foldTurn[j] = Mathf.Atan2(a.x * b.y - a.y * b.x, a.x * b.x + a.y * b.y);
+            }
             for (int k = 1; k < count - 1; k++)
             {
                 int v = baseV + k * 2;
@@ -1676,23 +1703,24 @@ namespace CrimsonVeil.Veil
                 int reach = Mathf.Max(1, Mathf.Min(FoldReach, Mathf.Min(k, count - 1 - k)));
                 // (each turn taken over the half steps either side of its sample: the line's length round its bends)
                 float turn = 0f, arc = 0f, prevLen = 0f;
-                Vector3 prev = Vector3.zero;
-                bool havePrev = false;
+                int prevJ = -1;
                 for (int j = k - reach; j < k + reach; j++)
                 {
-                    int ja = baseV + j * 2, jb = ja + 2;
-                    Vector3 step = (verts[jb] + verts[jb + 1] - verts[ja] - verts[ja + 1]) * 0.5f;
-                    step.z = 0f;
-                    float len = step.magnitude;
+                    float len = foldLen[j];
                     if (len < 1e-6f) continue;
-                    if (havePrev)
+                    if (prevJ >= 0)
                     {
-                        turn += Mathf.Atan2(prev.x * step.y - prev.y * step.x, prev.x * step.x + prev.y * step.y);
+                        // (the turn from the step before; past a step of no length, from the last one that had one)
+                        if (prevJ == j - 1) turn += foldTurn[j];
+                        else
+                        {
+                            Vector3 prev = foldStep[prevJ], step = foldStep[j];
+                            turn += Mathf.Atan2(prev.x * step.y - prev.y * step.x, prev.x * step.x + prev.y * step.y);
+                        }
                         arc += 0.5f * (prevLen + len);
                     }
-                    prev = step;
+                    prevJ = j;
                     prevLen = len;
-                    havePrev = true;
                 }
                 turn = Mathf.Abs(turn);
                 if (turn < 1e-3f || arc < 1e-5f) continue;
@@ -1720,7 +1748,8 @@ namespace CrimsonVeil.Veil
             }
         }
 
-        static float[] foldLimit = new float[0];
+        static float[] foldLimit = new float[0], foldLen = new float[0], foldTurn = new float[0];
+        static Vector3[] foldStep = new Vector3[0];
 
         /// <summary>
         /// Smooths a strand's line (the middles of its vertex pairs <paramref name="baseV"/> .. + 2 * <paramref name="count"/>,

@@ -66,6 +66,65 @@ namespace CrimsonVeil.Core
             lines.Enqueue($"[beat {beat++}] {SceneManager.GetActiveScene().name} | {n} frames, avg {sum / n:F0} ms, worst {worst:F0} ms | " +
                           $"cameras {Camera.allCamerasCount}, main {(cam != null ? cam.name + (cam.enabled ? "" : " (off)") : "none")} | timeScale {Time.timeScale:F2}");
             frames = 0; sum = 0f; worst = 0f;
+            if (beat % 5 == 0) lines.Enqueue(PerfLine());
+        }
+
+        // ---- where a frame's time goes (v0.205.6: the phone's optimisation is measured on the phone) ----------------
+
+        /// <summary>The engine's parts and the game's own (<see cref="Perf"/>), recorded over the last frames.</summary>
+        static readonly string[] Recorded =
+        {
+            "PlayerLoop", "FixedUpdate.PhysicsFixedUpdate", "Update.ScriptRunBehaviourUpdate", "PreLateUpdate.ScriptRunBehaviourLateUpdate",
+            "FixedUpdate.ScriptRunBehaviourFixedUpdate", "PreLateUpdate.DirectorUpdateAnimationBegin", "PreLateUpdate.DirectorUpdateAnimationEnd",
+            "PostLateUpdate.FinishFrameRendering", "Gfx.WaitForPresentOnGfxThread", "Gfx.WaitForRenderThread",
+        };
+        static Unity.Profiling.ProfilerRecorder[] recorders;
+        static string[] recorderNames;
+        static readonly FrameTiming[] timings = new FrameTiming[30];
+
+        void Start()
+        {
+            var names = new System.Collections.Generic.List<string>(Recorded);
+            names.AddRange(Perf.Names);
+            recorderNames = names.ToArray();
+            recorders = new Unity.Profiling.ProfilerRecorder[recorderNames.Length];
+            for (int i = 0; i < recorders.Length; i++)
+                recorders[i] = Unity.Profiling.ProfilerRecorder.StartNew(
+                    i < Recorded.Length ? Unity.Profiling.ProfilerCategory.Internal : Unity.Profiling.ProfilerCategory.Scripts, recorderNames[i], 30);
+            lines.Enqueue($"[perf] target {Application.targetFrameRate} fps, vsync {QualitySettings.vSyncCount}, refresh {Screen.currentResolution.refreshRateRatio.value:F0} Hz, " +
+                          $"screen {Screen.width}x{Screen.height}, render scale {(QualitySettings.renderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset a ? a.renderScale : 1f):F2}");
+        }
+
+        void OnDestroy()
+        {
+            if (recorders != null) foreach (var r in recorders) r.Dispose();
+        }
+
+        static string PerfLine()
+        {
+            var sb = new StringBuilder("[perf] ");
+            FrameTimingManager.CaptureFrameTimings();
+            uint got = FrameTimingManager.GetLatestTimings((uint)timings.Length, timings);
+            if (got > 0)
+            {
+                double main = 0, render = 0, gpu = 0;
+                for (int i = 0; i < got; i++) { main += timings[i].cpuMainThreadFrameTime; render += timings[i].cpuRenderThreadFrameTime; gpu += timings[i].gpuFrameTime; }
+                sb.Append($"main {main / got:F1} render {render / got:F1} gpu {gpu / got:F1} ms | ");
+            }
+            else sb.Append("no frame timings | ");
+            if (recorders != null)
+                for (int i = 0; i < recorders.Length; i++)
+                {
+                    var r = recorders[i];
+                    if (!r.Valid || r.Count == 0) continue;
+                    double t = 0;
+                    int c = r.Count;
+                    for (int k = 0; k < c; k++) t += r.GetSample(k).Value;
+                    double ms = t / c * 1e-6;
+                    if (ms >= 0.05) sb.Append(recorderNames[i]).Append(' ').Append(ms.ToString("F2")).Append(", ");
+                }
+            sb.Append($"| target {Application.targetFrameRate}, temp-mem {System.GC.GetTotalMemory(false) / (1024 * 1024)} MB");
+            return sb.ToString();
         }
 
         static void Send()

@@ -201,7 +201,13 @@ namespace CrimsonVeil.Core
             // (not on a phone: its screen is its own - 1920 x 1080 forced on a wider one stretched the whole picture, v0.205.3)
             if (Resolution.x > 0 && Resolution.y > 0 && !Application.isMobilePlatform)
                 Screen.SetResolution(Resolution.x, Resolution.y, ToUnity(Mode));
+            // (a phone runs a game at 30 frames a second unless the game asks for more; it ignores vSyncCount -
+            // the phone's log showed exactly 33 ms a frame, v0.205.6)
+            if (Application.isMobilePlatform) Application.targetFrameRate = PhoneFrameRate;
         }
+
+        /// <summary>The frames a second a phone is asked for (its display may do more; 60 keeps it cooler).</summary>
+        public const int PhoneFrameRate = 60;
 
         public static FullScreenMode ToUnity(WindowMode m)
             => m == WindowMode.Window ? FullScreenMode.Windowed

@@ -109,5 +109,29 @@ namespace CrimsonVeil.Tests
             yield return null;
             Assert.IsTrue(touch.Showing, "back as the menu closes");
         }
+
+        /// <summary>The user (v0.205.6, a picture from the phone): the buttons should not show over the map.</summary>
+        [UnityTest]
+        public IEnumerator TheMapOpen_HidesTheStickAndActions_ButNotTheMapButton()
+        {
+            yield return new WaitForSeconds(0.6f);
+            Assert.IsTrue(touch.PlayShowing, "the stick shown in play");
+            var canvas = new GameObject("MapCanvas", typeof(Canvas)).transform;
+            canvas.SetParent(root.transform);
+            var map = Minimap.Create(canvas);
+            map.SetOpen(true);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(touch.Showing, "the controls stay (the map's button closes it)");
+            Assert.IsFalse(touch.PlayShowing, "but the stick and the actions step aside");
+            TouchButton mapButton = null, sword = null;
+            foreach (var b in touch.GetComponentsInChildren<TouchButton>()) { if (b.name == "Button Mapa") mapButton = b; if (b.name == "Button Meč") sword = b; }
+            Assert.IsNotNull(mapButton, "the map's button is still there");
+            Assert.IsNull(sword, "the sword's is not");
+            map.SetOpen(false);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(touch.PlayShowing, "back as the map closes");
+        }
     }
 }

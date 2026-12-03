@@ -60,21 +60,28 @@ namespace CrimsonVeil.Tests
                 Transform Find(string n) { foreach (var t in hero.GetComponentsInChildren<Transform>(true)) if (t.name == n) return t; return null; }
                 var hands = new HeroHands(hero.transform, Find("Hips"));
                 smr.BakeMesh(rest, true);
+                var a = rest.vertices; var tris = mesh.triangles;
+                float Worst()
+                {
+                    smr.BakeMesh(curled, true);
+                    var c = curled.vertices;
+                    float worst = 0f;
+                    for (int i = 0; i < tris.Length; i += 3)
+                        for (int e = 0; e < 3; e++)
+                        {
+                            int p = tris[i + e], q = tris[i + (e + 1) % 3];
+                            string n = bones[bw[p].boneIndex0].name;
+                            if (!n.StartsWith("Finger") && !n.StartsWith("Thumb") && !n.StartsWith("Hand")) continue;
+                            float r0 = (a[p] - a[q]).magnitude;
+                            if (r0 < 1e-5f) continue;
+                            worst = Mathf.Max(worst, (c[p] - c[q]).magnitude / r0);
+                        }
+                    return worst;
+                }
                 hands.Apply(HeroHands.DrawGrip, HeroHands.DrawGrip, 10f);
-                smr.BakeMesh(curled, true);
-                var a = rest.vertices; var c = curled.vertices; var tris = mesh.triangles;
-                float worst = 0f;
-                for (int i = 0; i < tris.Length; i += 3)
-                    for (int e = 0; e < 3; e++)
-                    {
-                        int p = tris[i + e], q = tris[i + (e + 1) % 3];
-                        string n = bones[bw[p].boneIndex0].name;
-                        if (!n.StartsWith("Finger") && !n.StartsWith("Thumb") && !n.StartsWith("Hand")) continue;
-                        float r0 = (a[p] - a[q]).magnitude;
-                        if (r0 < 1e-5f) continue;
-                        worst = Mathf.Max(worst, (c[p] - c[q]).magnitude / r0);
-                    }
-                Assert.Less(worst, 3f, "no edge of a hand's skin stretches out of the curled hand (5.2 times it was)");
+                Assert.Less(Worst(), 2.75f, "no edge of a hand's skin stretches out of the curled hand (5.2 times it was)");
+                hands.Apply(1f, 1f, 10f);
+                Assert.Less(Worst(), 3f, "nor out of a full fist (3.5 times it was, the right thumb's tip fused with the palm)");
             }
             finally
             {

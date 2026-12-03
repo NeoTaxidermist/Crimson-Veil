@@ -5,6 +5,21 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.194.3] – 2026-12-03
+### Opraveno
+Uživatel: „ano, dočisti je“ (třísky kůže v plné pěsti).
+- **Hlavní příčina třísek:** v plné pěsti (meč, ruka na luku) se konečky prstů zanořovaly do dlaně a kůže dlaně se pod pěstí mačkala do třísek. Pěst teď obemyká rukojeť: klouby prstů se ohnou o 70°, 75° a 30° (dřív 80°, 95° a 60°). Konečky se zastaví před dlaní.
+- **Hák na tětivě:** kvůli menšímu ohybu má hák sevření 0,7 místo 0,6. Tvarem je stejný jako ve v0.194.2, jen konečky nejdou do dlaně.
+- **Ruce na hraně:** sevření prstů přes hranu je 0,85 místo 0,7, takže se prsty zahnou přes roh stejně jako dřív a nezajedou do kamene.
+- **Kořen palce:** kůže dlaně kolem palce jde s ním plynule (váhy vyhlazené po síti). Dlaň pod špičkou palce sleduje jen kořen palce, ne jeho špičku.
+- **Kůže mezi prsty:** u kořene prstu jde kůže zčásti i se sousedním prstem, takže se řasa mezi dvěma pokrčenými prsty nenatrhne.
+- **Rukáv:** při importu se odstraní dva trojúhelníky, které spojovaly pravý palec s rukávem.
+- **Zkoušeno a zamítnuto:** odstraňovat trojúhelníky mezi koncovými články a dlaní. Vyřízlo to i skutečnou kůži (díry v klidu) a u pravého palce udělalo cíp. Srostlá špička pravého palce s dlaní tedy v síti zůstává, schovaná uvnitř pěsti.
+- **Test** hlídá protažení kůže při držení tětivy (pod 2,75×) i v plné pěsti (pod 3×).
+- **Testy:** EditMode 761/761. Celé PlayMode před opravou sevření na hraně 252/257: dva testy šplhání (opravené, pak 7/7) a tři testy šály závislé na pořadí, které samostatně procházejí.
+- **Zjištěno:** tenký trn pod pravou pěstí na kontrolních snímcích zezadu nebyl ruka, ale střep kabátu za ní.
+- **Zbývá:** u pravé pěsti dole u konečků tenká světlá linka a na straně palce malý cíp, oba už ve v0.194.2. Levá pěst má ze strany u konečků drobný sklad kůže. Ve hře, kde je hrdina tmavá silueta, to není vidět.
+
 ## [0.194.2] – 2026-12-03
 ### Opraveno
 Uživatel: „tak oprav ty prsty a zápěstí, jak si vůbec dovoluješ mi to vracet rozbité“. Měl pravdu: v0.194.1 prsty neopravila.

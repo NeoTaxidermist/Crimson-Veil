@@ -12,8 +12,10 @@ namespace CrimsonVeil.Player
     /// </summary>
     public sealed class HeroHands
     {
-        /// <summary>Extra curl (degrees) of the three finger joints in a full fist, on top of the modelled relaxed curl.</summary>
-        public static readonly float[] FistCurl = { 80f, 95f, 60f };
+        /// <summary>Extra curl (degrees) of the three finger joints in a full fist, on top of the modelled relaxed curl.
+        /// The fist closes round a weapon's grip: the fingertips stop short of the palm (curled further, at 80/95/60,
+        /// they sank into it and its skin crumpled into slivers under the fist).</summary>
+        public static readonly float[] FistCurl = { 70f, 75f, 30f };
         /// <summary>The thumb's second joint, closing over the fingers.</summary>
         public const float ThumbCurl = 45f;
         /// <summary>The thumb's tip joint in a fist (the thumb has three joints like a real one).</summary>
@@ -122,7 +124,7 @@ namespace CrimsonVeil.Player
         public const float LooseGrip = 0.3f;
 
         /// <summary>Grip of the hand drawing the string: the fingers hooked round it, not a fist.</summary>
-        public const float DrawGrip = 0.6f;
+        public const float DrawGrip = 0.7f;
 
         /// <summary>
         /// How far each hand closes: the sword hand round a formed weapon (half open under the shield, which floats

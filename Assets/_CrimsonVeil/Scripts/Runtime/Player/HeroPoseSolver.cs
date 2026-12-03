@@ -793,8 +793,9 @@ namespace CrimsonVeil.Player
         public const float LipFingers = 0.15f;
 
         /// <summary>How far the fingers curl hooked over a lip's corner, hanging and pulling up (the hand up the face, the
-        /// fingers over onto the top - the user's choice over the open palm laid flat on it, v0.107).</summary>
-        public const float LipHook = 0.7f;
+        /// fingers over onto the top - the user's choice over the open palm laid flat on it, v0.107). (0.85 since the
+        /// fist's curl is less, v0.194.3: the same hook over the corner, the fingertips not through the stone.)</summary>
+        public const float LipHook = 0.85f;
 
         /// <summary>How far the fingers close while hanging or climbing: hooked over the corner, then opening flat as he
         /// presses over the top (<see cref="LipPress"/>), then letting go once the knee is up.</summary>

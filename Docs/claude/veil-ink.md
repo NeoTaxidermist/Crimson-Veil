@@ -56,6 +56,11 @@ Uživatel chce šálu „prostě jako na obrázku“. Každou změnu porovnávej
     a kůže se na ně naváže (v0.194.2). Předtím se prsty ohýbaly jen v kořeni jako tyčky, takže každé sevření
     vypadalo jako pařát a měnit hodnotu sevření nemělo smysl. **Když prsty vypadají špatně, nejdřív ověřit vazbu
     kůže** (počty bodů na článcích, `BakeMesh` při sevření 0/0,6/1), až pak ladit sevření.
+    Třísky v pěsti (v0.194.3): měřit protažení hran kůže při sevření 0,6 a 1 a vypsat váhy obou konců nejhorších
+    hran. Na snímcích rukou kreslit jen trojúhelníky rukou, jinak se do záběru pletou střepy kabátu a stehna. Pozor
+    na odstraňování trojúhelníků podle kostí: obecné pravidlo „koncový článek se nedotýká dlaně“ vyřízlo skutečnou
+    kůži malíčku a palce (díry už v klidu), užší pravidlo pro špičku palce zase udělalo cíp. Hlavní příčina třísek
+    byla přílišná pěst: konečky v dlani. Pěst drží rukojeť, `FistCurl` 70/75/30; hák na tětivě `DrawGrip` 0,7.
     Sevření kontrolovat přes `BakeMesh`, snímek SkinnedMeshRendereru kamerou v editoru změnu neukáže.
     Luk: napnutá paže s lukem, druhá ruka IK k hrudi (`HeroAnimator.DrawTheString`), tětiva do V (`BowDepth`).
     Směr: u meče, biče a luku tečou od rukojeti ke špičce, u kopí zpět k hrdinovi (`FlowsToTip`, uživatel).

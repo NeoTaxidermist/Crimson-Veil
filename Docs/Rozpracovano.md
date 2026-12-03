@@ -109,6 +109,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - **Luk:** tětivu drží hák (0,6), po výstřelu je ruka volně pokrčená (0,3). Trup se natočí bokem (60°), ruka jde k bradě se zápěstím rovně v ose šípu.
     - Detaily ze tří úhlů jsou poslané uživateli.
     - **Zbývá:** v plné pěsti pár drobných třísek kůže dole na pěsti. Pravá ruka má tenké třísky mezi prsty už v síti modelu.
+  - **v0.194.3 (uživatel: „ano, dočisti je“):** třísky v plné pěsti dělaly konečky prstů zanořené do dlaně. Pěst teď obemyká rukojeť (`FistCurl` 70/75/30, dřív 80/95/60), hák na tětivě má sevření 0,7 a sevření na hraně 0,85 (`LipHook`, při 0,7 a 0,8 zajel konček prstu do kamene, při 0,9 palec). Kořen palce a kůže mezi prsty jdou plynule. Trn pod pěstí na snímcích zezadu byl kabát za rukou, ne ruka. Srovnání `ruce_pred_po_v0.194.3.png` je poslané. **Zbývá:** u pravé pěsti tenká světlá linka u konečků a malý cíp u palce (byly už ve v0.194.2), u levé drobný sklad u konečků.
   - **V celém PlayMode** (258 testů) padly dva testy, které samostatně i v kategorii Veil procházejí: zlom šály ve skoku z běhu (70 mm) a „Sword: nic z šály za ním“. Závisí na tom, co běželo před nimi. Neopravené.
 - **Zbraně, co ještě nesedí proti konceptu (stav před v0.184.0):**
   - luk: ramena se na koncích stáčí do smyček, tětiva je tlustá tmavá tyč, šíp při natažení není vidět;

@@ -10,7 +10,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 - Nepracuj, pokud tu stojí, že druhý počítač má rozdělanou necommitnutou práci. Zeptej se uživatele.
 
 ## Teď pracuje
-**Lenovo** (session „Crimson Veil – Lenovo“) od 2026-12-01, převzalo po v0.172.0 (uživatel: „převezmi práci“). DELL je volný. **Pracuje se na `main`.** 2026-12-03 uživatel: „jdeme všechno zamergovat do mainu, obě branche, a pak už je nebudeme potřebovat“. `main` je posunutý na v0.194.3 (fast-forward, `newVeil` obsahovala i celou `newFeatures`). Smazání větví `newVeil` a `newFeatures` (lokálně i na GitHubu) mi zamítla kontrola oprávnění, takže je musí smazat uživatel.
+**Lenovo** (session „Crimson Veil – Lenovo“) od 2026-12-01, převzalo po v0.172.0 (uživatel: „převezmi práci“). DELL je volný. **Pracuje se na větvi `newCombat`** (uživatel: „teď potřebujeme novou branch newCombat“), založené z `main` na v0.194.4 a pushnuté na GitHub. 2026-12-03 uživatel: „jdeme všechno zamergovat do mainu, obě branche, a pak už je nebudeme potřebovat“. `main` je posunutý na v0.194.3 (fast-forward, `newVeil` obsahovala i celou `newFeatures`). Větve `newVeil` a `newFeatures` uživatel smaže sám později (mně smazání zamítla kontrola oprávnění).
 
 ## Poslední session
 

@@ -22,7 +22,7 @@
 - Milníkové tagy se jmenují `alpha_N` (podtržítko, ne pomlčka).
 
 ## Větve
-- Práce probíhá na `main`. Větve `newFeatures` a `newVeil` byly 2026-12-03 na pokyn uživatele sloučené do `main` a uživatel je už nepotřebuje. **Když vznikne nová větev, do `main` ji slučuj jen na výslovný pokyn uživatele.** Sloučené větve maž.
+- Práce probíhá na větvi `newCombat` (založená z `main` na v0.194.4, 2026-12-03). Větve `newFeatures` a `newVeil` jsou sloučené do `main` a uživatel je smaže později. **Do `main` slučuj jen na výslovný pokyn uživatele.** Sloučené větve maž.
 
 ## Unity přes MCP
 - MCP for Unity (`com.coplaydev.unity-mcp`) na `http://127.0.0.1:8080/mcp`. Server se spouští sám při startu editoru (Window → MCP for Unity, jinak Start Server → Connect).

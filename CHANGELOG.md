@@ -5,6 +5,11 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.194.5] – 2026-12-03
+### Změněno
+Uživatel: „teď potřebujeme novou branch newCombat“.
+- Nová pracovní větev `newCombat` z `main` (v0.194.4), pushnutá na GitHub. `CLAUDE.md` a předávka ji uvádějí jako pracovní větev.
+
 ## [0.194.4] – 2026-12-03
 ### Změněno
 Uživatel: „jdeme všechno zamergovat do mainu, obě branche, a pak už je nebudeme potřebovat“.

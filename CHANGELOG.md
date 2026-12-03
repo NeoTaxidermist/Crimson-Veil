@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.205.4] – 2026-12-03
+### Opraveno
+- **Telefon, hra se nevykreslovala:** inkoustová úprava obrazu (InkGrade) potřebuje hloubku scény. Mobilní nastavení grafiky ji samo nevyrábí, takže úprava přetřela celý svět papírem. Úprava si teď hloubku vyžádá sama ve všech rendererech. Na PC se nic nemění.
+
 ## [0.205.3] – 2026-12-03
 ### Opraveno
 - **Telefon, roztažený obraz:** hra na telefonu nevynucuje rozlišení 1920×1080. Obraz je v rozlišení displeje, takže se nenatahuje. V Nastavení se na telefonu neukazuje rozlišení, režim okna ani VSync.

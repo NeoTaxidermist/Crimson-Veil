@@ -174,6 +174,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Delší práh tažení pro prsty (`pixelDragThreshold`).
   - **Náhled:** `menu_phone2.png` (2000×924), uživatel ho dostal.
   - **Testy:** nový `TouchMenuPlayTests`. PlayMode TouchMenu, Menu a TouchControls prošly 14 z 14.
+  - **Přenos do telefonu bez kabelu:** Chrome chce povolení „zařízení v okolí“ i pro adresu v domácí síti a uživatel ho nechce dát. Bluetooth chtěl totéž. Funguje Mi Prohlížeč a malý server ve scratchpadu (`apkserver/serve.js`, Node.js má ve firewallu povolená příchozí spojení), adresa `http://192.168.0.221:8765/CrimsonVeil.apk`. Instaluje se ze Správce souborů.
+- **v0.205.4 (uživatel: „spustí se hra pod tím (slyším zvuky), ale zůstane vykreslené menu“):**
+  - **Příčina:** InkGrade (`FullScreenPassRendererFeature` v rendererech) měl `requirements` 0. `Mobile_RPAsset` nevyrábí depth texture, takže v editoru s mobilním nastavením byl svět jen šedý papír.
+  - **Oprava:** InkGrade má ve všech čtyřech rendererech `requirements` Depth. Test `RendererSetupTests`.
+  - **Ještě neověřené:** jestli to byla na telefonu jediná příčina. Telefon ukazoval zamrzlé menu, ne papír. Když to nepomůže, další krok je vývojový build (`CrimsonVeil-dev.apk`) s chybami na obrazovce.
+  - **Pozor:** `Mobile_RPAsset.asset` a `UniversalRenderPipelineGlobalSettings.asset` mají lokální změny od Unity. Necommitují se.
   - **Ještě neověřené na telefonu:** celé menu, hra, výkon. Nastavení (karta Ovládání) ukazuje přemapování kláves, které na telefonu nedává smysl.
   - **MCP** (`Editor/McpAutoReconnect.cs`): když běží server na 127.0.0.1:8080 a editor k němu není připojený, editor se připojí sám (dřív bylo potřeba klikat na Connect).
   - **Testy:** nový `TouchControlsPlayTests` (páčka hýbe hrdinou, skok skáče, menu schová ovládání a pustí tlačítko). PlayMode TouchControls, CombatFeel a HeroMoveSet prošly 52 z 52.

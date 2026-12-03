@@ -510,15 +510,21 @@ namespace CrimsonVeil.Tests
             yield return null;
             veil.Charge.Restore();
             input.cast = VeilForm.Spear;
-            float before = enemy.Health.Current, maxUp = 0f;
+            float before = enemy.Health.Current, low = float.MaxValue, rise = 0f;
             float end = Time.time + 1.2f;
             while (Time.time < end)
             {
-                maxUp = Mathf.Max(maxUp, controller.Velocity.y);
+                // how high he goes back up from the lowest he came down to (until v0.202.1 the speed of the bounce the
+                // frame it was given - since the blow is struck after the scarf steps, the next frame's gravity is in it)
+                float y = player.transform.position.y;
+                low = Mathf.Min(low, y);
+                rise = Mathf.Max(rise, y - low);
                 yield return null;
             }
             Assert.Less(enemy.Health.Current, before, "the downward thrust struck");
-            Assert.Greater(maxUp, controller.Motor.Settings.JumpVelocity * 0.8f, "and bounced the hero up");
+            var s = controller.Motor.Settings;
+            float bounce = s.JumpVelocity * 0.8f;
+            Assert.Greater(rise, bounce * bounce / (2f * s.Gravity * s.jumpCutGravityMultiplier), "and bounced the hero up");
         }
 
         [UnityTest]

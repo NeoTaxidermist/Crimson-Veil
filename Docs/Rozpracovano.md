@@ -110,6 +110,15 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Kruh stopy závěrečného seku mečem pořád opisuje celé kolo kolem hrdiny, takže jeho část je za ním.
     - Bič zasáhne pořád o něco později než meč (0,17 s proti 0,10 s), protože jeho tempo není přemapované přes `PoseTime` jako u meče.
     - Natočení šípu nehlídá žádný test, ověřené je jen nahrávkou.
+- **v0.202.1 (uživatel: „a ty seky opravdu odpovídají hitové zóně?“):**
+  - **Nalezená chyba:** zásah se počítal ze zbraně o snímek starší. `VeilCombat.Update` běžel před `VeilController.LateUpdate`, kde se šála posouvá. U biče zasahovala špička 1,2–1,5 m za tou viditelnou (měřeno klipem `TempReadmeMedia.M36_WhipProbe`).
+  - **Oprava:** zásah se teď počítá v `VeilCombat.LateUpdate` a `SlashTrail` má pořadí 58.
+  - **Ověření:** nový klip `TempReadmeMedia.M35_TrailVsHitZones` se zapnutými `HitZones` (zona_mec, zona_kopi, zona_bic). Výřezy `zona_*_zoom(_po).png` jsou ve scratchpadu. Kreslený bič i čepel teď leží v nejnovější zóně.
+  - **Testy:** PlayMode CombatFeel, HitFeel, Combat, HeroMoveSet a Casting prošly 79 z 81. Test odrazu kopím přepsaný na výšku odrazu a garbage test (rušil ho import skriptu během běhu) pak prošly zvlášť 2 ze 2.
+  - **Ještě nesedí (otázka pro uživatele):**
+    - Bič zasahuje už od `WhipWoundAt`, kdy je ještě za hrdinou a nad ním.
+    - Meč dojede čepelí níž, než sahá zásah.
+    - Vnitřní část u těla zasahuje bez stopy.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

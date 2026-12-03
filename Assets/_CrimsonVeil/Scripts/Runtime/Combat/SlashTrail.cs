@@ -14,6 +14,7 @@ namespace CrimsonVeil.Combat
     /// began and are gone. Painted in red ink (CrimsonVeil/SlashInk, Art/Veil/SlashInk.mat). (v0.195.0: one broad
     /// crescent with a wash over the whole sweep; painted with the scarf's own shader its edge was a saw of teeth.)
     /// </summary>
+    [DefaultExecutionOrder(58)]   // (after VeilCombat lays this frame's weapon into it)
     public sealed class SlashTrail : MonoBehaviour
     {
         /// <summary>How long (s, game time: it stands through a hit-stop) the crescent lasts once the cut is over.</summary>

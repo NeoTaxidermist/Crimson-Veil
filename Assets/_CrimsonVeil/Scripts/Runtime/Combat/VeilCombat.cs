@@ -79,7 +79,10 @@ namespace CrimsonVeil.Combat
 
         bool blockedThisSwing, whiffChecked;
 
-        void Update()
+        // (LateUpdate, after the veil's own (VeilController steps in its LateUpdate, order 50): the weapon tested is the
+        // one drawn this frame. Until v0.203 this was Update, a frame behind - the user: "a ty seky opravdu odpovídají
+        // hitové zóně?" - and a whip's point was struck with 1.2-1.5 m behind where it was seen.)
+        void LateUpdate()
         {
             float t = veil.AttackProgress;
             if (t < 0f)

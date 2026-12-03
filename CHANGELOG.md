@@ -5,6 +5,19 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.202.1] – 2026-12-03
+### Opraveno
+Uživatel: „a ty seky opravdu odpovídají hitové zóně?“
+- **Zásah o snímek pozadu:** zásah zbraní se počítal z polohy zbraně z minulého snímku. Šála se posouvá až po testu zásahu. U biče byla zasahující špička 1,2–1,5 m za tou, která byla vidět. U meče a kopí byl rozdíl menší.
+  - Teď se zásah počítá po pohybu šály, ze stejné zbraně, jaká se ten snímek kreslí (`VeilCombat` v `LateUpdate`).
+  - Stopa (`SlashTrail`) se staví až potom.
+- **Ověřeno nahrávkou se zapnutými zónami (F3):** kreslený bič i čepel meče leží v nejnovější zóně a vnější okraj srpku meče kopíruje okraj zón.
+- **Test odrazu kopím dolů** měří výšku odrazu, ne okamžitou rychlost. Tu teď test vidí až po jednom kroku gravitace, odraz ve hře je stejný.
+- **Ještě nesedí:**
+  - Bič zasahuje od začátku šlehu, kdy je ještě za hrdinou a nad ním, a stopa to tam také ukazuje.
+  - Meč na konci seku dojede čepelí níž k zemi, než sahá zásah.
+  - Vnitřní část u těla zasahuje, ale stopa se tam nekreslí.
+
 ## [0.202.0] – 2026-12-03
 ### Změněno
 Uživatel: „vážně mečové kombo končí útokem za postavou? to se přece musí protáhnout i víc před postavu“; „nejsou všechny útoky stejné, například bič“; „míření luku je trochu divné, nenatáčí se šíp, jak by měl“.

@@ -22,7 +22,7 @@ namespace CrimsonVeil.EditorTools
         [MenuItem("Crimson Veil/Build/Android (telefon)")]
         public static void Release() => Build(false);
 
-        [MenuItem("Crimson Veil/Build/Android vývojový (profiler, FPS)")]
+        [MenuItem("Crimson Veil/Build/Android vývojový (log na tento počítač)")]
         public static void Development() => Build(true);
 
         /// <summary>The phone's controls shown in the editor's game too (played with the mouse), to try them.</summary>
@@ -60,6 +60,51 @@ namespace CrimsonVeil.EditorTools
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
             EditorUserBuildSettings.buildAppBundle = false;
+            KeepUberPost();
+        }
+
+        /// <summary>The phone's URP asset without "fast sRGB/linear conversion" (v0.205.5). With it on, URP's shader
+        /// stripping took every variant of the post-processing shader (UberPost: "after scriptable stripping: 0" in the
+        /// build log) - the option's keyword is stripped "off" and filtered "on" - and on the phone every frame of a
+        /// game scene failed in post-processing, the menu's last picture staying on screen. Set here, at each build,
+        /// as the URP assets' files carry other changes Unity makes on each computer and are not committed.</summary>
+        public static void KeepUberPost()
+        {
+            var levels = QualitySettings.names;
+            for (int i = 0; i < levels.Length; i++)
+            {
+                if (levels[i] != "Mobile") continue;
+                var rp = QualitySettings.GetRenderPipelineAssetAt(i);
+                if (rp == null) continue;
+                var so = new SerializedObject(rp);
+                var p = so.FindProperty("m_UseFastSRGBLinearConversion");
+                if (p == null || !p.boolValue) continue;
+                p.boolValue = false;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.SaveAssetIfDirty(rp);
+                Debug.Log($"[android] {rp.name}: fast sRGB conversion off (it stripped the post-processing shader)");
+            }
+        }
+
+        /// <summary>Where a development build sends its log (<see cref="CrimsonVeil.Core.PhoneLog"/>): this computer's
+        /// address on the Wi-Fi, the port of Tools' little server.</summary>
+        public const int LogPort = 8765;
+        const string HostFile = "Assets/_CrimsonVeil/Resources/PhoneLogHost.txt";
+
+        static string LanAddress()
+        {
+            foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
+                if (ni.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Loopback) continue;
+                foreach (var a in ni.GetIPProperties().UnicastAddresses)
+                {
+                    var ip = a.Address.ToString();
+                    if (a.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork
+                        && (ip.StartsWith("192.168.") || ip.StartsWith("10.") || ip.StartsWith("172."))) return ip;
+                }
+            }
+            return null;
         }
 
         public static string Build(bool development)
@@ -69,6 +114,29 @@ namespace CrimsonVeil.EditorTools
             var before = EditorUserBuildSettings.activeBuildTarget;
             var beforeGroup = BuildPipeline.GetBuildTargetGroup(before);
             ApplySettings();
+            // (a development build: its log to this computer, over plain HTTP on the home network)
+            PlayerSettings.insecureHttpOption = development ? InsecureHttpOption.DevelopmentOnly : InsecureHttpOption.NotAllowed;
+            bool wroteHost = false;
+            if (development)
+            {
+                var ip = LanAddress();
+                if (ip != null)
+                {
+                    File.WriteAllText(HostFile, ip + ":" + LogPort);
+                    AssetDatabase.ImportAsset(HostFile);
+                    wroteHost = true;
+                    Debug.Log("[android] the build logs to " + ip + ":" + LogPort);
+                }
+            }
+            try { return BuildNow(development, scenes, before, beforeGroup); }
+            finally
+            {
+                if (wroteHost) AssetDatabase.DeleteAsset(HostFile);
+            }
+        }
+
+        static string BuildNow(bool development, string[] scenes, BuildTarget before, BuildTargetGroup beforeGroup)
+        {
             Directory.CreateDirectory(Folder);
             string path = Path.Combine(Folder, development ? "CrimsonVeil-dev.apk" : "CrimsonVeil.apk");
             var options = new BuildPlayerOptions
@@ -77,7 +145,7 @@ namespace CrimsonVeil.EditorTools
                 locationPathName = path,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
-                options = development ? BuildOptions.Development | BuildOptions.ConnectWithProfiler : BuildOptions.None,
+                options = development ? BuildOptions.Development : BuildOptions.None,
             };
             var report = BuildPipeline.BuildPlayer(options);
             var s = report.summary;

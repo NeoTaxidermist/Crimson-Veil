@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.205.5] – 2026-12-03
+### Opraveno
+- **Telefon, po menu zůstal obraz menu:** hra pod ním běžela, ale každý snímek spadl v dodatečné úpravě obrazu (post-processing). Mobilní nastavení grafiky mělo zapnutý rychlý převod barev (fast sRGB) a URP kvůli tomu při buildu vyřadil všechny varianty hlavního shaderu úpravy obrazu (UberPost). Build pro telefon tenhle převod teď vypíná.
+- **Pojistka na telefonu:** při každé scéně hra zkontroluje shadery úpravy obrazu. Když některý chybí, úpravu vypne, takže hra se kreslí aspoň bez ní, místo aby stála.
+### Přidáno
+- **Vývojový build pro telefon posílá log na počítač:** přes Wi-Fi posílá řádky logu, načtenou scénu a každou sekundu počet a délku snímků. Menu Crimson Veil > Build > Android vývojový. Vydávací build nic neposílá.
+
 ## [0.205.4] – 2026-12-03
 ### Opraveno
 - **Telefon, hra se nevykreslovala:** inkoustová úprava obrazu (InkGrade) potřebuje hloubku scény. Mobilní nastavení grafiky ji samo nevyrábí, takže úprava přetřela celý svět papírem. Úprava si teď hloubku vyžádá sama ve všech rendererech. Na PC se nic nemění.

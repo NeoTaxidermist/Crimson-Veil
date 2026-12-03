@@ -184,6 +184,26 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - **MCP** (`Editor/McpAutoReconnect.cs`): když běží server na 127.0.0.1:8080 a editor k němu není připojený, editor se připojí sám (dřív bylo potřeba klikat na Connect).
   - **Testy:** nový `TouchControlsPlayTests` (páčka hýbe hrdinou, skok skáče, menu schová ovládání a pustí tlačítko). PlayMode TouchControls, CombatFeel a HeroMoveSet prošly 52 z 52.
   - **Rizika pro výkon na telefonu:** hrdina má 147k trojúhelníků a šála asi 8 ms na snímek. Šálu jsem podle pokynu neměnil.
+- **v0.205.5 (uživatel: „Pořád zůstalo menu“):**
+  - **Log z telefonu bez kabelu** (`Core/PhoneLog.cs`):
+    - Vývojový build (menu „Android vývojový (log na tento počítač)“) zapíše do `Resources/PhoneLogHost.txt` adresu počítače na Wi-Fi. Soubor se po buildu smaže.
+    - Hra posílá řádky logu, načtené scény a každou sekundu počet a délku snímků přes `POST /log` na `apkserver/serve.js` (port 8765) do `scratchpad/apkserver/phone.log`.
+  - **Co log ukázal:**
+    - Hra běží asi 30 fps.
+    - Každý snímek herní scény spadne v `PostProcessPassRenderGraph.RenderPostProcessingRenderGraph` (NullReferenceException), proto zůstane poslední obraz menu. Menu post-processing nemá.
+    - Telefon je Xiaomi 2506BPN68G, Mali-G925, Vulkan, displej 2772×1280.
+  - **Příčina:**
+    - `Mobile_RPAsset` má `m_UseFastSRGBLinearConversion` 1.
+    - Stripper URP při zapnuté funkci vyhodí variantu „off“ klíčového slova `_USE_FAST_SRGB_LINEAR_CONVERSION` a variantu „on“ vyhodí už prefiltering.
+    - `UberPost` tak má v logu buildu „After scriptable stripping: 0“ a na telefonu je `isSupported` false.
+    - V editoru se to neprojeví.
+  - **Oprava:** `AndroidBuild.KeepUberPost` před každým buildem pro telefon tuhle volbu vypne, protože soubor assetu se necommituje.
+  - **Pojistka:** `Core/MobileRenderGuard.cs` při každé scéně na telefonu zkontroluje shadery post-processingu a zásobník Volume. Když něco chybí, vypne kamerám post-processing a zapíše to do logu (`[render-guard]`).
+  - **Ověřeno:**
+    - Build s pojistkou (bez opravy) hlásil z telefonu `shader-unsupported: UberPost`, post-processing se vypnul a Prototype_Ruins se načetla bez chyby.
+    - Build s opravou má `UberPost` 432 variant (gles3 i vulkan).
+  - **Ještě neověřené:** build s opravou na telefonu (jestli se kreslí i s úpravou obrazu) a co uživatel na displeji vidí.
+  - **Další krok:** uživatel nainstaluje `CrimsonVeil-dev.apk` z `http://192.168.0.221:8765/`. V `phone.log` se musí objevit `[render-guard] …: all present` a žádná výjimka. Pak vydávací build, výkon, safe area (výřez displeje) a karta Ovládání v Nastavení na telefonu.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

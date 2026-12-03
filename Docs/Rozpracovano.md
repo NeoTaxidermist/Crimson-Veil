@@ -119,6 +119,17 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Bič zasahuje už od `WhipWoundAt`, kdy je ještě za hrdinou a nad ním.
     - Meč dojede čepelí níž, než sahá zásah.
     - Vnitřní část u těla zasahuje bez stopy.
+- **v0.203.0 (uživatel: „opravit všechny tři“):**
+  - **Bič:** zasahuje jen před hrdinou. Úseky se ořezávají v `VeilCombat.ClipBefore` (`VeilCombatProfile.WhipBehind` 0,25). Stopa se kreslí jen tam, kde je špička před hrdinou. Měřením (`M36_WhipProbe`) zóny končí nejvýš 0,2 m za středem, dřív to bylo 0,96 m.
+  - **Meč:** zásahu do 0,62 (`SwordStrikesUntil`), takže pokryje i dojezd výpadem. `ActiveWindow` dál řídí tempo seku. Měřením (`M37_SwordProbe`) je čepel vůči ruce na konci okna −28°, ale hrdina pak ještě klouže vpřed.
+  - **Stopa:** srpek meče má 5 tahů. Bič má 2 vnitřní tahy (0,66 a 0,42 délky).
+  - **Nahrávky:**
+    - S `HitZones`: `zona_mec_v3`, `zona_bic_v3`, `zona_bic_wide`.
+    - Bez zón: `bic_stopa_v3`, `mec_stopa_v3`.
+  - **Testy:** EditMode cílené prošly 29 z 29. PlayMode CombatFeel, HitFeel, Combat, HeroMoveSet a Casting prošly 80 z 81. Pád byl v testu délky seku, protože zásah je teď schválně delší. Test je přepsaný a samostatně prošel.
+  - **Ještě nesedí:**
+    - Vnitřní tahy biče jsou tenké a slabé, plochu mezi rukou a špičkou naznačují jen čárami.
+    - Omezení biče na prostor před hrdinou nehlídá žádný test, je ověřené jen měřením a nahrávkou.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

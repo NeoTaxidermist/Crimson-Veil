@@ -68,10 +68,24 @@ namespace CrimsonVeil.Combat
             }
         }
 
+        /// <summary>The sword strikes on past its sweep (<see cref="ActiveWindow"/>, which paces the cut) while the lunge
+        /// still carries him and the blade forward: until v0.203 the cut ended and he slid on with the blade over ground
+        /// it no longer struck (the user: "a ty seky opravdu odpovídají hitové zóně?").</summary>
+        public const float SwordStrikesUntil = 0.62f;
+
+        /// <summary>Until when (progress) the weapon deals damage.</summary>
+        public static float StrikesUntil(VeilForm form)
+            => form == VeilForm.Sword ? SwordStrikesUntil : ActiveWindow(form).y;
+
+        /// <summary>A whip strikes only before him (and over his head): its lash wound up behind him does not (until
+        /// v0.203 it struck from the wind-up on, a foe behind him and over his back too). Metres behind his middle a
+        /// bit of the lash may still be.</summary>
+        public const float WhipBehind = 0.25f;
+
         public static bool IsActive(VeilForm form, float t)
         {
             var w = ActiveWindow(form);
-            return t >= w.x && t <= w.y;
+            return t >= w.x && t <= StrikesUntil(form);
         }
 
         /// <summary>Closest distance from point p to segment ab.</summary>

@@ -103,7 +103,7 @@ namespace CrimsonVeil.Combat
             {
                 // the cut is over and touched nothing: a miss, shown (not punished) - a streak along the way the tip
                 // was going
-                if (!whiffChecked && form != VeilForm.Bow && t > VeilCombatProfile.ActiveWindow(form).y)
+                if (!whiffChecked && form != VeilForm.Bow && t > VeilCombatProfile.StrikesUntil(form))
                 {
                     whiffChecked = true;
                     if (hitThisSwing.Count == 0 && !blockedThisSwing && n > 1)
@@ -127,6 +127,8 @@ namespace CrimsonVeil.Combat
             }
 
             int start = Mathf.Clamp(Mathf.FloorToInt(veil.HandFraction * (n - 1)), 0, n - 2);
+            // (a whip strikes - and its streaks are laid - only before him: VeilCombatProfile.WhipBehind)
+            bool frontOnly = form == VeilForm.Whip;
             float radius = VeilCombatProfile.HitRadius(form);
             float z = transform.position.z;
             // the blow's trail is laid from the very weapon the hits are tested with (a new swing begins a new one): the
@@ -141,7 +143,7 @@ namespace CrimsonVeil.Combat
                 }
                 trailing = true;
                 if (laid == SlashTrail.Mode.Arc) Trail.Add(p[start], p[n - 1], radius);
-                else Trail.AddPath(p, start, n);
+                else if (!frontOnly || Before(p[n - 1])) Trail.AddPath(p, start, n);
             }
             if (swept == null || swept.Length != n) { swept = new Vector3[n]; sweptValid = false; }
             // the way the point is going: what it strikes is thrown along it
@@ -153,6 +155,7 @@ namespace CrimsonVeil.Combat
             {
                 Vector3 a = p[i], b = p[i + 1];
                 a.z = z; b.z = z;
+                if (frontOnly && !ClipBefore(ref a, ref b, radius)) continue;
                 Strike(a, b, radius, form, z);
             }
             if (sweptValid && !newSwing)
@@ -160,10 +163,29 @@ namespace CrimsonVeil.Combat
                 {
                     Vector3 was = swept[i], now = p[i];
                     was.z = z; now.z = z;
+                    if (frontOnly && !ClipBefore(ref was, ref now, radius)) continue;
                     if ((now - was).sqrMagnitude > radius * radius) Strike(was, now, radius, form, z);
                 }
             for (int i = 0; i < n; i++) swept[i] = p[i];
             sweptValid = true;
+        }
+
+        /// <summary>Is <paramref name="point"/> before him (not further behind his middle than
+        /// <see cref="VeilCombatProfile.WhipBehind"/>)?</summary>
+        bool Before(Vector3 point) => (point.x - transform.position.x) * veil.Facing > -VeilCombatProfile.WhipBehind;
+
+        /// <summary>The part of <paramref name="a"/>..<paramref name="b"/> before him, its <paramref name="radius"/> round
+        /// it too not reaching further back than <see cref="VeilCombatProfile.WhipBehind"/>; false: none of it is. (A
+        /// fast lash's way since the last frame is over a metre long: kept or dropped whole by its middle, it struck
+        /// up to a metre behind him.)</summary>
+        bool ClipBefore(ref Vector3 a, ref Vector3 b, float radius)
+        {
+            float limit = -VeilCombatProfile.WhipBehind + radius;
+            float fa = (a.x - transform.position.x) * veil.Facing - limit, fb = (b.x - transform.position.x) * veil.Facing - limit;
+            if (fa < 0f && fb < 0f) return false;
+            if (fa < 0f) a = Vector3.Lerp(a, b, fa / (fa - fb));
+            else if (fb < 0f) b = Vector3.Lerp(a, b, fa / (fa - fb));
+            return true;
         }
 
         Vector3[] swept;

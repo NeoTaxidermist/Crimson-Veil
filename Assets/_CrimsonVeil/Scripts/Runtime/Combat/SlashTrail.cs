@@ -27,6 +27,10 @@ namespace CrimsonVeil.Combat
             (0.84f, 0.07f, 0.06f, 0.96f, 0.85f),
             (0.68f, 0.05f, 0.14f, 0.9f, 0.7f),
             (0.5f, 0.035f, 0.24f, 0.8f, 0.5f),
+            // (the blade strikes from the fist out: two fainter ones in by the hand show it does there too - until v0.203
+            // its inner half struck with nothing drawn)
+            (0.34f, 0.03f, 0.3f, 0.74f, 0.38f),
+            (0.18f, 0.025f, 0.36f, 0.68f, 0.28f),
         };
         /// <summary>How far (m) in front of the hero, towards the camera, it is laid.</summary>
         public const float Front = 0.2f;
@@ -57,6 +61,10 @@ namespace CrimsonVeil.Combat
             (1f, 0f, 0.1f, 0f, 1f, 1f),
             (0.92f, 0f, 0.05f, 0.08f, 0.95f, 0.75f),
             (0.84f, 0f, 0.04f, 0.16f, 0.9f, 0.55f),
+            // (the whole lash strikes, not its end only: the ways of points further down it show the sweep it covers -
+            // until v0.203 only its end's)
+            (0.66f, 0f, 0.055f, 0.1f, 0.92f, 0.7f),
+            (0.42f, 0f, 0.05f, 0.14f, 0.9f, 0.6f),
         };
 
         /// <summary>How the trail of a weapon is laid (null: it leaves none).</summary>

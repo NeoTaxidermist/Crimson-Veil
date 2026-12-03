@@ -169,18 +169,23 @@ namespace CrimsonVeil.Tests
             yield return Wait(0.3f);
             input.cast = VeilForm.Sword;
             yield return null;
-            float pressed = Time.time - Time.deltaTime, from = -1f, to = -1f;
+            float pressed = Time.time - Time.deltaTime, from = -1f, swept = -1f, to = -1f;
             float until = Time.time + 1.5f;
+            var sweep = VeilCombatProfile.ActiveWindow(VeilForm.Sword);
             while (Time.time < until)
             {
-                bool active = veil.AttackProgress >= 0f && VeilCombatProfile.IsActive(VeilForm.Sword, veil.AttackProgress);
+                float t = veil.AttackProgress;
+                bool active = t >= 0f && VeilCombatProfile.IsActive(VeilForm.Sword, t);
                 if (active && from < 0f) from = Time.time;
+                if (from >= 0f && swept < 0f && (t < 0f || t > sweep.y)) swept = Time.time;
                 if (!active && from >= 0f) { to = Time.time; break; }
                 yield return null;
             }
-            Debug.Log($"[cut] from the press {(from - pressed) * 1000f:F0} ms, the cut {(to - from) * 1000f:F0} ms");
+            Debug.Log($"[cut] from the press {(from - pressed) * 1000f:F0} ms, the sweep {(swept - from) * 1000f:F0} ms, striking {(to - from) * 1000f:F0} ms");
             Assert.Less(from - pressed, 0.16f, "it cuts at once");
-            Assert.Less(to - from, 0.14f, "in a flash");
+            Assert.Less(swept - from, 0.14f, "in a flash");
+            // (and it strikes on a moment while the lunge carries the blade on: VeilCombatProfile.SwordStrikesUntil)
+            Assert.Less(to - from, 0.22f, "not a blade held out striking");
         }
 
         // The spear and the whip leave a trail too: streaks along the way their points went while they could hit.

@@ -5,6 +5,19 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.203.0] – 2026-12-03
+### Změněno
+Uživatel: „opravit všechny tři“ (zbylé nesoulady stopy a zóny zásahu po v0.202.1).
+- **Bič zasahuje jen před hrdinou:**
+  - Část šlehu za hrdinou, kde se bič ještě napřahuje za zády a nad nimi, už nezasahuje. Zóna sahá nejvýš 0,25 m za střed hrdiny (`VeilCombatProfile.WhipBehind`).
+  - Úseky dráhy se na tuto hranici přesně ořezávají. Dřív se dlouhý úsek rychlé špičky bral celý a zasahoval až metr za hrdinou.
+  - Stopa biče se kreslí jen z té části dráhy, která je před hrdinou.
+- **Meč zasahuje až do konce seku:** zásah trvá, dokud výpad nese čepel dopředu (`VeilCombatProfile.SwordStrikesUntil` 0,62). Dřív sek skončil a hrdina dojel s čepelí přes místo, kde už nezasahovala. Samotný švih je pořád pod 0,14 s.
+- **Stopa i u těla:**
+  - Srpek meče má dva slabší tahy blíž ruce (5 tahů místo 4), protože čepel zasahuje od pěsti.
+  - Bič má dva tahy z bodů dál po biči, které ukazují plochu, přes kterou šleh zasahuje.
+- **Testy:** `CombatFeelPlayTests.ASwordCut…` měří zvlášť švih (pod 0,14 s) a celou dobu zásahu (pod 0,22 s).
+
 ## [0.202.1] – 2026-12-03
 ### Opraveno
 Uživatel: „a ty seky opravdu odpovídají hitové zóně?“

@@ -353,8 +353,20 @@ namespace CrimsonVeil.Tests
         {
             Assert.AreEqual(0f, VeilWeaponPose.BowDraw(-1f));
             Assert.AreEqual(0f, VeilWeaponPose.BowDraw(0.02f), 1e-4f);
-            Assert.AreEqual(1f, VeilWeaponPose.BowDraw(0.26f), 1e-4f, "full draw before the release at 0.3");
-            Assert.AreEqual(0f, VeilWeaponPose.BowDraw(0.4f), 1e-4f, "snapped straight after the release");
+            Assert.AreEqual(0f, VeilWeaponPose.BowDraw(VeilWeaponPose.BowDrawFrom), 1e-4f, "the string is taken once the bow has formed");
+            Assert.AreEqual(1f, VeilWeaponPose.BowDraw(VeilWeaponPose.BowLooseAt - 0.01f), 1e-4f, "full draw before the release");
+            Assert.AreEqual(0f, VeilWeaponPose.BowDraw(VeilWeaponPose.BowLooseAt + 0.05f), 1e-4f, "snapped straight after the release");
+        }
+
+        [Test]
+        public void Bow_IsLoosedOnceItHasFormed_AndDrawnForAQuarterSecondBefore()
+        {
+            // (the user: the drawing must be seen - loosed at 0.22 s, the arrow left while the bow was still forming)
+            float duration = VeilFormLibrary.AttackDuration(VeilForm.Bow);
+            float loose = VeilWeaponPose.BowLooseAt * duration, from = VeilWeaponPose.BowDrawFrom * duration;
+            Assert.GreaterOrEqual(from, VeilTransform.FormMorphTime(VeilForm.Bow, 0f) - 0.05f, "the string is taken as the bow is formed");
+            Assert.GreaterOrEqual(loose - from, 0.22f, "the draw is long enough to be seen");
+            Assert.LessOrEqual(loose, 0.5f, "the arrow still leaves within half a second of the press");
         }
 
         [Test]

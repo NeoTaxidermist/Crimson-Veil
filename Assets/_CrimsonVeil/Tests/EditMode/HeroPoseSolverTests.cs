@@ -176,7 +176,7 @@ namespace CrimsonVeil.Tests
         [Test]
         public void BowAttack_DrawsTheStringWithTheOtherHand()
         {
-            var draw = HeroAttackChoreography.Sample(CrimsonVeil.Veil.VeilForm.Bow, 0.3f);
+            var draw = HeroAttackChoreography.Sample(CrimsonVeil.Veil.VeilForm.Bow, CrimsonVeil.Veil.VeilWeaponPose.BowLooseAt);
             Assert.Greater(draw.armR, 80f, "bow arm extended");
             Assert.Greater(draw.elbowL, 120f, "string hand pulled to the chest");
         }

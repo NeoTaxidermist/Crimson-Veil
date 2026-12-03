@@ -149,3 +149,16 @@ asi 100 pohybů z textu.
   neznamená automaticky nový placený pokus.
 - Výstupy patří do `ArtSource/meshy/<jméno>/`, i se souborem `_meta.json` vedle modelu (ID úlohy pro navazující kroky).
 - CLI na Windows při skončení vypíše `Assertion failed … async.c`. Výsledek je přesto v pořádku.
+
+**Pilot na hrdinovi (v0.194.0, 37 kreditů):**
+- Kostra Meshy pro hrdinu, akce z katalogu (`meshy/wall_bow_actions.fbx`, skok od zdi) a dva pohyby z textu
+  (`meshy/wallslide/motion.fbx`, `meshy/bowdraw/motion.fbx`, SMPL-H). Všechno v `Assets/_CrimsonVeil/Art/Mocap/meshy/`,
+  mimo git jako Mixamo.
+- Pohyby z textu se importují jako Humanoid (CreateFromThisModel) a pečou se jako ostatní mocap.
+- **Úskalí:**
+  - klipy z katalogu mají v Unity jméno bez předpony `Armature|`;
+  - pohyb z textu může být otočený jinam, než míří hra. Natažení luku mířilo ke kameře, opravuje to `SourceTurn` v bakeru
+    (−90°, lockRootRotation, keepOriginalOrientation);
+  - pohyb dává jen hrubou pózu. Kontakty (dlaně a chodidla na zdi, tětiva v prstech) dělá dál IK ve `HeroAnimator`;
+  - pečení přepíše všechny klipy plovoucím šumem. Před commitem vrátit všechno kromě opravdu změněných klipů, i
+    `HeroMocapLibrary.asset` (impact se při novém pečení posunul u kopí a štítu).

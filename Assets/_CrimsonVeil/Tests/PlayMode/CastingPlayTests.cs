@@ -310,7 +310,9 @@ namespace CrimsonVeil.Tests
             input.cast = VeilForm.Bow;
             while (Time.time < pressed + 1f && loosed < 0f) { if (arrows() > 0) loosed = Time.time; yield return null; }
             Assert.AreEqual(1, arrows(), "the press looses an arrow");
-            Assert.Less(loosed - pressed, 0.45f, "at once, as any weapon strikes");
+            // (drawn first, as the user asked in v0.194: the arrow flies when the string is let go, not before)
+            float drawn = VeilController.CastStartup + VeilWeaponPose.BowLooseAt * VeilFormLibrary.AttackDuration(VeilForm.Bow);
+            Assert.Less(loosed - pressed, drawn + 0.08f, "as soon as the string is drawn");
             // pressed again during the shot: let go - no arrow after it, late
             while (!veil.IsAttacking) yield return null;
             input.cast = VeilForm.Bow;

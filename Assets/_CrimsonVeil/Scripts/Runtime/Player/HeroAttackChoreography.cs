@@ -82,13 +82,14 @@ namespace CrimsonVeil.Player
             At(Hold, 1f),
         };
 
+        // (the keys follow the shot's timing, VeilWeaponPose.BowDrawFrom / BowLooseAt: since v0.194 loosed at 0.45)
         static readonly Key[] Bow =
         {
             At(Hold, 0f),
-            K(0.12f, 88f, 2f, 80f, 20f, 0f, -4f, 0f, 12f, 15f, -8f, 15f),       // bow up, hand to the string
-            K(0.30f, 88f, 0f, 75f, 135f, -3f, -8f, 4f, 15f, 18f, -10f, 18f),    // full draw (release here)
-            K(0.40f, 92f, 0f, -15f, 40f, -6f, -10f, 6f, 15f, 18f, -10f, 18f),   // release, hand flies back
-            K(0.70f, 70f, 10f, 0f, 20f, 0f, -4f, 2f, 8f, 12f, -4f, 12f),
+            K(0.22f, 88f, 2f, 80f, 20f, 0f, -4f, 0f, 12f, 15f, -8f, 15f),       // bow up, hand to the string
+            K(0.45f, 88f, 0f, 75f, 135f, -3f, -8f, 4f, 15f, 18f, -10f, 18f),    // full draw (release here)
+            K(0.55f, 92f, 0f, -15f, 40f, -6f, -10f, 6f, 15f, 18f, -10f, 18f),   // release, hand flies back
+            K(0.78f, 70f, 10f, 0f, 20f, 0f, -4f, 2f, 8f, 12f, -4f, 12f),
             At(Hold, 1f),
         };
 
@@ -223,10 +224,10 @@ namespace CrimsonVeil.Player
         static readonly Key[] BowLow =
         {
             At(LowHold, 0f),
-            K(0.12f, 122f, 2f, 110f, 20f, 30f, 6f, 12f, 92f, 122f, 80f, 128f),     // bow up, hand to the string
-            K(0.30f, 122f, 0f, 106f, 135f, 30f, 6f, 12f, 92f, 122f, 80f, 128f),    // full draw (release here)
-            K(0.40f, 124f, 0f, 16f, 40f, 30f, 6f, 12f, 92f, 122f, 80f, 128f),     // release, hand flies back
-            K(0.70f, 112f, 10f, 40f, 30f, 32f, 8f, 16f, 92f, 122f, 80f, 128f),
+            K(0.22f, 122f, 2f, 110f, 20f, 30f, 6f, 12f, 92f, 122f, 80f, 128f),     // bow up, hand to the string
+            K(0.45f, 122f, 0f, 106f, 135f, 30f, 6f, 12f, 92f, 122f, 80f, 128f),    // full draw (release here)
+            K(0.55f, 124f, 0f, 16f, 40f, 30f, 6f, 12f, 92f, 122f, 80f, 128f),     // release, hand flies back
+            K(0.78f, 112f, 10f, 40f, 30f, 32f, 8f, 16f, 92f, 122f, 80f, 128f),
             At(LowHold, 1f),
         };
 

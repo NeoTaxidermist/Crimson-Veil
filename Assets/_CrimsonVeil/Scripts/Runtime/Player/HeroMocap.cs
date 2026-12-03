@@ -176,7 +176,7 @@ namespace CrimsonVeil.Player
         public const float StopBrakeMargin = 1.5f;
 
         /// <summary>Through the bow's attack (0..1): fully drawn, and the string let go.</summary>
-        public const float BowFullDraw = 0.3f, BowLoose = 0.36f;
+        public const float BowFullDraw = CrimsonVeil.Veil.VeilWeaponPose.BowLooseAt, BowLoose = CrimsonVeil.Veil.VeilWeaponPose.BowLooseAt + 0.06f;
 
         /// <summary>Where in the captured swing (0..1) he is at the forward end of the pendulum.</summary>
         public const float SwingSync = 0.12f;
@@ -676,7 +676,9 @@ namespace CrimsonVeil.Player
             {
                 bool wanted = l == top;
                 l.target = wanted ? want.weight : 0f;
-                l.fadeSpeed = wanted ? inSpeed : Mathf.Max(SlowFade, inSpeed);
+                // (the wall slide goes at once: its arms reach for the stone, which only the wall's hold set on it -
+                // fading slowly off it as he landed, he stood with both arms stretched out before him)
+                l.fadeSpeed = wanted ? inSpeed : Mathf.Max(SlowFade, inSpeed, l.id == WallSlide ? QuickFade : 0f);
                 l.weight = Mathf.MoveTowards(l.weight, l.target, dt * l.fadeSpeed);
                 float len = Mathf.Max(0.01f, l.entry.clip.length);
                 if (wanted && want.gait)

@@ -398,8 +398,8 @@ namespace CrimsonVeil.Veil
         public static float PinUntil(VeilForm form)
             => form == VeilForm.Bow ? BowPinUntil : CrimsonVeil.Combat.VeilCombatProfile.ActiveWindow(form).y;
 
-        /// <summary>The bow pins him until just after the arrow leaves (it leaves at 0.3 of the shot).</summary>
-        public const float BowPinUntil = 0.4f;
+        /// <summary>The bow pins him until just after the arrow leaves (VeilWeaponPose.BowLooseAt).</summary>
+        public const float BowPinUntil = VeilWeaponPose.BowLooseAt + 0.1f;
 
         /// <summary>Seconds until the blow under way and the body's recovery from it are over (0: free now).</summary>
         public float FreeIn()
@@ -1118,6 +1118,8 @@ namespace CrimsonVeil.Veil
             if (!show)
             {
                 if (bowString != null) bowString.enabled = false;
+                BowStringMiddle = null;
+                BowBraceMiddle = null;
                 return;
             }
             if (bowString == null)
@@ -1147,6 +1149,13 @@ namespace CrimsonVeil.Veil
                 && drawn.DrawnPoint(VeilRenderer.MainStrand, range.y, true, out var bottom3, out _, out _, out _, out _))
             {
                 bowString.SetPosition(0, top3);
+                // drawn, its middle is in the drawing fingers (the cloth's pull only reaches the hand across the screen,
+                // not in depth)
+                float held = BowPull;
+                mid3 = 0.5f * (top3 + bottom3);
+                BowBraceMiddle = mid3;
+                if (held > 0f) mid3 = Vector3.Lerp(mid3, PalmPoint(drawHand), held);
+                BowStringMiddle = held > 0.5f ? mid3 : (Vector3?)null;
                 bowString.SetPosition(1, mid3);
                 bowString.SetPosition(2, bottom3);
                 return;
@@ -1158,6 +1167,36 @@ namespace CrimsonVeil.Veil
             bowString.SetPosition(1, p[mid]);
             bowString.SetPosition(2, p[bottom]);
         }
+
+        /// <summary>How far the bow's string is drawn (0 braced straight .. 1 in the hand at his chest).</summary>
+        public float BowPull { get; private set; }
+        /// <summary>The middle of the braced string, straight between the bow's tips (where the hand takes it).</summary>
+        public Vector3? BowBraceMiddle { get; private set; }
+        float bowPrevT = -1f;
+        bool bowShotFromDrawn;
+
+        /// <summary>How long (s) the string takes to be drawn again once a new arrow is on it, and how long after the
+        /// arrow is nocked the hand starts drawing.</summary>
+        public const float BowRedrawTime = 0.35f, BowRedrawAfterNock = 0.1f;
+
+        float BowPullNow(float t, float dt)
+        {
+            bool starting = t >= 0f && bowPrevT < 0f;
+            bowPrevT = t;
+            if (ShapeForm != VeilForm.Bow || drawHand == null) return 0f;
+            if (starting) bowShotFromDrawn = BowPull > 0.9f;
+            if (t >= 0f)
+                // held drawn, it is loosed from the draw; formed out of the cloth, it is drawn first
+                return bowShotFromDrawn && t < VeilWeaponPose.BowLooseAt ? 1f : VeilWeaponPose.BowDraw(t);
+            if (!BowAtTheReady) return 0f;
+            // after a shot: the string straight until a new arrow is nocked, then drawn back
+            if (Time.time - LastArrowAt < VeilRenderer.ArrowRenockFrom + BowRedrawAfterNock) return 0f;
+            return Mathf.MoveTowards(BowPull, 1f, dt / BowRedrawTime);
+        }
+
+        /// <summary>Where the bow string's middle was drawn last frame while it is held drawn (in the drawing fingers),
+        /// else null: the arrow is nocked there.</summary>
+        public Vector3? BowStringMiddle { get; private set; }
 
         /// <summary>The bow string's colour over the rope's red: the scarf's deep crimson.</summary>
         public static readonly Color BowStringColour = new Color(0.3f, 0.55f, 0.5f, 0.95f);
@@ -1400,7 +1439,7 @@ namespace CrimsonVeil.Veil
                 attackTime += dt;
                 // (the morph strike is quicker: the transformation carries it)
                 t = attackTime / Mathf.Max(0.01f, VeilFormLibrary.AttackDuration(ShapeForm) / Combo.Current.Speed);
-                if (ShapeForm == VeilForm.Bow && !arrowFired && t >= 0.3f)
+                if (ShapeForm == VeilForm.Bow && !arrowFired && t >= VeilWeaponPose.BowLooseAt)
                 {
                     arrowFired = true;
                     // The hero may have moved since the draw began: settle the assist from where the arrow leaves now.
@@ -1603,20 +1642,26 @@ namespace CrimsonVeil.Veil
                 }
             }
 
-            // Drawing the bow: the drawing hand pulls the middle of the string back into a V.
-            float pull = ShapeForm == VeilForm.Bow && drawHand != null ? Mathf.Max(VeilWeaponPose.BowDraw(t), BowAtTheReady ? 1f : 0f) : 0f;
-            if (pull > 0f)
+            // Drawing the bow: braced, the string runs straight from tip to tip; the drawing hand takes it in the middle
+            // and pulls it back into a V (the user: the string drawn, and held in the hand). (Until v0.194 the bow's
+            // shape had the string drawn to the chest whatever the hand did: there was nothing to see drawn.)
+            BowPull = BowPullNow(t, dt);
+            if (ShapeForm == VeilForm.Bow)
             {
-                float sx = Mathf.Abs(facingScale) < 0.3f ? Facing : facingScale;
-                Vector3 drawPalm = PalmPoint(drawHand); // the string is pulled by the fingers, not the wrist
-                var draw = new Vector2((drawPalm.x - a.x) / sx, drawPalm.y - a.y);
                 var range = VeilFormLibrary.BowStringRange;
-                for (int i = 0; i < n; i++)
+                int top = Mathf.Clamp(Mathf.RoundToInt(range.x * (n - 1)), 0, n - 1);
+                int bottom = Mathf.Clamp(Mathf.RoundToInt(range.y * (n - 1)), 0, n - 1);
+                Vector2 tipTop = restBuf[top], tipBottom = restBuf[bottom], draw = 0.5f * (tipTop + tipBottom);
+                if (drawHand != null && BowPull > 0f)
                 {
-                    float f = (float)i / (n - 1);
-                    if (f <= range.x || f >= range.y) continue;
-                    float u = (f - range.x) / (range.y - range.x);
-                    restBuf[i] = Vector2.Lerp(restBuf[i], draw, (1f - Mathf.Abs(2f * u - 1f)) * pull);
+                    float sx = Mathf.Abs(facingScale) < 0.3f ? Facing : facingScale;
+                    Vector3 drawPalm = PalmPoint(drawHand); // the string is pulled by the fingers, not the wrist
+                    draw = Vector2.Lerp(draw, new Vector2((drawPalm.x - a.x) / sx, drawPalm.y - a.y), BowPull);
+                }
+                for (int i = top + 1; i < bottom; i++)
+                {
+                    float u = (float)(i - top) / (bottom - top);
+                    restBuf[i] = u < 0.5f ? Vector2.Lerp(tipTop, draw, 2f * u) : Vector2.Lerp(draw, tipBottom, 2f * u - 1f);
                 }
             }
 

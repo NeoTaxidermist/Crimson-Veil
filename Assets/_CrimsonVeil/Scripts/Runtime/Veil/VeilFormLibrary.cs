@@ -60,7 +60,7 @@ namespace CrimsonVeil.Veil
                 case VeilForm.Sword: return 0.46f;
                 case VeilForm.Spear: return 0.5f;
                 case VeilForm.Shield: return 0.45f;
-                case VeilForm.Bow: return 0.72f;
+                case VeilForm.Bow: return 1.0f;   // (loosed at 0.45 s, VeilWeaponPose.BowLooseAt: until v0.194 0.72 s, loosed at 0.22 s)
                 default: return 0f;
             }
         }
@@ -488,7 +488,7 @@ namespace CrimsonVeil.Veil
                 case VeilForm.Whip: return Curve(t, WhipWoundAt, 120f, WhipThrownAt, -6f);
                 case VeilForm.Spear: return Curve(t, 0.2f, -0.35f, 0.45f, 1.1f) * 22f;
                 case VeilForm.Shield: return Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI) * 18f;
-                case VeilForm.Bow: return Curve(t, 0.25f, -10f, 0.4f, 4f);
+                case VeilForm.Bow: return Curve(t, BowFullAt, -10f, BowLooseAt + 0.1f, 4f);
                 default: return 0f;
             }
         }
@@ -544,7 +544,7 @@ namespace CrimsonVeil.Veil
                     return Rotate(c + (local - c) * swell, c, Curve(t, 0.15f, 20f, 0.6f, 140f));
                 }
                 case VeilForm.Bow:
-                    return local + new Vector2(Curve(t, 0.25f, -0.15f, 0.4f, 0.05f), 0f);
+                    return local + new Vector2(Curve(t, BowFullAt, -0.15f, BowLooseAt + 0.1f, 0.05f), 0f);
                 default:
                     return local;
             }
@@ -606,15 +606,22 @@ namespace CrimsonVeil.Veil
         }
 
         /// <summary>
-        /// How far the bow string is drawn (0..1) at attack progress t: pulled back to the face, held, the arrow
-        /// is loosed at 0.3 and the string snaps straight again.
+        /// How far the bow string is drawn (0..1) at attack progress t: once the bow has formed in the hand, the string
+        /// is taken and pulled back to the chest, held a moment, loosed at <see cref="BowLooseAt"/> and it snaps
+        /// straight again.
         /// </summary>
         public static float BowDraw(float t)
         {
             if (t < 0f) return 0f;
-            if (t < 0.3f) return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.06f, 0.22f, t));
-            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.34f, t));
+            // (the user: the drawing must be seen. Loosed at 0.22 s, the arrow left while the bow was still forming out
+            // of the cloth - since v0.194 it leaves at 0.45 s, drawn over the quarter second before)
+            if (t < BowLooseAt) return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(BowDrawFrom, BowFullAt, t));
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(BowLooseAt, BowLooseAt + 0.04f, t));
         }
+
+        /// <summary>The bow's shot (share of its <see cref="VeilFormLibrary.AttackDuration"/>): the string is taken
+        /// once the bow has formed, fully drawn, the arrow loosed.</summary>
+        public const float BowDrawFrom = 0.2f, BowFullAt = 0.4f, BowLooseAt = 0.45f;
 
         /// <summary>How far the coiled whip has unfurled (0 coiled .. 1 out) at attack progress t: during the wind-up.</summary>
         /// (Early in it: the lash runs out behind him as the hand goes back. Paid out through the whole wind-up, the

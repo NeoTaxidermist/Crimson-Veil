@@ -29,7 +29,8 @@ namespace CrimsonVeil.Player
         RigJoint spine, chest, head, thighL, kneeL, footL, thighR, kneeR, footR, armL, elbowL, armR, elbowR;
         Transform hips;
         Vector3 hipsRest;
-        Transform neck;
+        Transform neck, spineBone;
+        Transform[] trunkBones = System.Array.Empty<Transform>();
 
         void Awake()
         {
@@ -52,6 +53,8 @@ namespace CrimsonVeil.Player
             Transform Find(string n) => RigJoint.FindDeep(model, n);
             hips = Find("Hips");
             neck = Find("Neck");
+            spineBone = Find("Spine");
+            trunkBones = new[] { hips, spineBone };
             var footLT = Find("Foot.L");
             var footRT = Find("Foot.R");
             if (hips == null || neck == null || footLT == null || footRT == null)
@@ -535,7 +538,10 @@ namespace CrimsonVeil.Player
         /// </summary>
         void DrawTheString(float dt)
         {
-            bool want = veil != null && veil.ShapeForm == VeilForm.Bow && (veil.BowAtTheReady || veil.Drawing) && veil.Hand != null;
+            // (through the shot as well: the hand draws the string, looses it and stays by the chest - set only when the
+            // bow was ready, the drawing hand was left forward at the bow while the shot drew the string 0.5 m back)
+            bool want = veil != null && veil.ShapeForm == VeilForm.Bow && veil.Hand != null
+                        && (veil.BowAtTheReady || veil.Drawing || (veil.IsAttacking && veil.Form == VeilForm.Bow));
             drawWeight = Mathf.MoveTowards(drawWeight, want ? 1f : 0f, dt / DrawSetTime);
             if (drawWeight <= 0f || veil == null || veil.Hand == null || veil.DrawHand == null) return;
             bool left = veil.DrawHand == handL;
@@ -543,14 +549,49 @@ namespace CrimsonVeil.Player
             if (upper == null || lower == null || hand == null) return;
             float facing = player.BodyFacing >= 0 ? 1f : -1f;
             Vector3 bow = veil.Hand.position;
-            var target = new Vector3(bow.x - facing * DrawBack, bow.y + DrawRise, upper.position.z);
+            // in the bow's own plane, where its string is (in the shoulder's depth the string ran 0.7 m in front of the
+            // fist that should hold it: the drawing arm is the far one, the bow out in the near hand)
+            float plane = VeilController.PalmPoint(veil.Hand).z;
+            var target = new Vector3(bow.x - facing * DrawBack, bow.y + DrawRise, plane);
+            // ...as far as the string is drawn: from where it runs straight between the tips back to the chest
+            bool loosed = veil.IsAttacking && veil.AttackProgress >= CrimsonVeil.Veil.VeilWeaponPose.BowLooseAt;
+            if (loosed)
+                // let go, the hand flies on back past the chin and stays there (it went forward again to the straight
+                // string and hung open in front of the bow)
+                target += new Vector3(-facing * LooseFollowThrough, -LooseDrop, 0f);
+            else if (veil.BowBraceMiddle is Vector3 brace)
+                target = Vector3.Lerp(new Vector3(brace.x, target.y, plane), target, veil.BowPull);
             var pole = upper.position + new Vector3(-facing * 0.8f, -0.25f, 0f);   // the elbow out behind him, at his shoulder (up, it stood over his head)
             LimbReach.Solve(upper, lower, hand, target, pole, Mathf.SmoothStep(0f, 1f, drawWeight));
+            // let go, the relaxed hand goes on along the forearm, its back up, in profile (seen on the palm the fingers
+            // fanned out like an open hand; the mocap's wrist had turned it palm up
+            // behind his head: an open hand held out as if offering something)
+            if (loosed)
+            {
+                var palm = left ? palmL : palmR;
+                if (!palm.known) return;
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(CrimsonVeil.Veil.VeilWeaponPose.BowLooseAt,
+                                                                     CrimsonVeil.Veil.VeilWeaponPose.BowLooseAt + 0.05f, veil.AttackProgress));
+                Vector3 along = hand.position - lower.position;
+                along = new Vector3(along.x, along.y - LooseWristDrop * along.magnitude, 0f).normalized;
+                var relaxed = Quaternion.LookRotation(along, Vector3.up) * Quaternion.Inverse(palm.frame);
+                hand.rotation = Quaternion.Slerp(hand.rotation, relaxed, k * drawWeight);
+            }
         }
+
+        /// <summary>How far down the relaxed hand droops from the forearm's line once the string is loosed.</summary>
+        public const float LooseWristDrop = 0.05f;
 
         /// <summary>How far (m) behind the bow hand the drawing hand holds the string, how far above it, and how long (s)
         /// it takes to set it there.</summary>
         public const float DrawBack = 0.48f, DrawRise = 0.04f, DrawSetTime = 0.2f;
+
+        /// <summary>How far (m) past the full draw the drawing hand flies back as it lets the string go.</summary>
+        public const float LooseFollowThrough = 0.1f;
+
+        /// <summary>How far (m) the drawing hand drops as it flies back, the forearm level by the jaw (raised, the forearm
+        /// stood up and the hand over it read as a hook).</summary>
+        public const float LooseDrop = 0.06f;
 
         static void GripRopeHand(Transform upper, Transform lower, Transform hand, Vector3 onRope, Vector3 up, Vector3 forward)
         {
@@ -642,8 +683,14 @@ namespace CrimsonVeil.Player
             {
                 // the drawing hand pinches the string from the moment it reaches it until it lets go
                 bool drawing = veil != null && veil.ShapeForm == VeilForm.Bow
-                               && (veil.Drawing || veil.BowAtTheReady || (veil.IsAttacking && veil.AttackProgress > 0.1f && veil.AttackProgress < 0.4f));
+                               && (veil.Drawing || veil.BowPull > 0.05f);   // (open on the straight string: loosed, or a new arrow not yet drawn)
                 HeroHands.Targets(s.attackForm, s.weaponHeld, drawing, out float r, out float l);
+                // let go, the fingers stay half curled (thrown wide open they looked like an offering)
+                if (!drawing && veil != null && veil.ShapeForm == VeilForm.Bow && veil.IsAttacking
+                    && veil.AttackProgress >= CrimsonVeil.Veil.VeilWeaponPose.BowLooseAt)
+                {
+                    l = Mathf.Max(l, HeroHands.LooseGrip);   // (the drawing hand is the left one, as in Targets)
+                }
                 // on the whip both fists are closed round the rope
                 if (s.swinging) { r = 1f; l = 1f; }
                 // hanging and mantling, both hands grip the lip (then lie flat on the top as he presses over it)
@@ -1358,6 +1405,22 @@ namespace CrimsonVeil.Player
             float face = WallFace(player.transform.position + Vector3.up * 1.2f, side, 1.2f);
             if (float.IsNaN(face)) return;
             hips.position += new Vector3((face - side * SlideHipsOff) - hips.position.x, 0f, 0f);
+            // the trunk up along the wall, leaning off it only a little (Meshy's slide leans back from the hands: the
+            // chest and head were 0.5 m off the stone, the hips 0.3 m - he seemed to slide down in front of the wall)
+            // (the whole body about the hips: the slide's pelvis is tipped back 30 degrees, the knees forward into the
+            // wall - only the back straightened, the knees kept the hips off the stone)
+            foreach (var bone in trunkBones)
+            {
+                if (bone == null) continue;
+                Vector3 v = neck.position - bone.position;
+                float off = -side * v.x;   // how far the neck is out from the wall past the spine
+                float excess = off - SlideTrunkLean;
+                if (excess > 0f && v.y > 0.1f)
+                {
+                    var want = new Vector3(v.x + side * excess * cling, v.y, v.z);
+                    bone.rotation = Quaternion.FromToRotation(v, want.normalized * v.magnitude) * bone.rotation;
+                }
+            }
             // ...but the trunk and the head not into the stone (a lean into a dash put the head 0.14 m into it)
             float ahead = ForemostSkin(side);
             float into = ahead - (face * side - WallClearance);
@@ -1399,6 +1462,9 @@ namespace CrimsonVeil.Player
 
         /// <summary>Sliding down a wall: how far (m) the hips are from its face; how far over (+) and under (-) the
         /// shoulder the far and the near palm are set on it; how far under the hips the far and the near sole are.</summary>
+        /// <summary>Sliding down a wall: how far (m) the neck may lean out from the wall past the small of the back.</summary>
+        public const float SlideTrunkLean = 0.06f;
+
         public const float SlideHipsOff = 0.3f, SlideHandHigh = 0.22f, SlideHandLow = -0.18f, SlideFootHigh = 0.5f, SlideFootLow = 0.78f;
 
         /// <summary>The grip of a palm laid on a wall (a little below open: the fingers flat on the stone).</summary>

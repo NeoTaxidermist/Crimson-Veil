@@ -85,6 +85,7 @@ namespace CrimsonVeil.EditorTools
                         imp.importAnimation = true;
                         imp.SaveAndReimport(); n++;
                     }
+                    if (SourceTurn.TryGetValue(path.Substring(SourceDir.Length + 1), out float turn) && TurnClips(imp, turn)) n++;
                     continue;
                 }
                 string avatarPath = AvatarDir + "/" + path.Substring(SourceDir.Length + 1).Replace('/', '_').Replace(".fbx", ".asset");
@@ -108,6 +109,31 @@ namespace CrimsonVeil.EditorTools
                 if (dirty) { imp.SaveAndReimport(); n++; }
             }
             return n;
+        }
+
+        /// <summary>Sources whose body faces another way than the move needs, and the degrees to turn them by (the root's
+        /// turn baked into the pose). Meshy's archer from text stands side-on with the bow arm out to his side, so with
+        /// the body facing forward the arm pointed at the camera.</summary>
+        static readonly Dictionary<string, float> SourceTurn = new Dictionary<string, float>
+        {
+            { "meshy/bowdraw/motion.fbx", -90f },
+        };
+
+        static bool TurnClips(ModelImporter imp, float turn)
+        {
+            var clips = imp.clipAnimations;
+            if (clips == null || clips.Length == 0) clips = imp.defaultClipAnimations;
+            bool dirty = false;
+            foreach (var c in clips)
+            {
+                if (c.lockRootRotation && c.keepOriginalOrientation && Mathf.Approximately(c.rotationOffset, turn)) continue;
+                c.lockRootRotation = true; c.keepOriginalOrientation = true; c.rotationOffset = turn;
+                dirty = true;
+            }
+            if (!dirty) return false;
+            imp.clipAnimations = clips;
+            imp.SaveAndReimport();
+            return true;
         }
 
         /// <summary>Whether a source model is on Mixamo's rig (its bones are named "mixamorig...").</summary>
@@ -539,6 +565,8 @@ namespace CrimsonVeil.EditorTools
         const string SS = "Sword and Shield Pack/", LB = "Pro Longbow Pack/";
         /// <summary>A clip of Quaternius' Universal Animation Library 2 (all its clips are in one file).</summary>
         const string Q = "Quaternius/UAL2_Standard.fbx#Armature|";
+        /// <summary>A clip of Meshy's animation library applied to the hero's Meshy rig (all in one file).</summary>
+        const string MA = "meshy/wall_bow_actions.fbx#";   // (Unity names the takes without Blender's "Armature|")
 
         public static readonly Item[] All =
         {
@@ -566,11 +594,13 @@ namespace CrimsonVeil.EditorTools
             I(HeroMocap.JumpUp, "Jump In Place.fbx", hips: Rel, from: 0.36f, to: 0.45f),
             I(HeroMocap.Fall, "Falling Idle.fbx", true, Rel),
             I(HeroMocap.Flip, "Running Forward Flip.fbx", hips: Rel, from: 0.3f, to: 0.82f),
-            I(HeroMocap.WallJump, "Jump From Wall.fbx", hips: Rel, from: 0.1f),
+            // the push off the wall: Meshy's library ("Jump Down from Wall"; ArtSource/mocap/meshy, v0.194 pilot)
+            I(HeroMocap.WallJump, MA + "Jump_Down_from_Wall", hips: Rel, from: 0.1f),
             // the braced hang (feet against the wall), not the free hang ("Hanging Idle.fbx", until v0.153)
             I(HeroMocap.HangIdle, "Braced Hanging Idle.fbx", true),
-            // crouched on the wall: the first moments of the jump off it, before the push
-            I(HeroMocap.WallSlide, "Jump From Wall.fbx", true, Rel, from: 0f, to: 0.1f),
+            // sliding down the wall, palms and soles on it, the body leant out: Meshy text-to-motion (until v0.193 the
+            // first moments of Mixamo's "Jump From Wall" - Mixamo has no wall slide)
+            I(HeroMocap.WallSlide, "meshy/wallslide/motion.fbx", true, Rel, from: 0.02f, to: 0.28f),
             I(HeroMocap.HangCatch, "Jumping To Hanging.fbx", hips: Rel, from: 0.18f, to: 0.6f),
             I(HeroMocap.Mantle, "Braced Hang To Crouch.fbx", hips: Rel),
             I(HeroMocap.Swing, "Swinging.fbx", true, Rel),
@@ -597,9 +627,11 @@ namespace CrimsonVeil.EditorTools
             I(HeroMocap.BlockIdle, SS + "sword and shield block idle.fbx", true),
             I(HeroMocap.Block, SS + "sword and shield block.fbx"),
             // (the archer holds the bow in his left hand, the hero in his right - the weapon hand: mirrored)
-            I(HeroMocap.BowDraw, LB + "standing draw arrow.fbx", mirror: true),
-            I(HeroMocap.BowAim, LB + "standing aim overdraw.fbx", true, mirror: true),
-            I(HeroMocap.BowShot, LB + "standing aim recoil.fbx", mirror: true),
+            // Meshy text-to-motion, one take: the bow arm out at shoulder height, the string drawn to the chest, held, loosed
+            // (v0.194 pilot; until v0.193 Mixamo's Pro Longbow Pack)
+            I(HeroMocap.BowDraw, "meshy/bowdraw/motion.fbx", mirror: true, from: 0.05f, to: 0.45f),
+            I(HeroMocap.BowAim, "meshy/bowdraw/motion.fbx", true, mirror: true, from: 0.45f, to: 0.6f),
+            I(HeroMocap.BowShot, "meshy/bowdraw/motion.fbx", mirror: true, from: 0.6f, to: 0.85f),
             I(HeroMocap.Hurt, SS + "sword and shield impact.fbx"),
             I(HeroMocap.Stagger, SS + "sword and shield impact (2).fbx", hips: Gnd),
             // (a skid round and a pull-up always have a foot on the floor: each frame stands on it)

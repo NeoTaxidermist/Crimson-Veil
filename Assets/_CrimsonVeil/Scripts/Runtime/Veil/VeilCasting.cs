@@ -51,7 +51,9 @@ namespace CrimsonVeil.Veil
                 case VeilForm.Shield: return 0.16f;
                 case VeilForm.Whip: return 0.2f;
                 case VeilForm.Spear: return 0.22f;
-                case VeilForm.Bow: return 0.22f;
+                // (the shot has its own follow-through, the last half of its second: with 0.22 s more on top a bow
+                // pressed every 1.2 s fell ever later behind the presses until one came too early and was lost, v0.194)
+                case VeilForm.Bow: return 0.08f;
                 default: return 0f;
             }
         }

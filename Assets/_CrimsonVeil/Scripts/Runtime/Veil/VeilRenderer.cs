@@ -821,6 +821,9 @@ namespace CrimsonVeil.Veil
                 // by its own hardness cut the scarf off at the neck on the first frame of a cast.
                 float bandSet = Mathf.Min(Mathf.Min(hard, handHard), bandShaped);
                 alphaAt[i] *= 1f - NeckBandFade(t, hf, bandSet);
+                // Set, the bow's string is the crisp thread alone (VeilController's BowString, in the drawing fingers):
+                // the cloth's own string lags the hand and was drawn as a second line beside it.
+                if (bow) alphaAt[i] *= 1f - VeilFormLibrary.BowStringWeight(t) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 0.9f, hard));
                 // The shield's ring floats free of the hand: nothing may be drawn across the gap to it.
                 if (shield && t < shieldCut) alphaAt[i] *= 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.8f, bandSet));
                 // The whip's handle is a solid stock in the fist (VeilController.UpdateWhipHandle): no ink over it.
@@ -1342,10 +1345,17 @@ namespace CrimsonVeil.Veil
                              && DrawnPoint(MainStrand, (strings.x + strings.y) * 0.5f, true, out nock, out _, out _, out _, out _);
                 // (nocked at the height of his fist, level across it, as the concept's - the bow is held in its upper third)
                 if (arrow && wrist != null) nock.y = wrist.position.y;
+                // (on the string in the drawing fingers, when it is drawn: VeilController.BowStringMiddle)
+                if (arrow && veil.BowStringMiddle is Vector3 held) nock = held;
                 weaponInk.MinHalfWidth = minHalfWidth;
                 // (the user: an arrow left on the string after the shot is nonsense - it is gone as it flies, and a new
                 // one is nocked half a second later)
-                weaponInk.ArrowShown = ArrowNocked(Time.time - veil.LastArrowAt);   // (its hairlines kept a pixel wide, as the scarf's)
+                // (and only on a bow that has formed: nocked on the cloth still forming, it stuck out through his body)
+                // (the hardness runs ahead of the shape: a shot out of the cloth nocks it as the hand takes the string)
+                float formed = veil.IsAttacking && veil.BowPull < 0.5f
+                    ? Mathf.InverseLerp(VeilWeaponPose.BowDrawFrom - 0.06f, VeilWeaponPose.BowDrawFrom, veil.AttackProgress) : 1f;
+                weaponInk.ArrowShown = ArrowNocked(Time.time - veil.LastArrowAt)
+                                       * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.75f, 1f, veil.TransformProgress)) * formed;   // (its hairlines kept a pixel wide, as the scarf's)
                 weaponInk.Update(count, veil.ShapeForm, armKnown ? shoulderT.position : Vector3.zero, armKnown ? elbowT.position : Vector3.zero,
                     armKnown ? wrist.position : Vector3.zero, armKnown, facing, time, inkShown, arrow, arrow ? nock : Vector3.zero);
             }

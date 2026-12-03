@@ -5,6 +5,24 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.194.0] – 2026-12-03
+### Změněno (pilot Meshy: klouzání po zdi, skok od zdi, natažení luku)
+Uživatel: „zkus to“ (Meshy na hrdinovi), pak „dopracuj ten luk, ať je natahování tětivy dobré… i tětiva musí držet v ruce“, „u klouzání po zdi mi přijde, že zase jede před zdí“, „udělej to“ (zpomalit výstřel) a „vylepšuj dál“.
+- **Nové pohyby z Meshy** (37 kreditů), upečené přes `HeroMocapBaker` na naši kostru:
+  - klouzání po zdi: pohyb z textu;
+  - skok od zdi: akce z katalogu Meshy. Dřív se klip vůbec nepekl, protože cesta v bakeru měla navíc předponu `Armature|`;
+  - natažení luku, míření a výstřel: pohyb z textu, otočený o −90° (`SourceTurn`), aby paže mířila do strany.
+- **Luk:**
+  - tětiva vede rovně mezi konci luku a ruka ji bere uprostřed a táhne k hrudi do V. Tětiva drží v prstech, i v hloubce;
+  - výstřel trvá 1,0 s místo 0,72 s, aby bylo natažení vidět. Šíp letí v 0,45 útoku, natahuje se aspoň 0,22 s;
+  - po výstřelu se luk sám znovu natáhne a šíp se nasadí;
+  - šíp se ukáže až s hotovým lukem (dřív prošel tělem), tětiva je jen jedna (látka šály pod ní mizí);
+  - ruka po puštění tětivy odletí kousek dozadu k bradě a zůstane uvolněná, hřbetem nahoru (dřív zůstala otevřená dlaní nahoru za hlavou);
+  - zotavení po výstřelu je 0,08 s místo 0,22 s. Delší výstřel s plným zotavením trval přes 1,2 s, takže při rytmické střelbě se občas jeden šíp ztratil.
+- **Klouzání po zdi:** trup se narovná podél zdi, hlava a hrudník už neodstávají půl metru od kamene. Dlaně i chodidla jsou na zdi. Po dopadu animace klouzání rychle zmizí (dřív hrdina chvíli stál s rukama nataženýma před sebou).
+- **Testy:** nový test délky natažení luku, testy luku navázané na nové konstanty. Cílené EditMode testy (760) a testy sesílání v PlayMode (24) prošly. Celé sady zatím neběžely.
+- Zdrojové FBX z Meshy jsou v `Art/Mocap/meshy/` mimo git (stejně jako Mixamo), commitují se upečené klipy.
+
 ## [0.193.1] – 2026-12-03
 ### Dokumentace (Meshy)
 Uživatel: „máš zaplacený další nástroj, co umí modelovat a na rozdíl od TRELLIS by měl zvládat některé věci navíc, jako kostry a animace. Nejdřív si udělej rešerši, jak by dávalo smysl ho používat, a pak to zapiš.“

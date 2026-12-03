@@ -663,8 +663,12 @@ namespace CrimsonVeil.Veil
             // (a level cut of the sword is written: VeilWeaponPose.SwordArc - aimed, low and rising blows keep the arm's)
             SwordCutWritten = ShapeForm == VeilForm.Sword && !LowBlow && !Rising && Mathf.Abs(AttackAim) < SwordWrittenAim;
             // (each blow of the chain its own cut: VeilWeaponPose.SwordArcs)
-            SwordCutStep = Mathf.Max(0, blow.step);
+            ChainStep = Mathf.Max(0, blow.step);
             ThrustingDown = ShapeForm == VeilForm.Spear && airborne && AttackAim <= -80f;
+            // (the spear's and the whip's level blows have their three ways too: VeilWeaponPose.SpearTurn, WhipLashes;
+            // low, rising and steeply aimed ones are always the first)
+            ChainWritten = (ShapeForm == VeilForm.Spear || ShapeForm == VeilForm.Whip) && !LowBlow && !Rising && !ThrustingDown
+                           && Mathf.Abs(AttackAim) < SwordWrittenAim;
             // A strike under the feet in the air (sword or spear) bounces the hero up off what it hits.
             DownStrike = airborne && AttackAim <= -60f && (ShapeForm == VeilForm.Sword || ShapeForm == VeilForm.Spear);
             // The sword, spear and whip are aimed by the arm (HeroAttackChoreography); the bow turns itself.
@@ -687,8 +691,13 @@ namespace CrimsonVeil.Veil
 
         /// <summary>The blow under way is a level cut of the sword, laid on its written arc (VeilWeaponPose.SwordArc).</summary>
         public bool SwordCutWritten { get; private set; }
-        /// <summary>Which of the sword chain's cuts the blow under way is (0 down, 1 up, 2 round him).</summary>
-        public int SwordCutStep { get; private set; }
+        /// <summary>Which blow of its chain the blow under way is (the sword: 0 down, 1 up, 2 round him; the spear:
+        /// straight, rising, twirled; the whip: over the top, underhand, the great overhead lash).</summary>
+        public int ChainStep { get; private set; }
+        /// <summary>The spear's or whip's blow under way is a level one, which goes the chain step's own way.</summary>
+        public bool ChainWritten { get; private set; }
+        /// <summary>The chain step the spear's or whip's blow under way goes by (0 when it is not a level one).</summary>
+        int WeaponStep => ChainWritten ? ChainStep : 0;
 
         /// <summary>Up to how steep an aim (degrees) a sword's cut is the written level one.</summary>
         public const float SwordWrittenAim = 35f;
@@ -1548,7 +1557,7 @@ namespace CrimsonVeil.Veil
             // arm still lays it low along the floor. AttackAim: the whip is aimed by the arm, its own tilt stays 0)
             bool written = t >= 0f && !LowBlow;
             RecordTurn(time, ShapeForm == VeilForm.Whip
-                ? (written ? VeilWeaponPose.WhipBlowTurn(t, AttackAim) : VeilWeaponPose.WhipLashTurn(t, forearmTurn, aimTilt))
+                ? (written ? VeilWeaponPose.WhipBlowTurn(t, AttackAim, WeaponStep) : VeilWeaponPose.WhipLashTurn(t, forearmTurn, aimTilt))
                 : forearmTurn);
 
             var targets = Simulation.Targets;
@@ -1594,7 +1603,17 @@ namespace CrimsonVeil.Veil
             {
                 Vector2 blade = shape[n - 1] - VeilFormLibrary.Hand;
                 float held = Mathf.Atan2(blade.y, blade.x) * Mathf.Rad2Deg;
-                bladeTurn = Mathf.LerpAngle(baseTurn, VeilWeaponPose.SwordArc(t, SwordCutStep) + AttackAim - held, VeilWeaponPose.SwordArcWeight(t));
+                bladeTurn = Mathf.LerpAngle(baseTurn, VeilWeaponPose.SwordArc(t, ChainStep) + AttackAim - held, VeilWeaponPose.SwordArcWeight(t));
+            }
+            float spearTurn = 0f, spearMore = 0f;
+            Vector2 spearPivot = default;
+            if (ShapeForm == VeilForm.Spear && t >= 0f && WeaponStep > 0)
+            {
+                float slide = VeilWeaponPose.SpearSlide(t);
+                spearTurn = VeilWeaponPose.SpearTurn(t, WeaponStep);
+                spearMore = slide * (VeilWeaponPose.SpearReach(WeaponStep) - 1f);
+                // (it turns about the hand: turned about the shaft's middle, the shaft left the fist)
+                spearPivot = VeilFormLibrary.Hand + new Vector2(slide + spearMore, 0f);
             }
             for (int i = 0; i < n; i++)
             {
@@ -1610,6 +1629,12 @@ namespace CrimsonVeil.Veil
                 // Pose around the canonical grip, move onto the real hand, turn with the forearm.
                 Vector2 rest = VeilWeaponPose.Idle(ShapeForm, basePoint, weapon, time);
                 rest = VeilWeaponPose.Apply(ShapeForm, rest, weapon, t, armDriven);
+                // the spear's chain: the second thrust rises, the finisher comes down from high and reaches further
+                if (weapon && (spearTurn != 0f || spearMore != 0f))
+                {
+                    rest.x += spearMore;
+                    rest = VeilWeaponPose.Rotate(rest, spearPivot, spearTurn);
+                }
                 // Crouched, the shield's ring draws in round the low body.
                 if (weapon && ShapeForm == VeilForm.Shield && ShieldLow > 0f)
                 {

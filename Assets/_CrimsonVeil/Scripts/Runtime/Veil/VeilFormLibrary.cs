@@ -619,7 +619,7 @@ namespace CrimsonVeil.Veil
                 case VeilForm.Whip:
                     return armDriven ? local : Rotate(local, pivot, Curve(t, WhipWoundAt, 120f, WhipThrownAt, -6f));
                 case VeilForm.Spear:
-                    return local + new Vector2(Curve(t, 0.2f, -0.35f, 0.45f, 1.1f), 0f);
+                    return local + new Vector2(SpearSlide(t), 0f);
                 case VeilForm.Shield:
                 {
                     // Bash: the ring bursts outwards all round the hero and whirls on faster.
@@ -771,6 +771,52 @@ namespace CrimsonVeil.Veil
         /// under the hand; and with the whip's own tilt, which stays 0 - the arm aims it - every lash went level.)
         /// </summary>
         public static float WhipWindUp(float aim) => aim >= WhipUnderhandFrom ? aim - WhipBack : aim + WhipBack;
+
+        /// <summary>
+        /// The turn (degrees) of the lash in the <paramref name="step"/>-th blow of a whip chain (VeilCombo), like the
+        /// sword's three cuts (the user: "kombo jen opakováním stejné zbraně"): the first over the top
+        /// (<see cref="WhipBlowTurn(float, float)"/>), the second underhand - wound low behind him, thrown up past the
+        /// front a little over the aim - the finisher a great overhead lash, wound further round behind and brought down
+        /// onto the floor ahead. Aimed up steeply, every blow is the first.
+        /// </summary>
+        public static float WhipBlowTurn(float t, float aim, int step)
+        {
+            if (step <= 0 || aim >= WhipUnderhandFrom) return WhipBlowTurn(t, aim);
+            var (back, end) = WhipLashes[Mathf.Clamp(step, 0, WhipLashes.Length - 1)];
+            float thrown = t < WhipWoundAt ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WhipWoundAt, WhipThrownAt, t));
+            // (not the shortest way round: the finisher goes up over his head, the underhand one under the hand)
+            return aim + Mathf.Lerp(back, end, thrown);
+        }
+
+        /// <summary>The whip chain's lashes (<see cref="WhipBlowTurn(float, float, int)"/>): where the lash lies wound up
+        /// and where it is thrown to, degrees off the aim (0 ahead, 90 up, the way through is the straight one between).</summary>
+        public static readonly (float back, float end)[] WhipLashes =
+        {
+            (WhipBack, 0f),
+            (-WhipBack, 25f),
+            (WhipBack + 40f, -25f),
+        };
+
+        /// <summary>How far (m, along the aim) the spear is driven out of the hand at attack progress t.</summary>
+        public static float SpearSlide(float t) => t < 0f ? 0f : Curve(t, 0.2f, -0.35f, 0.45f, 1.1f);
+
+        /// <summary>
+        /// The turn (degrees) of the spear in the <paramref name="step"/>-th blow of its chain, as the sword's three cuts:
+        /// the first a straight thrust; the second from low up, its point rising through the thrust; the finisher raised
+        /// high and driven down level as it reaches furthest (<see cref="SpearReach"/>). (A twirl round its middle was
+        /// tried: the spear's cloth could not follow a turn that quick - the shaft broke into a V, the point dug into
+        /// the floor.)
+        /// </summary>
+        public static float SpearTurn(float t, int step)
+        {
+            if (t < 0f || step <= 0) return 0f;
+            if (step == 1) return Curve(t, 0.2f, -25f, 0.45f, 30f);
+            return Curve(t, 0.2f, 55f, 0.45f, 0f);
+        }
+
+        /// <summary>How much further (share) the spear of the <paramref name="step"/>-th blow is driven out: the finisher's
+        /// thrust reaches furthest.</summary>
+        public static float SpearReach(int step) => step >= 2 ? 1.35f : 1f;
 
         /// <summary>
         /// How far (0..1) the wrist lays the sword's blade level along the thrust from the crouch at attack progress

@@ -85,6 +85,17 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Můra po zásahu uletí z dosahu, takže kombo mečem na ni nedopadne celé. Pád můry je proto v nahrávce vyvolaný přímo skriptem.
     - Létající tvor po pádu vzlétne zpátky na místo za 0,3 s, což působí rychle.
     - Pád tvora je jen kresba, jeho tělo pro zásahy zůstává na místě.
+- **v0.201.0 (uživatel: „Pokračuj“ = kombo pro kopí a bič):**
+  - **Kopí:** rovně, zdola nahoru, shora dolů s dosahem 1,35×.
+  - **Bič:** přes hlavu, spodem, velký oblouk přes hlavu dolů.
+  - **Kód:** `VeilWeaponPose.SpearTurn`, `SpearReach`, `WhipLashes`, `VeilController.ChainStep` a `ChainWritten`.
+  - **Nahrávky:** klip `TempReadmeMedia.M33_SpearAndWhipChains` → `kombo_kopi.mp4`, `kombo_bic.mp4` (uživatel je dostal). Kopí i bič udělají tři kroky a třetí přízraka srazí.
+  - **Testy:**
+    - EditMode: VeilWeaponMotion, VeilCombo a HeroPoseSolver prošly 54 z 54.
+    - PlayMode: CombatFeel, Casting, HitFeel, Combat a HeroMoveSet prošly 81 z 81. GrappleSwing, LedgeHold a VeilSmoothness prošly 20 z 20.
+  - **Ještě nesedí:**
+    - Při závěrečném úderu kopím se ratiště u ruky na okamžik mírně ohne a hrot po bodnutí míří trochu dolů, protože látka kopí nestíhá rychlý pohyb shora.
+    - Otočka kopím kolem středu nefungovala: ratiště se zlomilo do „V“. Šla by jen s kopím vedeným přímo, bez pružin, jako bič.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

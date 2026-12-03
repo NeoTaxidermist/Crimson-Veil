@@ -5,6 +5,21 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.201.0] – 2026-12-03
+### Přidáno
+Uživatel: „Pokračuj.“ (kombo pro kopí a bič)
+- **Tři různé údery kopím** (`VeilWeaponPose.SpearTurn`, `SpearReach`):
+  - první je rovné bodnutí;
+  - druhé jde zdola a hrot během bodnutí stoupá;
+  - třetí, závěrečné, se zvedne vysoko, sjede dolů do vodorovna a dosáhne nejdál (o 35 % dál).
+  - Zkoušel jsem i otočku kopím kolem středu, ale kopí ji nestíhalo: ratiště se zlomilo do „V“ a hrot zajel do podlahy. Proto je místo ní úder shora.
+- **Tři různé šlehy bičem** (`VeilWeaponPose.WhipBlowTurn(t, aim, step)`, `WhipLashes`):
+  - první jde přes hlavu jako dosud;
+  - druhý spodem, ze země za hrdinou nahoru před něj;
+  - třetí, závěrečný, je velký oblouk přes hlavu dolů na zem před hrdinou.
+- **Kdy se kombo uplatní:** jen u vodorovných úderů. Úder z přikrčení, vzhůru, prudce mířený a bodnutí dolů ze vzduchu je vždy ten první (`VeilController.ChainWritten`). `SwordCutStep` se teď jmenuje `ChainStep`.
+- Nové testy `VeilWeaponMotionTests.TheSpearsChain_Straight_ThenRising_ThenDownFromHigh_ReachingFurthest` a `TheWhipsChain_OverTheTop_ThenUnderhand_ThenAGreatLashDownOntoTheFloor`.
+
 ## [0.200.0] – 2026-12-03
 ### Změněno
 Uživatel: „Pokračuj.“ (pád i pro ostatní nepřátele)

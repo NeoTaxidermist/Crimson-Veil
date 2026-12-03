@@ -459,6 +459,38 @@ namespace CrimsonVeil.Tests
                 }
         }
 
+        // The spear's and the whip's chains have their three ways too, like the sword's (v0.201).
+        [Test]
+        public void TheSpearsChain_Straight_ThenRising_ThenDownFromHigh_ReachingFurthest()
+        {
+            for (int i = 0; i <= 100; i++) Assert.AreEqual(0f, VeilWeaponPose.SpearTurn(i / 100f, 0), "the first goes straight");
+            Assert.Less(VeilWeaponPose.SpearTurn(0.2f, 1), -15f, "the second from low");
+            Assert.Greater(VeilWeaponPose.SpearTurn(0.45f, 1), 20f, "up through the thrust");
+            Assert.Greater(VeilWeaponPose.SpearTurn(0.2f, 2), 40f, "the finisher raised high");
+            Assert.AreEqual(0f, VeilWeaponPose.SpearTurn(0.45f, 2), 1f, "and driven level as it reaches out");
+            Assert.Greater(VeilWeaponPose.SpearReach(2), 1.2f, "furthest");
+            Assert.AreEqual(1f, VeilWeaponPose.SpearReach(0));
+            for (int s = 0; s < 3; s++)
+                for (int i = 1; i <= 120; i++)
+                    Assert.Less(Mathf.Abs(VeilWeaponPose.SpearTurn(i / 120f, s) - VeilWeaponPose.SpearTurn((i - 1) / 120f, s)), 12f, $"thrust {s} turns smoothly");
+        }
+
+        [Test]
+        public void TheWhipsChain_OverTheTop_ThenUnderhand_ThenAGreatLashDownOntoTheFloor()
+        {
+            float wound = VeilWeaponPose.WhipWoundAt - 0.01f, thrown = VeilWeaponPose.WhipThrownAt + 0.01f;
+            for (int i = 0; i <= 100; i++)
+                Assert.AreEqual(VeilWeaponPose.WhipBlowTurn(i / 100f, 0f), VeilWeaponPose.WhipBlowTurn(i / 100f, 0f, 0), 1e-4f, "the first as ever");
+            Assert.Less(VeilWeaponPose.WhipBlowTurn(wound, 0f, 1), -90f, "the second wound low behind him");
+            Assert.Greater(VeilWeaponPose.WhipBlowTurn(thrown, 0f, 1), 10f, "thrown up a little over the aim");
+            Assert.Greater(VeilWeaponPose.WhipBlowTurn(wound, 0f, 2), 180f, "the finisher wound further round behind");
+            Assert.Less(VeilWeaponPose.WhipBlowTurn(thrown, 0f, 2), -10f, "brought down onto the floor ahead");
+            // it goes over the top: half way through the throw it is up over his head
+            float mid = (VeilWeaponPose.WhipWoundAt + VeilWeaponPose.WhipThrownAt) * 0.5f;
+            Assert.Greater(VeilWeaponPose.WhipBlowTurn(mid, 0f, 2), 45f);
+            Assert.AreEqual(VeilWeaponPose.WhipBlowTurn(0.3f, 60f), VeilWeaponPose.WhipBlowTurn(0.3f, 60f, 2), 1e-4f, "aimed steeply up, always the first");
+        }
+
         [Test]
         public void TheSwordsCut_IsWritten_FromOverTheHead_DownToTheFloorAhead_TheSameEveryTime()
         {

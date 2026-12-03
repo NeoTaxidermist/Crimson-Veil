@@ -5,6 +5,11 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.194.4] – 2026-12-03
+### Změněno
+Uživatel: „jdeme všechno zamergovat do mainu, obě branche, a pak už je nebudeme potřebovat“.
+- Větve `newFeatures` a `newVeil` jsou sloučené do `main`. `main` se posunul na v0.194.3 (fast-forward, bez konfliktů) a práce teď pokračuje na `main`. Pravidla v `CLAUDE.md` a předávka jsou upravené.
+
 ## [0.194.3] – 2026-12-03
 ### Opraveno
 Uživatel: „ano, dočisti je“ (třísky kůže v plné pěsti).

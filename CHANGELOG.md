@@ -5,6 +5,19 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.204.0] – 2026-12-03
+### Změněno
+Uživatel: „Ano, zvýraznit“, „proč zalamuješ při útoku kopí, to přece nedává smysl“, „první sek meče vletí do podlahy“, „nějak problikávají šípy“.
+- **Výraznější stopa biče:** vnitřní tahy jsou širší a sytější, plochu zásahu mezi rukou a špičkou je lépe vidět.
+- **Kombo kopím bez lámání:** kopí se uprostřed bodnutí už neotáčí. Kombo jsou tři rovná bodnutí: vodorovně, šikmo nahoru o 24° a vodorovně nejdál (1,35×). Ruka a ratiště zůstávají v jedné přímce.
+### Opraveno
+- **První sek meče nejde do podlahy:** když by špička klesla pod podlahu, čepel se zvedne kolem ruky tak, aby špička zůstala 0,18 m nad ní.
+- **Šípy neproblikávají:**
+  - Šířka šípu se kreslí kolmo na jeho směr, takže šíp letící nahoru už nezúží na neviditelnou čárku.
+  - Šíp nasazený na tětivě se při dalším stisku během dobíjení neschová.
+  - Po výstřelu se nový šíp nasadí za 0,5–0,7 s, to je záměr.
+- **Testy:** test komba kopím ověřuje, že se kopí nikdy neotáčí a druhé bodnutí míří nahoru.
+
 ## [0.203.0] – 2026-12-03
 ### Změněno
 Uživatel: „opravit všechny tři“ (zbylé nesoulady stopy a zóny zásahu po v0.202.1).

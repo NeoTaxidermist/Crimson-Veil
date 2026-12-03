@@ -814,12 +814,19 @@ namespace CrimsonVeil.Veil
         /// tried: the spear's cloth could not follow a turn that quick - the shaft broke into a V, the point dug into
         /// the floor.)
         /// </summary>
-        public static float SpearTurn(float t, int step)
-        {
-            if (t < 0f || step <= 0) return 0f;
-            if (step == 1) return Curve(t, 0.2f, -25f, 0.45f, 30f);
-            return Curve(t, 0.2f, 55f, 0.45f, 0f);
-        }
+        public static float SpearTurn(float t, int step) => 0f;
+        // (Since v0.204 the spear is never turned through a thrust: turned round the fist while the arm drove it level
+        // (v0.201: the second from -25 up to 30, the finisher from 55 down to level), the shaft broke at the hand - the
+        // user: "proč zalamuješ při útoku kopí, to přece nedává smysl". Each thrust of the chain is straight along its
+        // own line instead, the arm aimed along it: SpearChainAim.)
+
+        /// <summary>The line (degrees up from level) the <paramref name="step"/>-th thrust of a level spear chain is driven
+        /// along: straight; up at a slant (under a foe's guard, up into a flier); straight again, furthest, with the
+        /// longest lunge (<see cref="SpearReach"/>, HeroAttackChoreography.FinisherLunge).</summary>
+        public static float SpearChainAim(int step) => step == 1 ? SpearRiseAim : 0f;
+
+        /// <summary>How steeply (degrees) the second thrust of the spear's chain rises.</summary>
+        public const float SpearRiseAim = 24f;
 
         /// <summary>How much further (share) the spear of the <paramref name="step"/>-th blow is driven out: the finisher's
         /// thrust reaches furthest.</summary>

@@ -130,6 +130,17 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - **Ještě nesedí:**
     - Vnitřní tahy biče jsou tenké a slabé, plochu mezi rukou a špičkou naznačují jen čárami.
     - Omezení biče na prostor před hrdinou nehlídá žádný test, je ověřené jen měřením a nahrávkou.
+- **v0.204.0 (uživatel: „Ano, zvýraznit“, „proč zalamuješ při útoku kopí“, „první sek meče vletí do podlahy“, „nějak problikávají šípy“):**
+  - **Bič:** vnitřní tahy jsou širší a sytější (`SlashTrail.WhipStreaks`).
+  - **Kopí:** při kombu se už nikdy neotáčí uprostřed bodnutí (`SpearTurn` = 0). Druhý krok je rovné bodnutí šikmo nahoru o 24° (`VeilWeaponPose.SpearChainAim`, přičtené k `AttackAim`), třetí rovné a nejdál (1,35×).
+  - **Meč:** čepel se zvedne kolem ruky, aby špička zůstala 0,18 m nad podlahou (`VeilController.LiftOffTheFloor`, `SwordOverFloor`).
+  - **Šípy:** šířka šípu je kolmo na jeho směr, takže svislý šíp už nezmizí do čárky. Nasazený šíp se při stisku během dobíjení neschová (`VeilRenderer.bowStood`, `BowStoodFor` 0,2 s). Po výstřelu se šíp pořád na 0,5–0,7 s ztratí a nasadí znovu, to je záměr.
+  - **Nahrávky:** `v204_kombo_kopi`, `v204_kombo_mec`, `v204_mec_spicka`, `v204_kombo_bic`, `v204_sipy` (png ve scratchpadu). Nový klip `M38_ArrowsFlying` a sondy `M39_ArrowProbe`.
+  - **Testy:** EditMode VeilWeaponMotion prošly 25 z 25 (test kombo kopí přepsaný). PlayMode CombatFeel, HitFeel, Combat, HeroMoveSet, Casting a VeilSmoothness prošly 85 z 85.
+  - **Ještě nesedí:**
+    - Špička meče končí asi 10 cm nad čárou podlahy, těsně, ale už ne v ní.
+    - Hrdina při druhém bodnutí kopím nemá vlastní hluboký postoj.
+    - Omezení biče a oprava šípů nemají vlastní test.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

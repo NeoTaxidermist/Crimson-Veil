@@ -1364,8 +1364,13 @@ namespace CrimsonVeil.Veil
                 // (the hardness runs ahead of the shape: a shot out of the cloth nocks it as the hand takes the string)
                 float formed = veil.IsAttacking && veil.BowPull < 0.5f
                     ? Mathf.InverseLerp(VeilWeaponPose.BowDrawFrom - 0.06f, VeilWeaponPose.BowDrawFrom, veil.AttackProgress) : 1f;
-                weaponInk.ArrowShown = ArrowNocked(Time.time - veil.LastArrowAt)
-                                       * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.75f, 1f, veil.TransformProgress)) * formed;   // (its hairlines kept a pixel wide, as the scarf's)
+                float nocked = ArrowNocked(Time.time - veil.LastArrowAt)
+                               * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.75f, 1f, veil.TransformProgress));
+                // (an arrow already on the string stays on it as he draws: the wait for the bow to form is for a shot out
+                // of the cloth only - shot after shot from the bow held, the nocked arrow went out at each press and came
+                // back as he drew, the user: "nějak problikávají šípy")
+                bowStood = veil.ShapeForm == VeilForm.Bow && veil.TransformProgress >= 0.999f ? bowStood + Time.deltaTime : 0f;
+                weaponInk.ArrowShown = bowStood > BowStoodFor ? nocked : nocked * formed;   // (its hairlines kept a pixel wide, as the scarf's)
                 weaponInk.Update(count, veil.ShapeForm, armKnown ? shoulderT.position : Vector3.zero, armKnown ? elbowT.position : Vector3.zero,
                     armKnown ? wrist.position : Vector3.zero, armKnown, facing, time, inkShown, arrow, arrow ? nock : Vector3.zero);
             }
@@ -1584,6 +1589,12 @@ namespace CrimsonVeil.Veil
         public const float SwordGripWidth = 0.32f, SwordPommelWidth = 0.6f, SwordGuardWidth = 1.5f;
         /// <summary>How much the blade narrows from the guard to where its point begins, and where (of the blade) that is.</summary>
         public const float SwordNarrows = 0.5f, SwordPointFrom = 0.78f;
+
+        /// <summary>How long (s) the bow has stood formed in his hand: an arrow on it is not taken off as he draws.</summary>
+        float bowStood;
+
+        /// <summary>After how long (s) formed the bow counts as held, not still forming out of the cloth.</summary>
+        public const float BowStoodFor = 0.2f;
 
         /// <summary>How far a new arrow is nocked (0..1) <paramref name="sinceShot"/> s after the last one was loosed.</summary>
         public static float ArrowNocked(float sinceShot) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(ArrowRenockFrom, ArrowRenockFrom + 0.25f, sinceShot));

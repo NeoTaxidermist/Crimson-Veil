@@ -462,20 +462,20 @@ namespace CrimsonVeil.Tests
                 }
         }
 
-        // The spear's and the whip's chains have their three ways too, like the sword's (v0.201).
+        // The spear's and the whip's chains have their three ways too, like the sword's (v0.201). Since v0.204 each of the
+        // spear's is a straight thrust along its own line, never turned round the fist through it (the shaft broke at the
+        // hand): straight, rising, straight and furthest.
         [Test]
-        public void TheSpearsChain_Straight_ThenRising_ThenDownFromHigh_ReachingFurthest()
+        public void TheSpearsChain_Straight_ThenRising_ThenStraightAndFurthest_NeverTurnedThroughAThrust()
         {
-            for (int i = 0; i <= 100; i++) Assert.AreEqual(0f, VeilWeaponPose.SpearTurn(i / 100f, 0), "the first goes straight");
-            Assert.Less(VeilWeaponPose.SpearTurn(0.2f, 1), -15f, "the second from low");
-            Assert.Greater(VeilWeaponPose.SpearTurn(0.45f, 1), 20f, "up through the thrust");
-            Assert.Greater(VeilWeaponPose.SpearTurn(0.2f, 2), 40f, "the finisher raised high");
-            Assert.AreEqual(0f, VeilWeaponPose.SpearTurn(0.45f, 2), 1f, "and driven level as it reaches out");
+            for (int s = 0; s < 3; s++)
+                for (int i = 0; i <= 100; i++) Assert.AreEqual(0f, VeilWeaponPose.SpearTurn(i / 100f, s), $"thrust {s} is not turned through");
+            Assert.AreEqual(0f, VeilWeaponPose.SpearChainAim(0), "the first goes straight");
+            Assert.Greater(VeilWeaponPose.SpearChainAim(1), 15f, "the second rises");
+            Assert.Less(VeilWeaponPose.SpearChainAim(1), CrimsonVeil.Veil.VeilController.SwordWrittenAim, "still a level blow");
+            Assert.AreEqual(0f, VeilWeaponPose.SpearChainAim(2), "the finisher straight");
             Assert.Greater(VeilWeaponPose.SpearReach(2), 1.2f, "furthest");
             Assert.AreEqual(1f, VeilWeaponPose.SpearReach(0));
-            for (int s = 0; s < 3; s++)
-                for (int i = 1; i <= 120; i++)
-                    Assert.Less(Mathf.Abs(VeilWeaponPose.SpearTurn(i / 120f, s) - VeilWeaponPose.SpearTurn((i - 1) / 120f, s)), 12f, $"thrust {s} turns smoothly");
         }
 
         [Test]

@@ -67,7 +67,34 @@ namespace CrimsonVeil.Veil
         float slackScale = 1f;
 
         /// <summary>The floor's height under a point of the whip's shape (in the shape's own space).</summary>
-        float SlackFloor(Vector2 p) => Simulation.FloorUnder(slackAnchor.x + p.x * slackScale, slackAnchor.y + p.y, 0.25f) - slackAnchor.y;
+        /// <summary>How far (m) over the floor a sword's point is kept (<see cref="LiftOffTheFloor"/>).</summary>
+        public const float SwordOverFloor = 0.18f;   // (the springs carry the point a little past where it is laid, its ink is wide)
+
+        /// <summary>
+        /// The sword's blade (restBuf from the fist out) turned up round the fist, if its point would go into the floor,
+        /// until the point is <see cref="SwordOverFloor"/> over it. (A cut ends low before him in the deep stance, and
+        /// with the lunge's dip the first one ended with its point in the floor.)
+        /// </summary>
+        void LiftOffTheFloor(Vector3 a, Vector2 grip, int n)
+        {
+            float sx = Mathf.Abs(facingScale) < 0.3f ? Facing : facingScale;
+            Vector2 tip = restBuf[n - 1], v = tip - grip;
+            float length = v.magnitude;
+            if (length < 0.1f) return;
+            float floor = Simulation.FloorUnder(a.x + tip.x * sx, a.y + grip.y, 0.05f);
+            if (float.IsNegativeInfinity(floor)) return;
+            float lowest = floor - a.y + SwordOverFloor;
+            if (tip.y >= lowest) return;
+            float s = Mathf.Clamp((lowest - grip.y) / length, -1f, 1f);
+            float now = Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg;
+            float lifted = Mathf.Asin(s) * Mathf.Rad2Deg;
+            if (v.x < 0f) lifted = 180f - lifted;   // (the point stays on its side of the fist)
+            float turn = Mathf.DeltaAngle(now, lifted);
+            int from = Mathf.Clamp(Mathf.CeilToInt(HandFraction * (n - 1)), 0, n - 1);
+            for (int i = from; i < n; i++) restBuf[i] = VeilWeaponPose.Rotate(restBuf[i], grip, turn);
+        }
+
+        float SlackFloor(Vector2 p) =>Simulation.FloorUnder(slackAnchor.x + p.x * slackScale, slackAnchor.y + p.y, 0.25f) - slackAnchor.y;
 
         /// <summary>Is a point of the whip's shape inside a wall?</summary>
         bool SlackBlocked(Vector2 p)
@@ -672,6 +699,9 @@ namespace CrimsonVeil.Veil
             // low, rising and steeply aimed ones are always the first)
             ChainWritten = (ShapeForm == VeilForm.Spear || ShapeForm == VeilForm.Whip) && !LowBlow && !Rising && !ThrustingDown
                            && Mathf.Abs(AttackAim) < SwordWrittenAim;
+            // (the spear's second thrust is driven up at a slant - aimed so, the arm and the shaft in one line: turned
+            // through the thrust round the fist, the shaft broke at the hand - the user: "proč zalamuješ při útoku kopí")
+            if (ShapeForm == VeilForm.Spear && ChainWritten) AttackAim += VeilWeaponPose.SpearChainAim(ChainStep);
             // A strike under the feet in the air (sword or spear) bounces the hero up off what it hits.
             DownStrike = airborne && AttackAim <= -60f && (ShapeForm == VeilForm.Sword || ShapeForm == VeilForm.Spear);
             // The sword, spear and whip are aimed by the arm (HeroAttackChoreography); the bow turns itself.
@@ -1662,6 +1692,9 @@ namespace CrimsonVeil.Veil
                 if (weapon && ThrustingDown) rest += new Vector2(-grip.x, -0.25f) * Mathf.Clamp01(Mathf.Abs(aimTilt) / 80f);
                 restBuf[i] = rest;
             }
+            // A sword's cut ends low before him, in the deep stance: never into the floor - the blade is lifted round
+            // the fist until its point is just over it (the user: "první sek meče vletí do podlahy").
+            if (ShapeForm == VeilForm.Sword && armDriven && t >= 0f) LiftOffTheFloor(a, grip, n);
             if (Latched != null)
             {
                 // Lashed round the ring: the whip runs taut from the hand to the ring's iron, is wound round it, and

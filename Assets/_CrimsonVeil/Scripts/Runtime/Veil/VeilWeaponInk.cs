@@ -239,8 +239,11 @@ namespace CrimsonVeil.Veil
                     float d = (1f - u) * ArrowLength;   // from the point back
                     float w = d < ArrowHead ? Mathf.Lerp(0f, ArrowHeadWidth, d / ArrowHead) : ArrowShaft;
                     if (d >= ArrowHead && d < ArrowHead + 0.03f) w = Mathf.Lerp(ArrowHeadWidth * 0.5f, ArrowShaft, (d - ArrowHead) / 0.03f);
-                    verts[v] = line[i] + Vector3.up * (w * 0.5f);
-                    verts[v + 1] = line[i] - Vector3.up * (w * 0.5f);
+                    // (its width across its own line: laid straight up, up-and-down it was no width at all - an arrow
+                    // aimed up thinned to nothing, as the aim moved it came and went)
+                    Vector3 across = new Vector3(-dir.y, dir.x, 0f);
+                    verts[v] = line[i] + across * (w * 0.5f);
+                    verts[v + 1] = line[i] - across * (w * 0.5f);
                     colors[v] = colors[v + 1] = new Color(0.9f, 0.85f, 0.85f, arrow ? shown * ArrowShown : 0f);
                 }
             }

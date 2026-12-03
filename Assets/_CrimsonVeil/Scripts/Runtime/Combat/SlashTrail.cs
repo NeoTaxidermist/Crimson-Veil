@@ -63,8 +63,8 @@ namespace CrimsonVeil.Combat
             (0.84f, 0f, 0.04f, 0.16f, 0.9f, 0.55f),
             // (the whole lash strikes, not its end only: the ways of points further down it show the sweep it covers -
             // until v0.203 only its end's)
-            (0.66f, 0f, 0.055f, 0.1f, 0.92f, 0.7f),
-            (0.42f, 0f, 0.05f, 0.14f, 0.9f, 0.6f),
+            (0.66f, 0f, 0.085f, 0.06f, 0.95f, 0.9f),
+            (0.42f, 0f, 0.075f, 0.1f, 0.92f, 0.8f),
         };
 
         /// <summary>How the trail of a weapon is laid (null: it leaves none).</summary>

@@ -56,7 +56,9 @@ namespace CrimsonVeil.Veil
             {
                 // (a lash is quick: back over the shoulder, thrown, cracked a third of a second after the press - at
                 // 0.8 s, cracking after half a second, it was a slow swing of a rope)
-                case VeilForm.Whip: return 0.62f;
+                // (0.62 until v0.202: it struck a fifth of a second after the press, twice the sword's - the user: "nejsou
+                // všechny útoky stejné, například bič"; the loop runs down it quicker with it, WhipLag)
+                case VeilForm.Whip: return 0.46f;
                 case VeilForm.Sword: return 0.44f;   // (the clock: cut in its first third, then held - VeilWeaponPose.PoseTime; 0.46 until v0.195, 0.5 in v0.195)
                 case VeilForm.Spear: return 0.46f;   // (paced as the sword since v0.196: VeilWeaponPose.PoseTime; 0.5 with a 0.17 s wind-up until then)
                 case VeilForm.Shield: return 0.42f;
@@ -523,9 +525,10 @@ namespace CrimsonVeil.Veil
 
         /// <summary>
         /// The cut of the <paramref name="step"/>-th blow of a sword chain (VeilCombo): the first from over the head down
-        /// to the floor ahead, the second from below - down behind his feet - up over the front to above his head, the
-        /// finisher once right round him (the user: "meč má tři různé oblouky: shora dopředu, zespodu nahoru a jako
-        /// třetí otočku kolem sebe"). Each the same every time.
+        /// to the floor ahead, the second from below - at his feet - up over the front to high before him, the
+        /// finisher round him from his feet, behind, over and down far in front (the user: "meč má tři různé oblouky:
+        /// shora dopředu, zespodu nahoru a jako třetí otočku kolem sebe"; then "to se přece musí protáhnout i víc před
+        /// postavu"). Each the same every time.
         /// </summary>
         public static float SwordArc(float t, int step)
         {
@@ -540,8 +543,12 @@ namespace CrimsonVeil.Veil
         public static readonly (float from, float to)[] SwordArcs =
         {
             (SwordArcFrom, SwordArcTo),
-            (-130f, 100f),
-            (-20f, 340f),
+            // (until v0.202: from -130 down behind his feet up to 100, over his head - the user: it ended behind him)
+            (-100f, 70f),
+            // the finisher from straight down at his feet back round behind him, over his head and down far in front:
+            // it ends - and strikes - before him (until v0.202 it went from ahead up over and round behind him, struck
+            // the foe as it began and laid its ring behind him: "končí útokem za postavou")
+            (270f, -30f),
         };
 
         /// <summary>How far the written cut (<see cref="SwordArc"/>) has the blade (0 the arm's own, 1 the cut's): it is
@@ -721,7 +728,7 @@ namespace CrimsonVeil.Veil
         public const float WhipWoundAt = 0.24f, WhipThrownAt = 0.36f, WhipHeldTo = 0.66f;
 
         /// <summary>Seconds the whip's tip lags behind its handle - the loop that rolls down it.</summary>
-        public const float WhipLag = 0.11f;
+        public const float WhipLag = 0.083f;   // (0.11 with a 0.62 s blow until v0.202: the crack stays where it is written)
 
         /// <summary>Attack progress at which the whip's loop reaches the tip (the crack): the stop of the hand and the
         /// loop's run down the lash after it.</summary>

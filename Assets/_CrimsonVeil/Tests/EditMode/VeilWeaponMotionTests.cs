@@ -57,12 +57,12 @@ namespace CrimsonVeil.Tests
         public void TheLash_IsQuick_BackOverTheShoulder_Thrown_CrackedAThirdOfASecondAfterThePress()
         {
             float d = VeilFormLibrary.AttackDuration(VeilForm.Whip);
-            Assert.That(d, Is.InRange(0.5f, 0.7f), "a lash, not a slow swing of a rope (it took 0.8 s)");
+            Assert.That(d, Is.InRange(0.4f, 0.5f), "a lash, not a slow swing of a rope (it took 0.8 s; 0.62 until v0.202, twice the sword's strike)");
             Assert.Less(VeilWeaponPose.WhipWoundAt, VeilWeaponPose.WhipThrownAt);
             Assert.Less((VeilWeaponPose.WhipThrownAt - VeilWeaponPose.WhipWoundAt) * d, 0.1f, "the throw is a snap: the hand stops within a tenth of a second");
             // the stop sends the loop down the lash: it cracks when the loop has run out, and is held taut after it
             Assert.AreEqual(VeilWeaponPose.WhipThrownAt * d + VeilWeaponPose.WhipLag, VeilWeaponPose.WhipCrackAt * d, 0.02f, "the crack: the stop and the loop's run");
-            Assert.That(VeilWeaponPose.WhipCrackAt * d, Is.InRange(0.25f, 0.4f), "a third of a second after the press (it was over half a second)");
+            Assert.That(VeilWeaponPose.WhipCrackAt * d, Is.InRange(0.2f, 0.3f), "a quarter of a second after the press (it was over half a second, a third until v0.202)");
             Assert.Greater(VeilWeaponPose.WhipHeldTo, VeilWeaponPose.WhipCrackAt + 0.08f, "held taut for a moment");
             var window = CrimsonVeil.Combat.VeilCombatProfile.ActiveWindow(VeilForm.Whip);
             Assert.LessOrEqual(window.y, VeilWeaponPose.WhipHeldTo + 0.03f, "it hits while it is thrown out, not as it falls");
@@ -446,10 +446,13 @@ namespace CrimsonVeil.Tests
             float Swept(int step) => VeilWeaponPose.SwordArc(0.6f, step) - VeilWeaponPose.SwordArc(0.2f, step);
             Assert.Less(Swept(0), -120f, "the first cuts down, from over the head");
             Assert.Greater(VeilWeaponPose.SwordArc(0.2f, 0), 90f);
-            Assert.Greater(Swept(1), 200f, "the second up, from below");
-            Assert.Less(VeilWeaponPose.SwordArc(0.2f, 1), -90f, "(from down behind his feet)");
-            Assert.Greater(VeilWeaponPose.SwordArc(0.6f, 1), 90f, "(to above his head)");
-            Assert.GreaterOrEqual(Swept(2), 360f, "the finisher once right round him");
+            Assert.Greater(Swept(1), 150f, "the second up, from below");
+            Assert.Less(VeilWeaponPose.SwordArc(0.2f, 1), -80f, "(from down at his feet)");
+            Assert.Greater(VeilWeaponPose.SwordArc(0.6f, 1), 45f, "(to high before him)");
+            Assert.Less(VeilWeaponPose.SwordArc(0.6f, 1), 85f, "(not over and behind his head: the user, v0.202)");
+            Assert.Less(Swept(2), -280f, "the finisher round him, behind, over and down");
+            Assert.Greater(VeilWeaponPose.SwordArc(0.2f, 2), 250f, "(from straight down at his feet, not ahead: it strikes as it ends)");
+            Assert.AreEqual(-30f, VeilWeaponPose.SwordArc(0.56f, 2), 1f, "(ending low far before him)");
             // each sweeps smoothly: no step of more than a few degrees between two frames at 120 fps
             for (int s = 0; s < 3; s++)
                 for (int i = 1; i <= 120; i++)

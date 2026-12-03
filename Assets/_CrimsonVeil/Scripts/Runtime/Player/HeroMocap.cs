@@ -274,9 +274,12 @@ namespace CrimsonVeil.Player
                         // were chops with a torch, the arm ending low: they only placed the feet, the arm was procedural.)
                         // (on the move the legs keep their gait - below - and the weapon arm is the game's as always)
                         if (mask == Mask.Upper) break;
-                        return new Choice { key = k == 0 ? WhipA : k == 1 ? WhipB : WhipC, driven = true, time01 = s.attackT, weight = WhipWeight, mask = mask };
+                        // (in its held stance, as the sword's, the game's lunge has the body - since v0.202)
+                        float lashStance = Mathf.Abs(s.attackAim) < 35f ? HeroAttackChoreography.Stance(VeilForm.Whip, s.attackT) : 0f;
+                        return new Choice { key = k == 0 ? WhipA : k == 1 ? WhipB : WhipC, driven = true, time01 = s.attackT, weight = WhipWeight * (1f - SwordStanceYield * lashStance), mask = mask };
                     case VeilForm.Spear:
-                        return new Choice { key = k == 0 ? Stab : k == 1 ? SpearB : SpearC, driven = true, time01 = s.attackT, weight = 0.7f, mask = mask };
+                        float thrustStance = Mathf.Abs(s.attackAim) < 35f ? HeroAttackChoreography.Stance(VeilForm.Spear, s.attackT) : 0f;
+                        return new Choice { key = k == 0 ? Stab : k == 1 ? SpearB : SpearC, driven = true, time01 = s.attackT, weight = 0.7f * (1f - SwordStanceYield * thrustStance), mask = mask };
                     case VeilForm.Shield:
                         return new Choice { key = ShieldBash, driven = true, time01 = s.attackT, weight = 0.65f, mask = mask };
                 }

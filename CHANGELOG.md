@@ -5,6 +5,25 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.202.0] – 2026-12-03
+### Změněno
+Uživatel: „vážně mečové kombo končí útokem za postavou? to se přece musí protáhnout i víc před postavu“; „nejsou všechny útoky stejné, například bič“; „míření luku je trochu divné, nenatáčí se šíp, jak by měl“.
+- **Meč, závěrečný sek:**
+  - Začíná dole u nohou, jde dozadu, přes hlavu a seká dlouze dolů před postavu, kde zasáhne.
+  - Dřív šel dopředu, nahoru a dozadu, zasáhl hned na začátku a kruh stopy zůstal za postavou.
+  - Výpad do závěrečného úderu je o 40 % delší (`HeroAttackChoreography.FinisherLunge`).
+- **Meč, druhý sek:** končí vysoko před postavou (70°), už ne nad hlavou mírně vzadu (dřív 100°).
+- **Bič:**
+  - Je rychlejší: šleh trvá 0,46 s místo 0,62 s, tedy stejně jako sek mečem.
+  - Smyčka po biči běží rychleji (`WhipLag` je 0,083 s), takže práskne pořád na svém místě.
+- **Výpad a postoj pro bič a kopí:** bič nově vykročí do šlehu. Kopí i bič končí stejně jako meč hlubokým drženým postojem (`HeroAttackChoreography.Stance`).
+- **Luk:**
+  - Šíp na tětivě míří tam, kam je luk natočený (`VeilController.AimTilt`, `VeilWeaponInk.ArrowDir`), a leží na přímce přes pěst.
+  - Dřív se kreslil vždy vodorovně, i při míření šikmo nebo kolmo nahoru.
+- **Testy:**
+  - Upravené na nové oblouky meče a tempo biče: `VeilWeaponMotionTests` a `HeroMocapTests.TheWhip_IsThrownByTheWholeBody…`.
+  - Test komba na přízraku nově sčítá, jak dlouho přízrak leží na zemi.
+
 ## [0.201.0] – 2026-12-03
 ### Přidáno
 Uživatel: „Pokračuj.“ (kombo pro kopí a bič)

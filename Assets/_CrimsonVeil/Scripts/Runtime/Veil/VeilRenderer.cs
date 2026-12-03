@@ -1343,8 +1343,18 @@ namespace CrimsonVeil.Veil
                 Vector3 nock = Vector3.zero;
                 bool arrow = veil.ShapeForm == VeilForm.Bow && inkShown > 0.001f
                              && DrawnPoint(MainStrand, (strings.x + strings.y) * 0.5f, true, out nock, out _, out _, out _, out _);
-                // (nocked at the height of his fist, level across it, as the concept's - the bow is held in its upper third)
-                if (arrow && wrist != null) nock.y = wrist.position.y;
+                // (nocked on the line through his fist, as the concept's - the bow is held in its upper third - and that line
+                // is the aim: until v0.202 the arrow lay level whatever way the bow was turned)
+                float aimRad = veil.ShapeForm == VeilForm.Bow ? veil.AimTilt * Mathf.Deg2Rad : 0f;
+                var arrowDir = new Vector3((facing < 0f ? -1f : 1f) * Mathf.Cos(aimRad), Mathf.Sin(aimRad), 0f);
+                weaponInk.ArrowDir = arrowDir;
+                if (arrow && wrist != null)
+                {
+                    Vector3 w = wrist.position;
+                    Vector3 off = nock - w;
+                    float along = off.x * arrowDir.x + off.y * arrowDir.y;
+                    nock = new Vector3(w.x + arrowDir.x * along, w.y + arrowDir.y * along, nock.z);
+                }
                 // (on the string in the drawing fingers, when it is drawn: VeilController.BowStringMiddle)
                 if (arrow && veil.BowStringMiddle is Vector3 held) nock = held;
                 weaponInk.MinHalfWidth = minHalfWidth;

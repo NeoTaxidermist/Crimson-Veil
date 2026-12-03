@@ -62,6 +62,8 @@ namespace CrimsonVeil.Veil
         /// <summary>How far the nocked arrow is shown (0..1): gone the moment it is loosed - it flies as VeilArrow - and
         /// nocked again a moment later.</summary>
         public float ArrowShown = 1f;
+        /// <summary>Which way (world, in the picture's plane) the nocked arrow points: the bow's aim.</summary>
+        public Vector3 ArrowDir;
 
         public VeilWeaponInk(Material material, Material dropMaterial = null)
         {
@@ -222,7 +224,8 @@ namespace CrimsonVeil.Veil
 
             // the arrow: a straight shaft from the string ahead past the bow, a barbed head at its point
             {
-                Vector3 dir = new Vector3(facing < 0f ? -1f : 1f, 0f, 0f);
+                // (along the aim the bow is turned to - level until v0.202, whatever the aim)
+                Vector3 dir = ArrowDir.sqrMagnitude > 1e-4f ? ArrowDir.normalized : new Vector3(facing < 0f ? -1f : 1f, 0f, 0f);
                 for (int i = 0; i < MaxSamples; i++)
                 {
                     float u = (float)i / (MaxSamples - 1);

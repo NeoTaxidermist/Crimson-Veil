@@ -290,7 +290,8 @@ namespace CrimsonVeil.Tests
             // A lash is a throw in the body: standing and level the captured throw moves all of him; aimed steeply up
             // or down the arm is the game's (the throws are all level), the capture only places the feet.
             var s = Ground();
-            s.attacking = true; s.attackT = 0.3f; s.attackForm = VeilForm.Whip;
+            // (in the throw, before the held stance takes the body: HeroAttackChoreography.Stance, v0.202)
+            s.attacking = true; s.attackT = 0.22f; s.attackForm = VeilForm.Whip;
             s.attackAim = 0f;
             var level = HeroMocap.Choose(s, 0f, 0);
             Assert.AreEqual(HeroMocap.WhipA, level.key);

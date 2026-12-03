@@ -473,9 +473,9 @@ namespace CrimsonVeil.Player
             pose.kneeR = Mathf.Lerp(pose.kneeR, k.kneeR, legs);
             // The cut ends in a deep held stance: the hips sink into the lunge, the front knee bends, and he holds
             // it a moment before he rises (the reference: a deep finishing pose of 0.3-0.6 s).
-            if (form == VeilForm.Sword && Mathf.Abs(aim) < 35f)
+            if (Mathf.Abs(aim) < 35f)
             {
-                float deep = SwordStance(t) * (1f - Mathf.Clamp01(run));
+                float deep = Stance(form, t) * (1f - Mathf.Clamp01(run));
                 pose.bob -= SwordStanceDrop * deep;
                 pose.thighL += 14f * deep; pose.kneeL += 26f * deep;
                 pose.thighR -= 8f * deep; pose.kneeR += 14f * deep;
@@ -495,6 +495,28 @@ namespace CrimsonVeil.Player
             return Mathf.SmoothStep(0f, 1f, (t - 0.3f) / 0.2f) * (1f - Mathf.SmoothStep(0f, 1f, (t - 0.72f) / 0.23f));
         }
 
+        /// <summary>
+        /// 0..1: the deep held finishing stance of a level blow at progress t (<see cref="SwordStance"/>). The spear's
+        /// thrust and the whip's lash end in it too (the user: "nejsou všechny útoky stejné, například bič" - until
+        /// v0.202 only the sword's cut had it, the whip neither stance nor step).
+        /// </summary>
+        public static float Stance(VeilForm form, float t)
+        {
+            switch (form)
+            {
+                case VeilForm.Sword:
+                case VeilForm.Spear: return SwordStance(t);
+                case VeilForm.Whip:
+                    // (taken with the throw, held while the lash cracks and lies, let go as it is coiled)
+                    if (t < 0f || t >= 1f) return 0f;
+                    return Mathf.SmoothStep(0f, 1f, (t - 0.26f) / 0.18f) * (1f - Mathf.SmoothStep(0f, 1f, (t - 0.74f) / 0.22f));
+                default: return 0f;
+            }
+        }
+
+        /// <summary>How much further the finisher of a chain steps into its blow: it ends far before him.</summary>
+        public const float FinisherLunge = 1.4f;
+
         /// <summary>Forward step speed of the lunge (m/s) and the moment it happens.</summary>
         public static bool Lunge(VeilForm form, out float speed, out float at)
         {
@@ -502,6 +524,7 @@ namespace CrimsonVeil.Player
             {
                 case VeilForm.Sword: speed = 8f; at = 0.3f; return true;   // (with the cut, as it starts: 5 m/s until v0.195, 6.5 until v0.197)
                 case VeilForm.Spear: speed = 8f; at = 0.34f; return true;
+                case VeilForm.Whip: speed = 6f; at = 0.26f; return true;   // (with the throw, since v0.202)
                 case VeilForm.Shield: speed = 6f; at = 0.22f; return true;
                 default: speed = 0f; at = 0f; return false;
             }

@@ -232,6 +232,9 @@ namespace CrimsonVeil.Veil
         float attackTime = -1f;
         bool arrowFired;
         float aimTilt, aimTiltTarget;
+        /// <summary>How far (degrees, + up) the weapon is turned onto its aim right now: the bow and its nocked arrow
+        /// point this way.</summary>
+        public float AimTilt => aimTilt;
         float time;
         IPlayerInput input;
         bool castMode;
@@ -1487,7 +1490,9 @@ namespace CrimsonVeil.Veil
                 {
                     lunged = true;
                     // (from the crouch a short shuffle into it, not a stride)
-                    if (!(input != null && input.StandHeld && player.IsGrounded)) player.Motor.Lunge(lungeSpeed * (LowBlow ? LowLunge : 1f));
+                    // (the finisher of a chain steps further into it: its blow ends far before him)
+                    float further = Combo.Current.finisher ? HeroAttackChoreography.FinisherLunge : 1f;
+                    if (!(input != null && input.StandHeld && player.IsGrounded)) player.Motor.Lunge(lungeSpeed * further * (LowBlow ? LowLunge : 1f));
                 }
                 if (t >= 1f)
                 {

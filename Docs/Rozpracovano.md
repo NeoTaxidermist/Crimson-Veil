@@ -96,6 +96,20 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - **Ještě nesedí:**
     - Při závěrečném úderu kopím se ratiště u ruky na okamžik mírně ohne a hrot po bodnutí míří trochu dolů, protože látka kopí nestíhá rychlý pohyb shora.
     - Otočka kopím kolem středu nefungovala: ratiště se zlomilo do „V“. Šla by jen s kopím vedeným přímo, bez pružin, jako bič.
+- **v0.202.0 (uživatel: „to se musí protáhnout víc před postavu“, „nejsou všechny útoky stejné, například bič“, „nenatáčí se šíp“):**
+  - **Meč, závěrečný sek:** jde od nohou dozadu, přes hlavu a dolů před postavu, výpad je 1,4×.
+  - **Meč, druhý sek:** končí vysoko vpředu.
+  - **Bič:** šleh trvá 0,46 s, zasáhne asi 0,17 s po stisku (dřív 0,22 s). Má výpad.
+  - **Bič a kopí:** končí drženým postojem jako meč.
+  - **Luk:** šíp na tětivě míří s lukem.
+  - **Nahrávky:** `kombo_mec_v2`, `kombo_bic_v2`, `kombo_kopi_v2` a `luk_mireni_v2` (mp4) uživatel dostal. Nový klip `TempReadmeMedia.M34_BowAim`.
+  - **Testy:**
+    - EditMode VeilWeaponMotion, VeilCombo, HeroPoseSolver a HeroMocap prošly 83 z 83.
+    - PlayMode boj, kombo, hák, římsa, šála a tvorové prošly 108 ze 109. Pád byl v testu komba na přízraku (měření času dopadu), test je opravený a samostatně prošel.
+  - **Ještě nesedí:**
+    - Kruh stopy závěrečného seku mečem pořád opisuje celé kolo kolem hrdiny, takže jeho část je za ním.
+    - Bič zasáhne pořád o něco později než meč (0,17 s proti 0,10 s), protože jeho tempo není přemapované přes `PoseTime` jako u meče.
+    - Natočení šípu nehlídá žádný test, ověřené je jen nahrávkou.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

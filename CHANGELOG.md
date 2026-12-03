@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.193.1] – 2026-12-03
+### Dokumentace (Meshy)
+Uživatel: „máš zaplacený další nástroj, co umí modelovat a na rozdíl od TRELLIS by měl zvládat některé věci navíc, jako kostry a animace. Nejdřív si udělej rešerši, jak by dávalo smysl ho používat, a pak to zapiš.“
+- **Na Lenovu je nastavené Meshy:** `meshy-cli` 0.8.9, skilly pro Claude a přihlášení. Na účtu je 1 100 kreditů měsíčně.
+- **`Docs/claude/ai-models.md`, oddíl 5:**
+  - ceny jednotlivých operací a licence (u placeného plánu výstupy patří nám, uvádět Meshy se nemusí);
+  - co Meshy umí navíc proti TRELLIS: model z více pohledů, čistá topologie pro hru, kostra, knihovna 805 animací a pohyb z textu;
+  - pořadí použití. Nejvíc pomůže skutečnými pohyby nepřátelům a bossům, kteří se dnes hýbou ze sinusovek. Klipy se přenesou přes Humanoid retarget na naše kostry jako mocap hrdiny a naše kostry zůstanou.
+- Kód hry se nemění.
+
 ## [0.193.0] – 2026-12-02
 ### Změněno (dokumentace natočená znovu)
 Uživatel: „aktualizuj mi dokumentaci v gitu. Natočíš všechno nově a budou tam natočení všichni nepřátelé a bossové, pohyby a útoky, a to samé u postavy. Proměny šály ve zbraně a zase zpět. Prostě všechno, abych to mohl někomu ukázat.“

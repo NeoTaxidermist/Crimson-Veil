@@ -100,6 +100,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - 18 nových GIFů, portréty všech bytostí a bossů, nové snímky světa, sekce o smrtce v README;
     - nástroje jsou v `Tools/media/`, postup v `Docs/claude/readme-media.md`;
     - showreel (velká verze i 540p) je poslaný uživateli. Velká 720p verze (65 MB) je jen ve scratchpadu.
+  - **v0.193.1:** Meshy je nastavené na Lenovu a rešerše je v `Docs/claude/ai-models.md`, oddíl 5. Návrh pilotu (zatím neschválený): řezník nebo popravčí s pohyby z Meshy přes retarget na jeho kostru.
   - **V celém PlayMode** (258 testů) padly dva testy, které samostatně i v kategorii Veil procházejí: zlom šály ve skoku z běhu (70 mm) a „Sword: nic z šály za ním“. Závisí na tom, co běželo před nimi. Neopravené.
 - **Zbraně, co ještě nesedí proti konceptu (stav před v0.184.0):**
   - luk: ramena se na koncích stáčí do smyček, tětiva je tlustá tmavá tyč, šíp při natažení není vidět;

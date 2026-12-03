@@ -78,3 +78,74 @@ pro modely udržet stejný koherentní styl“), proto se zadání píšou podle
   2. `refresh_unity`, přestavět prefab přes `LevelKitCatalog.Find(id).build()` + `PrefabUtility.SaveAsPrefabAsset`.
   3. Snímky z místnosti bosse (dočasný test `TempBossShots`, necommitovat).
   4. Testy (EditMode celý, PlayMode dotčené třídy).
+
+## 5. Meshy (placené od 2026-12-03, rešerše z téhož dne)
+Uživatel: „máš zaplacený další nástroj, co umí modelovat a na rozdíl od TRELLIS by měl zvládat některé věci navíc, jako
+kostry a animace“. Na Lenovu je `meshy-cli` 0.8.9 (npm, globálně) a skilly `meshy-3d-generation` a `meshy-3d-printing`
+v `%USERPROFILE%\.claude\skills`. Přihlášení probíhá kódem zařízení: `meshy auth login --device`, kód potvrdí uživatel
+v prohlížeči. Klíč do chatu nepatří. DELL zatím nastavený není, postup je na https://www.meshy.ai/api/mcp/install.
+
+**Účet a licence:**
+- 1 100 kreditů měsíčně. Kredity se resetují, nepřevádějí se.
+- U placeného plánu patří výstupy uživateli. Komerční použití je dovolené a uvádět Meshy se nemusí. U Free platí CC BY 4.0.
+- Hotové animace z katalogu Meshy jsou cizí pohyby jako Mixamo, ne naše tvorba ([[crimson-veil-no-stock-art]]).
+  Mixamo uživatel pro hrdinu přijal. Pohyby z textu (text-to-motion) generuje AI stejně jako modely z TRELLIS.
+
+**Ceny v kreditech** (https://docs.meshy.ai/en/api/pricing):
+
+| Operace | Kredity |
+|---|---|
+| model z obrázku nebo z více pohledů, meshy-7.1, s texturou 2K/4K | 30 |
+| model z obrázku nebo z více pohledů, meshy-7.1, bez textury | 20 |
+| čistá topologie (smart topology t2.5) | 15 (bez textury 5) |
+| levný návrh meshy-6-lite | 5 |
+| nová textura (retexture) | 10 |
+| remesh, UV unwrap | 5 |
+| převod formátu | 1 |
+| kostra (rigging) | 5 |
+| animace z katalogu | 3 za akci, až 10 akcí v jedné úloze |
+| pohyb z textu (prime, FBX, 2–10 s) | 10 |
+| pohyb z textu (swift, BVH) | 3 |
+| obrázek | 3–12 |
+
+Odhad: boss s kostrou a deseti akcemi stojí asi 30 + 5 + 30 = 65 kreditů. Za měsíc tedy vyjde asi 15 bossů, nebo
+asi 100 pohybů z textu.
+
+**Co Meshy umí navíc oproti TRELLIS:**
+1. **Model z více pohledů** (`multi-image-to-3d`, až 4 obrázky). Naše turnaroundy mají pohled zepředu, z boku i zezadu.
+   TRELLIS vidí jen přední pohled a věci do hloubky dělá placaté (koruna enta).
+2. **Čistá topologie pro hru** (meshy-t2.5, 100–30 000 trojúhelníků). TRELLIS dává husté sítě, které decimujeme na
+   150–300 tisíc trojúhelníků. Čistá síť se lépe ohýbá v kloubech a je rychlejší, ale má méně detailu na detailní
+   záběry v cutscénách.
+3. **Kostra a animace:**
+   - automatický rig humanoida v A/T póze;
+   - knihovna 805 akcí: 154 bojových (sek mečem, údery sekerou a kladivem, „Reaping Swing“, kryty, zásahy, smrt),
+     176 chůzí a běhů a další, plus animace zvířat (vlk, kůň, liška…);
+   - pohyb z textového popisu (text-to-motion), který se dá dát na kteroukoli dvounohou kostru.
+4. Remesh na úrovně detailu (LOD), UV unwrap, nová textura a převod formátu (GLB, FBX, OBJ…).
+
+**Jak to u nás použít, seřazeno podle přínosu:**
+1. **Pohyby nepřátel a bossů.** Je to největší mezera kvality: dnes se hýbou procedurálně ze sinusovek, bez nápřahu,
+   dotažení a přenosu váhy ([[aaa-quality-plan]]). Postup:
+   - pohyb z katalogu nebo z textu stáhnout jako FBX;
+   - přenést ho přes Unity Humanoid retarget na naši kostru, jako to `HeroMocapBaker` už dělá s Mixamo a Quaternius;
+   - procedurální vrstva (míření, IK zbraní, ohlášení útoku) zůstane nad klipem, jako u hrdiny (`HeroMocap.StyleOver`).
+
+   Všechny naše FBX jsou dnes `Generic` (animationType 2). Pro bossy je potřeba rozšířit baker o jejich kostry
+   (avatar z jejich kostí). Pozor: smrtka se vznáší a nemá nohy, proto je jako první pilot vhodnější řezník nebo popravčí.
+2. **Chybějící pohyby hrdiny** z textu. Mixamo nemá klouzání po zdi, natažení luku k hrudi ani některé útoky.
+   Pohyb z textu dodá FBX přímo pro `HeroMocapBaker`.
+3. **Modely, u kterých záleží na hloubce,** dělat z turnaroundu přes multi-image (meshy-7.1). Výsledek porovnat
+   s TRELLIS na stejném listu a teprve pak rozhodnout.
+4. **Naše kostry se nemění.** Rig od Meshy by nahradil naše kosti, IK, SpringBones a s nimi všechny testy. Rig Meshy
+   proto slouží jen jako nosič, na kterém vzniknou klipy pro retarget.
+5. **Koncepty dál z ChatGPT** podle šablon výše, kvůli jednotnému stylu. Obrázky Meshy použít jen tehdy, když na tom
+   uživatel trvá.
+
+**Pravidla:**
+- Před každou placenou úlohou říct, co se vytvoří a kolik to stojí, a počkat na souhlas uživatele.
+- Koncept dál nejdřív schvaluje uživatel.
+- Každá úloha se odešle jednou (`create --async`) a pak se na ni čeká (`wait`). Neúspěch nebo chybějící výsledek
+  neznamená automaticky nový placený pokus.
+- Výstupy patří do `ArtSource/meshy/<jméno>/`, i se souborem `_meta.json` vedle modelu (ID úlohy pro navazující kroky).
+- CLI na Windows při skončení vypíše `Assertion failed … async.c`. Výsledek je přesto v pořádku.

@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.205.10] – 2026-12-03
+### Dokumentace
+- Předávka obsahuje měření ostrého buildu v0.205.9: start 3,15–3,19 ms, x72 3,00 ms, x112 2,92–2,95 ms. Před optimalizací to bylo 4,48 / 4,23 / 4,16 ms. Zapsané je i to, co se prozkoumalo bez zisku.
+
 ## [0.205.9] – 2026-12-03
 ### Změněno
 - **Rychlejší vzduch šály a nahrávání její sítě, beze změny vzhledu.**

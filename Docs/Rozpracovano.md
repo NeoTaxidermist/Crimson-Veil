@@ -247,8 +247,18 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - LateUpdate 1,9 ms, FinishFrameRendering 1,0 ms.
     - VeilRenderer 0,85 ms, z toho prameny 0,64 a nahrávání 0,15.
     - Veil 0,29, HeroAnimator 0,35, SpringBones 0,30, Mocap 0,21 ms. Canvasy 0,2 + 0,2 ms.
+- **Ostrý build v0.205.9** (IL2CPP, 1080p, Vysoká, Lenovo; každé místo měřeno dvakrát):
+  - start 3,15–3,19 ms (asi 315 fps), x72 3,00 ms (333 fps), x112 2,92–2,95 ms (340 fps);
+  - před optimalizací (v0.205.6) to bylo 4,48 / 4,23 / 4,16 ms;
+  - záseky nad 6,9 ms: 0–1 za běh.
+- **Prozkoumáno a nevyplatilo se:**
+  - **Vykreslování na hlavním vlákně** (FinishFrameRendering asi 1 ms) je rozdrobené: ScheduleDraw, SRP batcher, culling. Bez zásahu do vzhledu se tam moc ušetřit nedá.
+  - **HUD:** celý stojí 0,24 ms. Hlavně `EnergyScarf`, který se přestavuje 30× za sekundu.
+  - **Prameny:** jsou vyrovnané, každý asi 0,38 ms v Monu. Strop je počet jader.
+  - **Odpad v buildu:** asi 300 B na snímek, zhruba 1 GC za 8 s. Měření v editoru ukazuje kilobajty v `Enemy.Update`, `PlayerController.Update` a `HeroAnimator.Ground`, ale to je hlavně editor. Konkrétní viník v buildu nenalezen. Byl by potřeba vývojový build s profilerem a callstacky.
+- **Ještě by šlo:** `SpringBones` čte polohy kolizních kostí (nohou) pro každý řetěz znovu, stačilo by jednou za snímek.
   - **Další krok:**
-    - Změřit telefon s v0.205.7 (vývojový build).
+    - Změřit telefon (vývojový build na `http://192.168.0.221:8765/` je zatím v0.205.7).
     - Další páky: simulace šály (`CV.Veil`, na telefonu 0,9–1,7 ms), FinishFrameRendering, UGUI canvasy, HeroAnimator/SpringBones.
     - Pak safe area a karta Ovládání na telefonu.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.

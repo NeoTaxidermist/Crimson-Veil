@@ -5,6 +5,11 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.194.6] – 2026-12-03
+### Dokumentace
+Uživatel poslal ukázku boje z Lost Crown: „každý útok má jasně ukázaný zásah a to pole toho zásahu. Tohle přesně musíme dosáhnout.“
+- Rozbor ukázky a srovnání s naším mečem jsou v předávce. Mapa současného kódu boje a testů, které ho drží, je v `Docs/claude/combat-feel.md`. Kód se nezměnil.
+
 ## [0.194.5] – 2026-12-03
 ### Změněno
 Uživatel: „teď potřebujeme novou branch newCombat“.

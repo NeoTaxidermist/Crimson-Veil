@@ -14,6 +14,17 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 
 ## Poslední session
 
+### Lenovo – 2026-12-03 (session „Crimson Veil – Lenovo“), větev `newCombat`: nový boj
+- **Zadání uživatele** (poslal video z Lost Crown): „vidíš, jak je ten kombat hezky aliňovaný, jeho pohyb je predikovatelný, je rychlý a nechává za sebou stopu útoku. A teprve když se opakovaně mačká stejný útok, tak trochu kombí. Každý útok má jasně ukázaný zásah a to pole toho zásahu. Tohle přesně musíme dosáhnout. Pohyb mi přijde dobrý, ale combat je takový nemastný neslaný.“
+- **Rozbor ukázky:** nápřah asi 0,1 s. Hned v dalším okamžiku je vidět celý oblouk zásahu jako velký srpek (šířka 1,2–1,5 výšky hrdiny, od hlavy po zem před ním). Srpek do 0,2 s zúží, do 0,3 s zmizí. Při útoku hrdina silně vyrazí dopředu a pak drží hluboký dokončovací postoj 0,3–0,6 s. Každý útok má jiný oblouk: shora dopředu, zespodu nahoru, otočka 360°, výpad ve vzduchu, dopad. Kombo jsou jen 2–3 seky při opakování stejného tlačítka.
+- **Náš meč dnes** (srovnání `boj_reference_vs_hra.png` poslané uživateli):
+  - stopa zásahu chybí úplně, při zásahu je jen čárka 0,14 s;
+  - po seku zůstane čepel natažená k nepříteli asi 0,5 s, jako klacek (`Linger` 0,25 + zotavení);
+  - nápřah jde dolů za tělo;
+  - chybí hluboký dokončovací postoj;
+  - zásah se počítá ze simulované stuhy, takže pole zásahu není vidět ani dané předem.
+- **Další krok:** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
+
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`
 - **Zadání uživatele:** „s přístupem do nových nástrojů předělal šálu a zbraně tak, aby odpovídaly stylu z původního stylového obrázku“ (= `ArtSource/ref/key_art.png`, uživatel ho poslal znovu).
 - **Ověřeno na Lenovu:** token HF je uložený, `Tools/trellis/.venv` má `gradio_client` 2.7.2, uživatel je v Chromu („Browser 1“) přihlášený do ChatGPT i Hugging Face (PRO, dnes 27,6 ze 40 min GPU).

@@ -31,11 +31,17 @@ namespace CrimsonVeil.Combat
 
         CombatTarget target;
         float knockX;
-        float lift, liftVelocity, floorTime;
+        float lift, liftVelocity, floorTime, floorTotal;
         int fallSide = 1;
 
-        /// <summary>Seconds a finisher leaves it on the floor (down, lying, back up).</summary>
+        /// <summary>Seconds a finisher leaves it on the floor once it has landed (lying, back up).</summary>
         public const float FlooredTime = 1.0f;
+        /// <summary>Gravity (m/s²) on a thrown body.</summary>
+        public const float ThrowGravity = 25f;
+
+        /// <summary>Seconds a body thrown up at <paramref name="v"/> from <paramref name="h"/> m flies before it lands.</summary>
+        public static float Flight(float v, float h, float g = ThrowGravity)
+            => (v + Mathf.Sqrt(Mathf.Max(0f, v * v + 2f * g * h))) / g;
         /// <summary>The fastest (m/s) a finisher throws it up.</summary>
         public const float MaxLift = 7f;
 
@@ -45,7 +51,7 @@ namespace CrimsonVeil.Combat
             get
             {
                 if (floorTime <= 0f || IsDead) return 0f;
-                float down = Mathf.SmoothStep(0f, 1f, (FlooredTime - floorTime) / 0.18f);
+                float down = Mathf.SmoothStep(0f, 1f, (floorTotal - floorTime) / 0.18f);
                 float up = Mathf.SmoothStep(0f, 1f, floorTime / 0.3f);
                 return Mathf.Min(down, up);
             }
@@ -129,7 +135,7 @@ namespace CrimsonVeil.Combat
             if (lift > 0f || liftVelocity > 0f)
             {
                 lift += liftVelocity * dt;
-                liftVelocity -= 25f * dt;
+                liftVelocity -= ThrowGravity * dt;
                 if (lift <= 0f) { lift = 0f; liftVelocity = 0f; }
             }
             pos.y += lift;
@@ -197,7 +203,10 @@ namespace CrimsonVeil.Combat
             {
                 liftVelocity = Mathf.Clamp(info.knockback.y, 0f, MaxLift);
                 fallSide = info.knockback.x >= 0f ? 1 : -1;
-                if (!Health.IsDead) { floorTime = FlooredTime; Brain.OnFloored(FlooredTime); }
+                // (it lies its FlooredTime once it is down: the flight comes first, v0.199.1 - before, it rose again
+                // just as it landed)
+                floorTotal = FlooredTime + Flight(liftVelocity, lift);
+                if (!Health.IsDead) { floorTime = floorTotal; Brain.OnFloored(floorTotal); }
             }
             Hurt?.Invoke(info);
             HitFlash.Flash(gameObject, HitFlash.Pale, HitFlash.FoeSeconds);

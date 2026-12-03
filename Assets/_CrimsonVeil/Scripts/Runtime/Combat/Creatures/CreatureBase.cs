@@ -66,9 +66,12 @@ namespace CrimsonVeil.Combat
             // already put its own pose there)
             if (visual.localPosition == visualWritten) visual.localPosition -= recoilApplied;
             if (visual.localRotation == rotWritten) visual.localRotation *= Quaternion.Inverse(tiltApplied);
-            Vector3 local = visual.parent != null ? visual.parent.InverseTransformVector(recoil) : recoil;
+            TickFall(dt);
+            float rise = FallRise;
+            Vector3 thrown = recoil + fallPos * rise;
+            Vector3 local = visual.parent != null ? visual.parent.InverseTransformVector(thrown) : thrown;
             float lean = Mathf.Clamp(recoil.x * 70f, -14f, 14f);
-            var tilt = Quaternion.Euler(0f, 0f, -lean);
+            var tilt = Quaternion.Euler(0f, 0f, -lean - FallOver * Floored * fallSide);
             visual.localPosition += local;
             visual.localRotation *= tilt;
             recoilApplied = local;
@@ -76,6 +79,65 @@ namespace CrimsonVeil.Combat
             visualWritten = visual.localPosition;
             rotWritten = visual.localRotation;
         }
+        // ---- floored by a finisher (v0.199.1): the body flies up along the blow, lands, lies, gets up ----
+
+        /// <summary>How far (degrees) a floored creature lies over.</summary>
+        public const float FallOver = 78f;
+        /// <summary>The farthest (m) a finisher throws the drawn body sideways.</summary>
+        public const float MaxThrow = 1.6f;
+
+        /// <summary>Can a finisher floor it? A boss stands: a blow only throws it back.</summary>
+        public virtual bool CanBeFloored => !(this is IBoss);
+
+        /// <summary>How far it has fallen over (0 upright .. 1 lying).</summary>
+        public float Floored
+        {
+            get
+            {
+                if (floorTime <= 0f || IsDead) return 0f;
+                float down = Mathf.SmoothStep(0f, 1f, (floorTotal - floorTime) / 0.18f);
+                return Mathf.Min(down, FallRise);
+            }
+        }
+        /// <summary>Which way (+1 / -1 in x) it falls: the way it was thrown.</summary>
+        public int FallSide => fallSide;
+        /// <summary>Where (m, world, from its place) the finisher has thrown the drawn body.</summary>
+        public Vector3 Thrown => fallPos * FallRise;
+
+        float floorTime, floorTotal, fallVelY, fallVelX, fallFloor;
+        Vector3 fallPos;
+        int fallSide = 1;
+
+        /// <summary>1 while it is thrown or lying, easing to 0 as it gets up (its last 0.3 s).</summary>
+        float FallRise => floorTime <= 0f ? 0f : Mathf.SmoothStep(0f, 1f, floorTime / 0.3f);
+
+        void Floor(in DamageInfo info)
+        {
+            fallSide = info.knockback.x >= 0f ? 1 : -1;
+            fallVelY = Mathf.Clamp(info.knockback.y, 0f, Enemy.MaxLift);
+            // it falls to the ground under it (one that flies falls out of the air), never further than 6 m
+            float ground = GroundBelow(transform.position + Vector3.up * 0.5f, 6f);
+            fallFloor = float.IsNaN(ground) ? 0f : Mathf.Min(0f, ground - transform.position.y);
+            float flight = Mathf.Max(0.05f, Enemy.Flight(fallVelY, fallPos.y - fallFloor));
+            fallVelX = Mathf.Clamp(info.knockback.x * 0.3f, -MaxThrow / flight, MaxThrow / flight);
+            floorTotal = Enemy.FlooredTime + flight;
+            floorTime = floorTotal;
+            reel = Mathf.Max(reel, floorTotal);
+        }
+
+        void TickFall(float dt)
+        {
+            if (floorTime <= 0f) { fallPos = Vector3.zero; return; }
+            floorTime -= dt;
+            if (fallPos.y > fallFloor || fallVelY > 0f)
+            {
+                fallPos.x += fallVelX * dt;
+                fallVelY -= Enemy.ThrowGravity * dt;
+                fallPos.y += fallVelY * dt;
+                if (fallPos.y <= fallFloor) { fallPos.y = fallFloor; fallVelY = 0f; }
+            }
+        }
+
         [SerializeField] protected float maxHealth = 2f;
         [SerializeField] protected float contactDamage = 0.5f;
         [SerializeField] protected float killY = -25f;
@@ -125,7 +187,8 @@ namespace CrimsonVeil.Combat
             reel -= dt;
             SinceHurt += dt;
             if (!target.IsValid) target = CombatTarget.Find();
-            Tick(dt);
+            // floored, it does nothing until it is up again (its body flies, lies and rises in LateUpdate)
+            if (floorTime <= 0f || IsDead) Tick(dt);
             if (!IsDead && transform.position.y < killY) Kill();
         }
 
@@ -145,7 +208,8 @@ namespace CrimsonVeil.Combat
             float hitReel = HitReel;
             if (hitReel > 0f) reel = Mathf.Max(reel, hitReel);
             Kick(info.knockback, 1f);
-            if (hitReel > 0f) OnReel(false);
+            if (info.floors && CanBeFloored && !Health.IsDead) Floor(info);
+            if (hitReel > 0f || floorTime > 0f) OnReel(false);
             OnHurt(info);
             Hurt?.Invoke(info);
             CombatFx.Burst(info.point, info.knockback.normalized, CombatFx.Ink, 20, 5f);

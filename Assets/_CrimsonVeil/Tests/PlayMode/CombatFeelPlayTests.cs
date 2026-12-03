@@ -238,6 +238,35 @@ namespace CrimsonVeil.Tests
             Assert.Less(moth.Recoil.magnitude, 0.02f, "sprung back to its place");
         }
 
+        // The user: "nepřítel odletí ve směru oblouku a po třetím seku padne" - every foe, not only the wraith (v0.199.1).
+        [UnityTest]
+        public IEnumerator AFinisher_ThrowsAFlyingFoe_ItFallsToTheGround_LiesThere_AndGetsUp()
+        {
+            var moth = SpawnMoth(new Vector3(6f, 2f, 0f));
+            yield return Wait(0.2f);
+            Vector3 place = moth.transform.position;
+            float ground = Physics.Raycast(place, Vector3.down, out var hit, 10f) ? hit.point.y : 0f;
+            Assert.IsTrue(moth.ReceiveHit(new DamageInfo { amount = 0.1f, knockback = new Vector2(6.5f, 7.6f), point = place, source = player, floors = true }));
+            float top = 0f, landed = -1f, start = Time.time;
+            while (Time.time < start + 2f && landed < 0f)
+            {
+                top = Mathf.Max(top, moth.Thrown.y);
+                if (top > 0.3f && place.y + moth.Thrown.y <= ground + 0.01f) landed = Time.time;
+                yield return null;
+            }
+            Debug.Log($"[floored] moth: up {top:F2} m, landed after {landed - start:F2} s, thrown {moth.Thrown.x:F2} m");
+            Assert.Greater(top, 0.5f, "thrown up");
+            Assert.Greater(landed, 0f, "it falls out of the air to the ground");
+            Assert.Greater(moth.Thrown.x, 0.5f, "away along the blow");
+            Assert.Greater(moth.Floored, 0.9f, "lying over");
+            yield return Wait(0.6f);
+            Assert.Greater(moth.Floored, 0.9f, "it lies there a while after it lands");
+            Assert.AreEqual(place.x, moth.transform.position.x, 0.05f, "and does nothing meanwhile");
+            yield return Wait(Enemy.FlooredTime);
+            Assert.AreEqual(0f, moth.Floored, 1e-3f, "then it is up");
+            Assert.Less(moth.Thrown.magnitude, 0.01f, "back where it was");
+        }
+
         [UnityTest]
         public IEnumerator AMiss_IsShown_AHitIsNot()
         {

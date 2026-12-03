@@ -5,6 +5,18 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.200.0] – 2026-12-03
+### Změněno
+Uživatel: „Pokračuj.“ (pád i pro ostatní nepřátele)
+- **Sražený přízrak leží na zemi.** Doba ležení (1 s) se počítá až od dopadu. Dřív začala běžet už při vyhození, takže přízrak vstával zrovna ve chvíli, kdy dopadl, a ležel jen ve vzduchu (`Enemy.Flight`, `Enemy.ThrowGravity`).
+### Přidáno
+- **Pád i pro ostatní tvory** (`CreatureBase.Floored`, `Thrown`, `CanBeFloored`):
+  - Závěrečný úder komba vyhodí tvora ve směru seku. Létající tvor spadne ze vzduchu na zem.
+  - Tvor pak leží na boku 1 s a nic nedělá, potom vstane nebo vzlétne zpátky na své místo.
+  - Bossové nepadají, dostanou jen odhoz.
+- Nový test `CombatFeelPlayTests.AFinisher_ThrowsAFlyingFoe_ItFallsToTheGround_LiesThere_AndGetsUp`.
+- Test komba na přízraku nově hlídá, že přízrak po dopadu ještě leží.
+
 ## [0.199.0] – 2026-12-03
 ### Změněno
 Uživatel: „Kombo jen opakováním stejné zbraně. Meč má tři různé oblouky … Silnější zásah, nepřítel odletí ve směru oblouku a po třetím seku padne.“

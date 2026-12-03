@@ -75,6 +75,16 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Pád umí jen `Enemy`. Ostatní nepřátelé a bossové dostanou jen odhoz.
     - Stopa kopí po opravě není zkontrolovaná nahrávkou.
     - Základní přízrak (3 životy) třetí sek zabije, takže místo pádu se rozpadá v letu.
+- **v0.200.0 (uživatel: „Pokračuj“):**
+  - **Přízrak:** leží 1 s až od dopadu. Dřív vstával zrovna ve chvíli, kdy dopadl, proto „ležel nad zemí“.
+  - **Ostatní tvoři:** pád mají v `CreatureBase`. Poletí, spadnou na zem a leží, mezitím nedělají nic. Bossové (`IBoss`) nepadají.
+  - **Nahrávky:** `kombo_mec2.mp4`, `pad_mury.mp4` a `kopi60b.png` uživatel dostal.
+  - **Stopa kopí:** je ověřená, boční tahy už nezačínají u boku hrdiny.
+  - **Testy:** PlayMode CombatFeel, HitFeel, Combat, HeroMoveSet a Creature prošly 65 z 65.
+  - **Ještě nesedí:**
+    - Můra po zásahu uletí z dosahu, takže kombo mečem na ni nedopadne celé. Pád můry je proto v nahrávce vyvolaný přímo skriptem.
+    - Létající tvor po pádu vzlétne zpátky na místo za 0,3 s, což působí rychle.
+    - Pád tvora je jen kresba, jeho tělo pro zásahy zůstává na místě.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

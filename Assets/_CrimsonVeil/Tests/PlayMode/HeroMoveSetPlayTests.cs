@@ -746,7 +746,14 @@ namespace CrimsonVeil.Tests
             veil.ComboBlow += b => steps.Add(b.step);
             float x0 = w.transform.position.x, floored = 0f;
             yield return Chain(VeilForm.Sword, VeilForm.Sword, VeilForm.Sword);
-            yield return Wait(0.6f, () => { if (w != null) floored = Mathf.Max(floored, w.Floored); });
+            float landed = -1f; bool flying = false;
+            yield return Wait(0.6f, () =>
+            {
+                if (w == null) return;
+                floored = Mathf.Max(floored, w.Floored);
+                if (w.Lift > 0f) flying = true;
+                else if (flying && landed < 0f) landed = Time.time;
+            });
             Debug.Log($"[chain] steps {string.Join(",", steps)}, hits {string.Join(",", hits)}, thrown {(w != null ? w.transform.position.x - x0 : 0f):F2} m, up {highest:F2} m/s, floored {floored:F2}");
             Assert.AreEqual(new List<int> { 0, 1, 2 }, steps, "one chain of three cuts");
             Assert.AreEqual(3, hits.Count, "every blow of the combo lands");
@@ -757,6 +764,12 @@ namespace CrimsonVeil.Tests
             Assert.IsTrue(floors, "the finisher floors it");
             Assert.Greater(highest, 3f, "thrown up");
             Assert.Greater(floored, 0.9f, "and lying on the floor");
+            // (until v0.199.1 it got up just as it landed: it lay over only while in the air)
+            float up = Time.time + 1.5f;
+            while (landed < 0f && Time.time < up) { if (w.Lift > 0f) flying = true; else if (flying) landed = Time.time; yield return null; }
+            Assert.Greater(landed, 0f, "it comes down");
+            while (Time.time < landed + 0.6f) yield return null;
+            Assert.Greater(w.Floored, 0.9f, "and lies there a while once it is down");
         }
 
         // Between blows the sword is held low, its point diagonally down and ahead (the concept) - not laid level at the

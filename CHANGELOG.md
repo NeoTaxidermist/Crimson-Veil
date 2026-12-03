@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.194.1] – 2026-12-03
+### Opraveno
+Uživatel: „tak vyřeš ještě ty prsty a to, co je potřeba udělat“.
+- **Ruka po výstřelu z luku:** zápěstí bylo zlomené o 68° a prsty visely jako hák. Předloktí míří hlavně do hloubky (k rovině luku), ale ruka se natáčela jen v rovině obrazu. Teď ruka pokračuje přesně podél předloktí, i do hloubky.
+- **Prsty po výstřelu:** model má prsty pokrčené už v klidové póze, takže i povolená ruka vypadala jako háček. Po puštění tětivy se prsty narovnají o kousek víc než v klidu: otevřená ruka míří dozadu, jako u lukostřelce.
+- **Garbage v každém snímku:** rychlé zmizení animace klouzání (v0.194.0) volalo `Mathf.Max` se třemi argumenty. To vytvářelo pole a test `TheHero_AllocatesNoGarbage_FrameByFrame` padal (660 B).
+- **Celé sady testů:** EditMode 760/760, PlayMode 255/257. Kromě opraveného garbage padl jen známý test závislý na pořadí („Sword: nic z šály za ním“), který sám prochází. Po opravě oba prošly.
+
 ## [0.194.0] – 2026-12-03
 ### Změněno (pilot Meshy: klouzání po zdi, skok od zdi, natažení luku)
 Uživatel: „zkus to“ (Meshy na hrdinovi), pak „dopracuj ten luk, ať je natahování tětivy dobré… i tětiva musí držet v ruce“, „u klouzání po zdi mi přijde, že zase jede před zdí“, „udělej to“ (zpomalit výstřel) a „vylepšuj dál“.

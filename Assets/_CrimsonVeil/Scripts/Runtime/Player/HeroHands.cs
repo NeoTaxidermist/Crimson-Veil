@@ -118,8 +118,8 @@ namespace CrimsonVeil.Player
         /// <summary>Grip of the hand that raises the shield: half open, the ring floats off the palm.</summary>
         public const float ShieldGrip = 0.45f;
 
-        /// <summary>Grip of the drawing hand once it has let the string go: relaxed, the fingers a little bent (closed, the long fingers read as a hook in the silhouette).</summary>
-        public const float LooseGrip = 0.3f;
+        /// <summary>Grip of the drawing hand once it has let the string go: a little straighter than at rest (the model's fingers are modelled curled: open, they still hung off the hand as a hook; closed, the long fingers read as claws in the silhouette).</summary>
+        public const float LooseGrip = -0.2f;
 
         /// <summary>
         /// How far each hand closes: the sword hand round a formed weapon (half open under the shield, which floats

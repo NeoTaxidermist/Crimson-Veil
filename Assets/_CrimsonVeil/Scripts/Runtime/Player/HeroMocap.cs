@@ -678,7 +678,7 @@ namespace CrimsonVeil.Player
                 l.target = wanted ? want.weight : 0f;
                 // (the wall slide goes at once: its arms reach for the stone, which only the wall's hold set on it -
                 // fading slowly off it as he landed, he stood with both arms stretched out before him)
-                l.fadeSpeed = wanted ? inSpeed : Mathf.Max(SlowFade, inSpeed, l.id == WallSlide ? QuickFade : 0f);
+                l.fadeSpeed = wanted ? inSpeed : Mathf.Max(Mathf.Max(SlowFade, inSpeed), l.id == WallSlide ? QuickFade : 0f);   // (not the three-argument Max: its params array was garbage every frame)
                 l.weight = Mathf.MoveTowards(l.weight, l.target, dt * l.fadeSpeed);
                 float len = Mathf.Max(0.01f, l.entry.clip.length);
                 if (wanted && want.gait)

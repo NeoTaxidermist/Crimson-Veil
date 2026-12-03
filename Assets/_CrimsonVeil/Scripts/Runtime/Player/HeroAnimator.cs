@@ -573,7 +573,9 @@ namespace CrimsonVeil.Player
                 float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(CrimsonVeil.Veil.VeilWeaponPose.BowLooseAt,
                                                                      CrimsonVeil.Veil.VeilWeaponPose.BowLooseAt + 0.05f, veil.AttackProgress));
                 Vector3 along = hand.position - lower.position;
-                along = new Vector3(along.x, along.y - LooseWristDrop * along.magnitude, 0f).normalized;
+                // (in depth too: the forearm runs mostly into the picture, to the bow's plane - kept flat to the picture
+                // the hand stood at 68 degrees to it, a wrist broken back with the fingers hanging off it as a hook)
+                along = (along - Vector3.up * LooseWristDrop * along.magnitude).normalized;
                 var relaxed = Quaternion.LookRotation(along, Vector3.up) * Quaternion.Inverse(palm.frame);
                 hand.rotation = Quaternion.Slerp(hand.rotation, relaxed, k * drawWeight);
             }
@@ -685,11 +687,11 @@ namespace CrimsonVeil.Player
                 bool drawing = veil != null && veil.ShapeForm == VeilForm.Bow
                                && (veil.Drawing || veil.BowPull > 0.05f);   // (open on the straight string: loosed, or a new arrow not yet drawn)
                 HeroHands.Targets(s.attackForm, s.weaponHeld, drawing, out float r, out float l);
-                // let go, the fingers stay half curled (thrown wide open they looked like an offering)
+                // let go, the fingers open out a little past their modelled curl, along the hand (an archer's release)
                 if (!drawing && veil != null && veil.ShapeForm == VeilForm.Bow && veil.IsAttacking
                     && veil.AttackProgress >= CrimsonVeil.Veil.VeilWeaponPose.BowLooseAt)
                 {
-                    l = Mathf.Max(l, HeroHands.LooseGrip);   // (the drawing hand is the left one, as in Targets)
+                    l = HeroHands.LooseGrip;   // (the drawing hand is the left one, as in Targets)
                 }
                 // on the whip both fists are closed round the rope
                 if (s.swinging) { r = 1f; l = 1f; }

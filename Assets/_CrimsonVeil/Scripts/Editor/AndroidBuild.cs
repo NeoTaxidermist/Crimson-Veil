@@ -44,6 +44,13 @@ namespace CrimsonVeil.EditorTools
         /// <summary>The phone's settings: landscape only, 64-bit ARM through IL2CPP (what phones run), an APK.</summary>
         public static void ApplySettings()
         {
+            // The JDK installed with Unity's Android module (Preferences > External Tools): on this computer the
+            // preference pointed at an old Java 8 elsewhere and the build stopped on "JDK not found".
+            if (!EditorPrefs.GetBool("JdkUseEmbedded", false))
+            {
+                EditorPrefs.SetBool("JdkUseEmbedded", true);
+                Debug.Log("[android] using the JDK installed with Unity");
+            }
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, Identifier);
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;

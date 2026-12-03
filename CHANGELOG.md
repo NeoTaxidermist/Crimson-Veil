@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.205.1] – 2026-12-03
+### Opraveno
+- **Build pro Android:** build skript sám zapne Javu (JDK) dodanou s Unity. Dřív se build zastavil na dialogu „JDK not found“, protože Preferences ukazovaly na starou Javu 8.
+
 ## [0.205.0] – 2026-12-03
 ### Přidáno
 - **Dotykové ovládání pro telefon:** vlevo plovoucí páčka, vpravo tlačítka zbraní, skoku, úskoku, obvazu a oltáře, nahoře mapa a pauza. Ovládání mačká virtuální gamepad, takže hrdina reaguje stejně jako na ovladač. Pod menu se ovládání schová. V editoru se dá zapnout v menu Crimson Veil.

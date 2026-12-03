@@ -57,9 +57,9 @@ namespace CrimsonVeil.Veil
                 // (a lash is quick: back over the shoulder, thrown, cracked a third of a second after the press - at
                 // 0.8 s, cracking after half a second, it was a slow swing of a rope)
                 case VeilForm.Whip: return 0.62f;
-                case VeilForm.Sword: return 0.5f;    // (the clock: cut in its first third, then held - VeilWeaponPose.PoseTime; 0.46 until v0.195)
-                case VeilForm.Spear: return 0.5f;
-                case VeilForm.Shield: return 0.45f;
+                case VeilForm.Sword: return 0.44f;   // (the clock: cut in its first third, then held - VeilWeaponPose.PoseTime; 0.46 until v0.195, 0.5 in v0.195)
+                case VeilForm.Spear: return 0.46f;   // (paced as the sword since v0.196: VeilWeaponPose.PoseTime; 0.5 with a 0.17 s wind-up until then)
+                case VeilForm.Shield: return 0.42f;
                 case VeilForm.Bow: return 1.0f;   // (loosed at 0.45 s, VeilWeaponPose.BowLooseAt: until v0.194 0.72 s, loosed at 0.22 s)
                 default: return 0f;
             }
@@ -481,16 +481,32 @@ namespace CrimsonVeil.Veil
         /// and read at a glance: "rychlý, predikovatelný, nechává za sebou stopu útoku") is wound up in a flash, cuts
         /// in a tenth of a second and then holds its follow-through - the same poses, keyed in progress, played at
         /// that pace. (Until v0.195 the clock was the progress: a 0.14 s wind-up, then the blade hung out at the foe.)
+        /// The spear and the shield's bash go the same way since v0.196 (the user: "všechny útoky by se měly provádět
+        /// rychleji, asi tak jako je to v Lost Crown"). The whip keeps its clock: its crack comes down the lash a
+        /// moment after the throw (WhipLag, seconds), which a quicker throw would part from its written crack.
         /// </summary>
         public static float PoseTime(VeilForm form, float clock)
         {
-            if (clock < 0f || form != VeilForm.Sword) return clock;
-            if (clock >= 1f) return clock;
-            // (clock -> progress: the wind-up, the cut = the active window, the held follow-through, the way back)
-            if (clock < SwordCutFrom) return Mathf.Lerp(0f, 0.3f, clock / SwordCutFrom);
-            if (clock < SwordCutTo) return Mathf.Lerp(0.3f, 0.56f, (clock - SwordCutFrom) / (SwordCutTo - SwordCutFrom));
-            if (clock < SwordHeldTo) return Mathf.Lerp(0.56f, 0.7f, (clock - SwordCutTo) / (SwordHeldTo - SwordCutTo));
-            return Mathf.Lerp(0.7f, 1f, (clock - SwordHeldTo) / (1f - SwordHeldTo));
+            if (clock < 0f || clock >= 1f || !Paced(form, out var p)) return clock;
+            var window = CrimsonVeil.Combat.VeilCombatProfile.ActiveWindow(form);
+            // (clock -> progress: the wind-up, the blow = the active window, the held follow-through, the way back)
+            if (clock < p.from) return Mathf.Lerp(0f, window.x, clock / p.from);
+            if (clock < p.to) return Mathf.Lerp(window.x, window.y, (clock - p.from) / (p.to - p.from));
+            if (clock < p.held) return Mathf.Lerp(window.y, p.heldPose, (clock - p.to) / (p.held - p.to));
+            return Mathf.Lerp(p.heldPose, 1f, (clock - p.held) / (1f - p.held));
+        }
+
+        /// <summary>How a weapon's blow is paced (<see cref="PoseTime"/>): its clock when the blow begins and ends
+        /// (the active window), until when the follow-through is held and the progress it is held to.</summary>
+        public static bool Paced(VeilForm form, out (float from, float to, float held, float heldPose) pace)
+        {
+            switch (form)
+            {
+                case VeilForm.Sword: pace = (SwordCutFrom, SwordCutTo, SwordHeldTo, 0.7f); return true;
+                case VeilForm.Spear: pace = (0.14f, 0.34f, 0.78f, 0.72f); return true;   // (the thrust held at full reach)
+                case VeilForm.Shield: pace = (0.12f, 0.34f, 0.75f, 0.65f); return true;
+                default: pace = default; return false;
+            }
         }
 
         /// <summary>The sword's clock (<see cref="PoseTime"/>): the cut runs from <see cref="SwordCutFrom"/> to

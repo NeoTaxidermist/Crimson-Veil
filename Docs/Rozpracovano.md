@@ -34,6 +34,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Z volné šály se meč nejdřív musí utvořit (asi 0,1 s navíc).
     - Po návratu stráž drží čepel vodorovně k nepříteli.
     - Ostatní zbraně (kopí, bič, štít) ještě srpek ani pevný oblouk nemají.
+- **v0.196.0:** uživatel chtěl tenčí srpek a víc srpků z různých míst čepele („ať to dělá hezký oblouk“) a všechny útoky rychlejší jako v Lost Crown.
+  - **Srpky:** teď jsou to čtyři tenké soustředné tahy (`SlashTrail.Strokes`).
+  - **Tempo:** kopí a štít mají tempo jako meč (`VeilWeaponPose.Paced`) a zotavení je kratší.
+  - **Bič:** tempo nechané, protože prásknutí je časované v sekundách.
+  - **Nahrávka:** `sek60c.png`.
+  - **Ještě nesedí:** kopí ani bič nemají vlastní stopu. Mezi seky drží stráž čepel vodorovně k nepříteli.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

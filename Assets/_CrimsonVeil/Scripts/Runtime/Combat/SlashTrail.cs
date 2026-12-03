@@ -4,19 +4,28 @@ using UnityEngine;
 namespace CrimsonVeil.Combat
 {
     /// <summary>
-    /// The trail of a cut: a crescent of red ink over the whole way the blade swept while it could hit (the user, with
-    /// a clip of a game whose every blow shows it: "každý útok má jasně ukázaný zásah a to pole toho zásahu"). It is
-    /// laid from the very blade positions the hits are tested with (<see cref="VeilCombat"/>), so what it covers is
-    /// what the cut reached; it is whole as the cut ends, then thins to a sliver from its start and is gone.
-    /// Painted in red ink (CrimsonVeil/SlashInk, Art/Veil/SlashInk.mat): a translucent wash over the arc, a deep stroke
-    /// along the edge the point drew. (Painted with the scarf's own shader its edge came out a saw of teeth.)
+    /// The trail of a cut: thin crescents of red ink over the way the blade swept while it could hit (the user, with
+    /// a clip of a game whose every blow shows it: "každý útok má jasně ukázaný zásah a to pole toho zásahu"). They are
+    /// laid from the very blade positions the hits are tested with (<see cref="VeilCombat"/>): one along the way the
+    /// point went - the edge of what the cut reached - and fainter, shorter ones from points further down the blade
+    /// inside it, so together they draw one arc of brush strokes (the user: "srpek ztenčit a těch srpků by tam mělo
+    /// být víc i z jiných míst čepele, ať to dělá hezký oblouk"). Whole as the cut ends, they thin from where the cut
+    /// began and are gone. Painted in red ink (CrimsonVeil/SlashInk, Art/Veil/SlashInk.mat). (v0.195.0: one broad
+    /// crescent with a wash over the whole sweep; painted with the scarf's own shader its edge was a saw of teeth.)
     /// </summary>
     public sealed class SlashTrail : MonoBehaviour
     {
         /// <summary>How long (s, game time: it stands through a hit-stop) the crescent lasts once the cut is over.</summary>
         public const float Life = 0.24f;
-        /// <summary>Where along the blade (from the hand) the crescent's broad middle reaches in to.</summary>
-        public const float InnerShare = 0.15f;
+        /// <summary>The crescents: where along the blade each is drawn from (1 the point, with its reach), how thick
+        /// it is at most (m), the share of the cut it runs over (from, to) and how much ink it holds.</summary>
+        public static readonly (float share, float width, float from, float to, float ink)[] Strokes =
+        {
+            (1f, 0.13f, 0f, 1f, 1f),
+            (0.84f, 0.07f, 0.06f, 0.96f, 0.85f),
+            (0.68f, 0.05f, 0.14f, 0.9f, 0.7f),
+            (0.5f, 0.035f, 0.24f, 0.8f, 0.5f),
+        };
         /// <summary>How far (m) in front of the hero, towards the camera, it is laid.</summary>
         public const float Front = 0.2f;
         /// <summary>The largest turn (degrees) between two points of the arc as it is drawn (the frames between are
@@ -155,7 +164,8 @@ namespace CrimsonVeil.Combat
             float thin = Mathf.Pow(1f - faded, 1.3f);
             float alpha = 1f - faded * faded;
             float from = faded * 0.7f;
-            Layer(m, from, thin, new Color(1f, 1f, 1f, alpha));
+            for (int k = 0; k < Strokes.Length; k++)
+                Stroke(m, from, thin, Strokes[k], new Color(1f, 1f, 1f, alpha * Strokes[k].ink), k);
             mesh.Clear();
             mesh.SetVertices(verts);
             mesh.SetNormals(normals);
@@ -166,37 +176,40 @@ namespace CrimsonVeil.Combat
             mesh.RecalculateBounds();
         }
 
-        /// <summary>A point out along the blade at <paramref name="share"/> of its length (past 1: round the tip's reach).</summary>
-        Vector2 Tip(Sample s, float share)
+        /// <summary>A point <paramref name="r"/> (m) out from the hand along the blade.</summary>
+        static Vector2 Along(Sample s, float r)
         {
-            float r = Mathf.Lerp(s.length * InnerShare, s.length + reach * 0.6f, share);
             float a = s.angle * Mathf.Deg2Rad;
             return s.hand + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
         }
 
-        /// <summary>The crescent: uv.y 0 at its inner edge, 1 at its outer (the shader lays the wash and the edge's
-        /// stroke across it).</summary>
-        void Layer(int m, float from, float thin, Color tint)
+        /// <summary>How far (m) out from the hand a stroke from <paramref name="share"/> of the blade runs (the point's
+        /// own with the reach it hits round it).</summary>
+        float Radius(Sample s, float share) => share >= 1f ? s.length + reach * 0.6f : s.length * share;
+
+        /// <summary>One thin crescent: uv.y 0 at its inner edge, 1 at its outer; drawn to a point at both ends of the
+        /// share of the cut it runs over.</summary>
+        void Stroke(int m, float from, float thin, (float share, float width, float from, float to, float ink) k, Color tint, int index)
         {
             int start = verts.Count, made = 0;
             for (int i = 0; i < m; i++)
             {
                 float u = m > 1 ? (float)i / (m - 1) : 0f;
-                if (u < from) continue;
-                // a crescent: broad through its middle, drawn to a point at both ends
-                float depth = Mathf.Min(1f, Mathf.Sin(Mathf.PI * u) * 1.8f) * thin * 0.85f;
-                float inner = 1f - depth;
-                Vector2 a = Tip(arc[i], inner), b = Tip(arc[i], 1f);
+                if (u < Mathf.Max(from, k.from) || u > k.to) continue;
+                float v = Mathf.InverseLerp(k.from, k.to, u);
+                float width = k.width * Mathf.Min(1f, Mathf.Sin(Mathf.PI * v) * 1.5f) * thin;
+                float outer = Radius(arc[i], k.share);
+                Vector2 a = Along(arc[i], outer - width), b = Along(arc[i], outer);
                 verts.Add(new Vector3(a.x, a.y, z)); verts.Add(new Vector3(b.x, b.y, z));
                 normals.Add(Vector3.back); normals.Add(Vector3.back);
                 colors.Add(tint); colors.Add(tint);
-                uv.Add(new Vector2(u, 0f)); uv.Add(new Vector2(u, 1f));
-                uv2.Add(new Vector2(seed, 0f)); uv2.Add(new Vector2(seed, 0f));
+                uv.Add(new Vector2(v, 0f)); uv.Add(new Vector2(v, 1f));
+                uv2.Add(new Vector2(seed + index * 0.37f, 0f)); uv2.Add(new Vector2(seed + index * 0.37f, 0f));
                 if (made > 0)
                 {
-                    int v = start + (made - 1) * 2;
-                    tris.Add(v); tris.Add(v + 1); tris.Add(v + 2);
-                    tris.Add(v + 1); tris.Add(v + 3); tris.Add(v + 2);
+                    int w = start + (made - 1) * 2;
+                    tris.Add(w); tris.Add(w + 1); tris.Add(w + 2);
+                    tris.Add(w + 1); tris.Add(w + 3); tris.Add(w + 2);
                 }
                 made++;
             }

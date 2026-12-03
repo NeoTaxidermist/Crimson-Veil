@@ -47,10 +47,11 @@ namespace CrimsonVeil.Veil
         {
             switch (form)
             {
-                case VeilForm.Sword: return 0.12f;
-                case VeilForm.Shield: return 0.16f;
-                case VeilForm.Whip: return 0.2f;
-                case VeilForm.Spear: return 0.22f;
+                // (all a little quicker since v0.196, the user: "všechny útoky rychleji" - 0.12/0.16/0.2/0.22 until then)
+                case VeilForm.Sword: return 0.1f;
+                case VeilForm.Shield: return 0.12f;
+                case VeilForm.Whip: return 0.14f;
+                case VeilForm.Spear: return 0.14f;
                 // (the shot has its own follow-through, the last half of its second: with 0.22 s more on top a bow
                 // pressed every 1.2 s fell ever later behind the presses until one came too early and was lost, v0.194)
                 case VeilForm.Bow: return 0.08f;

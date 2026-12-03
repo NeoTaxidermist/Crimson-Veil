@@ -428,8 +428,15 @@ namespace CrimsonVeil.Tests
             Assert.LessOrEqual(VeilController.CastStartup + VeilWeaponPose.SwordCutFrom * d, 0.13f, "it cuts a tenth of a second after the press");
             Assert.LessOrEqual((VeilWeaponPose.SwordCutTo - VeilWeaponPose.SwordCutFrom) * d, 0.11f, "the whole cut in about a tenth");
             Assert.GreaterOrEqual((VeilWeaponPose.SwordHeldTo - VeilWeaponPose.SwordCutTo) * d, 0.2f, "the follow-through is held to be seen");
-            // the other weapons keep their clock
-            Assert.AreEqual(0.4f, VeilWeaponPose.PoseTime(VeilForm.Spear, 0.4f), 1e-6f);
+            // the whip keeps its clock (its crack runs down the lash in seconds); the spear and the shield are paced
+            Assert.AreEqual(0.4f, VeilWeaponPose.PoseTime(VeilForm.Whip, 0.4f), 1e-6f);
+            foreach (var form in new[] { VeilForm.Spear, VeilForm.Shield })
+            {
+                var w = CrimsonVeil.Combat.VeilCombatProfile.ActiveWindow(form);
+                Assert.IsTrue(VeilWeaponPose.Paced(form, out var pace));
+                Assert.AreEqual(w.x, VeilWeaponPose.PoseTime(form, pace.from), 1e-4f);
+                Assert.LessOrEqual(VeilController.CastStartup + pace.from * VeilFormLibrary.AttackDuration(form), 0.13f, $"{form}: it strikes at once");
+            }
         }
 
         [Test]

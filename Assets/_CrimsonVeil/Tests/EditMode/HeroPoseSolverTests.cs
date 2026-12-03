@@ -151,7 +151,8 @@ namespace CrimsonVeil.Tests
             float prev = float.NaN, maxSpeed = 0f;
             for (int i = 0; i <= 400; i++)
             {
-                float t = i / 400f;
+                // (the poses are played at the blow's pace: VeilWeaponPose.PoseTime)
+                float t = CrimsonVeil.Veil.VeilWeaponPose.PoseTime(CrimsonVeil.Veil.VeilForm.Sword, i / 400f);
                 var k = HeroAttackChoreography.Sample(CrimsonVeil.Veil.VeilForm.Sword, t);
                 float a = k.armR * Mathf.Deg2Rad, f = (k.armR + k.elbowR) * Mathf.Deg2Rad;
                 float handForward = Mathf.Sin(a) * upper + Mathf.Sin(f) * fore;
@@ -159,7 +160,9 @@ namespace CrimsonVeil.Tests
                 if (!float.IsNaN(prev)) maxSpeed = Mathf.Max(maxSpeed, Mathf.Abs(k.armR - prev) / (dur / 400f));
                 prev = k.armR;
             }
-            Assert.Less(maxSpeed, 1300f, "the arm sweeps over several frames, no one-frame jump");
+            // (1300 deg/s until v0.196: the user wants the blows as quick as the clip's - "všechny útoky rychleji" -
+            // whose wind-up is a frame or two; under 3000 it still turns over three frames at 60 fps)
+            Assert.Less(maxSpeed, 3000f, "the arm sweeps over several frames, no one-frame jump");
         }
 
         [Test]

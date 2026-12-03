@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.196.0] – 2026-12-03
+### Změněno
+Uživatel k v0.195.0: „srpek ztenčit a těch srpků by tam mělo být víc i z jiných míst čepele, ať to dělá hezký oblouk, který zapadne do vibu hry. A taky by se všechny útoky měly provádět rychleji, asi tak jako je to v Lost Crown.“
+- **Tenké srpky z více míst čepele.** Místo jednoho širokého srpku s růžovou vrstvou jsou za sekem čtyři tenké soustředné tahy štětcem. Nejvýraznější vede po dráze špičky, a tedy po hranici zásahu. Další tři jdou z míst dál po čepeli, jsou slabší a kratší a začínají postupně. Dohromady kreslí jeden oblouk. Stínovač `SlashInk` maluje každý tah jako tah suchým štětcem: ostřejší vnější okraj, tmavé jádro, vnitřní strana se rozpadá.
+- **Rychlejší útoky.** Kopí a úder štítem mají stejné tempo jako meč: krátký nápřah, rychlý úder a pak držený postoj (`VeilWeaponPose.Paced`). Kopí trefí asi 0,11 s po stisku (dřív 0,22 s), štít asi 0,1 s (dřív 0,16 s). Meč je ještě o desetinu kratší (0,44 s). Zotavení po úderu je kratší: meč 0,1 s, kopí 0,14 s (dřív 0,22 s), bič 0,14 s (dřív 0,2 s), štít 0,12 s (dřív 0,16 s).
+- **Bič má dál své tempo.** Jeho prásknutí běží po šňůře se zpožděním v sekundách a rychlejší švih by ho oddělil od zásahu. Zrychlilo se jen zotavení.
+- **Test rychlosti paže** v `HeroPoseSolverTests` teď měří skutečné tempo seku. Limit se zvýšil z 1300 na 3000 °/s, protože nápřah má být rychlý jako v ukázce. I tak je to při 60 fps rozložené aspoň do tří snímků.
+
 ## [0.195.0] – 2026-12-03
 ### Změněno
 Uživatel k ukázce boje: „udělej to“ (bez komba a síly zásahu, ty přijdou později). Meč je první zbraň podle nového boje.

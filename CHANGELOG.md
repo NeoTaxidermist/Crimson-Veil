@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.195.0] – 2026-12-03
+### Změněno
+Uživatel k ukázce boje: „udělej to“ (bez komba a síly zásahu, ty přijdou později). Meč je první zbraň podle nového boje.
+- **Rychlý sek, pevný oblouk.** Meč se napřáhne za 0,07 s a celý sek trvá 0,1 s. První zásah přijde asi 0,12 s po stisku (dřív 0,19 s). Pak hrdina drží dokončovací postoj asi čtvrt vteřiny (`VeilWeaponPose.PoseTime`). Pózy, okno zásahu i zvuk zůstaly stejné, jen se přehrávají tímto tempem. Výpad je silnější (6,5 m/s), přijde se sekem.
+- **Pevný oblouk.** Čepel při rovném seku letí po pevném oblouku nad hlavou, přes celé čelo a dolů k zemi před hrdinou, pokaždé stejně (`VeilWeaponPose.SwordArc`). Za seku a po něm už netrčí k nepříteli jako klacek. Míření nahoru a dolů, sek z dřepu a sek ze vstávání se nezměnily. Výpad z dřepu má i dál původní rovnoměrné tempo, protože zápěstí by při zrychlení nestihlo držet čepel vodorovně.
+- **Srpek tuše = pole zásahu.** Nový `SlashTrail` a stínovač `CrimsonVeil/SlashInk` (`Art/Veil/SlashInk.mat`). Srpek se kreslí ze stejných poloh čepele, kterými se počítá zásah: průsvitná růžová vrstva přes celý oblouk a hustý karmínový tah podél okraje, kudy šla špička. Je celý hned po seku, za čtvrt vteřiny se ztenčí a zmizí.
+- **Zásah od vrcholu nápřahu.** Meč zasahuje i v úseku mezi vrcholem nápřahu a prvním snímkem seku. Při rychlém seku tam jinak vznikala mezera.
+- Testy: `VeilWeaponMotionTests` (tempo seku a oblouk) a `CombatFeelPlayTests` (srpek se ukáže a zmizí, sek přijde hned po stisku).
+
 ## [0.194.6] – 2026-12-03
 ### Dokumentace
 Uživatel poslal ukázku boje z Lost Crown: „každý útok má jasně ukázaný zásah a to pole toho zásahu. Tohle přesně musíme dosáhnout.“

@@ -57,7 +57,7 @@ namespace CrimsonVeil.Veil
                 // (a lash is quick: back over the shoulder, thrown, cracked a third of a second after the press - at
                 // 0.8 s, cracking after half a second, it was a slow swing of a rope)
                 case VeilForm.Whip: return 0.62f;
-                case VeilForm.Sword: return 0.46f;
+                case VeilForm.Sword: return 0.5f;    // (the clock: cut in its first third, then held - VeilWeaponPose.PoseTime; 0.46 until v0.195)
                 case VeilForm.Spear: return 0.5f;
                 case VeilForm.Shield: return 0.45f;
                 case VeilForm.Bow: return 1.0f;   // (loosed at 0.45 s, VeilWeaponPose.BowLooseAt: until v0.194 0.72 s, loosed at 0.22 s)
@@ -474,6 +474,53 @@ namespace CrimsonVeil.Veil
             if (t < t2) return Mathf.Lerp(v1, v2, MovementMath.EaseOutCubic((t - t1) / (t2 - t1)));
             return Mathf.Lerp(v2, 0f, MovementMath.EaseInOutSine((t - t2) / (1f - t2)));
         }
+
+        /// <summary>
+        /// The blow's clock (share of <see cref="VeilFormLibrary.AttackDuration"/> gone) as the progress its poses, its
+        /// active window and its effects are written in. The sword (the user, with a clip of a game whose cuts are fast
+        /// and read at a glance: "rychlý, predikovatelný, nechává za sebou stopu útoku") is wound up in a flash, cuts
+        /// in a tenth of a second and then holds its follow-through - the same poses, keyed in progress, played at
+        /// that pace. (Until v0.195 the clock was the progress: a 0.14 s wind-up, then the blade hung out at the foe.)
+        /// </summary>
+        public static float PoseTime(VeilForm form, float clock)
+        {
+            if (clock < 0f || form != VeilForm.Sword) return clock;
+            if (clock >= 1f) return clock;
+            // (clock -> progress: the wind-up, the cut = the active window, the held follow-through, the way back)
+            if (clock < SwordCutFrom) return Mathf.Lerp(0f, 0.3f, clock / SwordCutFrom);
+            if (clock < SwordCutTo) return Mathf.Lerp(0.3f, 0.56f, (clock - SwordCutFrom) / (SwordCutTo - SwordCutFrom));
+            if (clock < SwordHeldTo) return Mathf.Lerp(0.56f, 0.7f, (clock - SwordCutTo) / (SwordHeldTo - SwordCutTo));
+            return Mathf.Lerp(0.7f, 1f, (clock - SwordHeldTo) / (1f - SwordHeldTo));
+        }
+
+        /// <summary>The sword's clock (<see cref="PoseTime"/>): the cut runs from <see cref="SwordCutFrom"/> to
+        /// <see cref="SwordCutTo"/>, the follow-through is held to <see cref="SwordHeldTo"/>.</summary>
+        public const float SwordCutFrom = 0.14f, SwordCutTo = 0.34f, SwordHeldTo = 0.8f;
+
+        /// <summary>
+        /// The sword's cut, the same every time (degrees in the hero's own left-and-right: 0 straight ahead, 90 up): the
+        /// blade raised up over his head, one arc over the front down to the floor before him, held there. Written,
+        /// not left to the arm (the captured cuts and the arm's keys ended with the blade out level at the foe, a
+        /// stick held out). Progress as <see cref="PoseTime"/> gives it; the active window is the sweep.
+        /// </summary>
+        public static float SwordArc(float t)
+        {
+            if (t < SwordArcTop) return SwordArcFrom;
+            if (t < 0.56f) return Mathf.Lerp(SwordArcFrom, SwordArcTo, MovementMath.EaseInOutSine(Mathf.InverseLerp(SwordArcTop, 0.56f, t)));
+            return Mathf.Lerp(SwordArcTo, SwordArcTo - 6f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.56f, 0.7f, t)));
+        }
+
+        /// <summary>How far the written cut (<see cref="SwordArc"/>) has the blade (0 the arm's own, 1 the cut's): it is
+        /// raised onto it over the wind-up and let back to the arm on the way back.</summary>
+        public static float SwordArcWeight(float t)
+        {
+            if (t < 0f) return 0f;
+            return Mathf.SmoothStep(0f, 1f, t / SwordArcTop) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.72f, 1f, t)));
+        }
+
+        /// <summary>The cut's arc (<see cref="SwordArc"/>): from (degrees) over the head, to just over the floor ahead;
+        /// the blade is up by (progress) and sweeps from there.</summary>
+        public const float SwordArcFrom = 120f, SwordArcTo = -30f, SwordArcTop = 0.27f;
 
         /// <summary>
         /// How much the weapon is swung (degrees, + = upwards) at attack progress t — the hero's arm follows it.

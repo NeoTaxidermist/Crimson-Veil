@@ -141,6 +141,48 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(-1, controller.Motor.Facing, "the cut done, he turns to the keys");
         }
 
+        // The user: "každý útok má jasně ukázaný zásah a to pole toho zásahu".
+        [UnityTest]
+        public IEnumerator ASwordCut_LeavesACrescentOverTheWayItSwept_ThenItIsGone()
+        {
+            yield return Wait(0.3f);
+            var trail = combat.Trail;
+            Assert.IsNotNull(trail);
+            Assert.IsFalse(trail.Showing);
+            input.cast = VeilForm.Sword;
+            float until = Time.time + 1f;
+            while (!trail.Showing && Time.time < until) yield return null;
+            Assert.IsTrue(trail.Showing, "the cut draws its crescent");
+            while (veil.AttackProgress >= 0f && VeilCombatProfile.IsActive(VeilForm.Sword, veil.AttackProgress)) yield return null;
+            yield return null;
+            Assert.GreaterOrEqual(trail.Samples, 3, "laid from the blade all along its sweep");
+            Assert.IsTrue(trail.Showing, "it stays a moment after the cut");
+            float ended = Time.time;
+            while (trail.Showing && Time.time < ended + 1f) yield return null;
+            Assert.IsFalse(trail.Showing);
+            Assert.Less(Time.time - ended, SlashTrail.Life + 0.1f, "and is gone in a quarter of a second");
+        }
+
+        [UnityTest]
+        public IEnumerator ASwordCut_Strikes_ATenthOfASecondAfterThePress()
+        {
+            yield return Wait(0.3f);
+            input.cast = VeilForm.Sword;
+            yield return null;
+            float pressed = Time.time - Time.deltaTime, from = -1f, to = -1f;
+            float until = Time.time + 1.5f;
+            while (Time.time < until)
+            {
+                bool active = veil.AttackProgress >= 0f && VeilCombatProfile.IsActive(VeilForm.Sword, veil.AttackProgress);
+                if (active && from < 0f) from = Time.time;
+                if (!active && from >= 0f) { to = Time.time; break; }
+                yield return null;
+            }
+            Debug.Log($"[cut] from the press {(from - pressed) * 1000f:F0} ms, the cut {(to - from) * 1000f:F0} ms");
+            Assert.Less(from - pressed, 0.16f, "it cuts at once");
+            Assert.Less(to - from, 0.14f, "in a flash");
+        }
+
         AshMoth SpawnMoth(Vector3 at)
         {
             var go = new GameObject("Moth");

@@ -407,5 +407,49 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(1f, VeilSimulation.WeaponDepthBlend(VeilFormLibrary.Hardness(VeilForm.Bow) * 0.9f), 1e-4f);
             Assert.Greater(new VeilSettings().weaponDepth, 0.15f);
         }
+
+        // The user (a clip of a game whose cuts read at a glance): "rychlý, predikovatelný, nechává za sebou stopu útoku".
+        [Test]
+        public void TheSword_WindsUpInAFlash_CutsInATenth_AndHoldsItsFollowThrough()
+        {
+            float d = VeilFormLibrary.AttackDuration(VeilForm.Sword);
+            var window = CrimsonVeil.Combat.VeilCombatProfile.ActiveWindow(VeilForm.Sword);
+            // the clock's cut is the active window, exactly
+            Assert.AreEqual(window.x, VeilWeaponPose.PoseTime(VeilForm.Sword, VeilWeaponPose.SwordCutFrom), 1e-4f);
+            Assert.AreEqual(window.y, VeilWeaponPose.PoseTime(VeilForm.Sword, VeilWeaponPose.SwordCutTo), 1e-4f);
+            float last = -1f;
+            for (int i = 0; i <= 100; i++)
+            {
+                float t = VeilWeaponPose.PoseTime(VeilForm.Sword, i / 100f);
+                Assert.GreaterOrEqual(t, last, "the poses never run back");
+                last = t;
+            }
+            Assert.AreEqual(1f, last, 1e-4f);
+            Assert.LessOrEqual(VeilController.CastStartup + VeilWeaponPose.SwordCutFrom * d, 0.13f, "it cuts a tenth of a second after the press");
+            Assert.LessOrEqual((VeilWeaponPose.SwordCutTo - VeilWeaponPose.SwordCutFrom) * d, 0.11f, "the whole cut in about a tenth");
+            Assert.GreaterOrEqual((VeilWeaponPose.SwordHeldTo - VeilWeaponPose.SwordCutTo) * d, 0.2f, "the follow-through is held to be seen");
+            // the other weapons keep their clock
+            Assert.AreEqual(0.4f, VeilWeaponPose.PoseTime(VeilForm.Spear, 0.4f), 1e-6f);
+        }
+
+        [Test]
+        public void TheSwordsCut_IsWritten_FromOverTheHead_DownToTheFloorAhead_TheSameEveryTime()
+        {
+            var window = CrimsonVeil.Combat.VeilCombatProfile.ActiveWindow(VeilForm.Sword);
+            Assert.GreaterOrEqual(VeilWeaponPose.SwordArc(window.x), 100f, "it starts over the head");
+            Assert.LessOrEqual(VeilWeaponPose.SwordArc(window.y), -20f, "and ends low ahead");
+            Assert.Greater(VeilWeaponPose.SwordArc(window.y), -45f, "not into the floor");
+            float last = 999f;
+            for (int i = 0; i <= 40; i++)
+            {
+                float t = Mathf.Lerp(window.x, window.y, i / 40f);
+                float a = VeilWeaponPose.SwordArc(t);
+                Assert.LessOrEqual(a, last, "one sweep, forward and down");
+                last = a;
+                Assert.AreEqual(1f, VeilWeaponPose.SwordArcWeight(t), 1e-4f, "all through the cut the blade is on its arc");
+            }
+            Assert.AreEqual(0f, VeilWeaponPose.SwordArcWeight(0f), 1e-4f, "it starts from the arm's own hold");
+            Assert.AreEqual(0f, VeilWeaponPose.SwordArcWeight(1f), 1e-4f, "and is given back to it");
+        }
     }
 }

@@ -479,7 +479,7 @@ namespace CrimsonVeil.Player
         {
             switch (form)
             {
-                case VeilForm.Sword: speed = 5f; at = 0.32f; return true;
+                case VeilForm.Sword: speed = 6.5f; at = 0.3f; return true;   // (with the cut, as it starts: 5 m/s until v0.195)
                 case VeilForm.Spear: speed = 8f; at = 0.34f; return true;
                 case VeilForm.Shield: speed = 6f; at = 0.22f; return true;
                 default: speed = 0f; at = 0f; return false;

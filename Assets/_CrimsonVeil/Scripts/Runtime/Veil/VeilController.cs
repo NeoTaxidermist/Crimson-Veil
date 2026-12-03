@@ -658,6 +658,8 @@ namespace CrimsonVeil.Veil
             AttackAim = Rising ? AimNow(ShapeForm, false, 90f) : AimNow(ShapeForm, airborne);
             if (Rising && !motor.Rise()) Rising = false;
             if (LowBlow) motor.HoldLow = true;
+            // (a level cut of the sword is written: VeilWeaponPose.SwordArc - aimed, low and rising blows keep the arm's)
+            SwordCutWritten = ShapeForm == VeilForm.Sword && !LowBlow && !Rising && Mathf.Abs(AttackAim) < SwordWrittenAim;
             ThrustingDown = ShapeForm == VeilForm.Spear && airborne && AttackAim <= -80f;
             // A strike under the feet in the air (sword or spear) bounces the hero up off what it hits.
             DownStrike = airborne && AttackAim <= -60f && (ShapeForm == VeilForm.Sword || ShapeForm == VeilForm.Spear);
@@ -678,6 +680,12 @@ namespace CrimsonVeil.Veil
             if (ThrustingDown || (turnsItself && ShapeForm != VeilForm.Spear)) aimTilt = aimTiltTarget;
             Attacked?.Invoke(Form);
         }
+
+        /// <summary>The blow under way is a level cut of the sword, laid on its written arc (VeilWeaponPose.SwordArc).</summary>
+        public bool SwordCutWritten { get; private set; }
+
+        /// <summary>Up to how steep an aim (degrees) a sword's cut is the written level one.</summary>
+        public const float SwordWrittenAim = 35f;
 
         /// <summary>Wrist turn (degrees) of a sword driven straight down: the point goes under the feet.</summary>
         public const float SwordDownWrist = -40f;
@@ -1439,6 +1447,9 @@ namespace CrimsonVeil.Veil
                 attackTime += dt;
                 // (the morph strike is quicker: the transformation carries it)
                 t = attackTime / Mathf.Max(0.01f, VeilFormLibrary.AttackDuration(ShapeForm) / Combo.Current.Speed);
+                // (the clock as the blow's progress: the sword is wound up in a flash and holds its follow-through; the
+                // thrust from the crouch keeps its even pace - the wrist that lays it level could not keep up with it)
+                if (t < 1f && !LowBlow) t = VeilWeaponPose.PoseTime(ShapeForm, t);
                 if (ShapeForm == VeilForm.Bow && !arrowFired && t >= VeilWeaponPose.BowLooseAt)
                 {
                     arrowFired = true;
@@ -1556,6 +1567,15 @@ namespace CrimsonVeil.Veil
                 if (t >= 0f) lashedOnce = true;
                 whipSlack = Mathf.MoveTowards(whipSlack, falls ? 1f : 0f, dt / (falls ? VeilWeaponPose.WhipSlackTime : VeilWeaponPose.WhipTakeUpTime));
             }
+            // A level cut of the sword goes its own written way, the same every time (VeilWeaponPose.SwordArc): the
+            // blade is laid onto the arc whatever the arm does, so the cut, its trail and what it hits read at a glance.
+            float bladeTurn = forearmTurn;
+            if (SwordCutWritten && ShapeForm == VeilForm.Sword && armDriven && t >= 0f)
+            {
+                Vector2 blade = shape[n - 1] - VeilFormLibrary.Hand;
+                float held = Mathf.Atan2(blade.y, blade.x) * Mathf.Rad2Deg;
+                bladeTurn = Mathf.LerpAngle(forearmTurn, VeilWeaponPose.SwordArc(t) + AttackAim - held, VeilWeaponPose.SwordArcWeight(t));
+            }
             for (int i = 0; i < n; i++)
             {
                 float f = (float)i / (n - 1);
@@ -1579,7 +1599,7 @@ namespace CrimsonVeil.Veil
                 // The shield bubble sits round the body: only its root follows the hand.
                 float follow = weapon && ShapeForm == VeilForm.Shield ? 1f - VeilFormLibrary.BubbleWeight(basePoint) : 1f;
                 rest += weapon ? handDelta * follow : handDelta * (HandFraction > 0f ? f / HandFraction : 1f);
-                if (weapon && armDriven && !whip) rest = VeilWeaponPose.Rotate(rest, grip, forearmTurn);
+                if (weapon && armDriven && !whip) rest = VeilWeaponPose.Rotate(rest, grip, bladeTurn);
                 // Aim: the bow follows up/down, the spear turns straight down for a thrust from the air.
                 // The band from the neck turns along, more towards the weapon, so it always ends at the weapon's butt:
                 // left behind, its last stretch was pulled into a long half-faded line across the head.

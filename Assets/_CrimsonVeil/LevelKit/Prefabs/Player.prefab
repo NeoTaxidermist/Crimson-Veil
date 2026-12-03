@@ -325,6 +325,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   upwardKnock: 2.5
+  slashMaterial: {fileID: 2100000, guid: 7934374a4c76fc94e8dface5958ad37a, type: 2}
 --- !u!114 &3181452723038322252
 MonoBehaviour:
   m_ObjectHideFlags: 0

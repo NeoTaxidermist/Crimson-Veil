@@ -23,7 +23,18 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - nápřah jde dolů za tělo;
   - chybí hluboký dokončovací postoj;
   - zásah se počítá ze simulované stuhy, takže pole zásahu není vidět ani dané předem.
-- **Další krok:** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
+- **Uživatel plán schválil („udělej to“). Kombo jen opakováním a silnější zásah ale „zatím ne, sílu a kombo vyřešíme později“.**
+- **v0.195.0 (meč):**
+  - **Tempo:** rychlý nápřah, sek za 0,1 s, držený dokončovací postoj. Řídí ho `VeilWeaponPose.PoseTime`, který čas přemapuje na staré pózy.
+  - **Oblouk:** pevný oblouk čepele `SwordArc` (120° → −30°).
+  - **Srpek:** srpek tuše `SlashTrail` a stínovač `SlashInk` ze stejných poloh čepele jako zásah.
+  - **Nahrávky:** `sek60b.png` a `sek_vzduch.png` ve scratchpadu, klip `TempReadmeMedia.M30_SwordCut` v 60 fps.
+  - **Co ještě nesedí s ukázkou:**
+    - Srpek je bledší a méně výrazný než bílý oblouk v ukázce.
+    - Z volné šály se meč nejdřív musí utvořit (asi 0,1 s navíc).
+    - Po návratu stráž drží čepel vodorovně k nepříteli.
+    - Ostatní zbraně (kopí, bič, štít) ještě srpek ani pevný oblouk nemají.
+- **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`
 - **Zadání uživatele:** „s přístupem do nových nástrojů předělal šálu a zbraně tak, aby odpovídaly stylu z původního stylového obrázku“ (= `ArtSource/ref/key_art.png`, uživatel ho poslal znovu).

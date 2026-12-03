@@ -16,6 +16,10 @@ namespace CrimsonVeil.Combat
     {
         [SerializeField] LayerMask hitMask = ~0;
         [SerializeField] float upwardKnock = 2.5f;
+        [Tooltip("The ink of a cut's crescent (CrimsonVeil/SlashInk).")]
+        [SerializeField] Material slashMaterial;
+
+        public const string SlashMaterialPath = "Assets/_CrimsonVeil/Art/Veil/SlashInk.mat";
 
         public event Action<IDamageable, DamageInfo> Hit;
         public int HitsThisSwing => hitThisSwing.Count;
@@ -27,7 +31,25 @@ namespace CrimsonVeil.Combat
         readonly Collider[] buffer = new Collider[16];
         float lastProgress = -1f;
 
-        void Awake() => veil = GetComponent<VeilController>();
+        void Awake()
+        {
+            veil = GetComponent<VeilController>();
+            var ink = slashMaterial;
+#if UNITY_EDITOR
+            // (a body put together in a test has no material set: the asset's)
+            if (ink == null) ink = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(SlashMaterialPath);
+#endif
+            Trail = SlashTrail.Create(ink);
+        }
+
+        void OnDestroy()
+        {
+            if (Trail != null) Destroy(Trail.gameObject);
+        }
+
+        /// <summary>The crescent of the sword's cut: the way the blade swept while it could hit (SlashTrail).</summary>
+        public SlashTrail Trail { get; private set; }
+        bool trailing;
 
         void OnEnable() => Deflection.Blocked += OnBlocked;
         void OnDisable() => Deflection.Blocked -= OnBlocked;
@@ -62,6 +84,7 @@ namespace CrimsonVeil.Combat
             if (t < 0f)
             {
                 lastProgress = -1f;
+                EndTrail();
                 return;
             }
             bool newSwing = lastProgress < 0f || t < lastProgress;
@@ -90,13 +113,29 @@ namespace CrimsonVeil.Combat
                         CombatFx.Whiff(tip, along);
                     }
                 }
-                sweptValid = false;
+                // (where the blade is kept even out of the window: its first frame in it sweeps from where it was, so a
+                // fast cut covers - and its crescent shows - the whole way from the top of its wind-up)
+                if (swept == null || swept.Length != n) swept = new Vector3[n];
+                for (int i = 0; i < n; i++) swept[i] = p[i];
+                sweptValid = n > 1 && form == VeilForm.Sword;   // (a whip wound up behind him would sweep through his back)
+                EndTrail();
                 return;
             }
 
             int start = Mathf.Clamp(Mathf.FloorToInt(veil.HandFraction * (n - 1)), 0, n - 2);
             float radius = VeilCombatProfile.HitRadius(form);
             float z = transform.position.z;
+            // the cut's crescent is laid from the very blade the hits are tested with (a new swing begins a new one)
+            if (form == VeilForm.Sword && Trail != null)
+            {
+                if (!trailing || newSwing)
+                {
+                    Trail.Begin(z);
+                    if (sweptValid && !newSwing) Trail.Add(swept[start], swept[n - 1], radius);
+                }
+                trailing = true;
+                Trail.Add(p[start], p[n - 1], radius);
+            }
             if (swept == null || swept.Length != n) { swept = new Vector3[n]; sweptValid = false; }
 
             // The blade along its length this frame, and - so a fast tip at a low frame rate doesn't pass over a thin
@@ -120,6 +159,13 @@ namespace CrimsonVeil.Combat
 
         Vector3[] swept;
         bool sweptValid;
+
+        void EndTrail()
+        {
+            if (!trailing) return;
+            trailing = false;
+            if (Trail != null) Trail.End();
+        }
 
         /// <summary>Damages whatever the capsule from <paramref name="a"/> to <paramref name="b"/> touches (once a swing).</summary>
         void Strike(Vector3 a, Vector3 b, float radius, VeilForm form, float z)

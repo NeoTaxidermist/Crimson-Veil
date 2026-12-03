@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.205.7] – 2026-12-03
+### Změněno
+- **Šála se kreslí na více jádrech procesoru, beze změny vzhledu:** jejích 19 pramenů se počítá souběžně, protože každý zapisuje jen do svého kusu. PC (Lenovo, 1080p, Vysoká) je o 1 ms na snímek rychlejší: start 4,48 → 3,55 ms (223 → 282 fps), x72 4,23 → 3,31 ms, x112 4,16 → 3,18 ms. Zmizely i záseky nad 6,9 ms. Test porovnal 414 snímků (stání, běh, skok, otočka a všech pět zbraní) a souběžné kreslení je bit po bitu stejné jako postupné.
+
 ## [0.205.6] – 2026-12-03
 ### Změněno
 - **Telefon, 60 fps:** Android držel hru na 30 snímcích za sekundu, protože hra si o víc neřekla. Teď si řekne o 60 a telefon (Xiaomi, Mali-G925) je drží.

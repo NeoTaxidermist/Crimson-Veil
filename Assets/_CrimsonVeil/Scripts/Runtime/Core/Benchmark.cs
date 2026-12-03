@@ -25,7 +25,7 @@ namespace CrimsonVeil.Core
             "PostLateUpdate.PlayerUpdateCanvases", "PostLateUpdate.UpdateAllRenderers", "MeshSkinning.Update", "Gfx.WaitForPresentOnGfxThread",
             "Gfx.WaitForGfxCommandsFromMainThread", "Physics.Simulate", "ParticleSystem.Update", "Audio.Update",
             "CV.Player", "CV.HeroAnimator", "CV.HeroAnimator.Walls", "CV.HeroMocap", "CV.HeroWallTouchUp", "CV.SpringBones", "CV.Veil",
-            "CV.VeilRenderer", "CV.HeroFace", "CV.EnemyAnimator",
+            "CV.VeilRenderer", "CV.VeilRenderer.Centre", "CV.VeilRenderer.Strands", "CV.VeilRenderer.Upload", "CV.VeilRenderer.Ink", "CV.HeroFace", "CV.EnemyAnimator",
         };
 
         /// <summary>Seconds left to settle, then measured.</summary>

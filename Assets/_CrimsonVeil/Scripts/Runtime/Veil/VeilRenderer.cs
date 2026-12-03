@@ -583,6 +583,7 @@ namespace CrimsonVeil.Veil
             weaponInk?.Destroy();
             if (meshObject != null) Destroy(meshObject);
             if (mesh != null) Destroy(mesh);
+            if (self.IsAllocated) self.Free();
         }
 
         /// <summary>Catmull-Rom point between p1 and p2.</summary>
@@ -927,355 +928,10 @@ namespace CrimsonVeil.Veil
             // A coiled whip is just its loops: no braids or flame tongues tangling it into a ball of wool.
             float coiled = veil.ShapeForm == VeilForm.Whip ? (1f - veil.WhipOpen) * weaponness : 0f;
             Vector3 up = Vector3.up, back = new Vector3(-facing, 0f, 0f);
-            for (int s = 0; s < Strands.Length; s++)
-            {
-                var st = Strands[s];
-                bool main = s == 1;
-                bool branch = st.start > 0f;
-                int baseV = s * per;
-                Vector3 lastC = centre[0], lastTan = Vector3.right, lastStep = Vector3.zero;
-                float lastW = 0f, lastA = 0f, lastHard = 0f, lastFront = 0f;
-                // As a weapon, each strand ends somewhere along the blade, where its flame tongue peels off.
-                // (On a bow every strand runs the whole way round, so both limbs are equally full.)
-                // (every layer burns all round the shield, and runs the whole rope: braided all the way to the ring)
-                float end = StrandEnd(st, main, bow || shield || rope, weaponness, gripFraction);
-                // Keep a pointed weapon's tip clean: the braided strands' tongues flare before the point.
-                if (!main && Pointed(veil.ShapeForm)) end = Mathf.Min(end, Mathf.Lerp(1f, 0.82f, weaponness));
-                // On a weapon the braided strands start at the hand, so the part behind it (a spear's butt) is
-                // just the slim shaft, not every layer of the scarf bundled together.
-                float start = branch && !bow ? Mathf.Lerp(st.start, Mathf.Max(st.start, gripFraction), weaponness) : st.start;
-
-                // A simulated strand's course (VeilStrands) at the drawn samples, once: where it runs and which way.
-                int si = s < MainStrand ? s : s - 1;
-                // (a drawn-only wash has no cloth, VeilStrands.FromDrawing: they come last in Strands, past the cloth's)
-                bool simulated = strands != null && !main && !st.drawnOnly && si < strands.Count && weaponness < 0.999f;
-                // A tongue runs only part of the scarf on as many samples as the band: every other one is enough, the
-                // ones between are laid half way (FillBetween).
-                // (not on the shield's ring: its braided tongues, 9 m round, between every other sample ran straight
-                // and turned at sharp corners - the jagged ring)
-                int step = branch && !shield ? 2 : 1;
-                float defStart = 0f, defEnd = 1f;
-                if (simulated)
-                {
-                    var def = strands.Defs[si];
-                    defStart = def.start; defEnd = def.end;
-                    for (int i = 0; i < samples; i++)
-                    {
-                        if (Skipped(i, step, samples)) continue;
-                        float fs = Mathf.Lerp(start, end, (float)i / (samples - 1));
-                        simPt[i] = strands.At(si, Mathf.InverseLerp(defStart, defEnd, fs));
-                    }
-                    for (int i = 0; i < samples; i++)
-                    {
-                        if (Skipped(i, step, samples)) continue;
-                        Vector3 run = simPt[Mathf.Min(i + step, samples - 1)] - simPt[Mathf.Max(i - step, 0)];
-                        run.z = 0f;
-                        simRun[i] = run;
-                    }
-                }
-                // (the tongues fanned out in depth turn their faces a little up and out: seen from above or behind
-                // they show cloth, not a row of edges)
-                // (the band itself is turned a little too, BandRoll: facing the side camera square on, seen from the
-                // front its S rising over the head was only an edge - a thin fin)
-                float strandTwist = branch ? (st.phase * 0.25f + DepthRoll * VeilStrands.DepthShare(s, Strands.Length) * VeilStrands.DepthSide(s)) * turnFacing : BandRoll * turnFacing;
-                int baseF = s * perStrand;
-                float lastTwist = 0f, lastCup = 0f;
-
-                // 1) Body: follows the scarf from `start` to `end`.
-                for (int i = 0; i < samples; i++)
-                {
-                    if (Skipped(i, step, samples)) continue;
-                    float u = (float)i / (samples - 1);
-                    float f = Mathf.Lerp(start, end, u);
-                    float fi = f * (samples - 1);
-                    int i0 = Mathf.Min(Mathf.FloorToInt(fi), samples - 2);
-                    float fr = fi - i0;
-                    Vector3 c = Vector3.Lerp(centre[i0], centre[i0 + 1], fr);
-                    Vector3 nrm = Vector3.Lerp(normalAt[i0], normalAt[i0 + 1], fr).normalized;
-                    float w = Mathf.Lerp(widthAt[i0], widthAt[i0 + 1], fr);
-                    float a = Mathf.Lerp(alphaAt[i0], alphaAt[i0 + 1], fr);
-                    float hard = Mathf.Lerp(hardAt[i0], hardAt[i0 + 1], fr);
-                    float loose = 1f - hard;
-
-                    // Strands drift apart towards the tail and fold back into one when hardened.
-                    float wave = Mathf.Sin(f * Mathf.PI * 2f - time * 0.9f + st.phase);
-                    float off;
-                    // (a torn-off bit floats where it was torn, out by the sheaf: grown out of the band like a tongue, a
-                    // short bit climbed from it to its place in one steep wedge, a spike over the swell)
-                    float bu = branch && st.end - st.start < VeilStrands.TornBit ? Mathf.Lerp(u, 1f, spineWeight) : u;
-                    if (branch)
-                        // (a hairline stroke sweeps in long arcs round the sheaf, as the concept's: on the spine it waves
-                        // three times as far as a broad wash)
-                        off = (BranchOffset(bu, st.side, tendrilSpread * Mathf.Lerp(0.5f, 1f, vit))
-                               + wave * 0.14f * st.spread * bu * (st.width < 0.2f ? Mathf.Lerp(1f, HairSweep, spineWeight) : 1f)) * loose;
-                    else
-                        off = (st.side + wave * 0.35f * st.spread * f) * w * loose * Mathf.SmoothStep(0f, 1f, f * 3f);
-                    // Mirror-true: a positive side is below the band whichever way it streams (the normal points
-                    // down for a scarf streaming left, up for one streaming right); hanging straight down, the
-                    // layers close up on the band.
-                    // (on the spine the scarf always streams back behind him, so below is below by his facing: taken from
-                    // the band's normal, the side flipped where the swell climbed steeply and the washes there jumped
-                    // across the band into jagged spikes)
-                    off *= Mathf.Lerp(1f, Mathf.Lerp(Mathf.Clamp(-nrm.y * 4f, -1f, 1f), facing, spineWeight), loose);
-                    // Hang from the neck rather than centre on it: the band and its layers spread mostly
-                    // downwards, so the scarf streams level behind the hero instead of rising over the head.
-                    // The hardening front (half-set cloth) flares up and swirls hardest: the ignition wave.
-                    float front = 4f * hard * loose;
-                    // As a weapon the strands don't vanish into the blade: they braid around it like
-                    // twisting flames (a helix running up the blade), wilder while it ignites.
-                    // A real helix: round the blade in depth too, in front of it and behind it in turn (PaintOrder).
-                    float braidZ = 0f;
-                    if (!main)
-                    {
-                        float braidGain = (1f + 1.5f * front) * (1f - coiled) * (rope ? RopeBraidSwell : 1f);
-                        off += WeaponBraid(f * braidScale, time, st.phase, w, hard) * braidGain;
-                        braidZ = WeaponBraidDepth(f * braidScale, time, st.phase, w, hard) * braidGain;
-                    }
-
-                    off *= Mathf.Lerp(1f, TurnLayers, turnSlim * loose);   // (the layers close up on the band, as above)
-                    // (on the spine the hairline strokes arc close round the sheaf, as the concept's: out at their full
-                    // reach they swept far above and below it and the scarf stood half again as tall as the concept's)
-                    if (branch && st.width < 0.2f) off *= Mathf.Lerp(1f, SpineHairReach, spineWeight * loose);
-                    float bendHere = Mathf.Lerp(bendAt[i0], bendAt[i0 + 1], fr);
-                    // (a layer stays within the band's bend - but not on the spine, where the layers lie straight above
-                    // and below it: there the limit only cut a corner into a layer where it set in)
-                    // (nor for the layers that start at the neck: limited there, the dark under-layer dipped towards the
-                    // band round each bend of the S into a hump - one of the user's "strange breaks")
-                    off = Mathf.Lerp(InnerOffset(off, bendHere), off, Mathf.Max(hard, spineWeight));
-                    // On the spine the strands wind round it: slowly, each in its own phase, so they cross the band and
-                    // pass in front of it and behind it in turn - the concept's strands wrapped round the scarf's S.
-                    float wrapZ = 0f;
-                    if (branch && spineWeight > 0f && loose > 0f)
-                    {
-                        float ang = VeilSpine.WrapAngle(f, time, st.phase);
-                        float k = spineWeight * loose;
-                        wrapZ = Mathf.Sin(ang) * Mathf.Abs(off) * VeilSpine.WrapDepth * k;
-                        off *= Mathf.Lerp(1f, VeilSpine.WrapCross + (1f - VeilSpine.WrapCross) * Mathf.Cos(ang), k);
-                    }
-                    // (on the spine a layer lies straight above or below the band, as the concept stacks them - out along
-                    // the band's normal it was pushed back towards the hero where the band fell past its swell)
-                    Vector3 ov = Vector3.Lerp(nrm * off, Vector3.down * (off * facing), branch ? spineWeight * loose : 0f);
-                    ov.z += wrapZ;
-                    // The band itself is kept from rising over the head; the tongues further back fan as in the key
-                    // art - the upper one climbs into its hook, the lower ones stay close under the band.
-                    // (on the spine the sheaf opens out both ways as the concept's does)
-                    if (ov.y > 0f) ov.y *= Mathf.Lerp(branch ? Mathf.Lerp(0.55f, 0.5f, hard) : 0.5f, 1f, spineWeight * loose);
-                    else if (branch) ov.y *= Mathf.Lerp(Mathf.Lerp(0.55f, 1f, hard), 1f, spineWeight * loose);
-                    // (the dark under-layer lies behind the band: the cloth is drawn with depth now)
-                    // (on the spine the scarf streams back off the collar itself: no hanging below it)
-                    c += ov + new Vector3(0f, -w * HangBelowNeck * loose * (1f - spineWeight) * Mathf.SmoothStep(0f, 1f, f * 4f), (s == 0 ? 0f : (s - 1) * 0.012f) * loose + braidZ);
-                    // Loose, a strand is cloth of its own (VeilStrands): it runs where its simulation has it - round
-                    // the band, over and under the others - from where it comes off the band; set into a weapon it
-                    // is the braid drawn above.
-                    if (simulated)
-                    {
-                        // (wound round the body in a somersault the tongues follow the band's smooth ring: their own
-                        // cloth could not keep up with the spin and broke into sharp zigzags round him)
-                        // (on the spine the strands are wrapped round it as drawn, VeilSpine: their own cloth only takes
-                        // over where the spine gives way to the physics)
-                        float simW = loose * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(defStart, defStart + 0.04f, f)) * (1f - SwirlFollowBand * Mathf.Max(sim.SwirlWeight, ringFollow)) * (1f - spineWeight);
-                        if (simW > 0f)
-                        {
-                            c = Vector3.Lerp(c, simPt[i], simW);
-                            // its width across its own course, not the band's (across the band's, a strand turning
-                            // away from it folded into spikes)
-                            Vector3 run = simRun[i];
-                            if (run.sqrMagnitude > 1e-8f)
-                            {
-                                var own = new Vector3(-run.y, run.x, 0f).normalized;
-                                if (own.x * nrm.x + own.y * nrm.y < 0f) own = -own;
-                                nrm = Vector3.Lerp(nrm, own, simW);
-                                float nl = nrm.magnitude;
-                                nrm = nl > 1e-6f ? nrm / nl : own;
-                            }
-                        }
-                    }
-                    // The concept's sheaf (veil_forms_v1): towards the tail the layers open out above and below the band
-                    // like a brush stroke splitting into its washes. (Their cloth keeps its length and winds round the
-                    // band, so on its own the sheaf stayed one slim band.)
-                    if (branch && loose > 0f)
-                    {
-                        Vector3 bandN = Vector3.Lerp(normalAt[i0], normalAt[i0 + 1], fr).normalized;
-                        // (peeling off the band gradually along its own first stretch: a layer starting where the sheaf
-                        // is open leapt out of the band at once into a steep peak)
-                        float fan = InkFan(f, st.side) * loose * Mathf.Lerp(1f, TurnLayers, turnSlim) * (1f - SwirlFollowBand * Mathf.Max(sim.SwirlWeight, ringFollow))
-                                    * Mathf.SmoothStep(0f, 1f, bu / PeelOff);   // (a torn-off bit floats out there whole, bu)
-                        float fanOff = fan * Mathf.Lerp(Mathf.Clamp(-bandN.y * 4f, -1f, 1f), facing, spineWeight);
-                        // (within the band's bend with the rest of its offset, InnerOffset: farther out than the bend's
-                        // radius on its inner side, the opened-out wash folded over itself into a jagged crumple)
-                        // (but not on the spine, where the washes open out straight up and down: limited by the band's
-                        // bend there, a wash stepped at the sharpest bend of the S - one of the user's "strange breaks")
-                        fanOff = Mathf.Lerp(InnerOffset(off + fanOff, bendHere) - off, fanOff, spineWeight);
-                        // On the spine the washes open out straight up and down, as the concept stacks them: out along
-                        // the band's normal, past the swell where the band falls steeply the upper ones were pushed back
-                        // towards the hero and turned back on themselves into a peak.
-                        c += Vector3.Lerp(bandN * fanOff, Vector3.down * fan, spineWeight);
-                    }
-
-                    // The shield's ring burns: tongues of flame lick outwards off it and its body flickers.
-                    float lick = 0f, burn = 1f, set = 0f;
-                    if (shield && f >= hf)
-                    {
-                        set = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.4f, 0.9f, hard));
-                        // (in ink a gentle swell along the rim, as the concept's concentric strokes: licking out
-                        // at full reach the rim was a ragged crown of flames)
-                        lick = ShieldFlameLick(f, time, st.phase, st.seed) * set * Mathf.Lerp(1f, ShieldInkLick, InkLook);
-                        burn = Mathf.Lerp(1f, ShieldFlicker(f, time, st.phase), set);
-                        Vector3 outward = c - shieldCentre;
-                        outward.z = 0f;
-                        if (outward.sqrMagnitude > 1e-6f)
-                            c += outward.normalized * (lick * (main ? 0.05f : ShieldLickReach) + (main ? 0f : 0.04f * set));
-                        // ... and it circles the body in three dimensions: tilted, its forward half comes round in
-                        // front of the hero and its rear half passes behind him (its outline in the picture unchanged).
-                        // (tilted the way it was thrown round, not the way he faces now: flipped as he turned, its front
-                        // half went behind his body in a frame and the ring seemed to fall apart)
-                        c.z += ShieldRingDepth(c.x - shieldCentre.x, veil.ShieldRingSide, set);
-                    }
-
-                    // Tendrils emerge from the ribbon: thin where they split, then full.
-                    float sw = w * Mathf.Lerp(st.width * LooseInkWidth, main ? 1f : 0.3f, hard) * burn;
-                    // (a braided layer on a weapon runs out into a fine point where it ends, as the concept's strokes:
-                    // ending at full width, the layers left a blunt blob in the whip's spiral and shards by a blade)
-                    if (!main && !shield && !bow) sw *= Mathf.Lerp(1f, Mathf.Lerp(0.1f, 1f, Mathf.SmoothStep(0f, 1f, (end - f) / 0.1f)), hard);
-                    if (!main) sw *= (1f + 1.6f * set) * (1f - 0.3f * lick); // bold tongues, broad brush strokes
-                    // (opened out into the concept's sheaf, InkFan, the layers widen with it: each wash broadens towards
-                    // the tail so they still overlap into one mass, not a fan of separate ribbons)
-                    // (and narrows again before its end: kept broad to the end it was cut off square into a flag where
-                    // its thin curl began)
-                    if (branch) sw *= 1f + InkFanWiden * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.6f, f)) * (1f - Mathf.SmoothStep(0.6f, 1f, u)) * loose;
-                    // (the upper washes are broad translucent sheets where they climb into the swell, InkFan)
-                    if (branch && st.side < 0f && st.width >= 0.3f)
-                    {
-                        float sd = (f - 0.6f) / 0.22f;
-                        sw *= 1f + InkSwellWiden * Mathf.Exp(-sd * sd) * loose * spineWeight;
-                    }
-                    // On the spine a broad wash narrows to a point at its end, as the concept's washes do: ending at its
-                    // full width into a short tip, it read as a wash cut off square (the user's "strange breaks").
-                    if (branch && st.width >= 0.3f)
-                        sw *= Mathf.Lerp(1f, 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f - WashTaper, 1f, u)) * 0.92f, spineWeight * loose);
-                    if (branch) sw *= Mathf.Lerp(TongueWidth(u), Mathf.Lerp(0.25f, 0.51f, Mathf.SmoothStep(0f, 1f, u)), hard);
-                    // a tongue grows out of the band from nothing (no square-cut start where it branches off)
-                    // (on the spine a broad wash grows out over longer, WashGrow: grown over the usual stretch, the light
-                    // washes began as a blunt pale blot beside the band)
-                    float grow = branch && st.width >= 0.3f ? Mathf.Lerp(0.22f, WashGrow, spineWeight * loose) : 0.22f;
-                    if (branch) sw *= Mathf.Lerp(Mathf.SmoothStep(0f, 1f, u / grow), 1f, hard);
-                    // the key art's cloth is solid ink, not a translucent wash (layers seen through each other looked as
-                    // if they passed through each other)
-                    float alpha = a * Mathf.Lerp(Mathf.Lerp(st.alpha, SolidCloth, OpaqueLoose), main ? 1f : 0.7f, hard);
-                    // Loose, it is one band of cloth near the neck (the concept); the tongues of smoke come out
-                    // further back (the key art), and all of them as it hardens into a weapon.
-                    alpha *= Mathf.Lerp(LooseLayerAlpha(s, f), 1f, hard);
-                    if (branch) alpha *= Mathf.SmoothStep(0f, 1f, u * 0.22f / grow * 5f) * Mathf.Lerp(1f, 0.12f, coiled);
-                    if (!main) alpha = Mathf.Lerp(Mathf.Min(1f, alpha * 1.2f), alpha, hard); // fuller tongues (the sheet)
-                    if (!main) alpha *= Mathf.Lerp(1f, TurnLayerAlpha, turnSlim * loose);    // (and fade into it)
-
-                    // a tongue of flame ripples on its own, out of step with the band
-                    // (on the spine a gentle sway of its own, the same all along: held in by the band's bends there, it
-                    // rippled freely between them and stood still round them - a hump in the wash at each bend of the S,
-                    // one of the user's "strange breaks")
-                    if (branch)
-                    {
-                        float sway = FlameRipple(f, time + st.phase * 0.4f) * TongueRipple * loose;
-                        c += nrm * Mathf.Lerp(WithinBend(sway, Mathf.Lerp(bendPeak[i0], bendPeak[i0 + 1], fr)), sway * SpineTongueSway, spineWeight);
-                    }
-                    // (on the spine the ink lies flat, as the concept's: turning edge-on and over, the band pinched to a
-                    // waist with a step in its edge - one of the user's "strange breaks")
-                    float twist = Mathf.Lerp(twistAt[i0], twistAt[i0 + 1], fr) * (1f - spineWeight) + strandTwist * loose;
-                    // set into a weapon the cloth is solid: a ridged blade, a round shaft, lash and limbs (the light runs
-                    // round them)
-                    float cup = CupDepth * loose + WeaponCup(form, f, main) * hard;
-                    c = AboveFloor(sim, c, sw, FloorHold(form, loose) * keepOut);
-                    if (loose > 0.01f) c = Vector3.Lerp(c, sim.OutOfObstacles(c, sw * 0.5f), loose * keepOut);   // no tongue cut off by a wall or ceiling
-                    // (the dark under-layer lies behind the band's face, turning with it: kept behind it in world depth,
-                    // the band's edges swung through it as it twisted and a dark and light 'centipede' showed)
-                    WriteVertex(baseV + i * 2, baseF + i, c, nrm, sw, alpha, st, hard, vit, front, twist, cup, s == 0 ? UnderLayerDepth * loose : 0f);
-                    // (the strand's direction at its end, for the whorl that carries it on: from its last two steps, so
-                    // it is the direction the strand ends in, not the one it had a step before)
-                    if (i > 0)
-                    {
-                        Vector3 stepNow = c - lastC;
-                        lastTan = lastStep.sqrMagnitude > 1e-10f && stepNow.sqrMagnitude > 1e-10f
-                            ? (stepNow.normalized * 1.5f - lastStep.normalized * 0.5f) : stepNow;
-                        lastStep = stepNow;
-                    }
-                    lastC = c; lastW = sw; lastA = alpha; lastHard = hard; lastFront = front; lastTwist = twist; lastCup = cup;
-                }
-
-                if (step > 1) FillBetween(baseV, baseF);
-                // 2) End curl: loose cloth winds into a spiral; on a weapon the end becomes a flame tongue
-                // that licks upwards and back off the blade.
-                float looseEnd = 1f - lastHard;
-                float breathe = 1f + 0.18f * Mathf.Sin(time * (0.5f + 0.4f * st.seed) + st.phase);
-                float flicker = 1f + 0.25f * Mathf.Sin(time * (3.1f + 2f * st.seed) + st.phase * 2f);
-                // Signed turns, blended so the change is smooth: loose, the ends roll down and under into the key
-                // art's spirals (LooseCurl: against the weapon tongues' sense, and tighter); as a weapon a short
-                // tongue flicks off.
-                // (a weapon's tongues curl into small whorls of the key art too - only the strands peeling off the
-                // blade: its core, edge and point keep their crisp shape, WeaponTongueTurns)
-                // (the tongues trail back along the blade and their ends hook upwards - always up: curling down they
-                // closed into little hoops on the blade)
-                float turns = Mathf.Lerp((main ? st.curlSign * 0.2f : -WeaponTongueTurns) * flicker, LooseCurl(st) * breathe * unroll, looseEnd);
-                // A pointed weapon ends in its point: the core gets no flame tongue curling off the tip.
-                // (nor do the braided layers: a weapon's flames are VeilWeaponInk's, drawn as the scarf's strokes - their
-                // own tongues stood off a blade as pale shards and wound into a blob in the whip's spiral; the shield's
-                // ring keeps its licking tongues)
-                float tongue = (main && (Pointed(veil.ShapeForm) || veil.ShapeForm == VeilForm.Whip)) || (!main && !shield) ? 0f : FlameTongueLength(main) * (1f - coiled);   // (the whip's too: its spiral winds into a hairline, not a blob)
-                // (unrolled in a fall the whorl is a straight stroke: at its full length it stood out as a broad flat
-                // wedge with hard edges, CurlLengthInTilt)
-                float length = Mathf.Lerp(tongue * flicker, st.curlLength * curlScale * (1f - 0.6f * walled) * CurlLengthInTilt(sim.TrailTilt), looseEnd) * Mathf.Lerp(0.5f, 1f, reach);
-                // On the spine a broad wash ends in a short tapering point, as the concept's do: only the band and the
-                // thin strokes wind into whorls (a broad wash wound up and back over itself stood up as a hooked flag).
-                if (branch && st.width >= 0.3f) length *= Mathf.Lerp(1f, WashTipLength, spineWeight * looseEnd);
-                lastTan.z = 0f;
-                Vector3 dir = lastTan.sqrMagnitude > 1e-10f ? lastTan.normalized : Vector3.down;
-                // Flames rise: a weapon's tongues bend up and back, away from the direction of the blow.
-                // (the strands peeling off a weapon trail back along it, as the concept's fibres stream off a blade: bent
-                // up off it they stood along its back like the teeth of a comb)
-                Vector3 flameDir = main ? (dir * 0.35f + up * 0.9f + back * 0.35f).normalized : (dir * 0.15f + up * WeaponTongueRise + back).normalized;
-                dir = Vector3.Slerp(dir, flameDir, lastHard).normalized;
-                float heading = Mathf.Atan2(dir.y, dir.x);
-                if (!curlsStarted) { curlHeading[s] = heading; curlTurnsNow[s] = turns; }
-                curlHeading[s] = EaseAngle(curlHeading[s], heading, CurlEase, dt);
-                // (never far behind the strand's own end: easing alone, the whorl kept its old heading for a quarter of
-                // a second after the scarf swung over, and stood off its end at a sharp angle - a hook)
-                curlHeading[s] = heading + Mathf.Clamp(Mathf.DeltaAngle(heading * Mathf.Rad2Deg, curlHeading[s] * Mathf.Rad2Deg), -MaxCurlLag, MaxCurlLag) * Mathf.Deg2Rad;
-                curlTurnsNow[s] = Mathf.Lerp(curlTurnsNow[s], turns, 1f - Mathf.Exp(-CurlEase * dt));
-                // (a weapon's tongue follows its blade at once: the ease is for loose cloth)
-                heading = Mathf.LerpAngle(curlHeading[s] * Mathf.Rad2Deg, heading * Mathf.Rad2Deg, lastHard) * Mathf.Deg2Rad;
-                curlHeading[s] = heading;
-                turns = Mathf.Lerp(curlTurnsNow[s], turns, lastHard);
-                BuildCurl(lastC, heading, Mathf.Lerp(turnFacing, facing, lastHard), length, turns, curlPoints, curl);
-                for (int k = 1; k <= curlPoints; k++)
-                {
-                    float u = (float)k / curlPoints;
-                    Vector3 d = curl[Mathf.Min(k + 1, curlPoints)] - curl[k - 1];
-                    d.z = 0f;
-                    Vector3 nrm = d.sqrMagnitude > 1e-10f ? new Vector3(-d.y, d.x, 0f).normalized : Vector3.up;
-                    // Loose, a curl of smoke: it narrows to a thin line within its first third and winds on as that line
-                    // into an open whorl, fading (the key art; a broad stroke wound into a whorl made a ball of wool).
-                    float sw = lastW * Mathf.Lerp(1f, Mathf.Lerp(TipWidth, 0.03f, lastHard), Mathf.Pow(u, Mathf.Lerp(SmokeTaper, 0.6f, lastHard)));
-                    float alpha = lastA * Mathf.Lerp(1f, Mathf.Lerp(TipAlpha, 0.55f, lastHard), u);
-                    curl[k] = AboveFloor(sim, curl[k], sw, FloorHold(form, looseEnd) * keepOut);
-                    if (looseEnd > 0.01f) curl[k] = Vector3.Lerp(curl[k], sim.OutOfObstacles(curl[k], sw * 0.5f), looseEnd * keepOut);
-                    WriteVertex(baseV + (samples - 1 + k) * 2, baseF + samples - 1 + k, curl[k], nrm, sw, alpha, st, lastHard, vit, lastFront, lastTwist, lastCup * (1f - u), s == 0 ? UnderLayerDepth * looseEnd : 0f);
-                }
-                ClampFolds(vertices, uv2, baseV, perStrand);
-                // No strand may break sharply (the user: "no strand may break sharply, it must always stay smooth"):
-                // whatever offsets, limits and physics laid its body, its line, the angle of its width and its width
-                // are evened out (its ends stay where they are: rooted at the neck, carried on by its whorl).
-                SmoothLine(vertices, uv2, baseV, samples);
-
-                // 3) The middle row: the cloth bows out between its edges, and its normals follow the bow.
-                int baseC = centreBase + baseF;
-                for (int i = 0; i < perStrand; i++)
-                {
-                    int v = baseV + i * 2, cv = baseC + i;
-                    CupSection(vertices[v], vertices[v + 1], faceAt[baseF + i], cupAt[baseF + i], out vertices[cv], out normals[v], out normals[v + 1]);
-                    normals[cv] = faceAt[baseF + i];
-                    colors[cv] = colors[v];
-                    uv2[cv] = uv2[v];
-                }
-            }
+            // Each strand drawn on its own (v0.205.6): it reads the band and the frame laid above and writes only its
+            // own vertices, so the strands are drawn side by side on the worker threads, each exactly as before.
+            frame = new StrandFrame { sim = sim, strands = strands, dt = dt, unroll = unroll, walled = walled, keepOut = keepOut, time = time, vit = vit, reach = reach, facing = facing, turnFacing = turnFacing, bow = bow, rope = rope, form = form, braidScale = braidScale, shield = shield, ringFollow = ringFollow, hf = hf, shieldCentre = shieldCentre, gripFraction = gripFraction, per = per, weaponness = weaponness, coiled = coiled, up = up, back = back };
+            DrawStrands();
 
             curlsStarted = true;
             partMarker.Dispose();
@@ -1385,6 +1041,453 @@ namespace CrimsonVeil.Veil
             shieldOrb?.Update(shieldCentre, VeilFormLibrary.ShieldRadius, facing, time,
                 veil.ShapeForm == VeilForm.Shield ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.4f, 0.9f, weaponNow)) : 0f);
             partMarker.Dispose();
+        }
+
+        /// <summary>What every strand of this frame is drawn from (the band's own arrays aside): set by LateUpdate.</summary>
+        struct StrandFrame
+        {
+            public VeilSimulation sim;
+            public VeilStrands strands;
+            public float dt;
+            public float unroll;
+            public float walled;
+            public float keepOut;
+            public float time;
+            public float vit;
+            public float reach;
+            public float facing;
+            public float turnFacing;
+            public bool bow;
+            public bool rope;
+            public VeilForm form;
+            public float braidScale;
+            public bool shield;
+            public float ringFollow;
+            public float hf;
+            public Vector3 shieldCentre;
+            public float gripFraction;
+            public int per;
+            public float weaponness;
+            public float coiled;
+            public Vector3 up;
+            public Vector3 back;
+        }
+
+        StrandFrame frame;
+
+        /// <summary>The strands drawn side by side on the worker threads (false: one after another on the main thread -
+        /// the same picture to the bit, VeilParallelPlayTests).</summary>
+        public static bool ParallelStrands = true;
+
+        /// <summary>Each strand's own scratch (the course of its cloth, its whorl): shared, the strands drawn side by
+        /// side would write over each other's.</summary>
+        Vector3[][] strandSimPt, strandSimRun, strandCurl;
+        System.Runtime.InteropServices.GCHandle self;
+
+        struct StrandJob : Unity.Jobs.IJobParallelFor
+        {
+            public System.Runtime.InteropServices.GCHandle renderer;
+            public void Execute(int s) => ((VeilRenderer)renderer.Target).DrawStrand(s);
+        }
+
+        /// <summary>Draws every strand of the frame (<see cref="frame"/>), side by side or one after another.</summary>
+        public void DrawStrands()
+        {
+            if (strandCurl == null || strandCurl.Length != Strands.Length)
+            {
+                strandSimPt = new Vector3[Strands.Length][]; strandSimRun = new Vector3[Strands.Length][]; strandCurl = new Vector3[Strands.Length][];
+                for (int s = 0; s < Strands.Length; s++)
+                {
+                    strandSimPt[s] = new Vector3[samples]; strandSimRun[s] = new Vector3[samples]; strandCurl[s] = new Vector3[curlPoints + 1];
+                }
+            }
+            if (ParallelStrands && Strands.Length > 1)
+            {
+                if (!self.IsAllocated) self = System.Runtime.InteropServices.GCHandle.Alloc(this);
+                Unity.Jobs.IJobParallelForExtensions.Schedule(new StrandJob { renderer = self }, Strands.Length, 1).Complete();
+            }
+            else
+                for (int s = 0; s < Strands.Length; s++) DrawStrand(s);
+        }
+
+        /// <summary>Strand <paramref name="s"/>'s body, whorl and middle row, from <see cref="frame"/> (thread-safe: it
+        /// writes only its own vertices and scratch).</summary>
+        void DrawStrand(int s)
+        {
+            var sim = frame.sim;
+            var strands = frame.strands;
+            var dt = frame.dt;
+            var unroll = frame.unroll;
+            var walled = frame.walled;
+            var keepOut = frame.keepOut;
+            var time = frame.time;
+            var vit = frame.vit;
+            var reach = frame.reach;
+            var facing = frame.facing;
+            var turnFacing = frame.turnFacing;
+            var bow = frame.bow;
+            var rope = frame.rope;
+            var form = frame.form;
+            var braidScale = frame.braidScale;
+            var shield = frame.shield;
+            var ringFollow = frame.ringFollow;
+            var hf = frame.hf;
+            var shieldCentre = frame.shieldCentre;
+            var gripFraction = frame.gripFraction;
+            var per = frame.per;
+            var weaponness = frame.weaponness;
+            var coiled = frame.coiled;
+            var up = frame.up;
+            var back = frame.back;
+            var simPt = strandSimPt[s];
+            var simRun = strandSimRun[s];
+            var curl = strandCurl[s];
+            var st = Strands[s];
+            bool main = s == 1;
+            bool branch = st.start > 0f;
+            int baseV = s * per;
+            Vector3 lastC = centre[0], lastTan = Vector3.right, lastStep = Vector3.zero;
+            float lastW = 0f, lastA = 0f, lastHard = 0f, lastFront = 0f;
+            // As a weapon, each strand ends somewhere along the blade, where its flame tongue peels off.
+            // (On a bow every strand runs the whole way round, so both limbs are equally full.)
+            // (every layer burns all round the shield, and runs the whole rope: braided all the way to the ring)
+            float end = StrandEnd(st, main, bow || shield || rope, weaponness, gripFraction);
+            // Keep a pointed weapon's tip clean: the braided strands' tongues flare before the point.
+            if (!main && Pointed(veil.ShapeForm)) end = Mathf.Min(end, Mathf.Lerp(1f, 0.82f, weaponness));
+            // On a weapon the braided strands start at the hand, so the part behind it (a spear's butt) is
+            // just the slim shaft, not every layer of the scarf bundled together.
+            float start = branch && !bow ? Mathf.Lerp(st.start, Mathf.Max(st.start, gripFraction), weaponness) : st.start;
+
+            // A simulated strand's course (VeilStrands) at the drawn samples, once: where it runs and which way.
+            int si = s < MainStrand ? s : s - 1;
+            // (a drawn-only wash has no cloth, VeilStrands.FromDrawing: they come last in Strands, past the cloth's)
+            bool simulated = strands != null && !main && !st.drawnOnly && si < strands.Count && weaponness < 0.999f;
+            // A tongue runs only part of the scarf on as many samples as the band: every other one is enough, the
+            // ones between are laid half way (FillBetween).
+            // (not on the shield's ring: its braided tongues, 9 m round, between every other sample ran straight
+            // and turned at sharp corners - the jagged ring)
+            int step = branch && !shield ? 2 : 1;
+            float defStart = 0f, defEnd = 1f;
+            if (simulated)
+            {
+                var def = strands.Defs[si];
+                defStart = def.start; defEnd = def.end;
+                for (int i = 0; i < samples; i++)
+                {
+                    if (Skipped(i, step, samples)) continue;
+                    float fs = Mathf.Lerp(start, end, (float)i / (samples - 1));
+                    simPt[i] = strands.At(si, Mathf.InverseLerp(defStart, defEnd, fs));
+                }
+                for (int i = 0; i < samples; i++)
+                {
+                    if (Skipped(i, step, samples)) continue;
+                    Vector3 run = simPt[Mathf.Min(i + step, samples - 1)] - simPt[Mathf.Max(i - step, 0)];
+                    run.z = 0f;
+                    simRun[i] = run;
+                }
+            }
+            // (the tongues fanned out in depth turn their faces a little up and out: seen from above or behind
+            // they show cloth, not a row of edges)
+            // (the band itself is turned a little too, BandRoll: facing the side camera square on, seen from the
+            // front its S rising over the head was only an edge - a thin fin)
+            float strandTwist = branch ? (st.phase * 0.25f + DepthRoll * VeilStrands.DepthShare(s, Strands.Length) * VeilStrands.DepthSide(s)) * turnFacing : BandRoll * turnFacing;
+            int baseF = s * perStrand;
+            float lastTwist = 0f, lastCup = 0f;
+
+            // 1) Body: follows the scarf from `start` to `end`.
+            for (int i = 0; i < samples; i++)
+            {
+                if (Skipped(i, step, samples)) continue;
+                float u = (float)i / (samples - 1);
+                float f = Mathf.Lerp(start, end, u);
+                float fi = f * (samples - 1);
+                int i0 = Mathf.Min(Mathf.FloorToInt(fi), samples - 2);
+                float fr = fi - i0;
+                Vector3 c = Vector3.Lerp(centre[i0], centre[i0 + 1], fr);
+                Vector3 nrm = Vector3.Lerp(normalAt[i0], normalAt[i0 + 1], fr).normalized;
+                float w = Mathf.Lerp(widthAt[i0], widthAt[i0 + 1], fr);
+                float a = Mathf.Lerp(alphaAt[i0], alphaAt[i0 + 1], fr);
+                float hard = Mathf.Lerp(hardAt[i0], hardAt[i0 + 1], fr);
+                float loose = 1f - hard;
+
+                // Strands drift apart towards the tail and fold back into one when hardened.
+                float wave = Mathf.Sin(f * Mathf.PI * 2f - time * 0.9f + st.phase);
+                float off;
+                // (a torn-off bit floats where it was torn, out by the sheaf: grown out of the band like a tongue, a
+                // short bit climbed from it to its place in one steep wedge, a spike over the swell)
+                float bu = branch && st.end - st.start < VeilStrands.TornBit ? Mathf.Lerp(u, 1f, spineWeight) : u;
+                if (branch)
+                    // (a hairline stroke sweeps in long arcs round the sheaf, as the concept's: on the spine it waves
+                    // three times as far as a broad wash)
+                    off = (BranchOffset(bu, st.side, tendrilSpread * Mathf.Lerp(0.5f, 1f, vit))
+                           + wave * 0.14f * st.spread * bu * (st.width < 0.2f ? Mathf.Lerp(1f, HairSweep, spineWeight) : 1f)) * loose;
+                else
+                    off = (st.side + wave * 0.35f * st.spread * f) * w * loose * Mathf.SmoothStep(0f, 1f, f * 3f);
+                // Mirror-true: a positive side is below the band whichever way it streams (the normal points
+                // down for a scarf streaming left, up for one streaming right); hanging straight down, the
+                // layers close up on the band.
+                // (on the spine the scarf always streams back behind him, so below is below by his facing: taken from
+                // the band's normal, the side flipped where the swell climbed steeply and the washes there jumped
+                // across the band into jagged spikes)
+                off *= Mathf.Lerp(1f, Mathf.Lerp(Mathf.Clamp(-nrm.y * 4f, -1f, 1f), facing, spineWeight), loose);
+                // Hang from the neck rather than centre on it: the band and its layers spread mostly
+                // downwards, so the scarf streams level behind the hero instead of rising over the head.
+                // The hardening front (half-set cloth) flares up and swirls hardest: the ignition wave.
+                float front = 4f * hard * loose;
+                // As a weapon the strands don't vanish into the blade: they braid around it like
+                // twisting flames (a helix running up the blade), wilder while it ignites.
+                // A real helix: round the blade in depth too, in front of it and behind it in turn (PaintOrder).
+                float braidZ = 0f;
+                if (!main)
+                {
+                    float braidGain = (1f + 1.5f * front) * (1f - coiled) * (rope ? RopeBraidSwell : 1f);
+                    off += WeaponBraid(f * braidScale, time, st.phase, w, hard) * braidGain;
+                    braidZ = WeaponBraidDepth(f * braidScale, time, st.phase, w, hard) * braidGain;
+                }
+
+                off *= Mathf.Lerp(1f, TurnLayers, turnSlim * loose);   // (the layers close up on the band, as above)
+                // (on the spine the hairline strokes arc close round the sheaf, as the concept's: out at their full
+                // reach they swept far above and below it and the scarf stood half again as tall as the concept's)
+                if (branch && st.width < 0.2f) off *= Mathf.Lerp(1f, SpineHairReach, spineWeight * loose);
+                float bendHere = Mathf.Lerp(bendAt[i0], bendAt[i0 + 1], fr);
+                // (a layer stays within the band's bend - but not on the spine, where the layers lie straight above
+                // and below it: there the limit only cut a corner into a layer where it set in)
+                // (nor for the layers that start at the neck: limited there, the dark under-layer dipped towards the
+                // band round each bend of the S into a hump - one of the user's "strange breaks")
+                off = Mathf.Lerp(InnerOffset(off, bendHere), off, Mathf.Max(hard, spineWeight));
+                // On the spine the strands wind round it: slowly, each in its own phase, so they cross the band and
+                // pass in front of it and behind it in turn - the concept's strands wrapped round the scarf's S.
+                float wrapZ = 0f;
+                if (branch && spineWeight > 0f && loose > 0f)
+                {
+                    float ang = VeilSpine.WrapAngle(f, time, st.phase);
+                    float k = spineWeight * loose;
+                    wrapZ = Mathf.Sin(ang) * Mathf.Abs(off) * VeilSpine.WrapDepth * k;
+                    off *= Mathf.Lerp(1f, VeilSpine.WrapCross + (1f - VeilSpine.WrapCross) * Mathf.Cos(ang), k);
+                }
+                // (on the spine a layer lies straight above or below the band, as the concept stacks them - out along
+                // the band's normal it was pushed back towards the hero where the band fell past its swell)
+                Vector3 ov = Vector3.Lerp(nrm * off, Vector3.down * (off * facing), branch ? spineWeight * loose : 0f);
+                ov.z += wrapZ;
+                // The band itself is kept from rising over the head; the tongues further back fan as in the key
+                // art - the upper one climbs into its hook, the lower ones stay close under the band.
+                // (on the spine the sheaf opens out both ways as the concept's does)
+                if (ov.y > 0f) ov.y *= Mathf.Lerp(branch ? Mathf.Lerp(0.55f, 0.5f, hard) : 0.5f, 1f, spineWeight * loose);
+                else if (branch) ov.y *= Mathf.Lerp(Mathf.Lerp(0.55f, 1f, hard), 1f, spineWeight * loose);
+                // (the dark under-layer lies behind the band: the cloth is drawn with depth now)
+                // (on the spine the scarf streams back off the collar itself: no hanging below it)
+                c += ov + new Vector3(0f, -w * HangBelowNeck * loose * (1f - spineWeight) * Mathf.SmoothStep(0f, 1f, f * 4f), (s == 0 ? 0f : (s - 1) * 0.012f) * loose + braidZ);
+                // Loose, a strand is cloth of its own (VeilStrands): it runs where its simulation has it - round
+                // the band, over and under the others - from where it comes off the band; set into a weapon it
+                // is the braid drawn above.
+                if (simulated)
+                {
+                    // (wound round the body in a somersault the tongues follow the band's smooth ring: their own
+                    // cloth could not keep up with the spin and broke into sharp zigzags round him)
+                    // (on the spine the strands are wrapped round it as drawn, VeilSpine: their own cloth only takes
+                    // over where the spine gives way to the physics)
+                    float simW = loose * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(defStart, defStart + 0.04f, f)) * (1f - SwirlFollowBand * Mathf.Max(sim.SwirlWeight, ringFollow)) * (1f - spineWeight);
+                    if (simW > 0f)
+                    {
+                        c = Vector3.Lerp(c, simPt[i], simW);
+                        // its width across its own course, not the band's (across the band's, a strand turning
+                        // away from it folded into spikes)
+                        Vector3 run = simRun[i];
+                        if (run.sqrMagnitude > 1e-8f)
+                        {
+                            var own = new Vector3(-run.y, run.x, 0f).normalized;
+                            if (own.x * nrm.x + own.y * nrm.y < 0f) own = -own;
+                            nrm = Vector3.Lerp(nrm, own, simW);
+                            float nl = nrm.magnitude;
+                            nrm = nl > 1e-6f ? nrm / nl : own;
+                        }
+                    }
+                }
+                // The concept's sheaf (veil_forms_v1): towards the tail the layers open out above and below the band
+                // like a brush stroke splitting into its washes. (Their cloth keeps its length and winds round the
+                // band, so on its own the sheaf stayed one slim band.)
+                if (branch && loose > 0f)
+                {
+                    Vector3 bandN = Vector3.Lerp(normalAt[i0], normalAt[i0 + 1], fr).normalized;
+                    // (peeling off the band gradually along its own first stretch: a layer starting where the sheaf
+                    // is open leapt out of the band at once into a steep peak)
+                    float fan = InkFan(f, st.side) * loose * Mathf.Lerp(1f, TurnLayers, turnSlim) * (1f - SwirlFollowBand * Mathf.Max(sim.SwirlWeight, ringFollow))
+                                * Mathf.SmoothStep(0f, 1f, bu / PeelOff);   // (a torn-off bit floats out there whole, bu)
+                    float fanOff = fan * Mathf.Lerp(Mathf.Clamp(-bandN.y * 4f, -1f, 1f), facing, spineWeight);
+                    // (within the band's bend with the rest of its offset, InnerOffset: farther out than the bend's
+                    // radius on its inner side, the opened-out wash folded over itself into a jagged crumple)
+                    // (but not on the spine, where the washes open out straight up and down: limited by the band's
+                    // bend there, a wash stepped at the sharpest bend of the S - one of the user's "strange breaks")
+                    fanOff = Mathf.Lerp(InnerOffset(off + fanOff, bendHere) - off, fanOff, spineWeight);
+                    // On the spine the washes open out straight up and down, as the concept stacks them: out along
+                    // the band's normal, past the swell where the band falls steeply the upper ones were pushed back
+                    // towards the hero and turned back on themselves into a peak.
+                    c += Vector3.Lerp(bandN * fanOff, Vector3.down * fan, spineWeight);
+                }
+
+                // The shield's ring burns: tongues of flame lick outwards off it and its body flickers.
+                float lick = 0f, burn = 1f, set = 0f;
+                if (shield && f >= hf)
+                {
+                    set = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.4f, 0.9f, hard));
+                    // (in ink a gentle swell along the rim, as the concept's concentric strokes: licking out
+                    // at full reach the rim was a ragged crown of flames)
+                    lick = ShieldFlameLick(f, time, st.phase, st.seed) * set * Mathf.Lerp(1f, ShieldInkLick, InkLook);
+                    burn = Mathf.Lerp(1f, ShieldFlicker(f, time, st.phase), set);
+                    Vector3 outward = c - shieldCentre;
+                    outward.z = 0f;
+                    if (outward.sqrMagnitude > 1e-6f)
+                        c += outward.normalized * (lick * (main ? 0.05f : ShieldLickReach) + (main ? 0f : 0.04f * set));
+                    // ... and it circles the body in three dimensions: tilted, its forward half comes round in
+                    // front of the hero and its rear half passes behind him (its outline in the picture unchanged).
+                    // (tilted the way it was thrown round, not the way he faces now: flipped as he turned, its front
+                    // half went behind his body in a frame and the ring seemed to fall apart)
+                    c.z += ShieldRingDepth(c.x - shieldCentre.x, veil.ShieldRingSide, set);
+                }
+
+                // Tendrils emerge from the ribbon: thin where they split, then full.
+                float sw = w * Mathf.Lerp(st.width * LooseInkWidth, main ? 1f : 0.3f, hard) * burn;
+                // (a braided layer on a weapon runs out into a fine point where it ends, as the concept's strokes:
+                // ending at full width, the layers left a blunt blob in the whip's spiral and shards by a blade)
+                if (!main && !shield && !bow) sw *= Mathf.Lerp(1f, Mathf.Lerp(0.1f, 1f, Mathf.SmoothStep(0f, 1f, (end - f) / 0.1f)), hard);
+                if (!main) sw *= (1f + 1.6f * set) * (1f - 0.3f * lick); // bold tongues, broad brush strokes
+                // (opened out into the concept's sheaf, InkFan, the layers widen with it: each wash broadens towards
+                // the tail so they still overlap into one mass, not a fan of separate ribbons)
+                // (and narrows again before its end: kept broad to the end it was cut off square into a flag where
+                // its thin curl began)
+                if (branch) sw *= 1f + InkFanWiden * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.6f, f)) * (1f - Mathf.SmoothStep(0.6f, 1f, u)) * loose;
+                // (the upper washes are broad translucent sheets where they climb into the swell, InkFan)
+                if (branch && st.side < 0f && st.width >= 0.3f)
+                {
+                    float sd = (f - 0.6f) / 0.22f;
+                    sw *= 1f + InkSwellWiden * Mathf.Exp(-sd * sd) * loose * spineWeight;
+                }
+                // On the spine a broad wash narrows to a point at its end, as the concept's washes do: ending at its
+                // full width into a short tip, it read as a wash cut off square (the user's "strange breaks").
+                if (branch && st.width >= 0.3f)
+                    sw *= Mathf.Lerp(1f, 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f - WashTaper, 1f, u)) * 0.92f, spineWeight * loose);
+                if (branch) sw *= Mathf.Lerp(TongueWidth(u), Mathf.Lerp(0.25f, 0.51f, Mathf.SmoothStep(0f, 1f, u)), hard);
+                // a tongue grows out of the band from nothing (no square-cut start where it branches off)
+                // (on the spine a broad wash grows out over longer, WashGrow: grown over the usual stretch, the light
+                // washes began as a blunt pale blot beside the band)
+                float grow = branch && st.width >= 0.3f ? Mathf.Lerp(0.22f, WashGrow, spineWeight * loose) : 0.22f;
+                if (branch) sw *= Mathf.Lerp(Mathf.SmoothStep(0f, 1f, u / grow), 1f, hard);
+                // the key art's cloth is solid ink, not a translucent wash (layers seen through each other looked as
+                // if they passed through each other)
+                float alpha = a * Mathf.Lerp(Mathf.Lerp(st.alpha, SolidCloth, OpaqueLoose), main ? 1f : 0.7f, hard);
+                // Loose, it is one band of cloth near the neck (the concept); the tongues of smoke come out
+                // further back (the key art), and all of them as it hardens into a weapon.
+                alpha *= Mathf.Lerp(LooseLayerAlpha(s, f), 1f, hard);
+                if (branch) alpha *= Mathf.SmoothStep(0f, 1f, u * 0.22f / grow * 5f) * Mathf.Lerp(1f, 0.12f, coiled);
+                if (!main) alpha = Mathf.Lerp(Mathf.Min(1f, alpha * 1.2f), alpha, hard); // fuller tongues (the sheet)
+                if (!main) alpha *= Mathf.Lerp(1f, TurnLayerAlpha, turnSlim * loose);    // (and fade into it)
+
+                // a tongue of flame ripples on its own, out of step with the band
+                // (on the spine a gentle sway of its own, the same all along: held in by the band's bends there, it
+                // rippled freely between them and stood still round them - a hump in the wash at each bend of the S,
+                // one of the user's "strange breaks")
+                if (branch)
+                {
+                    float sway = FlameRipple(f, time + st.phase * 0.4f) * TongueRipple * loose;
+                    c += nrm * Mathf.Lerp(WithinBend(sway, Mathf.Lerp(bendPeak[i0], bendPeak[i0 + 1], fr)), sway * SpineTongueSway, spineWeight);
+                }
+                // (on the spine the ink lies flat, as the concept's: turning edge-on and over, the band pinched to a
+                // waist with a step in its edge - one of the user's "strange breaks")
+                float twist = Mathf.Lerp(twistAt[i0], twistAt[i0 + 1], fr) * (1f - spineWeight) + strandTwist * loose;
+                // set into a weapon the cloth is solid: a ridged blade, a round shaft, lash and limbs (the light runs
+                // round them)
+                float cup = CupDepth * loose + WeaponCup(form, f, main) * hard;
+                c = AboveFloor(sim, c, sw, FloorHold(form, loose) * keepOut);
+                if (loose > 0.01f) c = Vector3.Lerp(c, sim.OutOfObstacles(c, sw * 0.5f), loose * keepOut);   // no tongue cut off by a wall or ceiling
+                // (the dark under-layer lies behind the band's face, turning with it: kept behind it in world depth,
+                // the band's edges swung through it as it twisted and a dark and light 'centipede' showed)
+                WriteVertex(baseV + i * 2, baseF + i, c, nrm, sw, alpha, st, hard, vit, front, twist, cup, s == 0 ? UnderLayerDepth * loose : 0f);
+                // (the strand's direction at its end, for the whorl that carries it on: from its last two steps, so
+                // it is the direction the strand ends in, not the one it had a step before)
+                if (i > 0)
+                {
+                    Vector3 stepNow = c - lastC;
+                    lastTan = lastStep.sqrMagnitude > 1e-10f && stepNow.sqrMagnitude > 1e-10f
+                        ? (stepNow.normalized * 1.5f - lastStep.normalized * 0.5f) : stepNow;
+                    lastStep = stepNow;
+                }
+                lastC = c; lastW = sw; lastA = alpha; lastHard = hard; lastFront = front; lastTwist = twist; lastCup = cup;
+            }
+
+            if (step > 1) FillBetween(baseV, baseF);
+            // 2) End curl: loose cloth winds into a spiral; on a weapon the end becomes a flame tongue
+            // that licks upwards and back off the blade.
+            float looseEnd = 1f - lastHard;
+            float breathe = 1f + 0.18f * Mathf.Sin(time * (0.5f + 0.4f * st.seed) + st.phase);
+            float flicker = 1f + 0.25f * Mathf.Sin(time * (3.1f + 2f * st.seed) + st.phase * 2f);
+            // Signed turns, blended so the change is smooth: loose, the ends roll down and under into the key
+            // art's spirals (LooseCurl: against the weapon tongues' sense, and tighter); as a weapon a short
+            // tongue flicks off.
+            // (a weapon's tongues curl into small whorls of the key art too - only the strands peeling off the
+            // blade: its core, edge and point keep their crisp shape, WeaponTongueTurns)
+            // (the tongues trail back along the blade and their ends hook upwards - always up: curling down they
+            // closed into little hoops on the blade)
+            float turns = Mathf.Lerp((main ? st.curlSign * 0.2f : -WeaponTongueTurns) * flicker, LooseCurl(st) * breathe * unroll, looseEnd);
+            // A pointed weapon ends in its point: the core gets no flame tongue curling off the tip.
+            // (nor do the braided layers: a weapon's flames are VeilWeaponInk's, drawn as the scarf's strokes - their
+            // own tongues stood off a blade as pale shards and wound into a blob in the whip's spiral; the shield's
+            // ring keeps its licking tongues)
+            float tongue = (main && (Pointed(veil.ShapeForm) || veil.ShapeForm == VeilForm.Whip)) || (!main && !shield) ? 0f : FlameTongueLength(main) * (1f - coiled);   // (the whip's too: its spiral winds into a hairline, not a blob)
+            // (unrolled in a fall the whorl is a straight stroke: at its full length it stood out as a broad flat
+            // wedge with hard edges, CurlLengthInTilt)
+            float length = Mathf.Lerp(tongue * flicker, st.curlLength * curlScale * (1f - 0.6f * walled) * CurlLengthInTilt(sim.TrailTilt), looseEnd) * Mathf.Lerp(0.5f, 1f, reach);
+            // On the spine a broad wash ends in a short tapering point, as the concept's do: only the band and the
+            // thin strokes wind into whorls (a broad wash wound up and back over itself stood up as a hooked flag).
+            if (branch && st.width >= 0.3f) length *= Mathf.Lerp(1f, WashTipLength, spineWeight * looseEnd);
+            lastTan.z = 0f;
+            Vector3 dir = lastTan.sqrMagnitude > 1e-10f ? lastTan.normalized : Vector3.down;
+            // Flames rise: a weapon's tongues bend up and back, away from the direction of the blow.
+            // (the strands peeling off a weapon trail back along it, as the concept's fibres stream off a blade: bent
+            // up off it they stood along its back like the teeth of a comb)
+            Vector3 flameDir = main ? (dir * 0.35f + up * 0.9f + back * 0.35f).normalized : (dir * 0.15f + up * WeaponTongueRise + back).normalized;
+            dir = Vector3.Slerp(dir, flameDir, lastHard).normalized;
+            float heading = Mathf.Atan2(dir.y, dir.x);
+            if (!curlsStarted) { curlHeading[s] = heading; curlTurnsNow[s] = turns; }
+            curlHeading[s] = EaseAngle(curlHeading[s], heading, CurlEase, dt);
+            // (never far behind the strand's own end: easing alone, the whorl kept its old heading for a quarter of
+            // a second after the scarf swung over, and stood off its end at a sharp angle - a hook)
+            curlHeading[s] = heading + Mathf.Clamp(Mathf.DeltaAngle(heading * Mathf.Rad2Deg, curlHeading[s] * Mathf.Rad2Deg), -MaxCurlLag, MaxCurlLag) * Mathf.Deg2Rad;
+            curlTurnsNow[s] = Mathf.Lerp(curlTurnsNow[s], turns, 1f - Mathf.Exp(-CurlEase * dt));
+            // (a weapon's tongue follows its blade at once: the ease is for loose cloth)
+            heading = Mathf.LerpAngle(curlHeading[s] * Mathf.Rad2Deg, heading * Mathf.Rad2Deg, lastHard) * Mathf.Deg2Rad;
+            curlHeading[s] = heading;
+            turns = Mathf.Lerp(curlTurnsNow[s], turns, lastHard);
+            BuildCurl(lastC, heading, Mathf.Lerp(turnFacing, facing, lastHard), length, turns, curlPoints, curl);
+            for (int k = 1; k <= curlPoints; k++)
+            {
+                float u = (float)k / curlPoints;
+                Vector3 d = curl[Mathf.Min(k + 1, curlPoints)] - curl[k - 1];
+                d.z = 0f;
+                Vector3 nrm = d.sqrMagnitude > 1e-10f ? new Vector3(-d.y, d.x, 0f).normalized : Vector3.up;
+                // Loose, a curl of smoke: it narrows to a thin line within its first third and winds on as that line
+                // into an open whorl, fading (the key art; a broad stroke wound into a whorl made a ball of wool).
+                float sw = lastW * Mathf.Lerp(1f, Mathf.Lerp(TipWidth, 0.03f, lastHard), Mathf.Pow(u, Mathf.Lerp(SmokeTaper, 0.6f, lastHard)));
+                float alpha = lastA * Mathf.Lerp(1f, Mathf.Lerp(TipAlpha, 0.55f, lastHard), u);
+                curl[k] = AboveFloor(sim, curl[k], sw, FloorHold(form, looseEnd) * keepOut);
+                if (looseEnd > 0.01f) curl[k] = Vector3.Lerp(curl[k], sim.OutOfObstacles(curl[k], sw * 0.5f), looseEnd * keepOut);
+                WriteVertex(baseV + (samples - 1 + k) * 2, baseF + samples - 1 + k, curl[k], nrm, sw, alpha, st, lastHard, vit, lastFront, lastTwist, lastCup * (1f - u), s == 0 ? UnderLayerDepth * looseEnd : 0f);
+            }
+            ClampFolds(vertices, uv2, baseV, perStrand);
+            // No strand may break sharply (the user: "no strand may break sharply, it must always stay smooth"):
+            // whatever offsets, limits and physics laid its body, its line, the angle of its width and its width
+            // are evened out (its ends stay where they are: rooted at the neck, carried on by its whorl).
+            SmoothLine(vertices, uv2, baseV, samples);
+
+            // 3) The middle row: the cloth bows out between its edges, and its normals follow the bow.
+            int baseC = centreBase + baseF;
+            for (int i = 0; i < perStrand; i++)
+            {
+                int v = baseV + i * 2, cv = baseC + i;
+                CupSection(vertices[v], vertices[v + 1], faceAt[baseF + i], cupAt[baseF + i], out vertices[cv], out normals[v], out normals[v + 1]);
+                normals[cv] = faceAt[baseF + i];
+                colors[cv] = colors[v];
+                uv2[cv] = uv2[v];
+            }
         }
 
         /// <summary>
@@ -1671,7 +1774,7 @@ namespace CrimsonVeil.Veil
         /// </summary>
         public static void ClampFolds(Vector3[] verts, Vector2[] data, int baseV, int count)
         {
-            if (foldLimit.Length < count)
+            if (foldLimit == null || foldLimit.Length < count)
             {
                 foldLimit = new float[count]; foldStep = new Vector3[count]; foldLen = new float[count]; foldTurn = new float[count];
             }
@@ -1748,8 +1851,9 @@ namespace CrimsonVeil.Veil
             }
         }
 
-        static float[] foldLimit = new float[0], foldLen = new float[0], foldTurn = new float[0];
-        static Vector3[] foldStep = new Vector3[0];
+        // (each thread its own: the strands are drawn side by side, DrawStrands)
+        [System.ThreadStatic] static float[] foldLimit, foldLen, foldTurn;
+        [System.ThreadStatic] static Vector3[] foldStep;
 
         /// <summary>
         /// Smooths a strand's line (the middles of its vertex pairs <paramref name="baseV"/> .. + 2 * <paramref name="count"/>,
@@ -1762,7 +1866,7 @@ namespace CrimsonVeil.Veil
         public static void SmoothLine(Vector3[] verts, Vector2[] data, int baseV, int count)
         {
             if (count < 3) return;
-            if (smoothMid.Length < count)
+            if (smoothMid == null || smoothMid.Length < count)
             {
                 smoothMid = new Vector3[count]; smoothTmp = new Vector3[count];
                 smoothAng = new float[count]; smoothLoose = new float[count]; smoothRadius = new float[count];
@@ -1859,10 +1963,10 @@ namespace CrimsonVeil.Veil
             }
         }
 
-        static Vector3[] smoothMid = new Vector3[0], smoothTmp = new Vector3[0];
-        static float[] smoothAng = new float[0], smoothLoose = new float[0], smoothRadius = new float[0],
-            smoothLen = new float[0];
-        static bool[] smoothSharp = new bool[0];
+        // (each thread its own: the strands are drawn side by side, DrawStrands)
+        [System.ThreadStatic] static Vector3[] smoothMid, smoothTmp;
+        [System.ThreadStatic] static float[] smoothAng, smoothLoose, smoothRadius, smoothLen;
+        [System.ThreadStatic] static bool[] smoothSharp;
         /// <summary>Taubin passes over a strand's line and their two steps (towards the neighbours, then back).</summary>
         public const int SmoothPasses = 4;
         public const float SmoothShrink = 0.5f, SmoothInflate = -0.53f;

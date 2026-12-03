@@ -217,7 +217,23 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - V editoru: tělo pramenů 2,6 ms, `ClampFolds` 2,2 ms, `SmoothLine` 1,6 ms, simulované dráhy 0,5 ms, curl 0,5 ms, cup 0,4 ms.
   - **`ClampFolds`:** kroky a úhly se počítají jednou (`foldStep/foldLen/foldTurn`), takže v editoru 2,2 → 1,0 ms. Výsledek je bit po bitu stejný (`VeilFoldTests` drží původní verzi jako referenci).
   - **Testy:** VeilFoldTests 1/1, VeilSmoothnessPlayTests 5/5, TouchControls + TouchMenu 4/4.
-  - **Další krok:** `SmoothLine` a tělo pramenů (Burst? pozor na bitovou shodu), zbytek LateUpdate na PC (proč +1,6 ms od v0.114), PC benchmark po optimalizacích. Pak safe area a karta Ovládání na telefonu.
+- **v0.205.7 (pokračování optimalizace):**
+  - **Hrdina:** s hrdinou je snímek 4,48 ms, bez něj (`-cvoff Player`) 1,43 ms. Hrdina tedy stojí ~3 ms, nepřátelé ~0,5 ms.
+  - **Prameny souběžně:**
+    - Tělo smyčky přes prameny je teď `VeilRenderer.DrawStrand(int s)`. Hodnoty snímku jsou v `StrandFrame frame`.
+    - Každý pramen má vlastní scratch (`strandSimPt/SimRun/Curl`). Scratch v `ClampFolds`/`SmoothLine` je `[ThreadStatic]`.
+    - `DrawStrands()` spouští `IJobParallelFor` (`StrandJob` přes `GCHandle`, bez Burstu, bez alokací). `ParallelStrands = false` přepne na postupné kreslení.
+    - Pramen nečte nic, co zapsal jiný pramen. `simPt` se čte jen na nepřeskočených vzorcích.
+  - **Test `VeilParallelPlayTests`:** v každém snímku kreslí postupně i souběžně ze stejného stavu (vrací `curlHeading`/`curlTurnsNow`) a porovná vrcholy, normály, barvy a uv2 bit po bitu. Prošlo 414 snímků: stání, běh, skok, otočka a meč, kopí, bič, luk a štít.
+  - **Výsledky (release IL2CPP 1080p):** start 3,55 ms (282 fps), x72 3,31 (302), x112 3,18 (314). Spikes nad 6,9 ms: 32 → 0.
+  - **Dev build:**
+    - VeilRenderer 1,89 → 0,93 ms. LateUpdate 2,04 ms, FinishFrameRendering 1,05 ms.
+    - HeroAnimator 0,36, Veil 0,32, SpringBones 0,30, Mocap 0,21 ms. UGUI (canvasy) ~0,4 ms.
+  - **Testy:** VeilParallel 1/1, VeilSmoothness + HeroMoveSet + CombatFeel + Casting 79/79 (včetně testu bez garbage).
+  - **Další krok:**
+    - Změřit telefon s v0.205.7 (vývojový build).
+    - Další páky: simulace šály (`CV.Veil`, na telefonu 0,9–1,7 ms), FinishFrameRendering, UGUI canvasy, HeroAnimator/SpringBones.
+    - Pak safe area a karta Ovládání na telefonu.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

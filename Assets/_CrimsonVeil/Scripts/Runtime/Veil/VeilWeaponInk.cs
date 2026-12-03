@@ -65,6 +65,12 @@ namespace CrimsonVeil.Veil
         /// <summary>Which way (world, in the picture's plane) the nocked arrow points: the bow's aim.</summary>
         public Vector3 ArrowDir;
 
+        /// <summary>The drawn mesh, and where the nocked arrow's strip lies in it (pairs of vertices across it, from its
+        /// nock to its point) - for the tests.</summary>
+        public Mesh Mesh => mesh;
+        public static int ArrowFirstVertex => Arrow * MaxSamples * 2;
+        public static int ArrowSamples => MaxSamples;
+
         public VeilWeaponInk(Material material, Material dropMaterial = null)
         {
             int per = MaxSamples * 2;

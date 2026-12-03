@@ -127,6 +127,36 @@ namespace CrimsonVeil.Tests
         }
 
         [UnityTest]
+        public IEnumerator ShotAfterShot_TheNockedArrow_StaysOnTheStringAsHeDraws()
+        {
+            // the user: "nějak problikávají šípy" - shot after shot from the bow held, a press while the next arrow was
+            // being nocked hid it again for a moment (the wait for a bow to form, meant for a shot out of the cloth)
+            yield return Watch("idle", 1f);
+            var veil = player.GetComponent<VeilController>();
+            veil.Unlock(VeilForm.Bow);
+            input.cast = VeilForm.Bow;
+            float first = Time.time + 3f;
+            while (Time.time < first && !(veil.ShapeForm == VeilForm.Bow && Time.time - veil.LastArrowAt < 0.1f)) yield return null;
+            Assert.Less(Time.time - veil.LastArrowAt, 0.1f, "the first arrow is loosed");
+            // the next arrow is nocked a moment later; press while it is still coming onto the string
+            float looseAt = veil.LastArrowAt, wait = Time.time + 2f;
+            while (Time.time < wait && renderer.ArrowShown < 0.35f) yield return null;
+            Assert.That(renderer.ArrowShown, Is.InRange(0.35f, 0.99f), "caught as it is nocked");
+            float atPress = renderer.ArrowShown, least = atPress;
+            input.cast = VeilForm.Bow;
+            float until = Time.time + 1.5f;
+            while (Time.time < until && Mathf.Approximately(veil.LastArrowAt, looseAt))
+            {
+                yield return new WaitForEndOfFrame();
+                if (Mathf.Approximately(veil.LastArrowAt, looseAt)) least = Mathf.Min(least, renderer.ArrowShown);
+                yield return null;
+            }
+            Debug.Log($"[arrow] shown {atPress:F2} at the press, least {least:F2} until it flew");
+            Assert.AreNotEqual(looseAt, veil.LastArrowAt, "the second arrow is loosed");
+            Assert.GreaterOrEqual(least, atPress - 0.05f, "it stays on the string until it flies");
+        }
+
+        [UnityTest]
         public IEnumerator TheShield_IsASphereOfSwirlingInk_NotAHoop()
         {
             // the concept (veil_forms_v1, panel 5): translucent washes swirl inside the ring, round the hero

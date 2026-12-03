@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.204.1] – 2026-12-03
+### Přidáno
+Uživatel: „Udělej, co zbývá“ (zbytky po v0.204.0).
+- **Testy pro opravy, které dosud hlídalo jen měření:**
+  - `HeroMoveSetPlayTests.TheWhip_StrikesBeforeHim_NotWhatIsBehindHim`: věc za hrdinou bič nezasáhne, věc před ním ano.
+  - `VeilSmoothnessPlayTests.ShotAfterShot_TheNockedArrow_StaysOnTheStringAsHeDraws`: stisk během nasazování šípu ho neschová.
+  - `VeilArrowInkTests`: nasazený šíp má stejnou šířku, ať míří kamkoli.
+  - Oba testy ve hře byly ověřené tak, že při dočasném vrácení staré chyby selžou.
+- **Ověřeno, ne změněno:** kopí při „vodorovném“ bodnutí míří na střed nepřítele (pomoc s mířením), proto na nahrávce s přízrakem míří asi 12° dolů. Bez nepřítele je vodorovné. Druhé bodnutí komba je o 24° výš než to první. Hrdina při něm dělá stejný hluboký výpad jako při ostatních.
+
 ## [0.204.0] – 2026-12-03
 ### Změněno
 Uživatel: „Ano, zvýraznit“, „proč zalamuješ při útoku kopí, to přece nedává smysl“, „první sek meče vletí do podlahy“, „nějak problikávají šípy“.

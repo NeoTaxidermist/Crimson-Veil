@@ -141,6 +141,13 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Špička meče končí asi 10 cm nad čárou podlahy, těsně, ale už ne v ní.
     - Hrdina při druhém bodnutí kopím nemá vlastní hluboký postoj.
     - Omezení biče a oprava šípů nemají vlastní test.
+- **v0.204.1 (uživatel: „Udělej, co zbývá“):**
+  - **Testy:**
+    - `HeroMoveSetPlayTests.TheWhip_StrikesBeforeHim_NotWhatIsBehindHim` hlídá bič.
+    - `VeilSmoothnessPlayTests.ShotAfterShot_TheNockedArrow_StaysOnTheStringAsHeDraws` a EditMode `VeilArrowInkTests` hlídají šípy.
+    - Oba testy ve hře selžou při dočasném vrácení chyby (`WhipBehind` 5, starý stav šípu). V `CombatFeelPlayTests` test biče chybu nechytil, protože tamní tělo nemá ruku a bič se za záda nenapřahuje.
+    - Kvůli testům přibyly `VeilRenderer.ArrowShown`, `VeilWeaponInk.Mesh`, `ArrowFirstVertex` a `ArrowSamples`.
+  - **Kopí:** sonda `M40_SpearProbe` ukázala, že „vodorovné“ bodnutí míří na střed nepřítele (`VeilAim.Assist`, u přízraka −12°). Bez nepřítele je bodnutí vodorovné a druhé bodnutí je o 24° výš. Postoj kopí jsem neměnil: hluboký výpad (`Stance`) platí pro všechna mířená bodnutí pod 35°, takže i pro druhé.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

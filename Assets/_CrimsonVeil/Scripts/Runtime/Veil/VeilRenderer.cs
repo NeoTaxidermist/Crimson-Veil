@@ -1593,6 +1593,9 @@ namespace CrimsonVeil.Veil
         /// <summary>How long (s) the bow has stood formed in his hand: an arrow on it is not taken off as he draws.</summary>
         float bowStood;
 
+        /// <summary>How far the nocked arrow is shown this frame (0..1; 0 with no bow).</summary>
+        public float ArrowShown => weaponInk != null ? weaponInk.ArrowShown : 0f;
+
         /// <summary>After how long (s) formed the bow counts as held, not still forming out of the cloth.</summary>
         public const float BowStoodFor = 0.2f;
 

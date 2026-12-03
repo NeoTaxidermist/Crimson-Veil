@@ -1595,6 +1595,26 @@ namespace CrimsonVeil.Tests
             Assert.IsNull(veil.Latched);
         }
 
+        // The whip strikes only before him (v0.203, the user: "opravit všechny tři"): wound back over his shoulder and
+        // head it is not yet a blow, and a thing behind him is not struck by it.
+        [UnityTest]
+        public IEnumerator TheWhip_StrikesBeforeHim_NotWhatIsBehindHim()
+        {
+            yield return Wait(0.8f);
+            float f = veil.Facing;
+            var behind = Box("behind", new Vector3(Pos.x - f * 0.8f, Pos.y + 1.7f, 0f), new Vector3(0.9f, 3.2f, 1f));
+            behind.GetComponent<Collider>().isTrigger = true;
+            var back = behind.AddComponent<HitDummy>();
+            var ahead = Box("ahead", new Vector3(Pos.x + f * 2.2f, Pos.y + 1f, 0f), new Vector3(0.4f, 2f, 1f));
+            ahead.GetComponent<Collider>().isTrigger = true;
+            var front = ahead.AddComponent<HitDummy>();
+            input.cast = VeilForm.Whip;
+            yield return Wait(1.2f);
+            Debug.Log($"[whipback] front {front.Hits}, behind {back.Hits}");
+            Assert.Greater(front.Hits, 0, "the lash lands before him");
+            Assert.AreEqual(0, back.Hits, "nothing behind him is struck by the wind-up");
+        }
+
         [UnityTest]
         public IEnumerator AWraith_ClosesIn_WindsUpAndStrikes_TheHeroReels()
         {

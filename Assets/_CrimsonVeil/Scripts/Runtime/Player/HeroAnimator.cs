@@ -1260,7 +1260,23 @@ namespace CrimsonVeil.Player
         public const float WallClearance = 0.015f;
 
         /// <summary>How far (m) the drawn body went into a wall this frame, after it was pushed out (0 = clear of it).</summary>
-        public float SkinInWall { get; private set; }
+        public float SkinInWall
+        {
+            get
+            {
+                // (measured only when asked: nothing in the game reads it, and measured after every fit the skin's
+                // thousands of points and the rays across them were half the walls' cost each frame, v0.205.12)
+                if (skinStale)
+                {
+                    skinStale = false;
+                    SkinIntoWalls(out float right, out float left);
+                    skinInWall = Mathf.Max(right, left);
+                }
+                return skinInWall;
+            }
+        }
+        float skinInWall;
+        bool skinStale;
 
         void SetupBodyPoints()
         {
@@ -1376,12 +1392,8 @@ namespace CrimsonVeil.Player
             bool further = Mathf.Abs(want) > Mathf.Abs(wallOffset) || want * wallOffset < 0f;
             wallOffset = further ? want : Mathf.Lerp(wallOffset, want, 1f - Mathf.Exp(-20f * dt));
             hips.position += Vector3.right * wallOffset;
-            if (free)
-            {
-                SkinIntoWalls(out float r2, out float l2);
-                SkinInWall = Mathf.Max(r2, l2);
-            }
-            else SkinInWall = 0f;
+            if (free) skinStale = true;
+            else { skinInWall = 0f; skinStale = false; }
         }
 
         bool wallFree;
@@ -1473,8 +1485,7 @@ namespace CrimsonVeil.Player
             PalmToStone(upperArmL, lowerArmL, handL, handSkinL, face, side, away);
             PalmToStone(upperArmR, lowerArmR, handR, handSkinR, face, side, away);
             FeetOnWall(face, side, cling, float.PositiveInfinity, SlideFootHigh, SlideFootLow);
-            SkinIntoWalls(out float right, out float left);
-            SkinInWall = Mathf.Max(right, left);
+            skinStale = true;
         }
 
         int handSkinL = -1;
@@ -1630,7 +1641,7 @@ namespace CrimsonVeil.Player
         {
             if (!wallFree || bodyBones == null || player.Motor.State == MotorState.LedgeHang || player.Motor.State == MotorState.Climbing || player.Motor.State == MotorState.WallSlide) return;
             SkinIntoWalls(out float right, out float left);
-            if (right <= 0f && left <= 0f) { SkinInWall = 0f; return; }
+            if (right <= 0f && left <= 0f) { skinInWall = 0f; skinStale = false; return; }
             if (right > 0f) right += WallClearance;
             if (left > 0f) left += WallClearance;
             float more = Mathf.Clamp(wallOffset + left - right, -WallMaxPush, WallMaxPush) - wallOffset;
@@ -1639,8 +1650,7 @@ namespace CrimsonVeil.Player
             var shift = Vector3.right * more;
             hips.position += shift;
             if (veilAnchor != null) veilAnchor.position += shift;
-            SkinIntoWalls(out float r2, out float l2);
-            SkinInWall = Mathf.Max(r2, l2);
+            skinStale = true;
         }
 
         /// <summary>The fingers (null when the model has no finger bones).</summary>

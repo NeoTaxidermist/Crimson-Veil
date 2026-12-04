@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.205.12] – 2026-12-04
+### Změněno
+- **Animátor hrdiny neměří kůži ve stěně zbytečně.** Po každém odsunutí těla od stěny se znovu přepočítávalo 4000 bodů kůže a vrhaly se paprsky, jen aby se vyplnil údaj `SkinInWall`, který hra nikde nečte. Teď se ten údaj počítá až při čtení. Samotné odsunutí od stěny se nezměnilo.
+
 ## [0.205.11] – 2026-12-04
 ### Změněno
 - **Pružné kosti kabátu a šerpy čtou polohu nohou jednou za snímek, ne znovu pro každý řetěz.** Řetězy pod nohama neleží, takže jejich natočení nohy nepohne a hodnoty jsou stejné.

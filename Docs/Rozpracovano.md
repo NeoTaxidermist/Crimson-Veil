@@ -256,7 +256,14 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
   - **HUD:** celý stojí 0,24 ms. Hlavně `EnergyScarf`, který se přestavuje 30× za sekundu.
   - **Prameny:** jsou vyrovnané, každý asi 0,38 ms v Monu. Strop je počet jader.
   - **Odpad v buildu:** asi 300 B na snímek, zhruba 1 GC za 8 s. Měření v editoru ukazuje kilobajty v `Enemy.Update`, `PlayerController.Update` a `HeroAnimator.Ground`, ale to je hlavně editor. Konkrétní viník v buildu nenalezen. Byl by potřeba vývojový build s profilerem a callstacky.
-- **Ještě by šlo:** `SpringBones` čte polohy kolizních kostí (nohou) pro každý řetěz znovu, stačilo by jednou za snímek.
+- **v0.205.11:** `SpringBones` čte polohy kolizních kostí jednou za snímek (`colliderAt`/`colliderEndAt`).
+- **v0.205.12:** `HeroAnimator.SkinInWall` se počítá až při čtení (`skinStale`). Odpadly tím druhé volání `SkinIntoWalls` v `KeepOffWalls`, `BraceOnWall` a `WallTouchUp`.
+  - **Testy:** HeroBodyWall + Traversal 22/22, HeroMoveSet 36/36.
+  - **Občasný pád testu `TheHero_AllocatesNoGarbage_FrameByFrame`** (2 ze 7 běhů):
+    - Hlásí 0,58–0,64 MB přímo v `CV.Player` (`PlayerController.Update`) během jednoho snímku. Jsou to kusy po 56 KB a 135 KB, bez vnořené značky a bez logu.
+    - Kód `PlayerController` jsem neměnil. Se zapnutými callstacky alokací se pád nepodařilo zachytit.
+    - Vyšetřit při plném běhu testů.
+  - **Telefon:** na serveru je teď build s v0.205.9. Uživatel ho zatím nenainstaloval.
   - **Další krok:**
     - Změřit telefon (vývojový build na `http://192.168.0.221:8765/` je zatím v0.205.7).
     - Další páky: simulace šály (`CV.Veil`, na telefonu 0,9–1,7 ms), FinishFrameRendering, UGUI canvasy, HeroAnimator/SpringBones.

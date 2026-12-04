@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.213.0] – 2026-12-04
+### Opraveno
+- **Šleh nahoru je plynulý a má zase oblouk.** Šňůra už během dvou snímků nepřeskočí z polohy za hrdinou nahoru. Plynule obkrouží oblouk zezadu přes vršek před hrdinu, nejvýš asi 0,9 m za snímek. Opravy:
+  - **Paže:** dřív držela pěst třetinu šlehu u boku a pak ji vymrštila nad hlavu. Teď ji plynule zvedá dolů, dozadu a nad hlavu, tedy stejným směrem, jakým jde šňůra.
+  - **Zápěstí:** se šňůrou za předloktím natáčí rukojeť čím dál méně. Dřív rukojeť přeskočila z jedné strany na druhou o 90° a tuhá šňůra s ní švihla o 2 m.
+  - **Oblouk:** začíná už v nápřahu a táhne se do půlky šlehu.
+  - **Vedení:** šňůru dál od ruky vede zapsaný oblouk a volně létá jen tenký konec.
+- **Stoupavý úder bičem z přikrčení** vynese hrdinu nahoru až ve chvíli, kdy šňůra přejde přes vršek (`VeilWeaponPose.WhipRiseAt`). Dřív vyletěl hned a protivníka nad sebou minul dřív, než k němu šňůra zezadu došla. Trefoval ho jen trhaný švih paže dopředu, který teď zmizel. Hrdina vyletí 2,2 m, protivník dostane zásah a je vyhozen nahoru.
+
 ## [0.212.0] – 2026-12-04
 ### Změněno
 - **Šňůra biče je fyzikální a pohyb jí dává ruka.** Při šlehu je šňůra řetěz bodů. U rukojeti je těžký a tuhý, ke špičce lehčí a ohebnější. Kořen šňůry nese rukojeť a dál šňůra letí volně, takže pohyb pěsti a zápěstí po ní proběhne jako vlna. Vzniká smyčka, která se odvalí dopředu, a na tenkém konci prásknutí. Zapsaná dráha šlehu šňůru jen lehce vede, aby bylo vidět, kam úder míří. Pevně ji drží jen v nápřahu a po prásknutí. Dřív se celá šňůra jen natáčela kolem pěsti podle zapsané dráhy a pohyb ruky v ní nebyl.

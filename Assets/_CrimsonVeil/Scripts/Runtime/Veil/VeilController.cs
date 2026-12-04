@@ -45,6 +45,7 @@ namespace CrimsonVeil.Veil
         const float SwordGuardBlend = 0.1f;
         bool morphFromCloth;
         bool lunged;
+        bool riseAwaited;
         /// <summary>This blow's swing has been heard (it is heard as the blade cuts: <see cref="CrimsonVeil.Combat.GameSound.SwingSoundAt"/>).</summary>
         bool swingHeard;
         float releaseTime = 99f;
@@ -773,7 +774,9 @@ namespace CrimsonVeil.Veil
             Rising = motor != null && !LowBlow && !motor.IsCrouching && input != null
                      && VeilAim.RisingStrike(player.IsGrounded, sinceCrouched, input.AimY, ShapeForm);
             AttackAim = Rising ? AimNow(ShapeForm, false, 90f) : AimNow(ShapeForm, airborne);
-            if (Rising && !motor.Rise()) Rising = false;
+            // (the whip's rising strike leaps once its lash has come over the top: VeilWeaponPose.WhipRiseAt)
+            riseAwaited = Rising && ShapeForm == VeilForm.Whip;
+            if (Rising && !riseAwaited && !motor.Rise()) Rising = false;
             if (LowBlow) motor.HoldLow = true;
             // (a level cut of the sword is written: VeilWeaponPose.SwordArc - aimed, low and rising blows keep the arm's)
             SwordCutWritten = ShapeForm == VeilForm.Sword && !LowBlow && !Rising && Mathf.Abs(AttackAim) < SwordWrittenAim;
@@ -862,6 +865,7 @@ namespace CrimsonVeil.Veil
         {
             LowBlow = false;
             Rising = false;
+            riseAwaited = false;
             if (player != null && player.Motor != null) player.Motor.HoldLow = false;
         }
 
@@ -1615,6 +1619,11 @@ namespace CrimsonVeil.Veil
                     float further = Combo.Current.finisher ? HeroAttackChoreography.FinisherLunge : 1f;
                     if (!(input != null && input.StandHeld && player.IsGrounded)) player.Motor.Lunge(lungeSpeed * further * (LowBlow ? LowLunge : 1f));
                 }
+                if (riseAwaited && t >= VeilWeaponPose.WhipRiseAt)
+                {
+                    riseAwaited = false;
+                    if (player == null || player.Motor == null || !player.Motor.Rise()) Rising = false;
+                }
                 if (t >= 1f)
                 {
                     attackTime = -1f;
@@ -1758,7 +1767,7 @@ namespace CrimsonVeil.Veil
                 if (fore.sqrMagnitude > 1e-6f)
                     stockTurn = Mathf.DeltaAngle(canonicalForearmAngle, Mathf.Atan2(fore.y, fore.x) * Mathf.Rad2Deg);
                 float lash = VeilWeaponPose.WhipBlowTurn(t, AttackAim, WeaponStep);
-                stockTurn += Mathf.Clamp(Mathf.DeltaAngle(stockTurn, lash), -VeilWeaponPose.WhipWristCock, VeilWeaponPose.WhipWristCock);
+                stockTurn += VeilWeaponPose.WhipCock(Mathf.DeltaAngle(stockTurn, lash));
             }
             if (ShapeForm == VeilForm.Spear && t >= 0f && WeaponStep > 0)
             {
@@ -1866,6 +1875,7 @@ namespace CrimsonVeil.Veil
                 // lightly through the throw and the crack.
                 if (written)
                 {
+                    whipRod.Overhead = Mathf.InverseLerp(0f, 60f, AttackAim);
                     whipRod.Tick(restBuf, handIndex, whipBuf, VeilWeaponPose.WhipGuideRate(t, AttackAim), dt);
                     // held out after the crack it settles onto its written line, so it is let fall from one clean curve
                     float settled = VeilWeaponPose.WhipRodSettled(t);

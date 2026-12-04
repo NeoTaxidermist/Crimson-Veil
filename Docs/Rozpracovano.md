@@ -282,6 +282,20 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.213.0 (uživatel k v0.212: „práskání nahoru není plynulé a zase ztratilo ten oblouk“):**
+    - **Příčina skoku:** šňůra skočila mezi dvěma snímky o 2 m. Ukázalo to měření v klipu `M46`: tick `zb_bic_nahoru` vypisuje pěst, střed a špičku šňůry.
+      - **Paže:** `VeilWhipGrip.Up` měla pěst u boku až do vzorku 8 a ve 2 vzorcích ji vymrštila nad hlavu.
+      - **Zápěstí:** natočení (±45° ke šňůře) přeskočilo z −45 na +45 ve chvíli, kdy šňůra minula protilehlou stranu předloktí.
+      - **Kořen:** tuhý kořen v `WhipChain` se ohýbá kratší cestou, takže při protilehlé šňůře přeskakoval.
+    - **Opravy:**
+      - **Paže:** vzorky 3–19 tabulky `Up` jsou přepočítané z nahrané tabulky. Loket se prolíná, předloktí se otáčí po směru hodin (−54° u vzorku 2 → −300°, tj. 60° nahoru dopředu u vzorku 12: dolů, dozadu, nad hlavu, stejně jako šňůra), loket jde na (0,02; 0,20). Od vzorku 12 se pohyb plynule vrací k nahranému vzorku 20. Dlaň leží na předloktí. Prolínání zápěstí a lokte zvlášť otočilo předloktí o 160° za 2 snímky. Skript je `smooth_up3.py` ve scratchpadu.
+      - **Stoupavý úder bičem:** hrdina vyletí až v `VeilWeaponPose.WhipRiseAt` 0,45 (`riseAwaited` ve `VeilController`), kdy šňůra přejde přes vršek. S plynulou paží výskok hned na začátku protivníka nad hrdinou minul. Šňůra byla ještě za zády a hrdina vyletěl kolem něj. Test `UpOutOfTheCrouch_ARisingStrike_*` sám prošel, v dávce ne. Teď hrdina vyletí 2,23 m a zásah je 1.
+    - **Testy:** EditMode 84 z 84. PlayMode HeroMoveSet prošlo 39 z 39. HeroMoveSet + VeilSmoothness + CombatFeel prošly 57 z 58 před opravou výskoku (padal jen stoupavý úder).
+    - **Nahrávky:** `zb_bic_nahoru_v213.mp4`, `zb_bic_rovne_v213.mp4` a `nahoru_detail.png` ve scratchpadu.
+      - **Zápěstí:** `VeilWeaponPose.WhipCock(toLash)`: plné natočení do 90°, pak plynule na 0° u šňůry přímo za předloktím.
+      - **Oblouk:** `WhipBlowTurn` nahoru začíná v `WhipOverheadSetOff` 0,12 a končí v `WhipOverheadThrownAt` 0,5. Průběh je smoothstep z 65 % a u² z 35 %.
+      - **Tyč:** `WhipRod.Overhead` posouvá `DrivenTo`/`FreeFrom` na 0,5/0,8 a vedení `WhipGuideLightOverhead` je 30/s.
+    - **Klip:** `M46` u `zb_bic_nahoru` má kameru výš a dál (zoom 0,8), aby byl vidět celý oblouk.
   - **v0.212.0 (uživatel k v0.211: „to ještě zdaleka nestačí, to není vůbec plynulý pohyb, co by vycházel ze zápěstí“):**
     - **`WhipRod` (nový, `Scripts/Runtime/Veil/WhipRod.cs`):** šňůra v zapsaném šlehu je verletova tyč. Hmotnost klesá od rukojeti (1) ke špičce (0,12). Kořen do `DrivenTo` 0,22 nese zapsaná dráha (`WhipChain`) a od `FreeFrom` 0,4 je šňůra volná. Na zapsanou dráhu ji táhne `VeilWeaponPose.WhipGuideRate(t)`: 30/s v nápřahu a po prásknutí, 8/s od nápřahu do `WhipCrackAt` + 0,06. Ohyb má limit `BendRadius(s)` = `WhipBendRadius` × 1,5 u rukojeti, nejméně 0,12 m, a vyrovnává se měkce z obou stran (`BendGive` 0,5).
     - **Stejnost šlehu:**

@@ -32,6 +32,12 @@ namespace CrimsonVeil.Veil
         /// <summary>The thick root of the thong (share of the lash) is carried by the stock along the written lash, as a
         /// braided whip's stiff root is: it hands the stock's motion on; from <see cref="DrivenTo"/> on the lash is free.</summary>
         public const float DrivenTo = 0.22f, FreeFrom = 0.4f;
+        /// <summary>The same, in a blow thrown over his head: the arc there is the blow's whole picture (the user: "zase
+        /// ztratilo ten oblouk" - left freer, the lash trailed low behind him and then flew straight up), so the written
+        /// arc carries the lash further out and only its thin end flies free.</summary>
+        public const float DrivenToOverhead = 0.5f, FreeFromOverhead = 0.8f;
+        /// <summary>How far (0..1) the blow is one thrown over his head (set before <see cref="Tick"/>).</summary>
+        public float Overhead;
         /// <summary>How much of the guide's pull the lash keeps as speed (0: a pull of the shape only).</summary>
         public const float GuideCarry = 0.5f;
         /// <summary>The tightest curl the flying lash may take (m): a real fall curls tighter, but in a blow seen from afar
@@ -90,6 +96,8 @@ namespace CrimsonVeil.Veil
             float keep = Mathf.Exp(-Drag * h);
             float pull = 1f - Mathf.Exp(-Mathf.Max(0f, guideRate) * h);
             float startLag = ahead - dt;   // how far behind the last frame the rod stood
+            float over = Mathf.Clamp01(Overhead);
+            float drivenTo = Mathf.Lerp(DrivenTo, DrivenToOverhead, over), freeFrom = Mathf.Lerp(FreeFrom, FreeFromOverhead, over);
             for (int k = 1; k <= steps; k++)
             {
                 float u = dt > 1e-6f ? Mathf.Clamp01((k * Step - startLag) / dt) : 1f;
@@ -102,7 +110,7 @@ namespace CrimsonVeil.Veil
                     p[i] += v + new Vector2(0f, -Gravity) * (h * h);
                     // the root goes with the stock (eased into the free lash)
                     float s = (float)(i - handIndex) / (last - handIndex);
-                    float carried = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(DrivenTo, FreeFrom, s));
+                    float carried = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(drivenTo, freeFrom, s));
                     if (carried > 0f)
                     {
                         Vector2 g = Vector2.Lerp(prevGuide[i], guide[i], u);

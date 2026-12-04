@@ -734,6 +734,12 @@ namespace CrimsonVeil.Veil
         /// loop's run down the lash after it.</summary>
         public const float WhipCrackAt = 0.54f;
 
+        /// <summary>Attack progress at which a rising strike with the whip carries him up: once the lash has come over
+        /// the top. (Leaping with the blow, as the sword does, he shot up past what was over him before the lash -
+        /// wound back behind him - came round to it: it struck only when the arm snapped forward early, which made the
+        /// upward lash jerk.)</summary>
+        public const float WhipRiseAt = 0.45f;
+
         /// <summary>The way the lash is thrown from behind him, in degrees off the blow's aim: up and back for a level
         /// lash, down behind the hip for one aimed up.</summary>
         public const float WhipBack = 150f;
@@ -762,17 +768,22 @@ namespace CrimsonVeil.Veil
         public static float WhipBlowTurn(float t, float aim)
         {
             float back = WhipWindUp(aim);
-            if (t < WhipWoundAt) return back;
-            float thrown = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WhipWoundAt, WhipThrownAt, t));
             // aimed up: one great arc from behind him over his head to before him (not the shortest way round), swept
-            // slower than a level throw so the arc is seen
-            // (eased in and stopped short, as a hand cracks a whip: the stop sends a loop rolling up the lash; swept at
-            // an even pace it was a stiff rod turned through a half circle - "nemá tu eleganci biče")
+            // slower than a level throw so the arc is seen: it sets off already in the wind-up and gathers speed into
+            // the throw (as a hand cracks a whip: the stop sends a loop rolling up the lash), then eases out before him.
+            // (Swept in the throw alone, u², it went from lying behind him to straight up in two frames - "práskání
+            // nahoru není plynulé a zase ztratilo ten oblouk"; at an even pace it was a stiff rod turned through a half
+            // circle - "nemá tu eleganci biče".)
             if (aim >= WhipOverheadFrom)
             {
-                float u = Mathf.InverseLerp(WhipWoundAt, WhipOverheadThrownAt, t);
-                return aim + Mathf.Lerp(WhipOverheadBack, WhipOverheadEnd, u * u);
+                if (t < 0f) return aim + WhipOverheadBack;
+                float u = Mathf.InverseLerp(WhipOverheadSetOff, WhipOverheadThrownAt, t);
+                float eased = u * u * (3f - 2f * u);
+                eased = Mathf.Lerp(eased, u * u, 0.35f);   // (leaning to the throw: slow out of the wind-up, fast over the top)
+                return aim + Mathf.Lerp(WhipOverheadBack, WhipOverheadEnd, eased);
             }
+            if (t < WhipWoundAt) return back;
+            float thrown = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WhipWoundAt, WhipThrownAt, t));
             return Mathf.LerpAngle(back, aim, thrown);
         }
 
@@ -796,10 +807,26 @@ namespace CrimsonVeil.Veil
         /// zbraň na větší vzdálenost než meč"). (With the level lash's lag and throw the loop curled it into a hook
         /// 1.5 m over his head.)
         /// </summary>
-        public const float WhipOverheadThrownAt = 0.44f, WhipOverheadLagShare = 0.55f;   // (0.5 / 0.2 in v0.209: a rigid rod)
+        public const float WhipOverheadThrownAt = 0.5f, WhipOverheadLagShare = 0.55f;   // (0.5 / 0.2 in v0.209: a rigid rod; 0.44 from the wound-up until v0.213)
+        /// <summary>Blow progress at which the overhead arc sets off (in the wind-up, before <see cref="WhipWoundAt"/>).</summary>
+        public const float WhipOverheadSetOff = 0.12f;
 
         /// <summary>How far (degrees) the wrist cocks the whip's stock off the forearm towards the lash.</summary>
         public const float WhipWristCock = 45f;
+
+        /// <summary>
+        /// How far (degrees) the wrist cocks the whip's stock off the forearm with the lash <paramref name="toLash"/>
+        /// degrees off it: towards it, at most <see cref="WhipWristCock"/>, and less and less as the lash comes to lie
+        /// right behind the forearm - none at all there, where neither way round is the nearer. (Cocked fully the short
+        /// way, it flipped from -45 to +45 in a frame as the lash passed behind the forearm, the stiff lash flung 2 m
+        /// with it: "práskání nahoru není plynulé".)
+        /// </summary>
+        public static float WhipCock(float toLash)
+        {
+            float off = Mathf.Abs(Mathf.DeltaAngle(0f, toLash));
+            float most = off <= 90f ? WhipWristCock : WhipWristCock * Mathf.SmoothStep(1f, 0f, (off - 90f) / 90f);
+            return Mathf.Sign(Mathf.DeltaAngle(0f, toLash)) * Mathf.Min(off, most);
+        }
 
         /// <summary>Seconds the lash's tip trails its handle in a blow aimed <paramref name="aim"/>.</summary>
         public static float WhipLagFor(float aim) => aim >= WhipOverheadFrom ? WhipLag * WhipOverheadLagShare : WhipLag;
@@ -949,7 +976,7 @@ namespace CrimsonVeil.Veil
 
         /// <summary>The pulls of <see cref="WhipGuideRate"/> (per second). Thrown over his head (aimed 60° up and more)
         /// the lash is led more firmly: left to itself it trailed low behind the arc, 2.9 m over his neck, not 3.5.</summary>
-        public const float WhipGuideFirm = 30f, WhipGuideLight = 8f, WhipGuideLightOverhead = 16f;
+        public const float WhipGuideFirm = 30f, WhipGuideLight = 8f, WhipGuideLightOverhead = 30f;
 
         /// <summary>Tightest bend (m, radius) of the lash where it leaves the stock and at its tip.</summary>
         public const float WhipStockBend = 0.5f, WhipTipBend = 0.04f;

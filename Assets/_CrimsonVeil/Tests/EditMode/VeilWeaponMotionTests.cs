@@ -501,15 +501,15 @@ namespace CrimsonVeil.Tests
             float aim = 90f;
             Assert.AreEqual(aim + VeilWeaponPose.WhipOverheadBack, VeilWeaponPose.WhipBlowTurn(0.1f, aim), 1e-3f, "wound up behind him");
             Assert.That(VeilWeaponPose.WhipBlowTurn(0.1f, aim), Is.InRange(145f, 175f), "behind him, a little over his shoulder");
-            float prev = VeilWeaponPose.WhipBlowTurn(VeilWeaponPose.WhipWoundAt, aim);
+            float prev = VeilWeaponPose.WhipBlowTurn(VeilWeaponPose.WhipOverheadSetOff, aim);
             for (int i = 1; i <= 20; i++)
             {
-                float t = Mathf.Lerp(VeilWeaponPose.WhipWoundAt, VeilWeaponPose.WhipOverheadThrownAt, i / 20f);
+                float t = Mathf.Lerp(VeilWeaponPose.WhipOverheadSetOff, VeilWeaponPose.WhipOverheadThrownAt, i / 20f);
                 float turn = VeilWeaponPose.WhipBlowTurn(t, aim);
                 Assert.LessOrEqual(turn, prev + 1e-3f, "one way round, over the top: never back");
                 prev = turn;
             }
-            float mid = (VeilWeaponPose.WhipWoundAt + VeilWeaponPose.WhipOverheadThrownAt) * 0.5f;
+            float mid = (VeilWeaponPose.WhipOverheadSetOff + VeilWeaponPose.WhipOverheadThrownAt) * 0.5f;
             // (the user: "nemůže to být až takový půlkruh", "nemá tu eleganci biče": eased in and stopped short, up
             // before him, not swept evenly down to the level)
             Assert.Greater(VeilWeaponPose.WhipBlowTurn(mid, aim), aim + 20f, "eased in: half way through the time it is still behind");

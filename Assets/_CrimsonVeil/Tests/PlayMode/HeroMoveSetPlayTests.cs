@@ -890,6 +890,50 @@ namespace CrimsonVeil.Tests
             Assert.IsNull(veil.Latched, "no ring near: a blow, not a grapple");
         }
 
+        // The user: "asi ho necháváme moc volný při animaci, chápeme, že by pohyb měl být vždycky stejný". Two lashes,
+        // struck at different moments of the whip's idle ripple, go the same way to a few centimetres.
+        [UnityTest]
+        public IEnumerator TheWhip_LashesTheSameWay_EveryTime()
+        {
+            yield return StartAt(new Vector3(-12f, 0.05f, 0f));
+            // (frames of a fixed length: both blows are sampled at the same moments of their progress - the tip flies at
+            // up to 40 m/s, a frame apart it is a metre apart)
+            Time.captureFramerate = 60;
+            var paths = new List<List<(float t, Vector2 tip)>>();
+            foreach (int idle in new[] { 72, 94 })
+            {
+                for (int f = 0; f < idle; f++) yield return null;
+                var path = new List<(float, Vector2)>();
+                input.cast = VeilForm.Whip;
+                for (int f = 0; f < 60; f++)
+                {
+                    yield return null;
+                    float t = veil.AttackProgress;
+                    if (t < 0.15f || t > 0.62f) continue;
+                    var p = veil.Simulation.Positions;
+                    path.Add((t, (Vector2)(p[veil.Simulation.Count - 1] - veil.transform.position)));
+                }
+                paths.Add(path);
+                for (int f = 0; f < 36; f++) yield return null;
+            }
+            Time.captureFramerate = 0;
+            int k = Mathf.Min(paths[0].Count, paths[1].Count);
+            Assert.GreaterOrEqual(k, 10, "the lash was sampled through the blow");
+            // (the wind-up, while the lash is still forming out of the scarf, is the cloth's: it may part a little more)
+            float worst = 0f, worstAt = 0f, windUp = 0f;
+            var window = CrimsonVeil.Combat.VeilCombatProfile.ActiveWindow(VeilForm.Whip);
+            for (int i = 0; i < k; i++)
+            {
+                Assert.AreEqual(paths[0][i].t, paths[1][i].t, 1e-3f, "the same moments of the two blows");
+                float d = Vector2.Distance(paths[0][i].tip, paths[1][i].tip);
+                if (paths[0][i].t < window.x) { windUp = Mathf.Max(windUp, d); continue; }
+                if (d > worst) { worst = d; worstAt = paths[0][i].t; }
+            }
+            Debug.Log($"[whip same] {k} samples, the most the two lashes' tips part while they can hit: {worst:F2} m at {worstAt:F2}, in the wind-up {windUp:F2} m");
+            Assert.Less(worst, 0.1f, "the same lash every time, all the while it can hit");
+            Assert.Less(windUp, 0.35f, "and nearly the same wind-up");
+        }
+
         // The user: "ještě horší je to, když zavolám útok během kotoulu ... doanimovat postavu, aby se narovnala, a pak
         // provedla útok? Tím by se nestávalo, že útočí hlavou dolů."
         [UnityTest]

@@ -494,6 +494,28 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(VeilWeaponPose.WhipBlowTurn(0.3f, 60f), VeilWeaponPose.WhipBlowTurn(0.3f, 60f, 2), 1e-4f, "aimed steeply up, always the first");
         }
 
+        // The user: "hlavně při útoku nad hlavu musí jakoby opsat hezký oblouk, aby se to dalo používat třeba na hejno vran"
+        [Test]
+        public void TheWhipAimedUp_SweepsOneArcFromBehindOverHisHeadToBeforeHim()
+        {
+            float aim = 90f;
+            Assert.AreEqual(aim + VeilWeaponPose.WhipOverheadBack, VeilWeaponPose.WhipBlowTurn(0.1f, aim), 1e-3f, "wound up behind him");
+            Assert.Greater(VeilWeaponPose.WhipBlowTurn(0.1f, aim), 170f, "behind him, at shoulder height");
+            float prev = VeilWeaponPose.WhipBlowTurn(VeilWeaponPose.WhipWoundAt, aim);
+            for (int i = 1; i <= 20; i++)
+            {
+                float t = Mathf.Lerp(VeilWeaponPose.WhipWoundAt, VeilWeaponPose.WhipThrownAt, i / 20f);
+                float turn = VeilWeaponPose.WhipBlowTurn(t, aim);
+                Assert.LessOrEqual(turn, prev + 1e-3f, "one way round, over the top: never back");
+                prev = turn;
+            }
+            float mid = (VeilWeaponPose.WhipWoundAt + VeilWeaponPose.WhipThrownAt) * 0.5f;
+            Assert.AreEqual(aim, VeilWeaponPose.WhipBlowTurn(mid, aim), 15f, "half way through it is straight up over his head");
+            Assert.That(VeilWeaponPose.WhipBlowTurn(VeilWeaponPose.WhipThrownAt, aim), Is.InRange(0f, 20f), "it ends before him, a little up");
+            for (int step = 0; step < 3; step++)
+                Assert.AreEqual(VeilWeaponPose.WhipBlowTurn(mid, aim), VeilWeaponPose.WhipBlowTurn(mid, aim, step), 1e-4f, "every blow of a chain aimed up is the same arc");
+        }
+
         [Test]
         public void TheSwordsCut_IsWritten_FromOverTheHead_DownToTheFloorAhead_TheSameEveryTime()
         {

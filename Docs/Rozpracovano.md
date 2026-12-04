@@ -282,6 +282,22 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.207.0 (uživatel: „pořád mám problém s bičem, asi ho necháváme moc volný při animaci … pohyb by měl být vždycky stejný a hlavně při útoku nad hlavu musí opsat hezký oblouk, aby se to dalo používat na hejno vran“):**
+    - **Rozbor:** bič v okně úderu leží přesně na svém cíli (`HeldBeyond`), měkká fyzika to nebyla. Nestálý byl samotný cíl:
+      - klidové vlnění `VeilWeaponPose.Idle`, na špičce až ±0,28 m podle času;
+      - zpoždění smyčky ze záznamu `TurnAgo`, snímek po snímku.
+    - **Oprava:**
+      - Ve šlehu se vlnění vypne (`whipStill`, `WhipStillIn`).
+      - `WhipChain` bere otočení z pevné křivky (`BlowTurnAgo` z `WhipBlowTurn`).
+      - Šleh nahoru je oblouk `WhipOverheadBack` 100° → `WhipOverheadEnd` −80° od míření. Dřív šel spodem. `WhipUnderhandFrom` se přejmenoval na `WhipOverheadFrom`.
+    - **Měření (`M41`):**
+      - Dvakrát na místě: rozdíl 0,08 m. V běhu: 0,21 m.
+      - Ve skoku: nápřah za zády o 0,6–0,9 m výš (ruka je ve vzduchu výš), úder před hrdinou do 0,2 m.
+      - Oblouk nahoru jde od −170° přes 90° do +15°, poloměr asi 3 m.
+    - **Testy:**
+      - Nové: `VeilWeaponMotionTests.TheWhipAimedUp_SweepsOneArc…` a `HeroMoveSetPlayTests.TheWhip_LashesTheSameWay_EveryTime` (v okně zásahu 0,02 m, v nápřahu 0,22 m).
+      - PlayMode HeroMoveSet, CombatFeel, GrappleSwing, Casting, Creature a VeilSmoothness prošly 97 z 97. EditMode prošlo 39 ze 40 (padá jen známý test kolen).
+    - **Videa:** `bic_vrany.mp4` (oblouk zasáhne hejno vran), `bic_nahoru_3x.mp4`, `bic_kombo_beh.mp4` (klip `TempReadmeMedia.M43_WhipArcs`).
   - **v0.206.2 (uživatel chtěl mít build pro telefon popsaný v gitu):**
     - **Server:** je v `Tools/phone`. `serve.ps1` vypíše adresu pro telefon a nabízí všechna APK z `Builds/Android`.
     - **Log z telefonu:** jde do `Builds/Android/phone.log`, dřív do `apkserver/phone.log` ve scratchpadu.

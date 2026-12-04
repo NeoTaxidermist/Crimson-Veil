@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.207.0] – 2026-12-04
+### Změněno
+- **Bič šlehá pokaždé stejně.**
+  - Během šlehu se už nevlní klidovým vlněním. To ho dřív ohnulo až o čtvrt metru a pokaždé jinak.
+  - Smyčka, která se valí po biči, se počítá z pevné křivky šlehu, ne ze záznamu pohybu ruky snímek po snímku.
+  - Dva šlehy se teď v okně zásahu liší nejvýš o 2 cm, dřív o desítky centimetrů.
+- **Šleh nahoru opíše velký oblouk přes hlavu.** Začne za hrdinou ve výšce ramen, přejde přes hlavu a skončí před ním. Zasáhne všechno v půlkruhu nad hrdinou, třeba hejno vran. Dřív šel spodem zepředu rovně nahoru. Celé kombo nahoru opakuje tentýž oblouk.
+
 ## [0.206.2] – 2026-12-04
 ### Přidáno
 - **Server pro telefon v repozitáři (`Tools/phone`).** Skript `serve.ps1` spustí malý server v domácí síti a vypíše adresu, kterou otevřete v telefonu.

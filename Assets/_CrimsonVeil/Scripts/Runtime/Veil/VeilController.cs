@@ -143,7 +143,25 @@ namespace CrimsonVeil.Veil
         }
 
         /// <summary>The forearm turn (degrees) <paramref name="secondsAgo"/> seconds ago.</summary>
-        Func<float, float> turnAgo;
+        Func<float, float> turnAgo, blowTurnAgo;
+
+        /// <summary>Attack progress over which a lash in a blow stops its idle ripple.</summary>
+        public const float WhipStillIn = 0.08f;
+
+        /// <summary>The attack progress of the whip's written blow now being laid (<see cref="BlowTurnAgo"/>).</summary>
+        float blowAt = -1f;
+
+        /// <summary>
+        /// The written lash's turn (degrees) <paramref name="secondsAgo"/> seconds ago: from the blow's own written turn
+        /// (VeilWeaponPose.WhipBlowTurn), not from what was recorded frame by frame - the loop that rolls down the lash
+        /// is the same every blow, whatever the frame rate or what the hand did before it (the user: "pohyb by měl být
+        /// vždycky stejný"). Before the blow began: where it was wound up.
+        /// </summary>
+        float BlowTurnAgo(float secondsAgo)
+        {
+            float t = blowAt - secondsAgo / VeilFormLibrary.AttackDuration(VeilForm.Whip);
+            return VeilWeaponPose.WhipBlowTurn(Mathf.Max(0f, t), AttackAim, WeaponStep);
+        }
 
         float TurnAgo(float secondsAgo)
         {
@@ -1617,6 +1635,7 @@ namespace CrimsonVeil.Veil
                 aimTilt = aimTiltTarget = -level * (level < 0f ? 1f : VeilWeaponPose.LowThrust(t));
             }
             bool whip = ShapeForm == VeilForm.Whip && armDriven && Latched == null;
+            float whipStill = whip && written ? Mathf.SmoothStep(0f, 1f, t / WhipStillIn) : 0f;
             // The whip hangs coiled in the hand; it pays out during the wind-up and coils back after the blow.
             if (ShapeForm == VeilForm.Whip)
             {
@@ -1667,6 +1686,9 @@ namespace CrimsonVeil.Veil
                 }
                 // Pose around the canonical grip, move onto the real hand, turn with the forearm.
                 Vector2 rest = VeilWeaponPose.Idle(ShapeForm, basePoint, weapon, time);
+                // (a lash in a blow does not ripple: its idle wave, at whatever phase the blow caught it, bent the thrown
+                // lash up to a quarter of a metre a different way every time)
+                if (whipStill > 0f && weapon) rest = Vector2.Lerp(rest, basePoint, whipStill);
                 rest = VeilWeaponPose.Apply(ShapeForm, rest, weapon, t, armDriven);
                 // the spear's chain: the second thrust rises, the finisher comes down from high and reaches further
                 if (weapon && (spearTurn != 0f || spearMore != 0f))
@@ -1732,7 +1754,8 @@ namespace CrimsonVeil.Veil
                 int handIndex = Mathf.Clamp(Mathf.CeilToInt(stockEnd * (n - 1)), 0, n - 1); // the stiff handle, then the lash
                 Array.Copy(restBuf, whipBuf, n);
                 // (the delegate made once: passing the method itself made a new one every frame of the whip)
-                VeilWeaponPose.WhipChain(restBuf, handIndex, turnAgo ??= TurnAgo, VeilWeaponPose.WhipLag, whipBuf);
+                blowAt = written ? t : -1f;
+                VeilWeaponPose.WhipChain(restBuf, handIndex, written ? (blowTurnAgo ??= BlowTurnAgo) : (turnAgo ??= TurnAgo), VeilWeaponPose.WhipLag, whipBuf);
                 Array.Copy(whipBuf, restBuf, n);
                 if (whipTaut == null || whipTaut.Length != n) whipTaut = new Vector2[n];
                 Array.Copy(restBuf, whipTaut, n);   // (the line it was thrown along: a melt takes it up onto this)

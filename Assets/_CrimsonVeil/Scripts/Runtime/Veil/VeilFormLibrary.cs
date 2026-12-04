@@ -764,20 +764,30 @@ namespace CrimsonVeil.Veil
             float back = WhipWindUp(aim);
             if (t < WhipWoundAt) return back;
             float thrown = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WhipWoundAt, WhipThrownAt, t));
+            // aimed up: one great arc from behind him over his head to before him (not the shortest way round)
+            if (aim >= WhipOverheadFrom) return aim + Mathf.Lerp(WhipOverheadBack, WhipOverheadEnd, thrown);
             return Mathf.LerpAngle(back, aim, thrown);
         }
 
-        /// <summary>Aimed this steeply up (degrees) or more, the lash is wound up low in front of him and thrown up in
-        /// front - an underhand lash - instead of from up behind him over the top.</summary>
-        public const float WhipUnderhandFrom = 45f;
+        /// <summary>Aimed this steeply up (degrees) or more, the lash is an overhead arc (<see cref="WhipOverheadBack"/>
+        /// to <see cref="WhipOverheadEnd"/>).</summary>
+        public const float WhipOverheadFrom = 45f;
+
+        /// <summary>
+        /// The lash aimed up sweeps one great arc over his head: wound up behind him at shoulder height, thrown up over
+        /// the top and on down before him - everything in the half circle over him is struck, a flock of crows above
+        /// too (the user: "hlavně při útoku nad hlavu musí opsat hezký oblouk, aby se to dalo používat třeba na hejno
+        /// vran"). Degrees off the aim. (Until v0.206 it was underhand: wound low in front of him and thrown straight
+        /// up - a line over his head, not an arc.)
+        /// </summary>
+        public const float WhipOverheadBack = 100f, WhipOverheadEnd = -80f;
 
         /// <summary>
         /// Where (degrees) the lash lies at the end of the wind-up for a blow aimed <paramref name="aim"/>: up behind
-        /// him (<see cref="WhipBack"/> on from the aim) for a level or a low lash, low in front of him for one aimed up
-        /// (as far the other way). (Wound up behind for a lash straight up it hung down behind the hip and came up
-        /// under the hand; and with the whip's own tilt, which stays 0 - the arm aims it - every lash went level.)
+        /// him (<see cref="WhipBack"/> on from the aim) for a level or a low lash, behind him at shoulder height for one
+        /// aimed up (<see cref="WhipOverheadBack"/>).
         /// </summary>
-        public static float WhipWindUp(float aim) => aim >= WhipUnderhandFrom ? aim - WhipBack : aim + WhipBack;
+        public static float WhipWindUp(float aim) => aim >= WhipOverheadFrom ? aim + WhipOverheadBack : aim + WhipBack;
 
         /// <summary>
         /// The turn (degrees) of the lash in the <paramref name="step"/>-th blow of a whip chain (VeilCombo), like the
@@ -788,7 +798,7 @@ namespace CrimsonVeil.Veil
         /// </summary>
         public static float WhipBlowTurn(float t, float aim, int step)
         {
-            if (step <= 0 || aim >= WhipUnderhandFrom) return WhipBlowTurn(t, aim);
+            if (step <= 0 || aim >= WhipOverheadFrom) return WhipBlowTurn(t, aim);
             var (back, end) = WhipLashes[Mathf.Clamp(step, 0, WhipLashes.Length - 1)];
             float thrown = t < WhipWoundAt ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WhipWoundAt, WhipThrownAt, t));
             // (not the shortest way round: the finisher goes up over his head, the underhand one under the hand)

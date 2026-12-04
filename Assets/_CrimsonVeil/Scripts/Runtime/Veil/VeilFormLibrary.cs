@@ -766,9 +766,13 @@ namespace CrimsonVeil.Veil
             float thrown = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WhipWoundAt, WhipThrownAt, t));
             // aimed up: one great arc from behind him over his head to before him (not the shortest way round), swept
             // slower than a level throw so the arc is seen
+            // (eased in and stopped short, as a hand cracks a whip: the stop sends a loop rolling up the lash; swept at
+            // an even pace it was a stiff rod turned through a half circle - "nemá tu eleganci biče")
             if (aim >= WhipOverheadFrom)
-                return aim + Mathf.Lerp(WhipOverheadBack, WhipOverheadEnd,
-                    Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WhipWoundAt, WhipOverheadThrownAt, t)));
+            {
+                float u = Mathf.InverseLerp(WhipWoundAt, WhipOverheadThrownAt, t);
+                return aim + Mathf.Lerp(WhipOverheadBack, WhipOverheadEnd, u * u);
+            }
             return Mathf.LerpAngle(back, aim, thrown);
         }
 
@@ -783,7 +787,7 @@ namespace CrimsonVeil.Veil
         /// vran"). Degrees off the aim. (Until v0.206 it was underhand: wound low in front of him and thrown straight
         /// up - a line over his head, not an arc.)
         /// </summary>
-        public const float WhipOverheadBack = 100f, WhipOverheadEnd = -80f;
+        public const float WhipOverheadBack = 70f, WhipOverheadEnd = -45f;   // (100 / -80 in v0.209: "nemůže to být až takový půlkruh")
 
         /// <summary>
         /// Blow progress by which the overhead arc is swept (from <see cref="WhipWoundAt"/>), and the share of
@@ -792,7 +796,11 @@ namespace CrimsonVeil.Veil
         /// zbraň na větší vzdálenost než meč"). (With the level lash's lag and throw the loop curled it into a hook
         /// 1.5 m over his head.)
         /// </summary>
-        public const float WhipOverheadThrownAt = 0.5f, WhipOverheadLagShare = 0.2f;
+        public const float WhipOverheadThrownAt = 0.44f, WhipOverheadLagShare = 0.55f;   // (0.5 / 0.2 in v0.209: a rigid rod)
+
+        /// <summary>How far (degrees) the wrist cocks the whip's stock off the forearm towards the lash, and the share of
+        /// the lash over which, aimed up, it bends round from the stock into its own way (no corner at the stock).</summary>
+        public const float WhipWristCock = 45f, WhipStockEase = 0.18f;
 
         /// <summary>Seconds the lash's tip trails its handle in a blow aimed <paramref name="aim"/>.</summary>
         public static float WhipLagFor(float aim) => aim >= WhipOverheadFrom ? WhipLag * WhipOverheadLagShare : WhipLag;
@@ -876,17 +884,27 @@ namespace CrimsonVeil.Veil
         /// Segment lengths and the rest curve come from <paramref name="rest"/>; nodes before the hand are copied.
         /// </summary>
         /// <param name="turnAgo">Handle turn (degrees) the given number of seconds ago.</param>
-        public static void WhipChain(Vector2[] rest, int handIndex, System.Func<float, float> turnAgo, float lag, Vector2[] output)
+        public static void WhipChain(Vector2[] rest, int handIndex, System.Func<float, float> turnAgo, float lag, Vector2[] output, float ease = 0f)
         {
             int last = rest.Length - 1;
             for (int i = 0; i <= handIndex && i <= last; i++) output[i] = rest[i];
             if (handIndex >= last) return;
+            // (with an ease, the lash's first stretch bends round from the way the stock points into its own: no corner
+            // where it leaves the stock)
+            float stock = 0f;
+            if (ease > 0f && handIndex > 0)
+            {
+                Vector2 st = rest[handIndex] - rest[handIndex - 1];
+                stock = Mathf.Atan2(st.y, st.x) * Mathf.Rad2Deg;
+            }
             for (int i = handIndex + 1; i <= last; i++)
             {
                 Vector2 seg = rest[i] - rest[i - 1];
                 float len = seg.magnitude;
                 float s = (float)(i - handIndex) / (last - handIndex);
                 float a = Mathf.Atan2(seg.y, seg.x) + turnAgo(s * lag) * Mathf.Deg2Rad;
+                if (ease > 0f && handIndex > 0 && s < ease)
+                    a = Mathf.LerpAngle(stock, a * Mathf.Rad2Deg, Mathf.SmoothStep(0f, 1f, s / ease)) * Mathf.Deg2Rad;
                 output[i] = output[i - 1] + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * len;
             }
         }

@@ -96,6 +96,65 @@ namespace CrimsonVeil.Veil
             for (int i = from; i < n; i++) restBuf[i] = VeilWeaponPose.Rotate(restBuf[i], grip, turn);
         }
 
+        /// <summary>How high (m) over the floor a canted bow's lower tip stays (<see cref="CantOffTheFloor"/>), as it is
+        /// seen against the floor he kneels on.</summary>
+        public const float BowOverFloor = 0.2f;
+
+        /// <summary>
+        /// How much lower (m) a point of the weapon at <paramref name="x"/> just over the floor looks, set in the weapon's
+        /// depth before him, than the same point at his own depth: the camera looks down, the nearer point is drawn
+        /// lower. (The kneeling bow's tip was 0.25 m over the floor and was drawn on the floor's line, "luk při
+        /// pokleknutí prochází podlahou".)
+        /// </summary>
+        float FloorParallax(float x, float floor, float bodyZ)
+        {
+            var cam = Camera.main;
+            float plane = Simulation.WeaponPlane;
+            if (cam == null || float.IsNaN(plane) || Mathf.Abs(plane - bodyZ) < 1e-3f) return 0f;
+            Vector3 near = cam.WorldToScreenPoint(new Vector3(x, floor + 0.3f, plane));
+            Vector3 at = cam.WorldToScreenPoint(new Vector3(x, floor, bodyZ));
+            Vector3 up = cam.WorldToScreenPoint(new Vector3(x, floor + 1f, bodyZ));
+            if (near.z <= 0f || at.z <= 0f || Mathf.Abs(up.y - at.y) < 1e-3f) return 0f;
+            float looks = (near.y - at.y) / (up.y - at.y);   // how high the near point looks, at his depth
+            return Mathf.Clamp(0.3f - looks, 0f, 0.5f);
+        }
+
+        /// <summary>
+        /// The bow's limbs drawn in towards the grip along the bow (it is canted, turned about the arrow) until its lowest
+        /// point is <see cref="BowOverFloor"/> over the floor; the arrow's line is kept.
+        /// </summary>
+        void CantOffTheFloor(Vector3 a, Vector2 grip, int n)
+        {
+            float sx = Mathf.Abs(facingScale) < 0.3f ? Facing : facingScale;
+            float floor = Simulation.FloorUnder(a.x + grip.x * sx, a.y + grip.y, 0.05f);
+            if (float.IsNegativeInfinity(floor)) return;
+            float lowest = floor - a.y + BowOverFloor + FloorParallax(a.x + grip.x * sx, floor, a.z);
+            int from = Mathf.Clamp(Mathf.CeilToInt(HandFraction * (n - 1)), 0, n - 1);
+            float rad = aimTilt * Mathf.Deg2Rad;
+            var axis = new Vector2(-Mathf.Sin(rad), Mathf.Cos(rad));   // along the bow, across the arrow
+            float k = 1f;
+            for (int i = from; i < n; i++)
+            {
+                Vector2 d = restBuf[i] - grip;
+                float along = Vector2.Dot(d, axis);
+                float drop = grip.y - lowest;                    // how far under the grip the bow may reach
+                float under = -(d.y);                             // how far under the grip this point is
+                if (under <= 1e-3f || restBuf[i].y >= lowest) continue;
+                // the part of its depth under the grip that comes from the bow's length (along), drawn in
+                float fromAlong = -along * axis.y;
+                if (fromAlong <= 1e-3f) continue;
+                float rest = under - fromAlong;
+                k = Mathf.Min(k, Mathf.Clamp01((drop - rest) / fromAlong));
+            }
+            if (k >= 1f) return;
+            for (int i = from; i < n; i++)
+            {
+                Vector2 d = restBuf[i] - grip;
+                float along = Vector2.Dot(d, axis);
+                restBuf[i] = grip + d - axis * along * (1f - k);
+            }
+        }
+
         float SlackFloor(Vector2 p) =>Simulation.FloorUnder(slackAnchor.x + p.x * slackScale, slackAnchor.y + p.y, 0.25f) - slackAnchor.y;
 
         /// <summary>Is a point of the whip's shape inside a wall?</summary>
@@ -1679,6 +1738,18 @@ namespace CrimsonVeil.Veil
             }
             float spearTurn = 0f, spearMore = 0f;
             Vector2 spearPivot = default;
+            VeilFormLibrary.WhipHandleSpan(out _, out _, out float stockEndAt);
+            stockEndAt = (float)Mathf.Clamp(Mathf.CeilToInt(stockEndAt * (n - 1)), 0, n - 1) / (n - 1);
+            // (the wrist cocks the stock towards the way the lash is thrown, as far as a wrist goes)
+            float stockTurn = forearmTurn;
+            // (only aimed up, where the fist is raised over his head: a level lash keeps its stock as it lies, so it is
+            // the same lash whatever the captured arm does - standing, running, in a leap)
+            bool stockWithArm = written && ShapeForm == VeilForm.Whip && AttackAim >= VeilWeaponPose.WhipOverheadFrom;
+            if (stockWithArm)
+            {
+                float lash = VeilWeaponPose.WhipBlowTurn(t, AttackAim, WeaponStep);
+                stockTurn += Mathf.Clamp(Mathf.DeltaAngle(forearmTurn, lash), -VeilWeaponPose.WhipWristCock, VeilWeaponPose.WhipWristCock);
+            }
             if (ShapeForm == VeilForm.Spear && t >= 0f && WeaponStep > 0)
             {
                 float slide = VeilWeaponPose.SpearSlide(t);
@@ -1720,6 +1791,10 @@ namespace CrimsonVeil.Veil
                 float follow = weapon && ShapeForm == VeilForm.Shield ? 1f - VeilFormLibrary.BubbleWeight(basePoint) : 1f;
                 rest += weapon ? handDelta * follow : handDelta * (HandFraction > 0f ? f / HandFraction : 1f);
                 if (weapon && armDriven && !whip) rest = VeilWeaponPose.Rotate(rest, grip, bladeTurn);
+                // the whip's stock is the forearm's: it turns with it in a blow, the lash runs on from its end (left
+                // as it lies at rest, it stood level out of a fist raised over his head - the wrist broken a right
+                // angle: "má špatně protočené zápěstí")
+                if (weapon && whip && stockWithArm && f <= stockEndAt) rest = VeilWeaponPose.Rotate(rest, grip, stockTurn);
                 // Aim: the bow follows up/down, the spear turns straight down for a thrust from the air.
                 // The band from the neck turns along, more towards the weapon, so it always ends at the weapon's butt:
                 // left behind, its last stretch was pulled into a long half-faded line across the head.
@@ -1735,6 +1810,9 @@ namespace CrimsonVeil.Veil
             // A sword's cut ends low before him, in the deep stance: never into the floor - the blade is lifted round
             // the fist until its point is just over it (the user: "první sek meče vletí do podlahy").
             if (ShapeForm == VeilForm.Sword && armDriven && t >= 0f) LiftOffTheFloor(a, grip, n);
+            // Kneeling, the bow is canted (turned about the arrow into the picture) until its lower tip clears the
+            // floor, as a kneeling archer holds it (the user: "luk při pokleknutí prochází podlahou").
+            if (ShapeForm == VeilForm.Bow && armDriven) CantOffTheFloor(a, grip, n);
             if (Latched != null)
             {
                 // Lashed round the ring: the whip runs taut from the hand to the ring's iron, is wound round it, and
@@ -1770,7 +1848,8 @@ namespace CrimsonVeil.Veil
                 // (the delegate made once: passing the method itself made a new one every frame of the whip)
                 blowAt = written ? t : -1f;
                 VeilWeaponPose.WhipChain(restBuf, handIndex, written ? (blowTurnAgo ??= BlowTurnAgo) : (turnAgo ??= TurnAgo),
-                    written ? VeilWeaponPose.WhipLagFor(AttackAim) : VeilWeaponPose.WhipLag, whipBuf);
+                    written ? VeilWeaponPose.WhipLagFor(AttackAim) : VeilWeaponPose.WhipLag, whipBuf,
+                    written && AttackAim >= VeilWeaponPose.WhipOverheadFrom ? VeilWeaponPose.WhipStockEase : 0f);
                 Array.Copy(whipBuf, restBuf, n);
                 if (whipTaut == null || whipTaut.Length != n) whipTaut = new Vector2[n];
                 Array.Copy(restBuf, whipTaut, n);   // (the line it was thrown along: a melt takes it up onto this)

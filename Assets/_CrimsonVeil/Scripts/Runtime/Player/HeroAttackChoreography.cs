@@ -303,8 +303,9 @@ namespace CrimsonVeil.Player
             {
                 // the bow comes up into the aim as it is raised to the string
                 float raise = Mathf.SmoothStep(0f, 1f, t / 0.12f) * (1f - Mathf.SmoothStep(0f, 1f, (t - 0.7f) / 0.3f));
-                // Aiming down the body bends over into it; aiming up it stays upright (an archer doesn't lean back -
-                // the arms alone raise the bow, the chest just lifts a touch).
+                // Aiming down the body bends over into it; aiming up it bends back from the waist, the arms and the
+                // shoulders kept in their T as an archer shoots high (until v0.210 it stayed upright and the arms alone
+                // raised the bow onto his head: "střelba lukem nahoru je nepřirozená").
                 float lean = (aim > 0f ? BowUpLean : 0.25f) * aim * raise;
                 float arms = aim * raise - lean;    // the shoulders take the rest (they ride on the chest)
                 // The level draw already holds the bow arm ~20° up: aiming high, that would carry the bow past the
@@ -312,8 +313,12 @@ namespace CrimsonVeil.Player
                 arms -= BowOverheadTrim * Mathf.Max(0f, a) * Mathf.Max(0f, a) * raise;
                 k.armR += arms;
                 k.armL += arms;
-                k.spine -= lean * 0.45f;
-                k.chest -= lean * 0.55f;
+                // (bent back aiming up by HeroAnimator.BendBackToShootUp, on the bones: this pose's lean was lost there)
+                if (aim < 0f)
+                {
+                    k.spine -= lean * 0.45f;
+                    k.chest -= lean * 0.55f;
+                }
                 k.head += aim * raise * 0.3f;
                 return k;
             }
@@ -323,10 +328,10 @@ namespace CrimsonVeil.Player
         }
 
         /// <summary>Degrees the bow arms are held back from the aim when shooting straight up (see Sample).</summary>
-        public const float BowOverheadTrim = 30f;
+        public const float BowOverheadTrim = 20f;   // (30 until v0.210, while the drawing hand was set level behind the bow)
 
-        /// <summary>The share of an upward aim the body takes by leaning back (almost none: it stays upright).</summary>
-        public const float BowUpLean = 0.04f;
+        /// <summary>The share of an upward aim the body takes by bending back from the waist (0.04 until v0.210).</summary>
+        public const float BowUpLean = 0.38f;
 
         static Key Blend(Key a, Key b, float u) => new Key(a.t,
             Mathf.Lerp(a.armR, b.armR, u), Mathf.Lerp(a.elbowR, b.elbowR, u),

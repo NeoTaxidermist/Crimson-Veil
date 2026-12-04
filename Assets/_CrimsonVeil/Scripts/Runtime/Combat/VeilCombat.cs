@@ -219,6 +219,40 @@ namespace CrimsonVeil.Combat
             return new Vector2(dir.x * strength, blow.finisher ? Mathf.Max(up, dir.y * strength) : up);
         }
 
+        /// <summary>How far (m) into a wall a foe may be struck still (one pressed to it, its point on the face).</summary>
+        public const float WallInset = 0.1f;
+
+        /// <summary>
+        /// Does the line from <paramref name="from"/> to <paramref name="to"/> (in the picture plane) pass through one of
+        /// the <paramref name="walls"/>, shrunk by <paramref name="inset"/>?
+        /// </summary>
+        public static bool WallBetween(Vector2 from, Vector2 to, IReadOnlyList<Rect> walls, float inset)
+        {
+            if (walls == null) return false;
+            Vector2 d = to - from;
+            for (int w = 0; w < walls.Count; w++)
+            {
+                Rect r = walls[w];
+                float xMin = r.xMin + inset, xMax = r.xMax - inset, yMin = r.yMin + inset, yMax = r.yMax - inset;
+                if (xMin >= xMax || yMin >= yMax) continue;
+                // (the segment clipped to the box, slab by slab: anything left of it is inside)
+                float t0 = 0f, t1 = 1f;
+                if (!Clip(-d.x, from.x - xMin, ref t0, ref t1) || !Clip(d.x, xMax - from.x, ref t0, ref t1)
+                    || !Clip(-d.y, from.y - yMin, ref t0, ref t1) || !Clip(d.y, yMax - from.y, ref t0, ref t1)) continue;
+                if (t0 < t1) return true;
+            }
+            return false;
+        }
+
+        static bool Clip(float p, float q, ref float t0, ref float t1)
+        {
+            if (Mathf.Abs(p) < 1e-9f) return q >= 0f;
+            float r = q / p;
+            if (p < 0f) { if (r > t1) return false; if (r > t0) t0 = r; }
+            else { if (r < t0) return false; if (r < t1) t1 = r; }
+            return true;
+        }
+
         void EndTrail()
         {
             if (!trailing) return;
@@ -238,9 +272,13 @@ namespace CrimsonVeil.Combat
                     if (col == null || col.transform.IsChildOf(transform)) continue;
                     var target = col.GetComponentInParent<IDamageable>();
                     if (target == null || hitThisSwing.Contains(target)) continue;
-                    hitThisSwing.Add(target);
 
                     Vector3 point = col.ClosestPoint((a + b) * 0.5f);
+                    // The drawing of a blow goes through walls, as in other games; what it strikes is only what he can
+                    // reach: nothing behind a wall (the user: "kresba projde, ale za zdí nezasáhne"). Not counted as
+                    // struck, so the same swing still takes it if it comes into the open.
+                    if (veil.Anchor != null && WallBetween(veil.Anchor.position, point, veil.Simulation.Obstacles, WallInset)) continue;
+                    hitThisSwing.Add(target);
                     var blow = veil.Combo.Current;
                     var info = new DamageInfo
                     {

@@ -548,23 +548,36 @@ namespace CrimsonVeil.Player
             Transform upper = left ? upperArmL : upperArmR, lower = left ? lowerArmL : lowerArmR, hand = left ? handL : handR;
             if (upper == null || lower == null || hand == null) return;
             float facing = player.BodyFacing >= 0 ? 1f : -1f;
+            BendBackToShootUp(facing, Mathf.SmoothStep(0f, 1f, drawWeight));
             TurnSideOn(upper, facing, Mathf.SmoothStep(0f, 1f, drawWeight));
             Vector3 bow = veil.Hand.position;
             // from the bow's own plane most of the way in to his face (DrawToFace); the string follows the palm there
             float plane = VeilController.PalmPoint(veil.Hand).z;
             if (neck != null) plane = Mathf.Lerp(plane, neck.position.z, DrawToFace);
-            var target = new Vector3(bow.x - facing * DrawBack, bow.y + DrawRise, plane);
+            // (all along the arrow's line, back from the bow: aimed up the hand draws the string down under the bow - kept
+            // level behind it, the string ran off sideways from a bow lying on his head and the arrow left from his crown:
+            // "střelba lukem nahoru je nepřirozená, jak postoj, tak to, odkud vyletí šíp")
+            float aimRad = veil.AimTilt * Mathf.Deg2Rad;
+            var arrowWay = new Vector3(facing * Mathf.Cos(aimRad), Mathf.Sin(aimRad), 0f);
+            var arrowOver = new Vector3(-facing * Mathf.Sin(aimRad), Mathf.Cos(aimRad), 0f);
+            var target = bow - arrowWay * DrawBack + arrowOver * DrawRise;
+            target.z = plane;
             // ...as far as the string is drawn: from where it runs straight between the tips back to the chest
             bool loosed = veil.IsAttacking && veil.AttackProgress >= CrimsonVeil.Veil.VeilWeaponPose.BowLooseAt;
             if (loosed)
                 // let go, the hand flies on back past the chin and stays there (it went forward again to the straight
                 // string and hung open in front of the bow)
-                target += new Vector3(-facing * LooseFollowThrough, -LooseDrop, 0f);
+                target += -arrowWay * LooseFollowThrough - arrowOver * LooseDrop;
             else if (veil.BowBraceMiddle is Vector3 brace)
-                target = Vector3.Lerp(new Vector3(brace.x, target.y, plane), target, veil.BowPull);
-            // the elbow out behind him, level with the hand: the forearm in the arrow's line (0.25 m under the shoulder it
+            {
+                var braced = bow + arrowWay * Vector3.Dot(brace - bow, arrowWay) + arrowOver * Vector3.Dot(target - bow, arrowOver);
+                braced.z = plane;
+                target = Vector3.Lerp(braced, target, veil.BowPull);
+            }
+            // the elbow out behind him, in line with the hand: the forearm in the arrow's line (0.25 m under the shoulder it
             // stood the forearm up and the hand by his face pointed its fingers at the sky; over the head it stood up too)
-            var pole = new Vector3(upper.position.x - facing * 0.8f, target.y + DrawElbowRise, upper.position.z);
+            var pole = bow + arrowWay * (Vector3.Dot(upper.position - bow, arrowWay) - 0.8f) + arrowOver * (Vector3.Dot(target - bow, arrowOver) + DrawElbowRise);
+            pole.z = upper.position.z;
             LimbReach.Solve(upper, lower, hand, target, pole, Mathf.SmoothStep(0f, 1f, drawWeight));
             // The hand as an archer's: the wrist straight, the hand on along the forearm (in depth too - the forearm runs
             // mostly into the picture, to the bow's plane), the palm to his face, the fingers hooked round the string;
@@ -608,6 +621,21 @@ namespace CrimsonVeil.Player
             if (upperArmL != null) upperArmL.rotation = armL;
             if (upperArmR != null) upperArmR.rotation = armR;
             if (lookNeck != null) lookNeck.rotation = head;
+        }
+
+        /// <summary>
+        /// Aiming the bow up an archer bends back from the waist, the arms carried along in their T with the shoulders
+        /// (HeroAttackChoreography.BowUpLean of the aim): the trunk is turned back, the arms and head with it. (The pose's
+        /// own lean was lost under the capture: he stood upright, the bow hand 0.3 m over his neck, the bow lying on his
+        /// head - "střelba lukem nahoru je nepřirozená".)
+        /// </summary>
+        void BendBackToShootUp(float facing, float weight)
+        {
+            if (leanSpine == null || leanChest == null || weight <= 0f || veil.AimTilt <= 0f) return;
+            float bend = HeroAttackChoreography.BowUpLean * Mathf.Min(veil.AimTilt, 90f) * weight;
+            var half = Quaternion.AngleAxis(facing * bend * 0.5f, Vector3.forward);
+            leanSpine.rotation = half * leanSpine.rotation;
+            leanChest.rotation = half * leanChest.rotation;
         }
 
         /// <summary>Degrees the trunk is turned side-on to the mark while the bow is drawn.</summary>

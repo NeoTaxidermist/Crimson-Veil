@@ -954,7 +954,7 @@ namespace CrimsonVeil.Tests
         }
 
         // The user: "to pole nad hlavou je malé, bič má být přece zbraň na větší vzdálenost než meč". Aimed up, the lash
-        // sweeps a half circle over him its whole length out: from behind him, 3 m and more over his head, to before him.
+        // sweeps an arc over him its whole length out: from behind him, 3 m and more over his head, to up before him.
         [UnityTest]
         public IEnumerator TheWhipAimedUp_ReachesFarOverHisHead()
         {
@@ -976,7 +976,9 @@ namespace CrimsonVeil.Tests
             Debug.Log($"[whip up] the tip rose {high:F2} m over his neck, from {behind:F2} m behind to {ahead:F2} m ahead");
             Assert.Greater(high, 3f, "far over his head: the whole lash out");
             Assert.Less(behind, -2f, "from behind him");
-            Assert.Greater(ahead, 2.5f, "to before him");
+            // (then "nemůže to být až takový půlkruh": it stops up before him, not swept down to the level - so it
+            // reaches less far ahead than the 2.5 m of v0.209)
+            Assert.Greater(ahead, 2f, "to before him");
         }
 
         // The user: "ještě horší je to, když zavolám útok během kotoulu ... doanimovat postavu, aby se narovnala, a pak

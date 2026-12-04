@@ -6,6 +6,26 @@ using UnityEngine;
 
 namespace CrimsonVeil.Tests
 {
+    // The user: a blow's drawing goes through walls, "ale za zdí nezasáhne".
+    [Category("Combat")]
+    public class BlowThroughWallTests
+    {
+        static readonly Rect Wall = Rect.MinMaxRect(2f, -1f, 3f, 4f);
+        static readonly Rect Floor = Rect.MinMaxRect(-10f, -2f, 10f, 0f);
+
+        [Test]
+        public void AFoeBehindAWall_IsNotStruck_OneBeforeItIs()
+        {
+            var walls = new System.Collections.Generic.List<Rect> { Wall, Floor };
+            var neck = new Vector2(0f, 1.5f);
+            Assert.IsTrue(VeilCombat.WallBetween(neck, new Vector2(4f, 1f), walls, VeilCombat.WallInset), "behind the wall");
+            Assert.IsFalse(VeilCombat.WallBetween(neck, new Vector2(1.5f, 1f), walls, VeilCombat.WallInset), "before it");
+            Assert.IsFalse(VeilCombat.WallBetween(neck, new Vector2(2.05f, 1f), walls, VeilCombat.WallInset), "pressed to its face");
+            Assert.IsFalse(VeilCombat.WallBetween(neck, new Vector2(1f, 0.05f), walls, VeilCombat.WallInset), "standing on the floor");
+            Assert.IsFalse(VeilCombat.WallBetween(neck, new Vector2(4f, 7f), walls, VeilCombat.WallInset), "over the top of the wall");
+        }
+    }
+
     [Category("Combat")]
     public class HealthModelTests
     {

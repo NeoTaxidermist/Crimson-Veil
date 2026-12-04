@@ -500,7 +500,7 @@ namespace CrimsonVeil.Tests
         {
             float aim = 90f;
             Assert.AreEqual(aim + VeilWeaponPose.WhipOverheadBack, VeilWeaponPose.WhipBlowTurn(0.1f, aim), 1e-3f, "wound up behind him");
-            Assert.Greater(VeilWeaponPose.WhipBlowTurn(0.1f, aim), 170f, "behind him, at shoulder height");
+            Assert.That(VeilWeaponPose.WhipBlowTurn(0.1f, aim), Is.InRange(145f, 175f), "behind him, a little over his shoulder");
             float prev = VeilWeaponPose.WhipBlowTurn(VeilWeaponPose.WhipWoundAt, aim);
             for (int i = 1; i <= 20; i++)
             {
@@ -510,13 +510,15 @@ namespace CrimsonVeil.Tests
                 prev = turn;
             }
             float mid = (VeilWeaponPose.WhipWoundAt + VeilWeaponPose.WhipOverheadThrownAt) * 0.5f;
-            Assert.AreEqual(aim, VeilWeaponPose.WhipBlowTurn(mid, aim), 15f, "half way through it is straight up over his head");
-            Assert.That(VeilWeaponPose.WhipBlowTurn(VeilWeaponPose.WhipOverheadThrownAt, aim), Is.InRange(0f, 20f), "it ends before him, a little up");
+            // (the user: "nemůže to být až takový půlkruh", "nemá tu eleganci biče": eased in and stopped short, up
+            // before him, not swept evenly down to the level)
+            Assert.Greater(VeilWeaponPose.WhipBlowTurn(mid, aim), aim + 20f, "eased in: half way through the time it is still behind");
+            Assert.That(VeilWeaponPose.WhipBlowTurn(VeilWeaponPose.WhipOverheadThrownAt, aim), Is.InRange(30f, 60f), "it stops up before him");
             for (int step = 0; step < 3; step++)
                 Assert.AreEqual(VeilWeaponPose.WhipBlowTurn(mid, aim), VeilWeaponPose.WhipBlowTurn(mid, aim, step), 1e-4f, "every blow of a chain aimed up is the same arc");
-            // (the user: "to pole nad hlavou je malé, bič má být přece zbraň na větší vzdálenost než meč": the lash sweeps
-            // the arc nearly straight, its whole length out - the loop trails it only a little)
-            Assert.LessOrEqual(VeilWeaponPose.WhipLagFor(aim), VeilWeaponPose.WhipLag * 0.25f, "the overhead lash nearly straight");
+            // (the user: "to pole nad hlavou je malé": the lash still reaches out far - a loop rolls up it, but shorter
+            // than the level lash's, which curled it into a hook over his head)
+            Assert.That(VeilWeaponPose.WhipLagFor(aim) / VeilWeaponPose.WhipLag, Is.InRange(0.35f, 0.75f), "a loop rolls up the overhead lash");
             Assert.AreEqual(VeilWeaponPose.WhipLag, VeilWeaponPose.WhipLagFor(0f), 1e-6f, "the level one keeps its loop and crack");
         }
 

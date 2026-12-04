@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.210.0] – 2026-12-04
+### Změněno
+- **Zbraň za zdí nezasáhne.** Kresba úderu zdí dál projde, ale nepřítel schovaný za zdí (zeď mezi krkem hrdiny a místem zásahu) zásah nedostane. Platí pro všechny zbraně na blízko.
+- **Šleh nahoru je elegantnější.** Rukojeť biče jde s předloktím a zápěstí ji natočí ke šňůře nejvýš o 45°. Dřív rukojeť trčela vodorovně ze zdvižené pěsti a zápěstí bylo zlomené o 90°. Šňůra z rukojeti navazuje plynule, bez zlomu. Oblouk je užší (od 160° za ním po 45° nahoru před ním, dřív plný půlkruh od 190° do 10°). Ruka zrychluje a prudce se zastaví, takže po šňůře proběhne smyčka. Vrchol zůstává přes 3 m nad krkem.
+- **Luk v pokleku neprochází podlahou.** Klečící hrdina luk nakloní (jako klečící lukostřelec), aby spodní konec zůstal nad podlahou. Počítá se i s tím, že luk je blíž ke kameře a v obraze proto klesá níž.
+- **Střelba lukem nahoru je přirozenější.** Hrdina se zakloní v pase a paže zůstanou v „T“ s rameny. Táhnoucí ruka natahuje tětivu podél šípu dolů k hrudi a šíp vyletí z lukové ruky nad hlavou. Dřív stál rovně, luk ležel na hlavě, tětiva vedla do strany a šíp vylétal od temene.
+
 ## [0.209.0] – 2026-12-04
 ### Změněno
 - **Šleh nahoru má velký dosah.** Bič opíše půlkruh nad hrdinou skoro rovný, v celé délce: vrchol je asi 3,5 m nad krkem, oblouk vede od 3 m za ním k 3,3 m před ním. Dřív ho smyčka stočila do háčku 1,6 m nad hlavou. Oblouk se navíc táhne pomaleji (do 0,5 šlehu), aby byl vidět.

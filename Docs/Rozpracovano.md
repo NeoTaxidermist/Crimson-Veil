@@ -282,6 +282,22 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.210.0 (uživatel: „Kresba projde, ale za zdí nezasáhne (víc fér)“; „útok bičem nahoru… má špatně protočené zápěstí a nemá tu eleganci biče, nemůže to být až takový půlkruh“; „luk při pokleknutí prochází podlahou“; „střelba lukem nahoru je nepřirozená, jak postoj, tak to, odkud vyletí šíp“):**
+    - **Za zdí:** `VeilCombat.Strike` přeskočí cíl, když mezi krkem (`veil.Anchor`) a bodem zásahu leží zeď (`WallBetween`, Liang-Barsky, `WallInset` 0,1). Test `BlowThroughWallTests`.
+    - **Bič nahoru:**
+      - Rukojeť jde v zapsaném šlehu nahoru s předloktím (`stockTurn` = `forearmTurn` + natočení ke šňůře, nejvýš `WhipWristCock` 45°).
+      - Začátek šňůry (`WhipStockEase` 0,18) se ohne plynule z rukojeti (`WhipChain` dostal parametr `ease`).
+      - Oblouk je `WhipOverheadBack` 70 / `WhipOverheadEnd` −45 s náběhem u² do `WhipOverheadThrownAt` 0,44. Zpoždění smyčky je 0,55 (`WhipOverheadLagShare`).
+      - Vodorovný šleh má rukojeť jako dřív, jinak by se lišil mezi stavy (test stejnosti šlehu ukázal 5,3 cm).
+    - **Luk v pokleku:** `VeilController.CantOffTheFloor` stáhne ramena luku k rukojeti podél luku (naklopení), dokud spodek není `BowOverFloor` 0,2 m nad podlahou. Přičítá se `FloorParallax` (o kolik níž v obraze vypadá bod v hloubce zbraně podle `Camera.main`). Bez toho byl luk ve výpočtu 25 cm nad podlahou a v obraze na ní.
+    - **Luk nahoru:**
+      - `HeroAnimator.DrawTheString` staví táhnoucí ruku, loket a dotažení podél šípu (`AimTilt`). Dřív vždy vodorovně za luk.
+      - `BendBackToShootUp` zakloní páteř a hrudník o `BowUpLean` (0,38 × úhel míření), paže jdou s nimi. Choreografie svůj záklon pro míření nahoru už nedává, protože ho mocap stejně přebil.
+      - `BowOverheadTrim` je 20.
+      - Měření: krk klesne z 1,44 na 1,38 m, luková ruka je 0,36 m nad krkem a táhnoucí ruka 0,25 m pod ním.
+    - **Testy:** EditMode cílené prošly 90 z 90. PlayMode HeroMoveSet 39 z 39. CombatFeel, Casting, VeilSmoothness, GrappleSwing, Combat a HitFeel prošly v prvním běhu. Hranice „před ním“ v `TheWhipAimedUp_ReachesFarOverHisHead` je teď 2 m (užší oblouk, naměřeno 2,26 m).
+    - **Videa:** `zb_bic_nahoru`, `zb_luk_nahoru` a `zb_luk_poklek` (klip `TempReadmeMedia.M46_CloseUps`) uživatel dostal.
+    - **Ještě nesedí:** luk nahoru je pořád nad hlavou, záklon je malý (asi 15°) a luková paže není úplně natažená. Hrana luku v pokleku je ověřená jen v kameře klipu (bez náklonu herní kamery).
   - **v0.209.0 (uživatel: „to pole nad hlavou je malé, bič má být přece zbraň na větší vzdálenost než meč. A taky se bič nějak deformuje, když se zavolá útok během skoku“, a pak: „ostatní hry útoky zbraněmi nechávají projít do textur“):**
     - **Dosah nahoru:**
       - `VeilWeaponPose.WhipLagFor(aim)` dává šlehu nahoru jen 0,2 zpoždění smyčky (`WhipOverheadLagShare`) a oblouk se táhne do `WhipOverheadThrownAt` 0,5.

@@ -46,6 +46,9 @@ namespace CrimsonVeil.Player
         [SerializeField] float coreOffset = 0.11f;
 
         Transform[] colliders, colliderEnds;
+        // Where the colliding bones are this frame: read once, not again for every chain (the chains' own bones are
+        // not above them, so turning a chain leaves them where they are; v0.205.11).
+        Vector3[] colliderAt, colliderEndAt;
 
         sealed class Chain
         {
@@ -182,6 +185,16 @@ namespace CrimsonVeil.Player
             lastRootPos = root.position;
             Vector3 wind = -bodyVel * drag;
             bool styled = lean > 0f || flutter > 0f || flutterPerSpeed > 0f;
+            if (colliderAt == null || colliderAt.Length != colliders.Length)
+            {
+                colliderAt = new Vector3[colliders.Length];
+                colliderEndAt = new Vector3[colliders.Length];
+            }
+            for (int k = 0; k < colliders.Length; k++)
+            {
+                colliderAt[k] = colliders[k].position;
+                colliderEndAt[k] = colliderEnds[k].position;
+            }
 
             for (int ci = 0; ci < chains.Count; ci++)
             {
@@ -192,7 +205,7 @@ namespace CrimsonVeil.Player
                 c.solver.Gravity = gravity + wind;
                 c.solver.Colliders.Clear();
                 for (int k = 0; k < colliders.Length; k++)
-                    c.solver.Colliders.Add(new SpringChainSolver.Capsule(colliders[k].position, colliderEnds[k].position, colliderRadius));
+                    c.solver.Colliders.Add(new SpringChainSolver.Capsule(colliderAt[k], colliderEndAt[k], colliderRadius));
                 Vector3 core = Vector3.zero;
                 bool hasCore = coreRadius > 0f && c.grownFrom != null;
                 if (hasCore)

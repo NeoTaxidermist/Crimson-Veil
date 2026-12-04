@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.205.11] – 2026-12-04
+### Změněno
+- **Pružné kosti kabátu a šerpy čtou polohu nohou jednou za snímek, ne znovu pro každý řetěz.** Řetězy pod nohama neleží, takže jejich natočení nohy nepohne a hodnoty jsou stejné.
+
 ## [0.205.10] – 2026-12-03
 ### Dokumentace
 - Předávka obsahuje měření ostrého buildu v0.205.9: start 3,15–3,19 ms, x72 3,00 ms, x112 2,92–2,95 ms. Před optimalizací to bylo 4,48 / 4,23 / 4,16 ms. Zapsané je i to, co se prozkoumalo bez zisku.

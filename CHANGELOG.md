@@ -5,6 +5,12 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.214.0] – 2026-12-04
+### Opraveno
+- **Bič už se kousek od držadla neohýbá.** V zapsaném šlehu vedl první kus šňůry od konce rukojeti, natočené s předloktím, k bodu šňůry, který natočený nebyl. Za rukojetí tak vždy vznikl zub 25–37°. Při šlehu nahoru se z něj stalo esíčko, kde šňůra šla nejdřív dopředu a pak zpátky nahoru. Teď první kus pokračuje jako další, takže se šňůra ohýbá plynule (3°, 6°, 9°, 11° místo −34°, −17°, +24°).
+- **Bič se při přeměně v šálu nezmuchlá.** Šňůra se vtáhne po své dráze ze země, přes ruku a vyjede dozadu jako šála, stejně jako lano puštěné z kruhu. Dřív se rozvíjela jako ostatní zbraně a byla vedená jen slabě. Tři metry látky se proto zvlnily na zemi a pružiny šály je před hrdinou zmuchlaly do klubka.
+- **Podlaha biče je jen ta, na které hrdina stojí** nebo ze které vyskočil, a všechno níž. Volná šňůra prochází spodky překážek nad ním, už se od nich neodrazí a nezlomí se dolů. Zastaví ji jen stěna, která roste z jeho země.
+
 ## [0.213.0] – 2026-12-04
 ### Opraveno
 - **Šleh nahoru je plynulý a má zase oblouk.** Šňůra už během dvou snímků nepřeskočí z polohy za hrdinou nahoru. Plynule obkrouží oblouk zezadu přes vršek před hrdinu, nejvýš asi 0,9 m za snímek. Opravy:

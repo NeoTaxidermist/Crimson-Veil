@@ -282,6 +282,13 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.214.0 (uživatel k v0.213: „ještě má bič při šlehnutí nahoru nějaký nepřirozený ohyb kousek od držadla“, „bič se při dokončení útoku a přeměně v šálu nějak nehezky zmuchlá“, „šleh biče do překážky se někdy odráží od spodní strany překážky… reálně jde o ten, na kterém stojím, nebo jsem z něj vyskočil“):**
+    - **Ohyb u držadla:** `VeilWeaponPose.WhipChain` (stiff): první kus za rukojetí měl směr od pootočeného konce rukojeti k nepootočenému bodu šňůry. Teď má směr dalšího kusu. Měřeno sondou: odchylka kusů od rukojeti při šlehu nahoru byla −34/−17/+24°, teď 3/6/9/11°. V drženém postoji byla −25°, teď 1°.
+    - **Zmuchlání:** klubko ve snímcích 71–80 klipu M46 dělal melt (ověřeno sondou ve `SetForm` a `UpdateMelt`): `MeltChain` vedený jen slabě (`MeltLead` 0,12). `UpdateMelt` pro bič teď používá `VeilTransform.ReelIn` (jako lano z kruhu): ležící šňůra (`WhipSlack` s plným `meltSlack`) se vtáhne po své dráze přes ruku a vyjede dozadu na čáru šály. Látka sleduje dráhu do 0,5 m. `WhipMeltTakeUp` zrušeno.
+      - **Ještě nesedí:** při přeměně se vzdálená část šňůry přestane kreslit (šála je kratší než bič) a místo ní se objeví vlákna šály. Je to vzhled přeměny, ne dráha.
+    - **Podlaha biče:** `VeilController.whipGround` (výška země pod nohama, zapsaná každý snímek, kdy hrdina stojí). `SlackFloor` bere jen vršky do `whipGround` + 0,05 m, `SlackBlocked` jen překážky, jejichž spodek je na jeho zemi nebo níž. Ověřeno jen testy, nahrávkou s překážkou nad hrdinou ne.
+    - **Testy:** EditMode VeilWeaponMotion, VeilMelt, VeilFormLibrary, VeilWeaponLook, VeilCollision a NoGarbage prošly 97 z 98. Padá jen starý `VeilMeltTests.BigShapes_TakeAFewFramesToForm`: meč se od v0.197 tvoří za 0,08 s, test čeká 0,14 s. PlayMode HeroMoveSet, VeilSmoothness, CombatFeel, Casting a GrappleSwing prošly 91 z 91.
+    - **Nahrávky:** `zb_bic_nahoru_v214.mp4` a `zb_bic_kombo_v214.mp4` (60 fps) ve scratchpadu.
   - **v0.213.0 (uživatel k v0.212: „práskání nahoru není plynulé a zase ztratilo ten oblouk“):**
     - **Příčina skoku:** šňůra skočila mezi dvěma snímky o 2 m. Ukázalo to měření v klipu `M46`: tick `zb_bic_nahoru` vypisuje pěst, střed a špičku šňůry.
       - **Paže:** `VeilWhipGrip.Up` měla pěst u boku až do vzorku 8 a ve 2 vzorcích ji vymrštila nad hlavu.

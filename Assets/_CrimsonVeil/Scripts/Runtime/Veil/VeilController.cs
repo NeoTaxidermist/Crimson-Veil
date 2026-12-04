@@ -158,16 +158,51 @@ namespace CrimsonVeil.Veil
             }
         }
 
-        float SlackFloor(Vector2 p) =>Simulation.FloorUnder(slackAnchor.x + p.x * slackScale, slackAnchor.y + p.y, 0.25f) - slackAnchor.y;
+        /// <summary>The top (m) of the ground the hero stands on, or last stood on - jumped or fell from (-infinity before
+        /// he has stood anywhere). Only it, and what lies lower, is a floor to the whip: the undersides of what is over
+        /// him are not (the lash thrown up into a ledge bounced off its underside and broke down: "reálně jde o ten, na
+        /// kterém stojím, nebo jsem z něj vyskočil").</summary>
+        float whipGround = float.NegativeInfinity;
 
-        /// <summary>Is a point of the whip's shape inside a wall?</summary>
-        bool SlackBlocked(Vector2 p)
+        /// <summary>How far (m) over <see cref="whipGround"/> a floor or a wall's foot may be and still count as his.</summary>
+        public const float WhipGroundSlop = 0.05f;
+
+        void NoteWhipGround()
+        {
+            if (player == null || !player.IsGrounded) return;
+            Vector3 feet = player.transform.position;
+            float under = Simulation.FloorUnder(feet.x, feet.y + 0.1f, 0.3f);
+            if (!float.IsNegativeInfinity(under)) whipGround = under;
+        }
+
+        /// <summary>The floor's height under a point of the whip's shape (in the shape's own space): the highest top
+        /// under it no higher than his ground.</summary>
+        float SlackFloor(Vector2 p)
         {
             float x = slackAnchor.x + p.x * slackScale, y = slackAnchor.y + p.y;
+            if (float.IsNegativeInfinity(whipGround)) return Simulation.FloorUnder(x, y, 0.25f) - slackAnchor.y;
+            float best = float.NegativeInfinity;
             var walls = Simulation.Obstacles;
             for (int o = 0; o < walls.Count; o++)
             {
                 var r = walls[o];
+                if (x < r.xMin || x > r.xMax || r.yMax > y + 0.25f || r.yMax > whipGround + WhipGroundSlop) continue;
+                if (r.yMax > best) best = r.yMax;
+            }
+            return best - slackAnchor.y;
+        }
+
+        /// <summary>Is a point of the whip's shape inside a wall - one rising from his ground (or from lower)? What
+        /// hangs over him the lash goes through, as a blow does.</summary>
+        bool SlackBlocked(Vector2 p)
+        {
+            float x = slackAnchor.x + p.x * slackScale, y = slackAnchor.y + p.y;
+            var walls = Simulation.Obstacles;
+            bool known = !float.IsNegativeInfinity(whipGround);
+            for (int o = 0; o < walls.Count; o++)
+            {
+                var r = walls[o];
+                if (known && r.yMin > whipGround + WhipGroundSlop) continue;
                 if (x > r.xMin && x < r.xMax && y > r.yMin && y < r.yMax - 0.05f) return true;
             }
             return false;
@@ -181,8 +216,6 @@ namespace CrimsonVeil.Veil
         bool lashedOnce;
         /// <summary>0 = coiled in the hand, 1 = fully paid out.</summary>
         public float WhipOpen => whipOpen;
-        /// <summary>The share of the melt in which the slack whip is drawn back up off the floor.</summary>
-        public const float WhipMeltTakeUp = 0.35f;
         const int TurnHistory = 128;
         readonly float[] turnTimes = new float[TurnHistory];
         readonly float[] turnValues = new float[TurnHistory];
@@ -685,7 +718,7 @@ namespace CrimsonVeil.Veil
                 meltT = 0f;
                 meltRope = false;
                 meltForm = ShapeForm;
-                // (the slack whip is taken up off the floor as it melts: see UpdateMelt)
+                // (the slack whip is reeled in from where it lies: see UpdateMelt)
                 meltSlack = ShapeForm == VeilForm.Whip && Latched == null && whipTaut != null && morph >= 1f ? whipSlack : 0f;
                 if (meltSlack > 0f)
                 {
@@ -1035,6 +1068,7 @@ namespace CrimsonVeil.Veil
             else Simulation.SwirlSpeed = 0f;
 
             UpdateNodeHardness();
+            NoteWhipGround();
             if (TransformProgress > 0f && ShapeForm != VeilForm.Flow) UpdateTargets(a, dt);
             UpdateMelt(a, dt);
             if (attackTime < 0f) { AttackProgress = -1f; CurrentSwing = 0f; }
@@ -1558,18 +1592,27 @@ namespace CrimsonVeil.Veil
                 from = meltSpun;
                 chainT = Mathf.Clamp01((meltT - VeilTransform.ShieldSpinShare * 0.7f) / (1f - VeilTransform.ShieldSpinShare * 0.7f));
             }
-            if (meltForm == VeilForm.Whip && meltSlack > 0f && meltTaut != null && meltTaut.Length == n)
+            if (meltForm == VeilForm.Whip && meltFrom != null && meltFrom.Length == n)
             {
-                // The slack whip lies on the floor, out ahead of him: unrolled into the scarf from there, neck first, its
-                // far end was dragged back under his feet. It is taken up first - drawn back up onto the line it was
-                // thrown along - and goes over his shoulder from there.
-                VeilFormLibrary.WhipHandleSpan(out _, out _, out float stockEnd);
-                int handIndex = Mathf.Clamp(Mathf.CeilToInt(stockEnd * (n - 1)), 0, n - 1);
-                slackAnchor = a;
-                slackScale = s;
-                float left = meltSlack * (1f - Mathf.SmoothStep(0f, 1f, meltT / WhipMeltTakeUp));
-                VeilWeaponPose.WhipSlack(meltTaut, handIndex, left, slackFloor ??= SlackFloor, slackBlocked ??= SlackBlocked, meltSpun);
-                from = meltSpun;
+                // The whip is reeled in along its own line - from where it lies, through the hand, up the arm and out
+                // behind him as the scarf - as the rope let go of a ring is. (Unrolled neck first like the other
+                // weapons and led only lightly, its 3 m of cloth rippled on the floor and the scarf's springs balled
+                // it up before him: "bič se při přeměně v šálu nehezky zmuchlá".)
+                if (meltSlack > 0f && meltTaut != null && meltTaut.Length == n)
+                {
+                    VeilFormLibrary.WhipHandleSpan(out _, out _, out float stockEnd);
+                    int handIndex = Mathf.Clamp(Mathf.CeilToInt(stockEnd * (n - 1)), 0, n - 1);
+                    slackAnchor = a;
+                    slackScale = s;
+                    VeilWeaponPose.WhipSlack(meltTaut, handIndex, meltSlack, slackFloor ??= SlackFloor, slackBlocked ??= SlackBlocked, meltSpun);
+                }
+                else Array.Copy(meltFrom, meltSpun, n);
+                for (int i = 0; i < n; i++) meltSpun[i].x *= s;   // (in the world's left-and-right)
+                if (meltBack == null || meltBack.Length != n) meltBack = new Vector2[n];
+                for (int i = 0; i < n; i++) meltBack[i] = Simulation.PlaceOf(i) - (Vector2)a;
+                VeilTransform.ReelIn(meltSpun, meltBack, meltT, meltPath, Simulation.GuideWeight);
+                for (int i = 1; i < n; i++) gt[i] = a + new Vector3(meltPath[i].x, meltPath[i].y, 0f);
+                return;
             }
             // (onto the line the cloth is laid on, in his own left-and-right)
             if (meltBack == null || meltBack.Length != n) meltBack = new Vector2[n];

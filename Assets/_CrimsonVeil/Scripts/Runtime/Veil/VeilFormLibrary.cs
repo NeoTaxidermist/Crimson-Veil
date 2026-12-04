@@ -931,6 +931,10 @@ namespace CrimsonVeil.Veil
             {
                 Vector2 seg = rest[i] - rest[i - 1];
                 float len = seg.magnitude;
+                // (the first piece runs from the stock's end - turned with the forearm in a blow - to the lash's first
+                // node, laid as it rests: its way is neither's, a dent of 25-35 degrees just past the stock, an S as the
+                // lash came up over his head - "nepřirozený ohyb kousek od držadla". It goes the way the next one does.)
+                if (stiff && i == handIndex + 1 && i < last) seg = (rest[i + 1] - rest[i]).normalized * len;
                 float s = (float)(i - handIndex) / (last - handIndex);
                 float a = Mathf.Atan2(seg.y, seg.x) * Mathf.Rad2Deg + turnAgo(s * lag);
                 if (bend)

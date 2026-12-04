@@ -161,6 +161,23 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Čeká na rozhodnutí uživatele
 
+### Nižší kvalita pro slabší telefony · M  [návrh, čeká na rozhodnutí]
+- **Co:** hra pozná slabší telefon podle čipu a sama sníží náročnost. Úroveň půjde přepnout i v Nastavení. Na silných telefonech (jako ten uživatelův) zůstane všechno beze změny. Možnosti snížení:
+  - nižší rozlišení vykreslování (dnes 0,80);
+  - méně pramenů v šále;
+  - jednodušší stíny a efekty.
+- **Proč:** uživatel se 2026-12-04 ptal: „pobezi to i na horsich telefonech nez mam ja?“. Odpověď: spustí se, ale 60 fps asi neudrží.
+  - **Telefon uživatele:** Xiaomi 2506BPN68G s Mali-G925 patří ke špičce. Hra na něm stojí GPU 8–12 ms a hlavní vlákno 6,6–7,5 ms z rozpočtu 16,7 ms.
+  - **Střední třída (odhad):** grafika je 3–5× slabší, takže spíš 30 fps nebo méně. Procesor je asi 2–3× pomalejší, tedy hlavní vlákno 15–20 ms.
+  - **Neměřeno:** na jiném telefonu se hra zatím nezkoušela.
+- **Požadavky hry:** Android 7.1+ (minSdk 25), jen ARM64, Vulkan se záložním OpenGL ES 3.
+- **Dopady:**
+  - **Vzhled:** kvalita šály a zbraní na slabých telefonech klesne. Uživatel trvá na zachování kvality, proto rozhoduje on.
+  - **Kód a nastavení:** detekce zařízení, URP asset nebo úrovně kvality, počet pramenů ve `VeilRenderer`.
+  - **Ověření:** testy vykreslování a zkouška na slabším telefonu nebo aspoň se sníženým nastavením.
+- **Stav:** návrh. Uživatel zatím jen řekl, ať se to zapíše. Rozhodnutí, jestli to dělat, nepadlo.
+- **Odkazy:** měření z telefonu v `Docs/Rozpracovano.md` (v0.205.x, optimalizace).
+
 ### Modely, animace a souboj na úrovni AAA  [rozhodnuto, rozpracováno na DELL] · L (týdny)
 - **Rozhodnutí uživatele (2026-11-30):**
   - **AI základ modelů:** ano („Ano, AI základ“). Pravidlo „všechno skriptem“ tím padá pro základ postav, dopracování do tušového stylu dělám já.

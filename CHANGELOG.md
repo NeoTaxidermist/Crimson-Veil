@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.205.13] – 2026-12-04
+### Dokumentace
+- **Backlog: nižší kvalita pro slabší telefony.** Zapsaný návrh, aby hra na slabších telefonech sama snížila náročnost. Je u něj odhad výkonu a požadavky hry: Android 7.1+, ARM64, Vulkan nebo OpenGL ES 3.
+
 ## [0.205.12] – 2026-12-04
 ### Změněno
 - **Animátor hrdiny neměří kůži ve stěně zbytečně.** Po každém odsunutí těla od stěny se znovu přepočítávalo 4000 bodů kůže a vrhaly se paprsky, jen aby se vyplnil údaj `SkinInWall`, který hra nikde nečte. Teď se ten údaj počítá až při čtení. Samotné odsunutí od stěny se nezměnilo.

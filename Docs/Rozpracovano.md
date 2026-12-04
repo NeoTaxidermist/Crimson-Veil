@@ -282,6 +282,18 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.215.4 (uživatel poslal další video: „pořád špatně. už se vážně zlobím“):**
+    - **Příčina:** `ForemostSkin` bral i kosti látky (`Sash.*`, `Cloth.*`), které byly nejblíž zdi. Tělo pak zůstalo 6–10 cm od zdi. Mocap navíc drží kolena vpředu.
+    - **Oprava v `HeroAnimator.BraceOnWall`:**
+      - Kosti látky se nepočítají (`IsClothBone`).
+      - Boky se přitáhnou, dokud stehna a holeně nenarazí na zeď (měřeno po `FeetOnWall`).
+      - Trup se nakloní nejvýš o `SlideChestLean` 15°.
+    - **Naměřené mezery** (baked mesh po pásech 0,2 m): chodidla 0,01 m, nohy 0,03–0,09 m, hrudník 0,08–0,10 m, hlava 0,01 m.
+    - **Klipy:** M52, M53 a M54 jsou na obou stranách těsně u zdi.
+    - **Ještě nesedí:**
+      - Hrudník je asi 8 cm od zdi, protože ruce leží mezi tělem a zdí.
+      - S kamerou vlevo hlava trochu přesahuje hranu zdi.
+    - **Testy:** PlayMode HeroBodyWall, HeroMocap, HeroMoveSet, Traversal a VeilSmoothness prošly 70 ze 70. EditMode HeroMocap, WallLedgeMotor a WallEdgeParallax prošly 49 ze 49.
   - **v0.215.3 (uživatel poslal video: „ten bič se při máchnutí u zdi brutálně zalomí o zem a zahne se za postavu“):**
     - **Oprava:** `VeilWeaponPose.WhipSlack` u zdi pokládal zbytek od paty zdi zpátky po zemi (`heading = -heading`), a to za hrdinu. Teď spadne po líci a od paty jde do zdi (`buried`). U tenkého pilíře jde nahoru uvnitř nebo zpět, nikdy ven.
     - **Test:** `TheSlackLash_MeetingAWall_DropsDownItsFace_AndGoesIntoItAtItsFoot`.

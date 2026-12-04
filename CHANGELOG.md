@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.215.4] – 2026-12-04
+### Opraveno
+- **Při klouzání po zdi přiléhá hrdina celým tělem ke zdi.** Doteď stál 6–10 cm od zdi. Za „nejpřednější bod těla“ se totiž počítaly i kosti vlající šerpy a látky, které vlají před tělem, takže tělo se zastavilo o ně. Teď se měří jen tělo. Boky se přitáhnou ke zdi, dokud se jí nedotknou stehna nebo holeně. Pak se trup nakloní ke zdi (nejvýš o 15°), dokud se jí nedotkne hrudník.
+
 ## [0.215.3] – 2026-12-04
 ### Opraveno
 - **Bič u zdi se neláme o zem a neotáčí za postavu.** Volně padající bič po prásknutí spadl po líci zdi k její patě. Tam se ostře otočil o 180° a zbytek se natáhl po zemi zpátky, a protože hrdina stál u zdi, skončil za ním. Teď bič splyne po líci zdi a jeho zbytek u paty zajede do zdi, kde není vidět, stejně jako bič zajíždí do zdi při úderu.

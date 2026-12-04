@@ -1402,6 +1402,8 @@ namespace CrimsonVeil.Player
             bodyPoints = keepP.ToArray();
             bodyFingers = new bool[bodyBones.Length];
             for (int b = 0; b < bodyBones.Length; b++) { string n = bodyBones[b].name; bodyFingers[b] = n.StartsWith("Finger") || n.StartsWith("Thumb") || System.Array.IndexOf(LimbBones, n) >= 0; }
+            bodyCloth = new bool[bodyBones.Length];
+            for (int b = 0; b < bodyBones.Length; b++) bodyCloth[b] = IsClothBone(bodyBones[b].name);
         }
 
         /// <summary>
@@ -1563,7 +1565,35 @@ namespace CrimsonVeil.Player
             float ahead = ForemostSkin(side);
             float into = ahead - (face * side - WallClearance);
             SlideTrunkGap = float.IsInfinity(ahead) ? float.NaN : Mathf.Max(0f, -into);
-            if (into > 0f && !float.IsInfinity(ahead)) hips.position -= new Vector3(side * into, 0f, 0f);
+            // ...and onto it: touching it, not a hand's breadth before it (v0.215.4; the hips' place alone left the trunk
+            // 6-10 cm off the stone)
+            // (by whatever of him is nearest it: the slide's knees are ahead of the trunk, pulled in by the trunk alone they
+            // went 7 cm into the stone)
+            if (!float.IsInfinity(ahead))
+            {
+                if (into > 0f) hips.position -= new Vector3(side * into, 0f, 0f);
+                else
+                {
+                    // (the knees measured with the soles set on the stone: in the captured pose they are well ahead)
+                    FeetOnWall(face, side, cling, float.PositiveInfinity, SlideFootHigh, SlideFootLow);
+                    float pull = Mathf.Max(into, ForemostSkin(side, true) - (face * side - WallClearance)) * cling;
+                    if (pull < 0f) hips.position -= new Vector3(side * pull, 0f, 0f);
+                }
+                // the chest to the stone too: the back bent onto it from the small of the back (the knees ahead kept it
+                // 10 cm off), never the head into it
+                if (spineBone != null && neck != null)
+                {
+                    float chestGap = (face * side - WallClearance) - ForemostSkin(side, false, spineBone.position.y + 0.15f);
+                    float rise = Mathf.Max(0.2f, neck.position.y - spineBone.position.y);
+                    float deg = Mathf.Min(SlideChestLean, Mathf.Atan2(Mathf.Max(0f, chestGap), rise) * Mathf.Rad2Deg) * cling;
+                    if (deg > 0.1f)
+                    {
+                        spineBone.rotation = Quaternion.AngleAxis(-side * deg, Vector3.forward) * spineBone.rotation;
+                        float over = ForemostSkin(side) - (face * side - WallClearance);
+                        if (over > 0f) hips.position -= new Vector3(side * over, 0f, 0f);
+                    }
+                }
+            }
             var away = new Vector3(-side, 0f, 0f);
             // (the bones are found at setup: a little array of the two arms, the hand's name and a search for its finger
             // each frame were garbage)
@@ -1573,11 +1603,14 @@ namespace CrimsonVeil.Player
             BraceHandOnWall(upperArmR, lowerArmR, handR, palmR, face, side, away, shoulder + (leftFar ? SlideHandLow : SlideHandHigh), cling);
             PalmToStone(upperArmL, lowerArmL, handL, handSkinL, face, side, away);
             PalmToStone(upperArmR, lowerArmR, handR, handSkinR, face, side, away);
+            DebugBraced = new Vector2((face - handL.position.x) * side, (face - handR.position.x) * side);
             FeetOnWall(face, side, cling, float.PositiveInfinity, SlideFootHigh, SlideFootLow);
             skinStale = true;
         }
 
         int handSkinL = -1;
+        public Vector2 DebugBraced;
+        public string DebugForemost;
 
         /// <summary>Sliding down a wall: how far (m) the trunk and the head are off its face (0: touching it).</summary>
         public float SlideTrunkGap { get; private set; } = float.NaN;
@@ -1605,6 +1638,8 @@ namespace CrimsonVeil.Player
         /// shoulder the far and the near palm are set on it; how far under the hips the far and the near sole are.</summary>
         /// <summary>Sliding down a wall: how far (m) the neck may lean out from the wall past the small of the back.</summary>
         public const float SlideTrunkLean = 0.06f;
+        /// <summary>Sliding down a wall: up to how far (degrees) the back is bent onto the stone, the chest to it.</summary>
+        public const float SlideChestLean = 15f;
 
         public const float SlideHipsOff = 0.3f, SlideHandHigh = 0.22f, SlideHandLow = -0.18f, SlideFootHigh = 0.5f, SlideFootLow = 0.78f;
 
@@ -1615,16 +1650,30 @@ namespace CrimsonVeil.Player
         /// wall (a braced hang - from the side the legs bent, the knees out, the toes on the stone).</summary>
         public const float HangFootHigh = 0.5f, HangFootLow = 0.82f;
 
-        /// <summary>The foremost point (world x, times <paramref name="side"/>) of the skin but the limbs (<see cref="LimbBones"/>).</summary>
-        float ForemostSkin(int side)
+        /// <summary>The sash's and the coat's loose cloth (their own spring bones): soft, it gives against a wall.</summary>
+        public static bool IsClothBone(string bone) => bone.StartsWith("Sash") || bone.StartsWith("Cloth");
+        static bool IsThighOrShin(string bone) => bone.StartsWith("UpperLeg") || bone.StartsWith("LowerLeg");
+        bool[] bodyCloth;
+
+        /// <summary>The foremost point (world x, times <paramref name="side"/>) of the skin but the limbs (<see cref="LimbBones"/>)
+        /// and the loose cloth (<see cref="IsClothBone"/>: hanging towards the wall it held him 6-10 cm off it - the
+        /// user: "porad spatne"; the springs then lay it along him anyway).</summary>
+        float ForemostSkin(int side, bool withLegs = false, float aboveY = float.NegativeInfinity)
         {
             float most = float.NegativeInfinity;
             if (bodyBones == null) return most;
             for (int b = 0; b < bodyBones.Length; b++)
             {
-                if (bodyFingers[b]) continue;
+                if (bodyCloth != null && bodyCloth[b]) continue;
+                if (bodyFingers[b] && !(withLegs && IsThighOrShin(bodyBones[b].name))) continue;
                 var m = bodyBones[b].localToWorldMatrix;
-                foreach (var lp in bodyPoints[b]) most = Mathf.Max(most, m.MultiplyPoint3x4(lp).x * side);
+                foreach (var lp in bodyPoints[b])
+                {
+                    Vector3 wp = m.MultiplyPoint3x4(lp);
+                    if (wp.y < aboveY) continue;
+                    float v = wp.x * side;
+                    if (v > most) { most = v; DebugForemost = bodyBones[b].name; }
+                }
             }
             return most;
         }

@@ -38,6 +38,7 @@ namespace CrimsonVeil.Veil
         [Tooltip("Extra blade turn while running at full speed (degrees, + = tip up). The blade leads in a forward guard.")]
         [SerializeField] float runGuardAngle = -25f;
         float forearmTurn;
+        float forearmRaw;   // the forearm's own turn off the canonical, without the run's carry guard
         float carry;
         float swordGuard; // 0..1: how far the sword is laid into its low guard (see UpdateTargets)
         const float SwordGuardBlend = 0.1f;
@@ -1645,7 +1646,8 @@ namespace CrimsonVeil.Veil
                 {
                     Vector3 d = hand.position - forearm.position;
                     float angle = Mathf.Atan2(d.y, d.x / s) * Mathf.Rad2Deg;
-                    float wantedTurn = Mathf.DeltaAngle(canonicalForearmAngle, angle) * VeilWeaponPose.ForearmFollow(ShapeForm);
+                    forearmRaw = Mathf.DeltaAngle(canonicalForearmAngle, angle);
+                    float wantedTurn = forearmRaw * VeilWeaponPose.ForearmFollow(ShapeForm);
                     // Running: the blade leads in a forward guard — never dragged behind the hero.
                     float run = player != null && player.Motor != null
                         ? Mathf.Clamp01(Mathf.Abs(player.Velocity.x) / Mathf.Max(0.1f, player.Settings.maxRunSpeed)) : 0f;
@@ -1741,14 +1743,21 @@ namespace CrimsonVeil.Veil
             VeilFormLibrary.WhipHandleSpan(out _, out _, out float stockEndAt);
             stockEndAt = (float)Mathf.Clamp(Mathf.CeilToInt(stockEndAt * (n - 1)), 0, n - 1) / (n - 1);
             // (the wrist cocks the stock towards the way the lash is thrown, as far as a wrist goes)
-            float stockTurn = forearmTurn;
-            // (only aimed up, where the fist is raised over his head: a level lash keeps its stock as it lies, so it is
-            // the same lash whatever the captured arm does - standing, running, in a leap)
-            bool stockWithArm = written && ShapeForm == VeilForm.Whip && AttackAim >= VeilWeaponPose.WhipOverheadFrom;
+            float stockTurn = forearmRaw;
+            // (in every written blow: the stiff lash bends out of the stock only in a wide curve, so the stock must point
+            // about where the lash goes (left level as it lies, the lash thrown back behind him would have looped out
+            // before him first. The forearm is the written one the arm is laid on (VeilWhipGrip), not the bone's: in the
+            // wind-up the captured arm is not yet wholly on it and differs standing, running, in a leap - and the stiff
+            // lash carries any turn of its stock out to its tip, 6 cm apart.)
+            bool stockWithArm = written && ShapeForm == VeilForm.Whip;
             if (stockWithArm)
             {
+                VeilWhipGrip.Sample(Mathf.Max(0f, t), AttackAim, out Vector2 wristAt, out _, out Vector2 elbowAt);
+                Vector2 fore = wristAt - elbowAt;
+                if (fore.sqrMagnitude > 1e-6f)
+                    stockTurn = Mathf.DeltaAngle(canonicalForearmAngle, Mathf.Atan2(fore.y, fore.x) * Mathf.Rad2Deg);
                 float lash = VeilWeaponPose.WhipBlowTurn(t, AttackAim, WeaponStep);
-                stockTurn += Mathf.Clamp(Mathf.DeltaAngle(forearmTurn, lash), -VeilWeaponPose.WhipWristCock, VeilWeaponPose.WhipWristCock);
+                stockTurn += Mathf.Clamp(Mathf.DeltaAngle(stockTurn, lash), -VeilWeaponPose.WhipWristCock, VeilWeaponPose.WhipWristCock);
             }
             if (ShapeForm == VeilForm.Spear && t >= 0f && WeaponStep > 0)
             {
@@ -1849,7 +1858,7 @@ namespace CrimsonVeil.Veil
                 blowAt = written ? t : -1f;
                 VeilWeaponPose.WhipChain(restBuf, handIndex, written ? (blowTurnAgo ??= BlowTurnAgo) : (turnAgo ??= TurnAgo),
                     written ? VeilWeaponPose.WhipLagFor(AttackAim) : VeilWeaponPose.WhipLag, whipBuf,
-                    written && AttackAim >= VeilWeaponPose.WhipOverheadFrom ? VeilWeaponPose.WhipStockEase : 0f);
+                    written);
                 Array.Copy(whipBuf, restBuf, n);
                 if (whipTaut == null || whipTaut.Length != n) whipTaut = new Vector2[n];
                 Array.Copy(restBuf, whipTaut, n);   // (the line it was thrown along: a melt takes it up onto this)

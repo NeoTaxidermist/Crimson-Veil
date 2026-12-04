@@ -282,6 +282,16 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.211.0 (uživatel: „bič není držadlo a tenký provázek, ale je spletený tak, že u držadla je tlustý a postupně ke špičce se ztenčuje. Takže se přece nemůže u držadla takhle zalamovat. Nastuduj si, jak vypadají a fungují biče“, pak: „ano, přestav. Ale taky dbej na to, jak fungují v jiných hrách“):**
+    - **Rešerše:**
+      - Skutečný bič má krátké držadlo spojené se šňůrou bez kloubu. Šňůra je spletená přes jádra a rovnoměrně se zužuje, na konci je tenký konec a střapec.
+      - Vlna se na tenčím konci zrychluje a práská přední hrana smyčky (Goriely a McMillen).
+      - Hry: Castlevania dává čitelnou dráhu se zásahem v rovné čáře. Indiana Jones and the Great Circle má plně simulovaný bič laděný s mistrem v práskání. Obecně se odděluje tuhost v tahu a v ohybu.
+    - **Tuhost v ohybu:** `VeilWeaponPose.WhipChain(..., stiff)` omezuje ohyb každého kousku vůči předchozímu podle `WhipBendRadius(s)`. Ten klesá z `WhipStockBend` 0,5 m u rukojeti na `WhipTipBend` 0,04 m na špičce, a to podle (1−s)^1,5. Platí pro zapsané šlehy, starý přechod `WhipStockEase` je pryč.
+    - **Rukojeť:** ve všech zapsaných šlezích míří podle zapsaného předloktí z `VeilWhipGrip` (zápěstí minus loket) a natočí se ke šňůře nejvýš o `WhipWristCock` 45°. Se skutečnou kostí předloktí se nápřah lišil mezi stavy o 5,7 cm, se zapsaným je rozdíl do 1 cm.
+    - **Zúžení:** `VeilRenderer`: od `WhipLashWidth` na 0,35 (`WhipThongTaper`) do 0,82 délky (`WhipThongEnd`), potom tenký konec se střapcem do 0,04.
+    - **Testy:** EditMode cílené prošly 90 z 90. PlayMode HeroMoveSet, VeilSmoothness a CombatFeel prošly 58 z 58. Casting, GrappleSwing, Combat, HitFeel a WhipSwingSound prošly v běhu před poslední opravou rukojeti.
+    - **Videa:** `zb_bic_rovne`, `zb_bic_nahoru` a `zb_bic_kombo` (`M46_CloseUps` teď točí tři šlehy) uživatel dostal.
   - **v0.210.0 (uživatel: „Kresba projde, ale za zdí nezasáhne (víc fér)“; „útok bičem nahoru… má špatně protočené zápěstí a nemá tu eleganci biče, nemůže to být až takový půlkruh“; „luk při pokleknutí prochází podlahou“; „střelba lukem nahoru je nepřirozená, jak postoj, tak to, odkud vyletí šíp“):**
     - **Za zdí:** `VeilCombat.Strike` přeskočí cíl, když mezi krkem (`veil.Anchor`) a bodem zásahu leží zeď (`WallBetween`, Liang-Barsky, `WallInset` 0,1). Test `BlowThroughWallTests`.
     - **Bič nahoru:**

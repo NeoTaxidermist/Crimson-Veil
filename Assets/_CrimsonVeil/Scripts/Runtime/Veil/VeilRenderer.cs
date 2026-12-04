@@ -1678,9 +1678,12 @@ namespace CrimsonVeil.Veil
                     VeilFormLibrary.WhipHandleSpan(out _, out _, out float stockEnd);
                     if (t <= stockEnd) return WhipLashWidth;
                     float x = Mathf.Clamp01((t - stockEnd) / Mathf.Max(1e-3f, 1f - stockEnd));
-                    // (the concept's lash keeps its breadth out to its loop and thins only as it winds into the
-                    // spiral - tapering all along, it was a thread before it reached the loop)
-                    return Mathf.Lerp(WhipLashWidth, 0.04f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, x)));   // (its spiral winds in to a hairline, as the concept's - not a blob)
+                    // A braided whip: the thong tapers evenly from the stock's collar (WhipThongEnd), then the thin fall
+                    // and the cracker wind in to a hairline (the user: "u držadla je tlustý a postupně ke špičce se
+                    // ztenčuje"). (Until v0.211 it kept its breadth out to half its length and thinned only after; tapered
+                    // to a thread all along, before v0.200, it was a thread before it reached its loop.)
+                    if (x <= WhipThongEnd) return Mathf.Lerp(WhipLashWidth, WhipLashWidth * WhipThongTaper, x / WhipThongEnd);
+                    return Mathf.Lerp(WhipLashWidth * WhipThongTaper, 0.04f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WhipThongEnd, 1f, x)));
                 }
                 case VeilForm.Spear:
                 {
@@ -1738,6 +1741,10 @@ namespace CrimsonVeil.Veil
 
         /// <summary>The whip, in its width: the stock of the handle, the knob at its butt, the collar, the lash.</summary>
         public const float WhipLashWidth = 0.8f;
+
+        /// <summary>Where along the lash (0 the collar, 1 the tip) the braided thong ends and the fall begins, and what
+        /// share of its breadth at the collar it has tapered to there.</summary>
+        public const float WhipThongEnd = 0.82f, WhipThongTaper = 0.35f;
 
         /// <summary>The spearhead's widest point, in shaft widths.</summary>
         public const float SpearHeadWidth = 4.2f;   // (the concept's head: 0.19 m across its barbs)

@@ -798,9 +798,8 @@ namespace CrimsonVeil.Veil
         /// </summary>
         public const float WhipOverheadThrownAt = 0.44f, WhipOverheadLagShare = 0.55f;   // (0.5 / 0.2 in v0.209: a rigid rod)
 
-        /// <summary>How far (degrees) the wrist cocks the whip's stock off the forearm towards the lash, and the share of
-        /// the lash over which, aimed up, it bends round from the stock into its own way (no corner at the stock).</summary>
-        public const float WhipWristCock = 45f, WhipStockEase = 0.18f;
+        /// <summary>How far (degrees) the wrist cocks the whip's stock off the forearm towards the lash.</summary>
+        public const float WhipWristCock = 45f;
 
         /// <summary>Seconds the lash's tip trails its handle in a blow aimed <paramref name="aim"/>.</summary>
         public static float WhipLagFor(float aim) => aim >= WhipOverheadFrom ? WhipLag * WhipOverheadLagShare : WhipLag;
@@ -884,30 +883,52 @@ namespace CrimsonVeil.Veil
         /// Segment lengths and the rest curve come from <paramref name="rest"/>; nodes before the hand are copied.
         /// </summary>
         /// <param name="turnAgo">Handle turn (degrees) the given number of seconds ago.</param>
-        public static void WhipChain(Vector2[] rest, int handIndex, System.Func<float, float> turnAgo, float lag, Vector2[] output, float ease = 0f)
+        public static void WhipChain(Vector2[] rest, int handIndex, System.Func<float, float> turnAgo, float lag, Vector2[] output, bool stiff = false)
         {
             int last = rest.Length - 1;
             for (int i = 0; i <= handIndex && i <= last; i++) output[i] = rest[i];
             if (handIndex >= last) return;
-            // (with an ease, the lash's first stretch bends round from the way the stock points into its own: no corner
-            // where it leaves the stock)
-            float stock = 0f;
-            if (ease > 0f && handIndex > 0)
+            // Stiff, it bends as a braided whip does: thick at the stock it turns only in a wide curve, thinner and
+            // thinner towards the tip ever tighter (WhipBendRadius) - each piece goes the way the chain asks only as far
+            // as the one before lets it, from the way the stock points. (Every piece free, it broke into a corner where
+            // it left the stock: "je spletený tak, že u držadla je tlustý a postupně ke špičce se ztenčuje, takže se
+            // přece nemůže u držadla takhle zalamovat".)
+            float prev = 0f;
+            bool bend = stiff && handIndex > 0;
+            if (bend)
             {
                 Vector2 st = rest[handIndex] - rest[handIndex - 1];
-                stock = Mathf.Atan2(st.y, st.x) * Mathf.Rad2Deg;
+                prev = Mathf.Atan2(st.y, st.x) * Mathf.Rad2Deg;
             }
             for (int i = handIndex + 1; i <= last; i++)
             {
                 Vector2 seg = rest[i] - rest[i - 1];
                 float len = seg.magnitude;
                 float s = (float)(i - handIndex) / (last - handIndex);
-                float a = Mathf.Atan2(seg.y, seg.x) + turnAgo(s * lag) * Mathf.Deg2Rad;
-                if (ease > 0f && handIndex > 0 && s < ease)
-                    a = Mathf.LerpAngle(stock, a * Mathf.Rad2Deg, Mathf.SmoothStep(0f, 1f, s / ease)) * Mathf.Deg2Rad;
+                float a = Mathf.Atan2(seg.y, seg.x) * Mathf.Rad2Deg + turnAgo(s * lag);
+                if (bend)
+                {
+                    float most = len / WhipBendRadius(s) * Mathf.Rad2Deg;
+                    a = prev + Mathf.Clamp(Mathf.DeltaAngle(prev, a), -most, most);
+                    prev = a;
+                }
+                a *= Mathf.Deg2Rad;
                 output[i] = output[i - 1] + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * len;
             }
         }
+
+        /// <summary>
+        /// The tightest radius (m) the lash bends to at <paramref name="along"/> (0 at the stock, 1 at the tip): the
+        /// braided thong is thick and stiff at the stock and tapers, its fall and cracker bend at a hair.
+        /// </summary>
+        public static float WhipBendRadius(float along)
+        {
+            float rest = 1f - Mathf.Clamp01(along);
+            return WhipTipBend + (WhipStockBend - WhipTipBend) * rest * Mathf.Sqrt(rest);
+        }
+
+        /// <summary>Tightest bend (m, radius) of the lash where it leaves the stock and at its tip.</summary>
+        public const float WhipStockBend = 0.5f, WhipTipBend = 0.04f;
 
         /// <summary>Degrees the slack lash bends from one piece to the next as it falls from the stock: a rope's curve,
         /// not a corner.</summary>

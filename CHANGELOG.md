@@ -5,6 +5,12 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.211.0] – 2026-12-04
+### Změněno
+- **Bič se chová jako spletený bič.** U držadla je tlustý a tuhý, takže se tam ohne jen do širokého oblouku (poloměr nejméně 0,5 m). Ke špičce se postupně ztenčuje a ohýbá čím dál ostřeji, takže smyčka a prásknutí jsou až na tenkém konci. Dřív se mohl každý kus šňůry stočit jakkoli a u držadla se lámal do rohu.
+- **Šňůra se plynule zužuje** od límce u držadla až na konec spletené části, pak následuje tenký konec se střapcem. Dřív byla do poloviny délky stejně tlustá.
+- **Rukojeť míří, kam jde šňůra.** Drží směr zapsané dráhy předloktí a zápěstí ji natočí ke šňůře nejvýš o 45°. Platí to ve všech šlezích, takže je šleh na místě, v běhu, ve skoku i ze salta stejný do 1 cm.
+
 ## [0.210.0] – 2026-12-04
 ### Změněno
 - **Zbraň za zdí nezasáhne.** Kresba úderu zdí dál projde, ale nepřítel schovaný za zdí (zeď mezi krkem hrdiny a místem zásahu) zásah nedostane. Platí pro všechny zbraně na blízko.

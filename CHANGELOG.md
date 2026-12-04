@@ -5,6 +5,11 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.215.1] – 2026-12-04
+### Opraveno
+- **Hrdina při skluzu sedí na zdi, a to na obou stranách.** Zdi jsou 4 m hluboké a hrdina se pohybuje v jejich středu, ale kamera vidí přední hranu zdi o 2 m blíž. Když byla kamera stranou, hrdina tak visel ve vzduchu kus před zdí, nebo do ní naopak zajížděl. Kresba hrdiny se teď posune přesně o perspektivní rozdíl mezi rovinou cesty a přední hranou zdi, takže dlaně a chodidla leží na viditelném okraji zdi. Platí to při skluzu i ve vzduchu podél zdi: do 0,45 m od zdi naplno a do 0,9 m slábne. Pohyb a srážky zůstaly na líci zdi.
+- **Kamera není moc nízko.** Pojistka z v0.215.0 nechávala pod nohama jen 11 % výšky obrazu, takže postavička stála v ukazateli šály. Teď mají nohy volnou aspoň čtvrtinu výšky obrazu a při rychlém pohybu aspoň 15 %.
+
 ## [0.215.0] – 2026-12-04
 ### Opraveno
 - **Hra si pamatuje získané zbraně.** Zbraň získaná z relikvie se zapíše do postupu hry a ukládá se s ním. Po vypnutí hry a volbě Pokračovat ji hrdina má zase. Restart kapitoly vrátí zbraně na stav, s jakým do kapitoly přišel. Relikvie zbraně, kterou už zná, se při startu tiše sebere a znovu se nenabízí.

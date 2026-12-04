@@ -72,7 +72,9 @@ namespace CrimsonVeil.CameraSystem
         public const float HeroHeight = 1.9f;
         /// <summary>Of the picture's half height: what is kept free under his feet and over his head when the camera
         /// rests (<see cref="SoftBottom"/>, <see cref="SoftTop"/>) and what never is crossed (<see cref="HardMargin"/>).</summary>
-        public const float SoftBottom = 0.22f, SoftTop = 0.3f, HardMargin = 0.06f;
+        public const float SoftBottom = 0.5f, SoftTop = 0.3f, HardMargin = 0.06f, HardBottom = 0.3f;
+        // (the bottom ones larger: the scarf's gauge lies along the bottom of the picture - at 0.22 his feet stood in it,
+        // the user: "ted je ta kamera moc nizko, postavicka je prekryta tim ukazatelem saly")
 
         /// <summary>
         /// (v0.215, the user: "nekdy se usidli moc nizko nebo vysoko, pak klidne vyskocim mimo obraz") The camera's height

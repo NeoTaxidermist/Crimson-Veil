@@ -179,7 +179,7 @@ namespace CrimsonVeil.CameraSystem
             float distance = Mathf.Abs(currentOffset.z);
             // (a deliberate look up or down may take him nearer the edge - that is what it is for)
             bool looking = Mathf.Abs(lookInput) > 0.5f;
-            goal.y = CameraFocus.KeepInPicture(goal.y, tp.y, distance, fov, looking ? CameraFocus.HardMargin : CameraFocus.SoftBottom,
+            goal.y = CameraFocus.KeepInPicture(goal.y, tp.y, distance, fov, looking ? CameraFocus.HardBottom : CameraFocus.SoftBottom,
                                                looking ? CameraFocus.HardMargin : CameraFocus.SoftTop);
             Vector3 p = basePosition;
             if (snapped)
@@ -193,7 +193,7 @@ namespace CrimsonVeil.CameraSystem
                 p.y = Mathf.SmoothDamp(p.y, goal.y, ref velY, supported ? followSmoothFloor : followSmoothAir, Mathf.Infinity, dt);
                 p.z = goal.z;
                 // and the follow's lag never lets him out of it (a fast fall, a double jump off a high zone)
-                float kept = CameraFocus.KeepInPicture(p.y, tp.y, distance, fov, CameraFocus.HardMargin, CameraFocus.HardMargin);
+                float kept = CameraFocus.KeepInPicture(p.y, tp.y, distance, fov, CameraFocus.HardBottom, CameraFocus.HardMargin);
                 if (kept != p.y) { p.y = kept; velY = 0f; }
             }
             basePosition = p;

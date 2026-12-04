@@ -744,6 +744,7 @@ namespace CrimsonVeil.Player
             using (CrimsonVeil.Core.Perf.Begin(CrimsonVeil.Core.Perf.Id.Walls)) KeepOffWalls(s, Time.deltaTime);
             // (after the rest is kept out of the stone: the body is then brought back to it, the palms and the soles on it)
             if (s.wallSliding) BraceOnWall();
+            OntoTheWallsEdge(s, Time.deltaTime);
             if (s.hanging || s.climbing) ReachLip(s);
             if (s.swinging) GripRope();
             if (!s.hanging && !s.climbing && !s.swinging) DrawTheString(Time.deltaTime);
@@ -1639,16 +1640,79 @@ namespace CrimsonVeil.Player
         public const float ClingTime = 0.1f;
 
         /// <summary>The x of the face of the nearest wall that way from <paramref name="from"/> (NaN if none in reach).</summary>
+        /// <summary>The wall <see cref="WallFace"/> found last (null if none).</summary>
+        Collider wallFound;
+
+        /// <summary>
+        /// The body moved sideways (m) so that, sliding down a wall, he is seen against the wall's edge (v0.215).
+        /// </summary>
+        public float WallEdgeShift => edgeShift;
+        float edgeShift;
+        /// <summary>How fast (m/s) the body eases onto the seen edge and back off it (letting go: no jump).</summary>
+        public const float EdgeShiftSpeed = 4f;
+
+        /// <summary>
+        /// (v0.215, the user's video: "nesedi to ani na jedne strane") The walls are 4 m deep and he slides down the
+        /// middle of one (the path's plane), but the camera sees the wall's front edge, 2 m nearer to it: off to the
+        /// side of the camera that edge is drawn away from him (he hung in the air before the wall, the near half of
+        /// the wall's side between them) or over him. The body is moved by the parallax between the two planes,
+        /// <c>(face - camera x) * h / (D - h)</c> (h: how far the wall reaches towards the camera, D: the camera's
+        /// distance), so in the picture his hands and soles are on the wall's edge. Only drawn: the motor and the
+        /// collisions stay on the wall's face.
+        /// </summary>
+        public static float EdgeParallax(float face, float cameraX, float distance, float nearDepth)
+        {
+            if (nearDepth <= 0f || distance <= nearDepth + 0.5f) return 0f;
+            return (face - cameraX) * nearDepth / (distance - nearDepth);
+        }
+
+        /// <summary>In the air the body goes onto a wall's seen edge fully this near it (m, from his root to its face)
+        /// and not at all from <see cref="EdgeFar"/> (jumping up along a wall he hung before it too).</summary>
+        public const float EdgeNear = 0.45f, EdgeFar = 0.9f;
+
+        void OntoTheWallsEdge(in HeroState s, float dt)
+        {
+            float want = 0f;
+            bool inAir = s.wallSliding || (!s.grounded && !s.hanging && !s.climbing && !s.swinging);
+            var view = inAir ? Camera.main : null;
+            if (view != null && !view.orthographic)
+            {
+                Vector3 root = player.transform.position;
+                int side = s.wallSliding ? player.Motor.AttachSide : 0;
+                float face = float.NaN, gap = float.PositiveInfinity;
+                Collider wall = null;
+                for (int k = -1; k <= 1; k += 2)
+                {
+                    if (side != 0 && k != side) continue;
+                    float f = WallFace(root + Vector3.up * 1.2f, k, EdgeFar + 0.3f);
+                    if (float.IsNaN(f) || Mathf.Abs(f - root.x) >= gap) continue;
+                    face = f; gap = Mathf.Abs(f - root.x); wall = wallFound;
+                }
+                if (wall != null)
+                {
+                    float near = root.z - wall.bounds.min.z;                       // the wall's front, before his plane
+                    float distance = root.z - view.transform.position.z;
+                    float w = s.wallSliding ? cling : Mathf.InverseLerp(EdgeFar, EdgeNear, gap);
+                    want = w * Mathf.Clamp(EdgeParallax(face, view.transform.position.x, distance, near), -0.8f, 0.8f);
+                }
+            }
+            edgeShift = Mathf.MoveTowards(edgeShift, want, EdgeShiftSpeed * dt);
+            if (Mathf.Abs(edgeShift) < 1e-4f) { edgeShift = 0f; return; }
+            hips.position += new Vector3(edgeShift, 0f, 0f);
+            skinStale = true;
+        }
+
         float WallFace(Vector3 from, int side, float reach)
         {
             float face = float.NaN, nearest = reach;
+            wallFound = null;
             int n = Physics.RaycastNonAlloc(from, new Vector3(side, 0f, 0f), wallHits, reach, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
                 var h = wallHits[i];
                 if (Mathf.Abs(h.normal.x) < 0.5f || h.collider.transform.IsChildOf(player.transform)) continue;
                 if (IsCreature(h.collider)) continue;
-                if (h.distance < nearest) { nearest = h.distance; face = h.point.x; }
+                if (h.distance < nearest) { nearest = h.distance; face = h.point.x; wallFound = h.collider; }
             }
             return face;
         }

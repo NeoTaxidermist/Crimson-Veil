@@ -1562,6 +1562,7 @@ namespace CrimsonVeil.Player
             // ...but the trunk and the head not into the stone (a lean into a dash put the head 0.14 m into it)
             float ahead = ForemostSkin(side);
             float into = ahead - (face * side - WallClearance);
+            SlideTrunkGap = float.IsInfinity(ahead) ? float.NaN : Mathf.Max(0f, -into);
             if (into > 0f && !float.IsInfinity(ahead)) hips.position -= new Vector3(side * into, 0f, 0f);
             var away = new Vector3(-side, 0f, 0f);
             // (the bones are found at setup: a little array of the two arms, the hand's name and a search for its finger
@@ -1577,6 +1578,9 @@ namespace CrimsonVeil.Player
         }
 
         int handSkinL = -1;
+
+        /// <summary>Sliding down a wall: how far (m) the trunk and the head are off its face (0: touching it).</summary>
+        public float SlideTrunkGap { get; private set; } = float.NaN;
 
         /// <summary>A palm laid on a wall the last centimetres onto it by its skin (the heel of the hand is thicker than
         /// the wrist's place on it allows: it went 5 cm into the stone): the hand moved as it is, turned as it is.</summary>
@@ -1659,11 +1663,17 @@ namespace CrimsonVeil.Player
         /// <c>(face - camera x) * h / (D - h)</c> (h: how far the wall reaches towards the camera, D: the camera's
         /// distance), so in the picture his hands and soles are on the wall's edge. Only drawn: the motor and the
         /// collisions stay on the wall's face.
+        /// (v0.215.2) Only when the camera is over the wall and its front edge is the outline. With the camera off on his
+        /// side it sees the wall's side face, and he really is on that face, half way back: moved onto the front edge
+        /// (as up to v0.215.1) he was drawn 0.17 m into the wall; moved onto the back edge, the outline then, 0.1 m off
+        /// it (both measured in the picture). Left where he is, he touches it. <paramref name="wallSide"/>: where the
+        /// wall is (+1 right). The shift never goes into the wall.
         /// </summary>
-        public static float EdgeParallax(float face, float cameraX, float distance, float nearDepth)
+        public static float EdgeParallax(float face, float cameraX, float distance, float nearDepth, int wallSide)
         {
             if (nearDepth <= 0f || distance <= nearDepth + 0.5f) return 0f;
-            return (face - cameraX) * nearDepth / (distance - nearDepth);
+            float s = (face - cameraX) * nearDepth / (distance - nearDepth);
+            return s * wallSide < 0f ? s : 0f;
         }
 
         /// <summary>In the air the body goes onto a wall's seen edge fully this near it (m, from his root to its face)
@@ -1681,19 +1691,20 @@ namespace CrimsonVeil.Player
                 int side = s.wallSliding ? player.Motor.AttachSide : 0;
                 float face = float.NaN, gap = float.PositiveInfinity;
                 Collider wall = null;
+                int wallSide = 0;
                 for (int k = -1; k <= 1; k += 2)
                 {
                     if (side != 0 && k != side) continue;
                     float f = WallFace(root + Vector3.up * 1.2f, k, EdgeFar + 0.3f);
                     if (float.IsNaN(f) || Mathf.Abs(f - root.x) >= gap) continue;
-                    face = f; gap = Mathf.Abs(f - root.x); wall = wallFound;
+                    face = f; gap = Mathf.Abs(f - root.x); wall = wallFound; wallSide = k;
                 }
                 if (wall != null)
                 {
                     float near = root.z - wall.bounds.min.z;                       // the wall's front, before his plane
                     float distance = root.z - view.transform.position.z;
                     float w = s.wallSliding ? cling : Mathf.InverseLerp(EdgeFar, EdgeNear, gap);
-                    want = w * Mathf.Clamp(EdgeParallax(face, view.transform.position.x, distance, near), -0.8f, 0.8f);
+                    want = w * Mathf.Clamp(EdgeParallax(face, view.transform.position.x, distance, near, wallSide), -0.8f, 0.8f);
                 }
             }
             edgeShift = Mathf.MoveTowards(edgeShift, want, EdgeShiftSpeed * dt);

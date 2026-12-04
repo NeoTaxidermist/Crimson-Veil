@@ -706,7 +706,9 @@ namespace CrimsonVeil.Player
                 else if (l.id != Gait)
                 {
                     l.time += dt;
-                    l.time = l.entry.loop ? Mathf.Repeat(l.time, len) : Mathf.Min(l.time, len);
+                    // (the wall slide is played once and held: its 0.77 s are no clean loop - every loop the shoulders
+                    // and the braced hands jumped 6 cm, the longer the slide the more often; the user: "preskakuje ruka")
+                    l.time = l.entry.loop && !HoldsItsEnd(l.id) ? Mathf.Repeat(l.time, len) : Mathf.Min(l.time, len);
                 }
             }
             for (int i = ch.layers.Count - 1; i >= 0; i--)
@@ -715,6 +717,9 @@ namespace CrimsonVeil.Player
                 if (l.weight <= 0f && l.target <= 0f) { ch.layers.RemoveAt(i); pool.Add(l); }
             }
         }
+
+        /// <summary>A looping clip played once and held at its end (the wall slide: no clean loop).</summary>
+        public static bool HoldsItsEnd(string key) => key == WallSlide;
 
         static float Stride(in HeroMocapLibrary.Entry e) => GaitStride(e.key, e.clip != null ? e.clip.length : 0f, e.stride);
 

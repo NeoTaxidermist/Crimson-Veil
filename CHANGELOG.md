@@ -5,6 +5,11 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.215.2] – 2026-12-04
+### Opraveno
+- **Při skluzu po zdi už nepřeskakuje ruka.** Nahraný pohyb skluzu trvá 0,77 s a hrál se dokola, jenže jeho konec a začátek na sebe nenavazují. Každých 0,77 s tak ramena i opřené ruce poskočily o 6 cm. Čím delší skluz, tím častěji, proto to bylo horší, když jsi skončil v půlce zdi a jel dolů. Pohyb se teď přehraje jednou a pak drží poslední pózu.
+- **Hrdina při skluzu není zanořený ve zdi, když je kamera na jeho straně.** Úprava z v0.215.1 ho posouvala na přední hranu zdi. Když ale kamera stojí stranou na jeho straně, vidí boční stěnu zdi a obrys tvoří zadní hrana. Hrdina se tak kreslil 0,17 m ve zdi. Posun teď platí jen tehdy, když je kamera nad zdí a přední hrana ho zakrývá. Na své straně zůstává tam, kde je, a dotýká se zdi. Ověřeno nahrávkou s kamerou 1,1 m vlevo i vpravo od líce zdi.
+
 ## [0.215.1] – 2026-12-04
 ### Opraveno
 - **Hrdina při skluzu sedí na zdi, a to na obou stranách.** Zdi jsou 4 m hluboké a hrdina se pohybuje v jejich středu, ale kamera vidí přední hranu zdi o 2 m blíž. Když byla kamera stranou, hrdina tak visel ve vzduchu kus před zdí, nebo do ní naopak zajížděl. Kresba hrdiny se teď posune přesně o perspektivní rozdíl mezi rovinou cesty a přední hranou zdi, takže dlaně a chodidla leží na viditelném okraji zdi. Platí to při skluzu i ve vzduchu podél zdi: do 0,45 m od zdi naplno a do 0,9 m slábne. Pohyb a srážky zůstaly na líci zdi.

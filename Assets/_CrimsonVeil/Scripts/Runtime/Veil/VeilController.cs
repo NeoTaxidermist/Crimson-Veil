@@ -1657,8 +1657,11 @@ namespace CrimsonVeil.Veil
                 // (turning round with it he takes it up - it goes round with his hand - and it falls again on the other
                 // side: lying slack on the floor it was mirrored through him to his other side)
                 // (after a crack it lies slack a moment longer, then rises back into its flourish in the air)
+                // (in the air it is not let fall: hanging straight down from the fist, it was dragged onto the floor as he
+                // landed and lay there in a crumpled S - "bič se nějak deformuje, když se zavolá útok během skoku"; it
+                // stays out on its line and is coiled)
                 bool falls = Latched == null && (VeilWeaponPose.WhipFalls(t) || (t < 0f && sinceLash < WhipLieTime && lashedOnce))
-                             && Mathf.Abs(facingScale) > 0.98f;
+                             && Mathf.Abs(facingScale) > 0.98f && (player == null || player.IsGrounded || whipSlack > 0.5f);
                 if (t >= 0f) lashedOnce = true;
                 // (a written lash takes up whatever lay slack from the one before at once: the line it is thrown along is
                 // then the same for the first lash and the tenth - the cloth is brought onto it over WhipTakenUpBy)
@@ -1766,14 +1769,22 @@ namespace CrimsonVeil.Veil
                 Array.Copy(restBuf, whipBuf, n);
                 // (the delegate made once: passing the method itself made a new one every frame of the whip)
                 blowAt = written ? t : -1f;
-                VeilWeaponPose.WhipChain(restBuf, handIndex, written ? (blowTurnAgo ??= BlowTurnAgo) : (turnAgo ??= TurnAgo), VeilWeaponPose.WhipLag, whipBuf);
+                VeilWeaponPose.WhipChain(restBuf, handIndex, written ? (blowTurnAgo ??= BlowTurnAgo) : (turnAgo ??= TurnAgo),
+                    written ? VeilWeaponPose.WhipLagFor(AttackAim) : VeilWeaponPose.WhipLag, whipBuf);
                 Array.Copy(whipBuf, restBuf, n);
                 if (whipTaut == null || whipTaut.Length != n) whipTaut = new Vector2[n];
                 Array.Copy(restBuf, whipTaut, n);   // (the line it was thrown along: a melt takes it up onto this)
                 // ...and let go, it falls from the stock and lies on the floor; thrown or slack, it does not go into a wall
                 slackAnchor = a;
                 slackScale = Mathf.Abs(facingScale) < 0.3f ? Facing : facingScale;
-                VeilWeaponPose.WhipSlack(restBuf, handIndex, whipSlack, slackFloor ??= SlackFloor, slackBlocked ??= SlackBlocked, whipBuf);
+                // A thrown lash goes through the walls and the floor, as a blow does in other games (the user: "ostatní
+                // hry útoky zbraněmi nechávají projít do textur"): it is the drawing of the blow. Only falling slack and
+                // lying is it laid on the floor and stopped by a wall. (Bent by them while it was thrown, it doubled back
+                // down a wall's face and was laid along the floor as he landed - "bič se nějak deformuje, když se zavolá
+                // útok během skoku".) A low blow from the crouch still runs along the floor.
+                bool throughTheWorld = written && whipSlack <= 1e-3f;
+                VeilWeaponPose.WhipSlack(restBuf, handIndex, whipSlack,
+                    throughTheWorld ? null : (slackFloor ??= SlackFloor), throughTheWorld ? null : (slackBlocked ??= SlackBlocked), whipBuf);
                 Array.Copy(whipBuf, restBuf, n);
                 if (t >= 0f && !whipCracked && t >= VeilWeaponPose.WhipCrackAt)
                 {

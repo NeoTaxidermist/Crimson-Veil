@@ -764,8 +764,11 @@ namespace CrimsonVeil.Veil
             float back = WhipWindUp(aim);
             if (t < WhipWoundAt) return back;
             float thrown = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WhipWoundAt, WhipThrownAt, t));
-            // aimed up: one great arc from behind him over his head to before him (not the shortest way round)
-            if (aim >= WhipOverheadFrom) return aim + Mathf.Lerp(WhipOverheadBack, WhipOverheadEnd, thrown);
+            // aimed up: one great arc from behind him over his head to before him (not the shortest way round), swept
+            // slower than a level throw so the arc is seen
+            if (aim >= WhipOverheadFrom)
+                return aim + Mathf.Lerp(WhipOverheadBack, WhipOverheadEnd,
+                    Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WhipWoundAt, WhipOverheadThrownAt, t)));
             return Mathf.LerpAngle(back, aim, thrown);
         }
 
@@ -781,6 +784,18 @@ namespace CrimsonVeil.Veil
         /// up - a line over his head, not an arc.)
         /// </summary>
         public const float WhipOverheadBack = 100f, WhipOverheadEnd = -80f;
+
+        /// <summary>
+        /// Blow progress by which the overhead arc is swept (from <see cref="WhipWoundAt"/>), and the share of
+        /// <see cref="WhipLag"/> its lash trails the handle by: nearly straight, its whole length sweeps the half circle
+        /// over him - the whip reaches further than the sword (the user: "to pole nad hlavou je malé, bič má být přece
+        /// zbraň na větší vzdálenost než meč"). (With the level lash's lag and throw the loop curled it into a hook
+        /// 1.5 m over his head.)
+        /// </summary>
+        public const float WhipOverheadThrownAt = 0.5f, WhipOverheadLagShare = 0.2f;
+
+        /// <summary>Seconds the lash's tip trails its handle in a blow aimed <paramref name="aim"/>.</summary>
+        public static float WhipLagFor(float aim) => aim >= WhipOverheadFrom ? WhipLag * WhipOverheadLagShare : WhipLag;
 
         /// <summary>
         /// Where (degrees) the lash lies at the end of the wind-up for a blow aimed <paramref name="aim"/>: up behind

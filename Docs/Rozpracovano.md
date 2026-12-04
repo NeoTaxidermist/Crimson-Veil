@@ -282,6 +282,15 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.209.0 (uživatel: „to pole nad hlavou je malé, bič má být přece zbraň na větší vzdálenost než meč. A taky se bič nějak deformuje, když se zavolá útok během skoku“, a pak: „ostatní hry útoky zbraněmi nechávají projít do textur“):**
+    - **Dosah nahoru:**
+      - `VeilWeaponPose.WhipLagFor(aim)` dává šlehu nahoru jen 0,2 zpoždění smyčky (`WhipOverheadLagShare`) a oblouk se táhne do `WhipOverheadThrownAt` 0,5.
+      - Měření: vrchol 3,54 m nad krkem, oblouk od −3,1 do +3,3 m. Dřív vrchol 1,56 m.
+      - Testy: nový `HeroMoveSetPlayTests.TheWhipAimedUp_ReachesFarOverHisHead` a upravený EditMode `TheWhipAimedUp_SweepsOneArc…`.
+    - **Bič a prostředí:** ve `VeilController` šlehnutý bič (`throughTheWorld`: zapsaný šleh, `whipSlack` 0) nedostane od `WhipSlack` podlahu ani zdi. Když volně padá a leží, dostane je jako dřív. Nízký šlah z přikrčení běží po podlaze dál. Meč zvedání nad podlahu (`LiftOffTheFloor`) má dál, protože to uživatel dřív chtěl.
+    - **Ve vzduchu:** `falls` platí jen na zemi, nebo když už bič padá.
+    - **Testy:** PlayMode HeroMoveSet, CombatFeel, GrappleSwing, Casting, Creature a VeilSmoothness prošly 99 z 99. EditMode prošlo 93 z 94 (padá jen známý test kolen).
+    - **Videa:** `bic_vrany_v4`, `bic_nahoru_3x_v4`, `bic_skok_beh_v5`, `bic_salto_v5` a `bic_zed_v5` (nový klip `bic_zed` v `M42`) uživatel dostal.
   - **v0.208.0 (uživatel: „To to jako nemůžeš udělat pořádně? To musí mít přece jasné řešení. Aby pohyby z ran byly vždy stejné“):**
     - **Rozbor (`M41`, měřeno od uzlu u krku):** rozdíl šlehu mezi stavy dělala hlavně ruka, ve skoku při nápřahu o 0,78 m jinde. Ruka byla součtem tří vlivů:
       - mocapu, který je ve vzduchu jiný (`AirSlash`) než na zemi (`WhipA/B/C`);

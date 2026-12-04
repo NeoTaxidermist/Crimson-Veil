@@ -953,6 +953,32 @@ namespace CrimsonVeil.Tests
             }
         }
 
+        // The user: "to pole nad hlavou je malé, bič má být přece zbraň na větší vzdálenost než meč". Aimed up, the lash
+        // sweeps a half circle over him its whole length out: from behind him, 3 m and more over his head, to before him.
+        [UnityTest]
+        public IEnumerator TheWhipAimedUp_ReachesFarOverHisHead()
+        {
+            yield return StartAt(new Vector3(-12f, 0.05f, 0f));
+            yield return Wait(0.5f);
+            input.aimY = 1f;
+            input.cast = VeilForm.Whip;
+            float high = 0f, behind = 0f, ahead = 0f;
+            yield return Until(() => veil.AttackProgress >= 0.7f, 2f, () =>
+            {
+                if (veil.AttackProgress < VeilWeaponPose.WhipWoundAt) return;
+                Vector2 tip = veil.Simulation.Positions[veil.Simulation.Count - 1] - veil.Anchor.position;
+                tip.x *= veil.Facing;
+                high = Mathf.Max(high, tip.y);
+                behind = Mathf.Min(behind, tip.x);
+                ahead = Mathf.Max(ahead, tip.x);
+            });
+            input.aimY = 0f;
+            Debug.Log($"[whip up] the tip rose {high:F2} m over his neck, from {behind:F2} m behind to {ahead:F2} m ahead");
+            Assert.Greater(high, 3f, "far over his head: the whole lash out");
+            Assert.Less(behind, -2f, "from behind him");
+            Assert.Greater(ahead, 2.5f, "to before him");
+        }
+
         // The user: "ještě horší je to, když zavolám útok během kotoulu ... doanimovat postavu, aby se narovnala, a pak
         // provedla útok? Tím by se nestávalo, že útočí hlavou dolů."
         [UnityTest]

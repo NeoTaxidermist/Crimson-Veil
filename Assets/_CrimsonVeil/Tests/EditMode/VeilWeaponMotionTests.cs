@@ -504,16 +504,20 @@ namespace CrimsonVeil.Tests
             float prev = VeilWeaponPose.WhipBlowTurn(VeilWeaponPose.WhipWoundAt, aim);
             for (int i = 1; i <= 20; i++)
             {
-                float t = Mathf.Lerp(VeilWeaponPose.WhipWoundAt, VeilWeaponPose.WhipThrownAt, i / 20f);
+                float t = Mathf.Lerp(VeilWeaponPose.WhipWoundAt, VeilWeaponPose.WhipOverheadThrownAt, i / 20f);
                 float turn = VeilWeaponPose.WhipBlowTurn(t, aim);
                 Assert.LessOrEqual(turn, prev + 1e-3f, "one way round, over the top: never back");
                 prev = turn;
             }
-            float mid = (VeilWeaponPose.WhipWoundAt + VeilWeaponPose.WhipThrownAt) * 0.5f;
+            float mid = (VeilWeaponPose.WhipWoundAt + VeilWeaponPose.WhipOverheadThrownAt) * 0.5f;
             Assert.AreEqual(aim, VeilWeaponPose.WhipBlowTurn(mid, aim), 15f, "half way through it is straight up over his head");
-            Assert.That(VeilWeaponPose.WhipBlowTurn(VeilWeaponPose.WhipThrownAt, aim), Is.InRange(0f, 20f), "it ends before him, a little up");
+            Assert.That(VeilWeaponPose.WhipBlowTurn(VeilWeaponPose.WhipOverheadThrownAt, aim), Is.InRange(0f, 20f), "it ends before him, a little up");
             for (int step = 0; step < 3; step++)
                 Assert.AreEqual(VeilWeaponPose.WhipBlowTurn(mid, aim), VeilWeaponPose.WhipBlowTurn(mid, aim, step), 1e-4f, "every blow of a chain aimed up is the same arc");
+            // (the user: "to pole nad hlavou je malé, bič má být přece zbraň na větší vzdálenost než meč": the lash sweeps
+            // the arc nearly straight, its whole length out - the loop trails it only a little)
+            Assert.LessOrEqual(VeilWeaponPose.WhipLagFor(aim), VeilWeaponPose.WhipLag * 0.25f, "the overhead lash nearly straight");
+            Assert.AreEqual(VeilWeaponPose.WhipLag, VeilWeaponPose.WhipLagFor(0f), 1e-6f, "the level one keeps its loop and crack");
         }
 
         [Test]

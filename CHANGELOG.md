@@ -5,6 +5,12 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.209.0] – 2026-12-04
+### Změněno
+- **Šleh nahoru má velký dosah.** Bič opíše půlkruh nad hrdinou skoro rovný, v celé délce: vrchol je asi 3,5 m nad krkem, oblouk vede od 3 m za ním k 3,3 m před ním. Dřív ho smyčka stočila do háčku 1,6 m nad hlavou. Oblouk se navíc táhne pomaleji (do 0,5 šlehu), aby byl vidět.
+- **Šlehnutý bič projde zdí i podlahou** jako zbraně v jiných hrách. O zem a stěny se opře, až když po prásknutí volně padá a leží. Dřív se o zeď zalomil a stekl po ní dolů a o podlahu se ohnul.
+- **Ve vzduchu bič po prásknutí nespadne.** Zůstane natažený na své dráze a stočí se zpátky. Spadne, až když hrdina stojí na zemi. Dřív visel svisle dolů a po dopadu se na podlaze zkroutil do vlnovky.
+
 ## [0.208.0] – 2026-12-04
 ### Změněno
 - **Šleh bičem je pevně zapsaný pohyb, ve všech stavech stejný.** Na místě, v běhu, ve skoku, ze salta i v pádu jde bič kolem těla stejně, nápřah i úder, s rozdílem nejvýš 1–2 cm. Dřív se ve skoku lišil až o 0,8 m, ze salta až o 2 m.

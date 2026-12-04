@@ -268,6 +268,21 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Změřit telefon (vývojový build na `http://192.168.0.221:8765/` je zatím v0.205.7).
     - Další páky: simulace šály (`CV.Veil`, na telefonu 0,9–1,7 ms), FinishFrameRendering, UGUI canvasy, HeroAnimator/SpringBones.
     - Pak safe area a karta Ovládání na telefonu.
+  - **Telefon změřen (build v0.205.9):** hlavní vlákno 6,6–7,5 ms (dřív 9,8), LateUpdate 3,3–4,0, kreslení šály 1,3–1,7, GPU 8–12 ms (teď největší). Občas špička 9,6 ms, kdy prameny šály stály 2,5 ms. Slabší telefony jsou v backlogu jako návrh (v0.205.13).
+- **v0.206.0 (uživatel: „s bičem mám trochu problém, pořád mi nepřijde pohyb totožný a predikovatelný. Hlavně v pohybu. A při míření, například nahoru … během výskoku … a ještě horší je to, když zavolám útok během kotoulu“; plán schválil: „Ano, udělej to“):**
+  - **Měření** (klip `TempReadmeMedia.M41_WhipMotionProbe`): vodorovný šleh měl na místě, v běhu i ve skoku stejnou dráhu vůči tělu (do 0,3–0,5 m). Rozdíl dělalo míření: nahoru v běhu šlo pod 45°, na místě pod 90°. Útok v saltu šel hlavou dolů (natočení 180°).
+  - **Míření:** `VeilAim.Direction`: meč, kopí a bič míří jen podle nahoru a dolů, běh směr nemění. Šikmé směry v běhu má jen luk.
+  - **Asistence:** `VeilAim.MeleeAssistCone` je 6°, luk má dál 22° (`VeilAim.ConeOf`).
+  - **Salto:** stisk útoku salto ukončí (`PlayerController.CutSomersault`) a tělo se za 0,06 s narovná kratší cestou (`StraightenAngle`).
+  - **Stopa tuše:** jde s hrdinou (`SlashTrail.Follow`), při skoku a pádu se už neroztáhne.
+  - **Odhoz:** vždy aspoň z poloviny od hrdiny (`VeilCombat.MinAway`). Bez asistence trefila otočka mečem přízraka, když se špička vracela, a ten odletěl za hrdinu.
+  - **Testy:**
+    - Nové: `VeilAimTests.CloseWeapons_*` a `HeroMoveSetPlayTests.ABlowInTheSomersault_CutsItShort_HeStrikesUpright`.
+    - `CastingPlayTests.AimAssist_*` teď ověřuje, že kopí jde vodorovně a šíp se stočí.
+    - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
+    - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
+  - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **Ještě nesedí:** nápřah ze salta začíná u těla, protože šála je kolem něj omotaná. Úder pak jde stejně jako ze skoku.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

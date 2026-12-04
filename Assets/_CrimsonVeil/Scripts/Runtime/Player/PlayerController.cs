@@ -60,6 +60,30 @@ namespace CrimsonVeil.Player
         /// <summary>Which way the somersault turns (the facing when it began).</summary>
         public int FlipFacing { get; private set; } = 1;
         float flipTime = -1f, sinceFlip = -1f;
+        /// <summary>The turn (degrees) the body was at when a blow cut the somersault short, and how long ago (s; -1 none).</summary>
+        float straightenFrom, straightenTime = -1f;
+
+        /// <summary>How long (s) the body takes to come upright when a blow cuts the somersault short.</summary>
+        public const float StraightenTime = 0.06f;
+
+        /// <summary>
+        /// A blow cuts the somersault short: the body comes upright at once (within <see cref="StraightenTime"/>, the
+        /// shorter way round) and the blow is struck from it - not upside down part way through the turn (the user: "a
+        /// ještě horší je to, když zavolám útok během kotoulu ... doanimovat postavu, aby se narovnala, a pak provedla
+        /// útok? Tím by se nestávalo, že útočí hlavou dolů"). Other games cut the flip the same way, in a few frames.
+        /// </summary>
+        public void CutSomersault()
+        {
+            if (flipTime < 0f) return;
+            straightenFrom = Mathf.DeltaAngle(0f, Somersault.Angle(FlipProgress, FlipFacing));
+            straightenTime = 0f;
+            flipTime = -1f;
+            sinceFlip = 0f;
+        }
+
+        /// <summary>The body's turn (degrees) as it comes upright after a blow cut the somersault short (0: upright).</summary>
+        public float StraightenAngle => straightenTime < 0f ? 0f
+            : straightenFrom * (1f - Mathf.SmoothStep(0f, 1f, straightenTime / StraightenTime));
 
         CharacterController controller;
         CollisionFlags lastFlags;
@@ -90,6 +114,7 @@ namespace CrimsonVeil.Player
             {
                 flipTime = 0f;
                 sinceFlip = -1f;
+                straightenTime = -1f;
                 FlipFacing = Motor.Facing;
                 squash = new Vector3(0.9f, 1.1f, 0.9f);
             };
@@ -471,8 +496,14 @@ namespace CrimsonVeil.Player
             var grip = Vector3.up * gripHeight;
             visualRoot.localPosition = visualRest + grip - tilt * grip;
 
-            // The somersault turns the whole body round its hips.
+            // The somersault turns the whole body round its hips (and, cut short by a blow, it comes upright the same way).
             float flip = Somersault.Angle(FlipProgress, FlipFacing);
+            if (straightenTime >= 0f)
+            {
+                straightenTime += dt;
+                flip = StraightenAngle;
+                if (straightenTime >= StraightenTime) straightenTime = -1f;
+            }
             if (flip != 0f)
             {
                 var turn = Quaternion.AngleAxis(flip, Vector3.forward);

@@ -92,6 +92,14 @@ namespace CrimsonVeil.Combat
         float reach, z, endedAt = -1f, seed;
         bool live;
 
+        /// <summary>The body the trail is laid round: it is kept where the weapon went relative to him and goes along with
+        /// him, so a blow in a leap, a fall or a run draws the same mark as one standing (the user: "potřebuju, aby během
+        /// výskoku byl útok taky jasný" - laid in the world, a falling hero's lash was smeared out down the way he fell).
+        /// Null: laid in the world.</summary>
+        public Transform Follow;
+
+        Vector2 Origin => Follow != null ? (Vector2)Follow.position : Vector2.zero;
+
         /// <summary>Is a crescent showing (being swept or fading) - for tests.</summary>
         public bool Showing => Samples > 1 && (live || Time.time - endedAt < Life);
         /// <summary>How many blade positions the crescent is laid from (for tests).</summary>
@@ -147,7 +155,7 @@ namespace CrimsonVeil.Combat
         public void Add(Vector3 hand, Vector3 tip, float radius)
         {
             if (!live) return;
-            Vector2 h = hand, d = (Vector2)tip - h;
+            Vector2 h = (Vector2)hand - Origin, d = (Vector2)tip - (Vector2)hand;
             float length = d.magnitude;
             if (length < 0.05f) return;
             reach = radius;
@@ -166,11 +174,12 @@ namespace CrimsonVeil.Combat
         {
             if (!live || n - 1 <= start) return;
             var at = new Vector2[streaks.Length];
+            Vector2 o = Origin;
             for (int k = 0; k < streaks.Length; k++)
             {
                 float f = start + streaks[k].share * (n - 1 - start);
                 int i = Mathf.Min(Mathf.FloorToInt(f), n - 2);
-                at[k] = Vector2.Lerp(p[i], p[i + 1], f - i);
+                at[k] = Vector2.Lerp(p[i], p[i + 1], f - i) - o;
             }
             if (path.Count > 0 && (path[path.Count - 1][0] - at[0]).sqrMagnitude < 1e-6f) return;
             path.Add(at);
@@ -194,6 +203,8 @@ namespace CrimsonVeil.Combat
             bool show = Showing && meshRenderer.sharedMaterial != null;
             meshRenderer.enabled = show;
             if (!show) return;
+            Vector2 o = Origin;
+            transform.position = new Vector3(o.x, o.y, 0f);
             Build(Faded);
         }
 

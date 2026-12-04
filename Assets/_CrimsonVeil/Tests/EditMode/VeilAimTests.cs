@@ -16,11 +16,34 @@ namespace CrimsonVeil.Tests
             var sword = VeilForm.Sword;
             Assert.AreEqual(0f, VeilAim.Direction(0f, 0f, false, sword));
             Assert.AreEqual(90f, VeilAim.Direction(0f, 1f, false, sword), "up");
-            Assert.AreEqual(45f, VeilAim.Direction(1f, 1f, false, sword), "up and ahead");
             Assert.AreEqual(-90f, VeilAim.Direction(0f, -1f, true, sword), "down, in the air: under the feet");
-            Assert.AreEqual(-45f, VeilAim.Direction(-1f, -1f, true, sword), "down and ahead, in the air");
             Assert.AreEqual(0f, VeilAim.Direction(0f, -1f, false, sword), "a sword doesn't cut into the floor");
             Assert.AreEqual(-45f, VeilAim.Direction(0f, -1f, false, VeilForm.Bow), "the bow can shoot down a slope");
+            // the bow, aimed, takes the slants from the run
+            Assert.AreEqual(45f, VeilAim.Direction(1f, 1f, false, VeilForm.Bow), "up and ahead");
+            Assert.AreEqual(-45f, VeilAim.Direction(-1f, -1f, true, VeilForm.Bow), "down and ahead, in the air");
+        }
+
+        [Test]
+        public void CloseWeapons_StrikeTheSameWay_RunningOrNot()
+        {
+            // (the user: "pořád mi nepřijde pohyb totožný a predikovatelný. Hlavně v pohybu. A při míření, například nahoru")
+            foreach (var f in new[] { VeilForm.Sword, VeilForm.Spear, VeilForm.Whip })
+                foreach (bool air in new[] { false, true })
+                    foreach (float aimY in new[] { -1f, 0f, 1f })
+                        Assert.AreEqual(VeilAim.Direction(0f, aimY, air, f), VeilAim.Direction(1f, aimY, air, f),
+                            $"{f}, air {air}, aim {aimY}: the run does not change the blow");
+            Assert.AreEqual(90f, VeilAim.Direction(1f, 1f, false, VeilForm.Whip), "up while running: straight up");
+            Assert.AreEqual(-90f, VeilAim.Direction(-1f, -1f, true, VeilForm.Sword), "down in a running leap: under the feet");
+        }
+
+        [Test]
+        public void CloseWeapons_AreHelpedOnlyAHair()
+        {
+            var origin = new Vector2(0f, 1.5f);
+            var targets = new List<Vector2> { new Vector2(2f, 2.1f) }; // ~17 degrees up
+            Assert.AreEqual(0f, VeilAim.Assist(0f, origin, 1, targets, 4f, 90f, VeilAim.ConeOf(VeilForm.Whip)), 1e-3f, "the whip goes where it was aimed");
+            Assert.AreNotEqual(0f, VeilAim.Assist(0f, origin, 1, targets, 4f, 90f, VeilAim.ConeOf(VeilForm.Bow)), "the bow is helped onto it");
         }
 
         [Test]

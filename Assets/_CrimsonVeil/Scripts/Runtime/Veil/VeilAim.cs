@@ -14,15 +14,28 @@ namespace CrimsonVeil.Veil
         public const float AssistCone = 22f;
 
         /// <summary>
-        /// The aimed direction from the inputs: up, up-ahead, ahead, down-ahead, down. Straight down only in the air
-        /// (a strike under the feet); on the ground "down" means low and ahead for the weapons that reach there, and
-        /// a level blow for the sword and spear (a cut into the floor is no use). Crouched, "down" is the crouch
-        /// itself: the blow goes level, low along the ground from the low body (see <see cref="LowBlow"/>).
+        /// The cone of the sword's, spear's and whip's assist: a hair, so a blow goes where it was aimed (the user: "pořád
+        /// mi nepřijde pohyb totožný a predikovatelný" - turned 22 degrees onto whatever stood near the line, the same
+        /// press struck differently from blow to blow). The bow keeps <see cref="AssistCone"/>.
+        /// </summary>
+        public const float MeleeAssistCone = 6f;
+
+        /// <summary>The assist cone of a weapon.</summary>
+        public static float ConeOf(VeilForm form) => form == VeilForm.Bow ? AssistCone : MeleeAssistCone;
+
+        /// <summary>
+        /// The aimed direction from the inputs. The sword, spear and whip: up is straight up, ahead is level and, in
+        /// the air, down is straight under the feet - whether he runs or not (a run turned "up" into a slant ahead and
+        /// "down" in a leap into a slant: the same key struck two ways, the user: "pořád mi nepřijde pohyb totožný a
+        /// predikovatelný. Hlavně v pohybu. A při míření, například nahoru"). The bow, aimed, still takes the slants
+        /// from the run. On the ground "down" means low and ahead for the bow and whip, and a level blow for the sword
+        /// and spear (a cut into the floor is no use). Crouched, "down" is the crouch itself: the blow goes level, low
+        /// along the ground from the low body (see <see cref="LowBlow"/>).
         /// </summary>
         public static float Direction(float moveX, float aimY, bool airborne, VeilForm form, bool crouched = false)
         {
             if (crouched && !airborne) return 0f;
-            bool moving = Mathf.Abs(moveX) > 0.3f;
+            bool moving = form == VeilForm.Bow && Mathf.Abs(moveX) > 0.3f;
             if (aimY > 0.5f) return moving ? 45f : 90f;
             if (aimY < -0.5f)
             {
@@ -76,11 +89,11 @@ namespace CrimsonVeil.Veil
         }
 
         /// <summary>
-        /// Aim assist: the target nearest to the aimed direction (within <see cref="AssistCone"/>, within reach,
+        /// Aim assist: the target nearest to the aimed direction (within <paramref name="cone"/>, within reach,
         /// in front of the hero), the closer the better; the blow turns onto it. No target: the aim as given.
         /// <paramref name="targets"/> are world positions, <paramref name="origin"/> where the blow starts.
         /// </summary>
-        public static float Assist(float angle, Vector2 origin, int facing, IReadOnlyList<Vector2> targets, float reach, float limit)
+        public static float Assist(float angle, Vector2 origin, int facing, IReadOnlyList<Vector2> targets, float reach, float limit, float cone = AssistCone)
         {
             if (targets == null || targets.Count == 0 || reach <= 0f) return angle;
             float best = float.MaxValue, bestAngle = angle;
@@ -92,8 +105,8 @@ namespace CrimsonVeil.Veil
                 if (d.x * facing < -0.2f) continue; // behind the hero
                 float a = Mathf.Atan2(d.y, Mathf.Abs(d.x)) * Mathf.Rad2Deg;
                 float off = Mathf.Abs(Mathf.DeltaAngle(angle, a));
-                if (off > AssistCone) continue;
-                float score = off / AssistCone + dist / reach; // on the line first, then near
+                if (off > cone) continue;
+                float score = off / cone + dist / reach; // on the line first, then near
                 if (score < best) { best = score; bestAngle = a; }
             }
             return Mathf.Clamp(bestAngle, -limit, limit);

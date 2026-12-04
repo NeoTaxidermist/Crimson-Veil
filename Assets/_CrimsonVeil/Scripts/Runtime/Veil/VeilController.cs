@@ -357,6 +357,8 @@ namespace CrimsonVeil.Veil
             if (Form != form || !castMode) BeginCast(form);
             pendingAttack = form;
             pendingTime = 0f;
+            // (the press itself cuts a somersault short: he is upright by the time the weapon has formed)
+            if (form != VeilForm.Shield && player != null) player.CutSomersault();
             if (form == VeilForm.Shield) sinceShieldRaised = 0f;
             return true;
         }
@@ -681,6 +683,8 @@ namespace CrimsonVeil.Veil
             // hung at the fist as a knot of loops before every lash)
             if (ShapeForm == VeilForm.Whip) whipOpen = 1f;
             Drawing = false;
+            // (a blow in the somersault cuts it short: he comes upright and strikes from there - PlayerController.CutSomersault)
+            if (player != null && ShapeForm != VeilForm.Shield) player.CutSomersault();
             bool airborne = player != null && player.Motor != null && !player.IsGrounded;
             var motor = player != null ? player.Motor : null;
             // From the crouch: a low blow, played out in it. Just up out of it with up held: a rising strike.
@@ -818,7 +822,7 @@ namespace CrimsonVeil.Veil
             if (Mathf.Abs(input.MoveX) > 0.3f) facing = input.MoveX > 0f ? 1 : -1; // the hero turns into the blow
             // Aim from where the blow leaves: an arrow flies from the bow hand, not the neck.
             Vector3 from = form == VeilForm.Bow ? ArrowOrigin(a, facing) : a;
-            return VeilAim.Assist(angle, from, facing, aimTargets, reach, limit);
+            return VeilAim.Assist(angle, from, facing, aimTargets, reach, limit, VeilAim.ConeOf(form));
         }
 
         /// <summary>Pending blows, held weapons, follow-ups, and melting back into cloth after a cast.</summary>

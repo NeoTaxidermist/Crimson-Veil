@@ -40,6 +40,7 @@ namespace CrimsonVeil.Combat
             if (ink == null) ink = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(SlashMaterialPath);
 #endif
             Trail = SlashTrail.Create(ink);
+            Trail.Follow = transform;
         }
 
         void OnDestroy()
@@ -196,6 +197,9 @@ namespace CrimsonVeil.Combat
         /// meets it going straight up still throws it off him).</summary>
         public const float AwayShare = 0.7f;
 
+        /// <summary>The least share of a throw that goes away from the hero: a blow always sends a foe off him.</summary>
+        public const float MinAway = 0.5f;
+
         /// <summary>The push a blow gives what it strikes at <paramref name="point"/>: along the way the weapon went
         /// (the user: "nepřítel odletí ve směru oblouku"), off the hero; the finisher throws it up too.</summary>
         Vector2 Throw(VeilForm form, in VeilCombo.Blow blow, Vector3 point)
@@ -204,7 +208,12 @@ namespace CrimsonVeil.Combat
             var away = new Vector2(Mathf.Abs(side) > 0.05f ? Mathf.Sign(side) : veil.Facing, 0f);
             Vector2 dir = away;
             if (cutDirection.sqrMagnitude > 1e-6f && form != VeilForm.Shield)
+            {
                 dir = (cutDirection.normalized + away * AwayShare).normalized;
+                // (never back past him: the round cut met a foe as its point came back down behind, and threw it over
+                // his shoulder - turned onto the foe by the aim assist it had happened to meet it going forward)
+                if (dir.x * away.x < MinAway) dir = new Vector2(away.x * MinAway, dir.y).normalized;
+            }
             float strength = VeilCombatProfile.Knockback(form) * blow.KnockbackScale;
             float up = upwardKnock * (blow.finisher ? 1.4f : 1f);
             return new Vector2(dir.x * strength, blow.finisher ? Mathf.Max(up, dir.y * strength) : up);

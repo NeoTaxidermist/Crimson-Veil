@@ -890,6 +890,32 @@ namespace CrimsonVeil.Tests
             Assert.IsNull(veil.Latched, "no ring near: a blow, not a grapple");
         }
 
+        // The user: "ještě horší je to, když zavolám útok během kotoulu ... doanimovat postavu, aby se narovnala, a pak
+        // provedla útok? Tím by se nestávalo, že útočí hlavou dolů."
+        [UnityTest]
+        public IEnumerator ABlowInTheSomersault_CutsItShort_HeStrikesUpright()
+        {
+            yield return StartAt(new Vector3(-12f, 0.05f, 0f));
+            input.jump = true; input.jumpHeld = true;
+            yield return Wait(0.3f);
+            input.jump = true;
+            yield return Until(() => controller.FlipProgress > 0.3f, 1f);
+            Assert.Greater(controller.FlipProgress, 0.3f, "turning over in the somersault");
+            input.cast = VeilForm.Whip;
+            yield return Wait(PlayerController.StraightenTime + 0.05f);
+            Assert.Less(controller.FlipProgress, 0f, "the press cut the somersault short");
+            Assert.AreEqual(0f, controller.StraightenAngle, 1e-3f, "upright within a few frames");
+            float worst = 0f;
+            yield return Until(() => veil.AttackProgress >= 0.9f, 2f, () =>
+            {
+                if (!veil.IsAttacking) return;
+                worst = Mathf.Max(worst, Mathf.Abs(Mathf.DeltaAngle(0f, controller.StraightenAngle)));
+                Assert.Less(controller.FlipProgress, 0f, "no somersault through the blow");
+            });
+            input.jumpHeld = false;
+            Assert.Less(worst, 1f, "the lash is struck upright, not head down");
+        }
+
         [UnityTest]
         public IEnumerator Bow_LoosedOnThePress_ThenOverheadFromTheSpot()
         {

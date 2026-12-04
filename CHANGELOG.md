@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.206.0] – 2026-12-04
+### Změněno
+- **Útoky zblízka jsou předvídatelné i v pohybu.**
+  - **Míření:** meč, kopí a bič míří jen podle tlačítek nahoru a dolů, běh směr nemění. Nahoru je vždy svisle nahoru a dolů ve vzduchu vždy pod nohy. Dřív v běhu šly šikmo. Šikmé směry v běhu má dál jen luk.
+  - **Asistence:** stáčení na nepřítele má u zbraní zblízka jen 6°, takže úder jde tam, kam hráč mířil. Luk má dál 22°.
+- **Útok během salta salto ukončí.** Tělo se za 0,06 s narovná a úder jde ze vzpřímeného postoje, už ne hlavou dolů.
+- **Stopa zásahu jde s hrdinou.** Ve skoku ani v pádu se tuš neroztáhne a vypadá stejně jako na zemi.
+- **Odhoz vždy od hrdiny.** Zasažený nepřítel už neodletí za hrdinu, ani když ho sek zasáhne na zpáteční cestě.
+
 ## [0.205.13] – 2026-12-04
 ### Dokumentace
 - **Backlog: nižší kvalita pro slabší telefony.** Zapsaný návrh, aby hra na slabších telefonech sama snížila náročnost. Je u něj odhad výkonu a požadavky hry: Android 7.1+, ARM64, Vulkan nebo OpenGL ES 3.

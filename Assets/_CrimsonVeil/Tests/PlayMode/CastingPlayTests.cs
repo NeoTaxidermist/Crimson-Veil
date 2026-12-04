@@ -241,14 +241,19 @@ namespace CrimsonVeil.Tests
         }
 
         [UnityTest]
-        public IEnumerator AimAssist_TurnsTheBlowOntoAnEnemyNearTheLine()
+        public IEnumerator AimAssist_TurnsTheArrowOntoAnEnemyNearTheLine_TheThrustGoesWhereAimed()
         {
             SpawnEnemy(new Vector3(2f, 0f, 0f)); // its body a little below the line from the neck
             yield return Wait(0.3f);
             input.cast = VeilForm.Spear;
             yield return Wait(0.2f);
             Assert.IsTrue(veil.IsAttacking);
-            Assert.Less(veil.AttackAim, -5f, "the thrust is turned down onto the enemy");
+            // (a close weapon is helped only a hair: VeilAim.MeleeAssistCone - the blow goes the same way every time)
+            Assert.AreEqual(0f, veil.AttackAim, VeilAim.MeleeAssistCone + 0.5f, "the thrust goes level, as aimed");
+            yield return Wait(1.2f);
+            input.cast = VeilForm.Bow;
+            yield return Wait(0.25f);
+            Assert.Less(veil.AttackAim, -5f, "the arrow is turned down onto the enemy");
             Assert.Greater(veil.AttackAim, -VeilAim.AssistCone - 1f);
         }
 

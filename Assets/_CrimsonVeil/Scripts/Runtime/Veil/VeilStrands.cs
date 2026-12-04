@@ -218,7 +218,9 @@ namespace CrimsonVeil.Veil
             float zRest = sim.Positions[0].z + settings.depthOffset;
             // Turning round, the band is led along its fold (VeilSimulation.TurnGuide) and the tongues go with it, each
             // in its place by the band: left to trail it on their own they were flung about and folded up.
-            float lead = 1f - Mathf.Exp(-LeadRate * sim.TurnLead * h);
+            // So too while a weapon melts back: left to trail the band as it was reeled in from a sword's tip or a whip
+            // lying on the floor, they were flung down to the floor behind him and curled up over his head.
+            float lead = 1f - Mathf.Exp(-LeadRate * Mathf.Max(sim.TurnLead, sim.MeltLead) * h);
 
             for (int s = 0; s < Count; s++)
             {

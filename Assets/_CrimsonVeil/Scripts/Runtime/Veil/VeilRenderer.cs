@@ -809,7 +809,10 @@ namespace CrimsonVeil.Veil
                 // The loose ribbon twists for real (RibbonSide): it turns edge-on and over, showing its dark reverse.
                 // (mirror-true: the other way round when the hero faces the other way)
                 twistAt[i] = Twist(t, time) * (1f - hard) * Mathf.Clamp(-sim.DriftAt(t), -1f, 1f);
-                widthAt[i] = Mathf.Lerp(flowW * flowProfile, formW * weaponProfile, hard * hard * hard) * Mathf.Lerp(0.45f, 1f, vit);
+                // (a weapon being reeled back in keeps its own width until it is out behind him: softened as it
+                // drew into the hand, it was drawn as the broad scarf heaped on the floor before him)
+                float shapeHard = Mathf.Max(hard, veil.MeltAhead(t));
+                widthAt[i] = Mathf.Lerp(flowW * flowProfile, formW * weaponProfile, shapeHard * shapeHard * shapeHard) * Mathf.Lerp(0.45f, 1f, vit);
                 // slipping out from behind the collar it is gathered narrow, and opens out as it flies
                 widthAt[i] *= Mathf.Lerp(1f, NeckGather(t, wrapEnd), 1f - hard);
                 // swinging over his head as he turns round it gives up its volume: a slim band goes over, and it opens
@@ -828,6 +831,8 @@ namespace CrimsonVeil.Veil
                 // by its own hardness cut the scarf off at the neck on the first frame of a cast.
                 float bandSet = Mathf.Min(Mathf.Min(hard, handHard), bandShaped);
                 alphaAt[i] *= 1f - NeckBandFade(t, hf, bandSet);
+                // A weapon reeled back in runs up the arm inside the sleeve to the neck: not drawn there.
+                alphaAt[i] *= 1f - veil.MeltOnArm(t);
                 // Set, the bow's string is the crisp thread alone (VeilController's BowString, in the drawing fingers):
                 // the cloth's own string lags the hand and was drawn as a second line beside it.
                 if (bow) alphaAt[i] *= 1f - VeilFormLibrary.BowStringWeight(t) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 0.9f, hard));
@@ -887,6 +892,9 @@ namespace CrimsonVeil.Veil
                 float loose = 0f;
                 for (int i = iRoot + 1; i < samples; i++) loose += Vector3.Distance(centre[i - 1], centre[i]);
                 Vector3 root = centre[iRoot];
+                // (a weapon being reeled in: the spine is rooted at the neck, not on the weapon's line it is still on)
+                float rootAhead = veil.MeltAhead((float)iRoot / (samples - 1));
+                if (rootAhead > 0f) { root.x = Mathf.Lerp(root.x, p[0].x, rootAhead); root.y = Mathf.Lerp(root.y, p[0].y, rootAhead); }
                 // The concept's scarf streams back straight off the collar, its top edge at the collar's height: the
                 // cloth's wrap ends lower down the back, and the scarf hung off his shoulder blades with a gap under the
                 // collar. The spine is rooted at the collar.
@@ -907,11 +915,18 @@ namespace CrimsonVeil.Veil
                 for (int i = iRoot + 1; i < samples; i++)
                 {
                     float s = (float)(i - iRoot) / (samples - 1 - iRoot);
+                    // (v0.215.7) Melting back from a sword, a spear or a whip, the S grows out from the collar as the
+                    // scarf is reeled out behind him, and only there: what is still on the weapon is not laid on it.
+                    // (Laid on it as the weapon softened, the blade still reaching down to the floor before him was
+                    // swung round onto the S - in loops over his head and down his back.)
+                    float ti = (float)i / (samples - 1);
+                    s *= veil.MeltOut(ti);
                     Vector2 at = VeilSpine.Point(s, loose, time, motion, -facing);
                     // (at the root's depth: the cloth's own wandering in depth let the washes overtake each other in the
                     // painted order piece by piece, seams across the translucent ink)
                     var target = new Vector3(root.x + at.x, root.y + at.y, root.z);
-                    float w = spineW * (1f - hardAt[i]) * Mathf.SmoothStep(0f, 1f, s / VeilSpine.BlendIn);
+                    float w = spineW * (1f - hardAt[i]) * Mathf.SmoothStep(0f, 1f, (float)(i - iRoot) / (samples - 1 - iRoot) / VeilSpine.BlendIn)
+                              * (1f - veil.MeltAhead(ti));
                     centre[i] = Vector3.Lerp(centre[i], target, w);
                 }
             }
@@ -1213,7 +1228,9 @@ namespace CrimsonVeil.Veil
                 Vector3 nrm = Vector3.Lerp(normalAt[i0], normalAt[i0 + 1], fr).normalized;
                 float w = Mathf.Lerp(widthAt[i0], widthAt[i0 + 1], fr);
                 float a = Mathf.Lerp(alphaAt[i0], alphaAt[i0 + 1], fr);
-                float hard = Mathf.Lerp(hardAt[i0], hardAt[i0 + 1], fr);
+                // (what is still on a weapon being reeled back in stays bundled on its line as the weapon's: let loose as
+                // it softened, its strands fanned out round it as it drew into the hand)
+                float hard = Mathf.Max(Mathf.Lerp(hardAt[i0], hardAt[i0 + 1], fr), veil.MeltAhead(f));
                 float loose = 1f - hard;
 
                 // Strands drift apart towards the tail and fold back into one when hardened.

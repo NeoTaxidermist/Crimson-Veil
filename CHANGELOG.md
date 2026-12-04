@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.215.7] – 2026-12-04
+### Opraveno
+- **Šála se z meče, kopí, biče a štítu vrací rovnou na límec, jako z luku.** Dřív se zbraň rozvinula od krku jako řetěz, přehoupla se přes hlavu a šála se objevila 25–70 cm pod límcem, odkud teprve vyskočila nahoru. Teď se zbraň jako úzká stuha stáhne do ruky a šála vyteče z límce dozadu, nejdřív část u krku a konec naposled. Pruh mezi rukou a krkem se nekreslí (vede rukávem). Štít se nejdřív dotočí, pak se navine stejně. Luk zůstal beze změny.
+
 ## [0.215.6] – 2026-12-04
 ### Opraveno
 - **Průchod ve stoje pod zdí visící nad podlahou už nezaškubne.** Postava při běhu narazila na spodní hranu zdi a na zlomek vteřiny se zastavila (v testu stála 10 snímků). Příčinou bylo, že ovladač postavy zkouší každý krok jako schod a kapsli zvedne o 0,3 m, takže ji strčil do hrany zdi. Nad hlavou se teď před krokem změří volné místo a schod se zmenší tak, aby se do stropu nevešel (`PlayerController.StepUnderTheRoof`).

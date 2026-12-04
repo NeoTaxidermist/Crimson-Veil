@@ -282,6 +282,23 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.215.7 (uživatel: „když se luk mění zpátky na šálu, tak je to skvěle plynulé a sedne hned na první dobrou na límec. Ostatní zbraně to tak ale nemají a šála se jakoby zhmotní o něco níž a pak jakoby poskočí k límci“, pak „nepotřebuju video“):**
+    - **Měření** (`TempReadmeMedia.M59_MeltBack`, nekomitovat): po puštění zbraně se šála objevila pod límcem. U meče a kopí to bylo 24 cm, u biče prameny až k zemi a u štítu 68 cm. U meče se navíc řetěz přehoupl přes hlavu. Luk je krátký a leží u hrudi, proto se stáhne rovnou k límci.
+    - **Příčiny:**
+      - `MeltChain` rozvíjel dlouhou zbraň od krku.
+      - Po změknutí se znovu kreslil pruh krk→ruka u boku.
+      - Esovka kreslené šály (`VeilSpine`) se táhla i za částmi, které byly ještě na zbrani.
+    - **Oprava:**
+      - Meč, kopí, bič a štít (po dotočení kruhu) se navíjejí přes `VeilTransform.ReelIn`, nejdřív u krku (`ReelSpread` 0,8).
+      - Kreslení přes `VeilController.MeltAhead/MeltOnArm/MeltOut`:
+        - pruh na paži se nekreslí;
+        - část ještě na zbrani má šířku zbraně a sevřené prameny;
+        - esovka roste od límce podle toho, kolik šály už je venku.
+      - Prameny `VeilStrands` se během návratu vedou s šálou (`MeltLead`).
+    - **Ještě nesedí:**
+      - Štít drží celý kruh asi 0,3 s, než se otevře a navine. To je déle než dřív.
+      - Při vynoření z límce se šála na pár snímků sbalí do chomáče.
+      - Hrot kopí visí před postavou ještě asi 0,15 s.
   - **v0.215.6 (uživatel: „ve hře v různých levelech pro podlézání prostředí ve stoje dojde jakoby ke krátkému zaškubu. To musíš opravit a trochu tam zvětšit mezery pro průlez“):**
     - **Měření:** kapsle postavy má výšku 1,9 m a krok (`stepOffset`) 0,3 m. Visící zdi byly 2,0 m nad podlahou, tedy 10 cm nad hlavou. Ovladač při kroku zvedl kapsli o 0,3 m do hrany zdi a postava na ní stála až 10 snímků.
     - **Oprava:** `PlayerController.StepUnderTheRoof` před každým pohybem změří koulí nad hlavou (na místě a 0,35 m před sebou), kolik místa zbývá, a krok zmenší na tuto mezeru.

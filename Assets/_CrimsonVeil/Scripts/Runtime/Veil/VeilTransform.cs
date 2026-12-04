@@ -182,6 +182,14 @@ namespace CrimsonVeil.Veil
             }
         }
 
+        /// <summary>Is a weapon of form <paramref name="form"/> reeled back into the scarf (<see cref="ReelIn"/>)
+        /// rather than unrolled from the neck (<see cref="MeltChain"/>)? The long ones are: unrolled, they swung over the
+        /// hero's head and the scarf came out of them under its line.</summary>
+        public static bool ReelsIn(VeilForm form) => form == VeilForm.Whip || form == VeilForm.Sword || form == VeilForm.Spear;
+
+        /// <summary>How far the neck's end of a weapon is reeled in ahead of its tip (<see cref="ReelIn"/>).</summary>
+        public const float ReelSpread = 0.8f;
+
         /// <summary>The share of the melt in which the rope let go of a ring is reeled in (then it lies on the scarf's
         /// line until the cloth takes it over).</summary>
         public const float ReelShare = 0.7f;
@@ -196,10 +204,11 @@ namespace CrimsonVeil.Veil
         /// <paramref name="from"/> is the rope's shape and <paramref name="behind"/> the scarf's line, both from the neck,
         /// in the world's left-and-right; <paramref name="pts"/> receives the path.
         /// </summary>
-        public static void ReelIn(Vector2[] from, Vector2[] behind, float melt, Vector2[] pts, float[] guide)
+        public static void ReelIn(Vector2[] from, Vector2[] behind, float melt, Vector2[] pts, float[] guide, float[] along = null, float spread = 0f)
         {
             int n = from.Length;
-            float reeled = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(melt / ReelShare));
+            float m = Mathf.Clamp01(melt / ReelShare);
+            float reeled = Mathf.SmoothStep(0f, 1f, m);
             // (led all the way, then handed over to the cloth)
             float led = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.88f, 1f, melt));
             float arc = 0f, back = 0f;
@@ -211,10 +220,23 @@ namespace CrimsonVeil.Veil
                     back += Vector2.Distance(behind[i - 1], behind[i]);
                 }
                 // (where the node is along the one path: ahead of the neck on the rope's line, behind it on the scarf's)
-                float at = Mathf.Lerp(arc, -back, reeled);
+                // (with a spread the neck's end is reeled first and the tip last: the scarf runs out behind him from the
+                // collar while the weapon is still drawing into the hand - reeled all at once, the whole of it passed
+                // through the neck together and for a frame there was no scarf at all)
+                float r = spread > 0f ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(m * (1f + spread) - spread * i / (n - 1f))) : reeled;
+                float at = Mathf.Lerp(arc, -back, r);
+                if (along != null) along[i] = at;
                 pts[i] = at >= 0f ? AlongLine(from, at) : AlongLine(behind, -at);
                 guide[i] = i == 0 ? 0f : led;
             }
+        }
+
+        /// <summary>The arc length (m) of the polyline <paramref name="line"/> up to node <paramref name="upTo"/>.</summary>
+        public static float ArcTo(Vector2[] line, int upTo)
+        {
+            float arc = 0f;
+            for (int i = 1; i <= Mathf.Min(upTo, line.Length - 1); i++) arc += Vector2.Distance(line[i - 1], line[i]);
+            return arc;
         }
 
         /// <summary>The point <paramref name="arc"/> m along the polyline <paramref name="line"/> from its start.</summary>

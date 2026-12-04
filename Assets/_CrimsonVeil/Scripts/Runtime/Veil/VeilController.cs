@@ -1549,10 +1549,50 @@ namespace CrimsonVeil.Veil
             return enemy;
         };
 
+        // Where each node is on a weapon being reeled back in (VeilTransform.ReelIn: m along its line from the neck,
+        // + on the weapon's side, - out behind him), how far out behind each node's place in the scarf lies, and where
+        // the hand is on the weapon's line.
+        float[] meltAlong, meltBackArc;
+        float meltArmEnd;
+        bool meltReeling;
+
+        float MeltNode(float[] values, float t)
+        {
+            float fi = Mathf.Clamp01(t) * (values.Length - 1);
+            int i0 = Mathf.Min(Mathf.FloorToInt(fi), values.Length - 2);
+            return Mathf.Lerp(values[i0], values[i0 + 1], fi - i0);
+        }
+
+        /// <summary>0..1 how far the part of the scarf at fraction <paramref name="t"/> is still on a weapon being reeled
+        /// back into the scarf (ahead of the neck), not yet out behind him.</summary>
+        public float MeltAhead(float t)
+            => meltReeling && meltAlong != null ? Mathf.SmoothStep(0f, 1f, (MeltNode(meltAlong, t) + 0.05f) / 0.1f) : 0f;
+
+        /// <summary>0..1 how far the part of the scarf at <paramref name="t"/> is on the stretch from the neck down the arm to
+        /// the hand as a weapon is reeled in: it runs inside the sleeve, it is not drawn. (Drawn, the scarf came back as a
+        /// band from the collar down to the hand at his hip - "se zhmotní o něco níž" - and rose to the collar after.)</summary>
+        public float MeltOnArm(float t)
+        {
+            if (!meltReeling || meltAlong == null) return 0f;
+            float at = MeltNode(meltAlong, t);
+            return Mathf.SmoothStep(0f, 1f, (at + 0.03f) / 0.06f) * (1f - Mathf.SmoothStep(0f, 1f, (at - meltArmEnd + 0.03f) / 0.06f));
+        }
+
+        /// <summary>0..1 how far out behind him the part of the scarf at <paramref name="t"/> has been reeled, of its place in
+        /// the scarf (1 when nothing is being reeled in): the scarf's drawn S grows out from the collar with it.</summary>
+        public float MeltOut(float t)
+        {
+            if (!meltReeling || meltAlong == null) return 1f;
+            float at = MeltNode(meltAlong, t), back = MeltNode(meltBackArc, t);
+            return at >= 0f ? 0f : back < 1e-4f ? 1f : Mathf.Clamp01(-at / back);
+        }
+
         void StopMelt()
         {
             meltT = -1f;
             meltRope = false;
+            meltReeling = false;
+            Simulation.MeltLead = 0f;
             Array.Clear(Simulation.GuideWeight, 0, Simulation.GuideWeight.Length);
         }
 
@@ -1564,6 +1604,7 @@ namespace CrimsonVeil.Veil
             bool shield = meltForm == VeilForm.Shield;
             meltT += dt / (shield ? VeilTransform.ShieldMeltTime : VeilTransform.MeltGuideTime);
             if (meltT >= 1f) { StopMelt(); return; }
+            Simulation.MeltLead = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.8f, 1f, meltT));
             float s = Mathf.Abs(facingScale) < 0.3f ? Facing : facingScale;
             int n = Simulation.Count;
             float length = Simulation.Settings.length;
@@ -1597,8 +1638,15 @@ namespace CrimsonVeil.Veil
                 from = meltSpun;
                 chainT = Mathf.Clamp01((meltT - VeilTransform.ShieldSpinShare * 0.7f) / (1f - VeilTransform.ShieldSpinShare * 0.7f));
             }
-            if (meltForm == VeilForm.Whip && meltFrom != null && meltFrom.Length == n)
+            // (v0.215.7, the user: the bow melts back "skvěle plynule a sedne hned na první dobrou na límec", the other
+            // weapons "se zhmotní o něco níž a pak jakoby poskočí k límci") The sword and the spear are reeled in as the
+            // whip is: back through the hand to the neck and straight out behind him along the scarf's line. (Unrolled
+            // neck first, their long chain swung over his head and down behind his back: the scarf came out of it up to
+            // a quarter of a metre under its line, and rose to it after.) The bow lies at his chest: it unrolls well.
+            if ((VeilTransform.ReelsIn(meltForm) || shield) && meltFrom != null && meltFrom.Length == n)
             {
+                // (the shield too, from its ring spun open at his back - meltSpun, above: unrolled, it fell 0.7 m under
+                // the collar)
                 // The whip is reeled in along its own line - from where it lies, through the hand, up the arm and out
                 // behind him as the scarf - as the rope let go of a ring is. (Unrolled neck first like the other
                 // weapons and led only lightly, its 3 m of cloth rippled on the floor and the scarf's springs balled
@@ -1611,11 +1659,15 @@ namespace CrimsonVeil.Veil
                     slackScale = s;
                     VeilWeaponPose.WhipSlack(meltTaut, handIndex, meltSlack, slackFloor ??= SlackFloor, slackBlocked ??= SlackBlocked, meltSpun);
                 }
-                else Array.Copy(meltFrom, meltSpun, n);
+                else if (!shield) Array.Copy(meltFrom, meltSpun, n);
                 for (int i = 0; i < n; i++) meltSpun[i].x *= s;   // (in the world's left-and-right)
                 if (meltBack == null || meltBack.Length != n) meltBack = new Vector2[n];
                 for (int i = 0; i < n; i++) meltBack[i] = Simulation.PlaceOf(i) - (Vector2)a;
-                VeilTransform.ReelIn(meltSpun, meltBack, meltT, meltPath, Simulation.GuideWeight);
+                if (meltAlong == null || meltAlong.Length != n) { meltAlong = new float[n]; meltBackArc = new float[n]; }
+                VeilTransform.ReelIn(meltSpun, meltBack, chainT, meltPath, Simulation.GuideWeight, meltAlong, VeilTransform.ReelSpread);
+                for (int i = 0; i < n; i++) meltBackArc[i] = i == 0 ? 0f : meltBackArc[i - 1] + Vector2.Distance(meltBack[i - 1], meltBack[i]);
+                meltArmEnd = VeilTransform.ArcTo(meltSpun, meltRingStart);
+                meltReeling = true;
                 for (int i = 1; i < n; i++) gt[i] = a + new Vector3(meltPath[i].x, meltPath[i].y, 0f);
                 return;
             }

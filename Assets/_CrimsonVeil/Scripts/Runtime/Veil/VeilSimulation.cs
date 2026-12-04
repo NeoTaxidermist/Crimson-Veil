@@ -554,6 +554,10 @@ namespace CrimsonVeil.Veil
         /// <summary>How firmly (0..1) the cloth is being led through a turn right now (see <see cref="TurnGuide"/>).</summary>
         public float TurnLead => DriftDirection != 0f ? TurnGuide(flowClock) * (1f - SwirlWeight) : 0f;
 
+        /// <summary>How firmly (0..1) a weapon melting back into the scarf is being led onto it right now: the tongues
+        /// (VeilStrands) go with the band in their places meanwhile, as in a turn.</summary>
+        public float MeltLead { get; set; }
+
         /// <summary>
         /// Lays one piece of the sheet's line on from <paramref name="from"/> (from the neck <paramref name="a"/>): along
         /// <paramref name="step"/>, or - where that leads into a wall, a ledge or a ceiling - turned aside by the least

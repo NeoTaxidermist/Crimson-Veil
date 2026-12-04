@@ -282,6 +282,17 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.215.5 (uživatel: „jak daleko jsou dlaně? To jako nezměříš?“ a pak „hlava přece nemusí držet zeď, tam šlo o chodidla a dlaně“):**
+    - **Měření:** kůže ruky a prstů podle vah kostí (`TempReadmeMedia` řádek `PALMS:`). Dlaně byly 8,3 a 10,4 cm od zdi, na obou zdech po celé klouzání. Chodidla byla 1,4–2,6 cm, ta byla v pořádku.
+    - **Příčina:** `PalmToStone` přikládal `contactPoints` ruky, tuhý kus nasnímaný kolem kosti ruky. Nejpřednější bod visel 10,5 cm od jakékoli kůže. Patřily do něj kusy předloktí a šerpy a prsty v nasnímané poloze. Ani `bodyPoints` (nejbližší kost) nestačily, protože při nasnímání visí ruce u stehen a šerpy.
+    - **Oprava:**
+      - `SetupHandPoints` nasnímá kůži rukou s pažemi odtaženými od těla. Bere jen kůži za zápěstím, každý bod u své kosti (ruka nebo článek prstu).
+      - `HandSkinFurthest` z těchto bodů měří nejpřednější místo dlaně.
+      - Po `Hands.Apply` (otevření prstů) se dlaně přiloží znovu (`PalmsToStoneAgain`), protože otevřené prsty ruku zvedly o 2–4 cm.
+    - **Vráceno z v0.215.4:** přitahování boků a naklánění hrudníku ke zdi (`SlideChestLean`). Kosti látky se dál nepočítají do toho, co drží tělo mimo zeď.
+    - **Výsledek:** dlaně 1,3–1,5 cm od zdi, chodidla 1,4–2,6 cm, obě zdi. Detail `dlane_v2155.png` uživatel dostal.
+    - **Testy:** PlayMode HeroBodyWall, HeroMocap, HeroMoveSet, Traversal a VeilSmoothness prošly 69 ze 70. EditMode HeroMocap, WallLedgeMotor a WallEdgeParallax prošly 49 ze 49.
+    - **Nalezeno, neopraveno:** `HeroMoveSetPlayTests.InTheLowTunnel_TheShieldsRingDrawsIn_AndABlowUpStaysLow` selhává, protože kruh štítu sahá do stropu tunelu (1,51–1,61 m, limit 1,5). Selhává i na čisté v0.215.4, když běží samotný, v celé sadě tam prošel. Klouzání po zdi s tím nesouvisí.
   - **v0.215.4 (uživatel poslal další video: „pořád špatně. už se vážně zlobím“):**
     - **Příčina:** `ForemostSkin` bral i kosti látky (`Sash.*`, `Cloth.*`), které byly nejblíž zdi. Tělo pak zůstalo 6–10 cm od zdi. Mocap navíc drží kolena vpředu.
     - **Oprava v `HeroAnimator.BraceOnWall`:**

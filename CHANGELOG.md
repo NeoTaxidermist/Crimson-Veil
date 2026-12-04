@@ -5,6 +5,11 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.215.5] – 2026-12-04
+### Opraveno
+- **Při klouzání po zdi leží dlaně na zdi.** Byly 8–10 cm od ní a teď jsou 1,5 cm, na obou zdech. Ke zdi se přikládaly body, které k ruce nepatřily. Část pocházela ze stehna, šerpy a rukávu, protože při nasnímání visely ruce u těla. Prsty k tomu zůstávaly v nasnímané poloze. Body dlaně se teď berou s pažemi odtaženými od těla, každý prst se svou kostí. Dlaň se ke zdi přiloží ještě jednou až po otevření prstů.
+- **Tělo se ke zdi zase nepřitahuje.** Uživatel upřesnil, že hlava ani hrudník zeď držet nemusí, šlo o chodidla a dlaně. Přitahování boků a naklánění hrudníku z verze 0.215.4 je pryč.
+
 ## [0.215.4] – 2026-12-04
 ### Opraveno
 - **Při klouzání po zdi přiléhá hrdina celým tělem ke zdi.** Doteď stál 6–10 cm od zdi. Za „nejpřednější bod těla“ se totiž počítaly i kosti vlající šerpy a látky, které vlají před tělem, takže tělo se zastavilo o ně. Teď se měří jen tělo. Boky se přitáhnou ke zdi, dokud se jí nedotknou stehna nebo holeně. Pak se trup nakloní ke zdi (nejvýš o 15°), dokud se jí nedotkne hrudník.

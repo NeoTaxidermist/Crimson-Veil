@@ -154,6 +154,7 @@ namespace CrimsonVeil.Player
                 leanGain = above > 1e-4f ? Mathf.Clamp(2f * whole / above, 1f, 2.5f) : 1f;
             }
             SetupBodyPoints();
+            SetupHandPoints();
             return spine != null && thighL != null && thighR != null && armL != null && armR != null;
         }
 
@@ -775,6 +776,9 @@ namespace CrimsonVeil.Player
                     r = Mathf.Lerp(WallPalmGrip, r, s.weaponHeld);
                 }
                 Hands.Apply(r, l, Time.deltaTime);
+                // ...and laid on it again as the fingers now lie (opened after the brace they lifted the hand 2-4 cm off
+                // the stone, v0.215.5)
+                if (s.wallSliding) PalmsToStoneAgain();
             }
 
             if (veilAnchor != null)
@@ -1565,35 +1569,9 @@ namespace CrimsonVeil.Player
             float ahead = ForemostSkin(side);
             float into = ahead - (face * side - WallClearance);
             SlideTrunkGap = float.IsInfinity(ahead) ? float.NaN : Mathf.Max(0f, -into);
-            // ...and onto it: touching it, not a hand's breadth before it (v0.215.4; the hips' place alone left the trunk
-            // 6-10 cm off the stone)
-            // (by whatever of him is nearest it: the slide's knees are ahead of the trunk, pulled in by the trunk alone they
-            // went 7 cm into the stone)
-            if (!float.IsInfinity(ahead))
-            {
-                if (into > 0f) hips.position -= new Vector3(side * into, 0f, 0f);
-                else
-                {
-                    // (the knees measured with the soles set on the stone: in the captured pose they are well ahead)
-                    FeetOnWall(face, side, cling, float.PositiveInfinity, SlideFootHigh, SlideFootLow);
-                    float pull = Mathf.Max(into, ForemostSkin(side, true) - (face * side - WallClearance)) * cling;
-                    if (pull < 0f) hips.position -= new Vector3(side * pull, 0f, 0f);
-                }
-                // the chest to the stone too: the back bent onto it from the small of the back (the knees ahead kept it
-                // 10 cm off), never the head into it
-                if (spineBone != null && neck != null)
-                {
-                    float chestGap = (face * side - WallClearance) - ForemostSkin(side, false, spineBone.position.y + 0.15f);
-                    float rise = Mathf.Max(0.2f, neck.position.y - spineBone.position.y);
-                    float deg = Mathf.Min(SlideChestLean, Mathf.Atan2(Mathf.Max(0f, chestGap), rise) * Mathf.Rad2Deg) * cling;
-                    if (deg > 0.1f)
-                    {
-                        spineBone.rotation = Quaternion.AngleAxis(-side * deg, Vector3.forward) * spineBone.rotation;
-                        float over = ForemostSkin(side) - (face * side - WallClearance);
-                        if (over > 0f) hips.position -= new Vector3(side * over, 0f, 0f);
-                    }
-                }
-            }
+            // (only out of it: the body need not touch the stone - the palms and the soles do, the user: "hlava prece nemusi
+            // drzet zed, tam slo o chodidla a dlane"; pulled onto it in v0.215.4 the arms had no room to reach)
+            if (into > 0f) hips.position -= new Vector3(side * into, 0f, 0f);
             var away = new Vector3(-side, 0f, 0f);
             // (the bones are found at setup: a little array of the two arms, the hand's name and a search for its finger
             // each frame were garbage)
@@ -1604,12 +1582,26 @@ namespace CrimsonVeil.Player
             PalmToStone(upperArmL, lowerArmL, handL, handSkinL, face, side, away);
             PalmToStone(upperArmR, lowerArmR, handR, handSkinR, face, side, away);
             DebugBraced = new Vector2((face - handL.position.x) * side, (face - handR.position.x) * side);
+            DebugPalm.z = face * side - HandSkinFurthest(handL, side); DebugPalm.w = face * side - HandSkinFurthest(handR, side);
             FeetOnWall(face, side, cling, float.PositiveInfinity, SlideFootHigh, SlideFootLow);
             skinStale = true;
         }
 
+        void PalmsToStoneAgain()
+        {
+            int side = player.Motor.AttachSide;
+            if (side == 0) return;
+            float face = WallFace(player.transform.position + Vector3.up * 1.2f, side, 1.2f);
+            if (float.IsNaN(face)) return;
+            face += edgeShift;   // (where the body is drawn: OntoTheWallsEdge moved it with the seen edge)
+            var away = new Vector3(-side, 0f, 0f);
+            PalmToStone(upperArmL, lowerArmL, handL, handSkinL, face, side, away);
+            PalmToStone(upperArmR, lowerArmR, handR, handSkinR, face, side, away);
+        }
+
         int handSkinL = -1;
         public Vector2 DebugBraced;
+        public Vector4 DebugPalm;
         public string DebugForemost;
 
         /// <summary>Sliding down a wall: how far (m) the trunk and the head are off its face (0: touching it).</summary>
@@ -1623,10 +1615,12 @@ namespace CrimsonVeil.Player
             Vector3 pole = upper.position + away * 0.5f + Vector3.down * 0.4f;
             for (int pass = 0; pass < 2; pass++)
             {
-                float ahead = FurthestOf(skin, side);
+                float ahead = HandSkinFurthest(hand, side);
+                if (float.IsInfinity(ahead)) ahead = FurthestOf(skin, side);
                 if (float.IsInfinity(ahead)) return;
                 float gap = face * side - WallClearance - ahead;
                 if (gap > 0f) gap *= cling;   // (out of the stone at once; onto it as he takes hold)
+                if (pass == 0) { if (skin == handSkinL) DebugPalm.x = gap; else DebugPalm.y = gap; }
                 if (Mathf.Abs(gap) < 0.003f) return;
                 Quaternion kept = hand.rotation;
                 LimbReach.Solve(upper, lower, hand, hand.position + new Vector3(side * gap, 0f, 0f), pole, 1f);
@@ -1634,12 +1628,101 @@ namespace CrimsonVeil.Player
             }
         }
 
+        /// <summary>
+        /// The foremost point (world x, times <paramref name="side"/>) of the hand's own skin and its fingers', each finger
+        /// by its own bones. (v0.215.5, the user: "jak daleko jsou dlane?" - measured on the drawn skin they were 8-10 cm
+        /// off the stone: the contact points, taken once as one rigid piece about the hand bone, keep the fingers as
+        /// they were at setup and some of the forearm and the sash - their foremost hung in the air 10.5 cm from any
+        /// skin, and that was what was laid on the stone.)
+        /// </summary>
+        float HandSkinFurthest(Transform hand, int side)
+        {
+            float most = float.NegativeInfinity;
+            if (handPtBones == null || hand == null) return most;
+            for (int b = 0; b < handPtBones.Length; b++)
+            {
+                var bone = handPtBones[b];
+                if (bone != hand && !bone.IsChildOf(hand)) continue;
+                var m = bone.localToWorldMatrix;
+                foreach (var lp in handPts[b]) most = Mathf.Max(most, m.MultiplyPoint3x4(lp).x * side);
+            }
+            return most;
+        }
+
+        Transform[] handPtBones;
+        Vector3[][] handPts;
+
+        /// <summary>
+        /// The hands' own skin, each point in the space of its own bone (the hand's, a finger's). Taken with the arms
+        /// held out from the body: as he stands at setup the hands hang by the thighs and the sash, and their skin was
+        /// nearer the hand's bone than its own - a hand's breadth of thigh and sash went with the hand (v0.215.5).
+        /// </summary>
+        void SetupHandPoints()
+        {
+            var arms = new[] { upperArmL, upperArmR };
+            var hands = new[] { handL, handR };
+            var kept = new Quaternion[2];
+            for (int a = 0; a < 2; a++)
+            {
+                if (arms[a] == null || hands[a] == null) return;
+                kept[a] = arms[a].rotation;
+                // the arm straight out sideways and a little forward, away from the hips and the sash
+                Vector3 from = hands[a].position - arms[a].position;
+                Vector3 outward = (arms[a].position - hips.position); outward.y = 0f;
+                Vector3 want = (outward.normalized + model.forward * 0.5f + Vector3.up * 0.3f).normalized;
+                arms[a].rotation = Quaternion.FromToRotation(from, want) * arms[a].rotation;
+            }
+            var bones = new List<Transform>();
+            var pts = new List<List<Vector3>>();
+            var mesh = new Mesh();
+            var handAlong = new Vector3[2];
+            for (int a = 0; a < 2; a++)
+            {
+                var knuckle = RigJoint.FindDeep(model, "Finger." + (a == 0 ? "L" : "R") + ".1.0");
+                handAlong[a] = knuckle != null ? (knuckle.position - hands[a].position).normalized : (hands[a].position - arms[a].position).normalized;
+            }
+            foreach (var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (skin.sharedMesh == null || skin.bones == null || skin.bones.Length == 0) continue;
+                skin.BakeMesh(mesh, true);
+                var local = new List<Vector3>();
+                mesh.GetVertices(local);
+                var toWorld = skin.transform.localToWorldMatrix;
+                var skinBones = skin.bones;
+                int step = Mathf.Max(1, local.Count / 40000);
+                for (int i = 0; i < local.Count; i += step)
+                {
+                    var w = toWorld.MultiplyPoint3x4(local[i]);
+                    // (only skin near a hand at all; then the nearest of all the bones must be the hand's or a finger's)
+                    if ((w - hands[0].position).sqrMagnitude > 0.06f && (w - hands[1].position).sqrMagnitude > 0.06f) continue;
+                    Transform best = null; float bestD = float.MaxValue;
+                    foreach (var b in skinBones)
+                    {
+                        if (b == null) continue;
+                        float d = (b.position - w).sqrMagnitude;
+                        if (d < bestD) { bestD = d; best = b; }
+                    }
+                    if (best == null || bestD > 0.0144f) continue;
+                    int hi = best == hands[0] || best.IsChildOf(hands[0]) ? 0 : best == hands[1] || best.IsChildOf(hands[1]) ? 1 : -1;
+                    if (hi < 0) continue;
+                    // (past the wrist only: the sleeve's cuff about it turns with the forearm, not with the hand laid flat)
+                    if (Vector3.Dot(w - hands[hi].position, handAlong[hi]) < 0.025f) continue;
+                    int k = bones.IndexOf(best);
+                    if (k < 0) { bones.Add(best); pts.Add(new List<Vector3>()); k = bones.Count - 1; }
+                    pts[k].Add(best.InverseTransformPoint(w));
+                }
+            }
+            Destroy(mesh);
+            for (int a = 0; a < 2; a++) arms[a].rotation = kept[a];
+            handPtBones = bones.ToArray();
+            handPts = new Vector3[pts.Count][];
+            for (int k = 0; k < pts.Count; k++) handPts[k] = pts[k].ToArray();
+        }
+
         /// <summary>Sliding down a wall: how far (m) the hips are from its face; how far over (+) and under (-) the
         /// shoulder the far and the near palm are set on it; how far under the hips the far and the near sole are.</summary>
         /// <summary>Sliding down a wall: how far (m) the neck may lean out from the wall past the small of the back.</summary>
         public const float SlideTrunkLean = 0.06f;
-        /// <summary>Sliding down a wall: up to how far (degrees) the back is bent onto the stone, the chest to it.</summary>
-        public const float SlideChestLean = 15f;
 
         public const float SlideHipsOff = 0.3f, SlideHandHigh = 0.22f, SlideHandLow = -0.18f, SlideFootHigh = 0.5f, SlideFootLow = 0.78f;
 

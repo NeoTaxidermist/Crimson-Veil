@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.215.3] – 2026-12-04
+### Opraveno
+- **Bič u zdi se neláme o zem a neotáčí za postavu.** Volně padající bič po prásknutí spadl po líci zdi k její patě. Tam se ostře otočil o 180° a zbytek se natáhl po zemi zpátky, a protože hrdina stál u zdi, skončil za ním. Teď bič splyne po líci zdi a jeho zbytek u paty zajede do zdi, kde není vidět, stejně jako bič zajíždí do zdi při úderu.
+
 ## [0.215.2] – 2026-12-04
 ### Opraveno
 - **Při skluzu po zdi už nepřeskakuje ruka.** Nahraný pohyb skluzu trvá 0,77 s a hrál se dokola, jenže jeho konec a začátek na sebe nenavazují. Každých 0,77 s tak ramena i opřené ruce poskočily o 6 cm. Čím delší skluz, tím častěji, proto to bylo horší, když jsi skončil v půlce zdi a jel dolů. Pohyb se teď přehraje jednou a pak drží poslední pózu.

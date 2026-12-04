@@ -1039,11 +1039,23 @@ namespace CrimsonVeil.Veil
             Vector2 stock = handIndex > 0 ? lash[handIndex] - lash[handIndex - 1] : lash[handIndex + 1] - lash[handIndex];
             float hang = Mathf.Atan2(stock.y, stock.x) * Mathf.Rad2Deg;
             float heading = stock.x >= 0f ? 1f : -1f;
-            bool turned = false, atWall = false;   // (sent back by a wall: from there on it runs the other way)
+            bool turned = false, atWall = false, buried = false;   // (stopped by a wall: slack from there on)
             for (int i = handIndex + 1; i <= last; i++)
             {
                 Vector2 seg = lash[i] - lash[i - 1];
                 float len = seg.magnitude;
+                if (buried)
+                {
+                    // (down the wall's face to its foot: the rest goes into the stone along the floor, out of sight, as
+                    // the thrown lash does; at a thin wall's far side up inside it, else back - never out of it: on the
+                    // floor past a pillar it lay out in sight again, the drawing keeps a whip over the floor)
+                    Vector2 prev = output[i - 1], q = prev + new Vector2(heading * len, 0f);
+                    if (blocked != null && !blocked(q)) q = prev + Vector2.up * len;
+                    if (blocked != null && !blocked(q)) q = prev - new Vector2(heading * len, 0f);
+                    if (blocked != null && !blocked(q)) q = prev;
+                    output[i] = q;
+                    continue;
+                }
                 float own = Mathf.Atan2(seg.y, seg.x) * Mathf.Rad2Deg;
                 float along = (float)(i - handIndex) / (last - handIndex);
                 Vector2 from = output[i - 1];
@@ -1057,14 +1069,26 @@ namespace CrimsonVeil.Veil
                 Vector2 p = from + dir * len;
                 if (blocked != null && blocked(p))
                 {
-                    // a wall: it cannot go on - thrown or slack, it drops down the wall's face and runs back from its foot
-                    if (!atWall) { heading = -heading; turned = true; }
+                    // a wall: it cannot go on - it drops down the wall's face, and at its foot the rest goes into it.
+                    // (Until v0.215.2 it doubled back from the foot along the floor: standing at a wall he lashed at,
+                    // it broke on the floor and ran back behind him - the user: "brutalne zalomi o zem a zahne se za
+                    // postavu".)
+                    turned = true;
                     atWall = true;
                     p = from + Vector2.down * len;
                     hang = -90f;
                 }
                 else atWall = false;
                 float floor = floorAt != null ? floorAt(p) + WhipOnFloor : float.NegativeInfinity;
+                if (atWall && p.y < floor)
+                {
+                    // at the wall's foot: on into the stone along the floor
+                    float drop = Mathf.Max(0f, from.y - floor);
+                    p = new Vector2(from.x, from.y - Mathf.Min(drop, len));
+                    output[i] = p;
+                    buried = true;
+                    continue;
+                }
                 if (p.y < floor)
                 {
                     // Laid on the floor (or up a low step onto it), as far along it as the piece is long - thrown or

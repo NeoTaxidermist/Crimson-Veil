@@ -143,34 +143,43 @@ namespace CrimsonVeil.Tests
         }
 
         [Test]
-        public void TheSlackLash_MeetingAWall_DropsDownItsFace_AndRunsBackFromItsFoot()
+        public void TheSlackLash_MeetingAWall_DropsDownItsFace_AndGoesIntoItAtItsFoot()
         {
+            // (v0.215.2, the user: "ten bic se pri mavnuti u zdi brutalne zalomi o zem a zahne se za postavu" - it ran
+            // back from the wall's foot along the floor, behind him)
             const int n = 30, hand = 4;
             var lash = StraightWhip(n, hand);
             var outp = new Vector2[n];
             System.Func<Vector2, float> floor = _ => -1f;
             System.Func<Vector2, bool> wall = p => p.x > 1.5f;
             VeilWeaponPose.WhipSlack(lash, hand, 1f, floor, wall, outp);
-            float length = 0f, furthest = 0f;
+            float furthest = 0f, length = 0f;
             for (int i = hand + 1; i < n; i++)
             {
                 length += Vector2.Distance(outp[i - 1], outp[i]);
-                furthest = Mathf.Max(furthest, outp[i].x);
+                bool inStone = outp[i].x > 1.5f + 1e-3f;
+                if (!inStone) furthest = Mathf.Max(furthest, outp[i].x);
+                else Assert.LessOrEqual(outp[i].y, -1f + VeilWeaponPose.WhipOnFloor + 1e-3f, "only at the wall's foot it goes into it, out of sight");
+                Assert.GreaterOrEqual(outp[i].x, lash[hand].x - 1e-3f, "never back behind his hand");
             }
-            Assert.LessOrEqual(furthest, 1.5f + 1e-3f, "not into the stone");
-            Assert.Greater(furthest, 1.3f, "up to it");
-            Assert.Less(outp[n - 1].x, 1.2f, "and back from its foot");
-            Assert.AreEqual(0.15f * (n - 1 - hand), length, 0.02f, "all of it still there");
+            Assert.Greater(furthest, 1.3f, "up to the wall");
+            Assert.AreEqual(0.15f * (n - 1 - hand), length, 0.16f, "all of it still there (but a piece at the foot)");
+            for (int i = hand + 2; i < n; i++)
+            {
+                Vector2 d0 = outp[i - 1] - outp[i - 2], d1 = outp[i] - outp[i - 1];
+                if (d0.sqrMagnitude > 1e-6f && d1.sqrMagnitude > 1e-6f)
+                    Assert.Less(Vector2.Angle(d0, d1), 95f, "no fold back on itself, piece " + i);
+            }
             // thrown, taut, it meets the wall just the same: what the wall stops falls down its face
             VeilWeaponPose.WhipSlack(lash, hand, 0f, floor, wall, outp);
             float thrown = 0f, kept = 0f;
             for (int i = hand + 1; i < n; i++)
             {
-                thrown = Mathf.Max(thrown, outp[i].x);
+                if (outp[i].y > -1f + VeilWeaponPose.WhipOnFloor + 1e-3f) thrown = Mathf.Max(thrown, outp[i].x);
                 kept += Vector2.Distance(outp[i - 1], outp[i]);
             }
-            Assert.LessOrEqual(thrown, 1.5f + 1e-3f, "thrown at a wall it does not go through it");
-            Assert.AreEqual(0.15f * (n - 1 - hand), kept, 0.02f);
+            Assert.LessOrEqual(thrown, 1.5f + 1e-3f, "thrown at a wall it does not go through it (over its foot)");
+            Assert.AreEqual(0.15f * (n - 1 - hand), kept, 0.16f);
             for (int i = hand + 1; i < n && lash[i].x < 1.4f; i++)
                 Assert.Less(Vector2.Distance(lash[i], outp[i]), 1e-3f, "and short of the wall it is as it was thrown");
             // with no wall in its way the thrown lash is untouched

@@ -282,6 +282,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.215.3 (uživatel poslal video: „ten bič se při máchnutí u zdi brutálně zalomí o zem a zahne se za postavu“):**
+    - **Oprava:** `VeilWeaponPose.WhipSlack` u zdi pokládal zbytek od paty zdi zpátky po zemi (`heading = -heading`), a to za hrdinu. Teď spadne po líci a od paty jde do zdi (`buried`). U tenkého pilíře jde nahoru uvnitř nebo zpět, nikdy ven.
+    - **Test:** `TheSlackLash_MeetingAWall_DropsDownItsFace_AndGoesIntoItAtItsFoot`.
+    - **Klip:** `M56_WhipAtAWall` → `bic_u_zdi_v2152.mp4`, uživatel ho dostal.
+    - **Ještě nesedí:** vržený bič při úderu prochází zdí (záměr z dřívějška, „ostatní hry nechávají útoky projít do textur“). U tenkého pilíře (1 m) proto po úderu na chvíli leží kus biče na druhé straně pilíře. Simulace látky drží uzly na povrchu zdi, na vzdálenější straně.
+    - **Testy:** EditMode VeilWeaponMotion prošly 26 z 26. PlayMode VeilSmoothness a GrappleSwing prošly 28 z 28.
   - **v0.215.2 (uživatel poslal další video: „pořád to nesedí, a taky tam nějak přeskakuje ruka… když skončím v půlce zdi a jedu po ní dolů, je to horší“):**
     - **Ruka:** mocap `WallSlide` trvá 0,767 s, smyčka nenavazuje a ruce i ramena skočí o 6 cm. V měření `M52_ShaftZigzag` to bylo na f122 a f168, tedy po 46 snímcích. Teď `HeroMocap.HoldsItsEnd`: přehraje se jednou a pak drží konec.
     - **Kreslení u zdi:** když kamera stojí stranou na straně hrdiny, je obrys zdi její zadní hrana. Ve snímku vyšel tmavý okraj na 541 px, výpočet pro zadní hranu dává 540,9. Posun k přední hraně z v0.215.1 ho kreslil do zdi. Zkusil jsem posun k zadní hraně, ale ten nechal mezeru 0,1 m. Bez posunu se zdi dotýká. `EdgeParallax(face, cam, D, near, wallSide)` proto posouvá jen ven ze zdi, tedy jen když je kamera nad zdí.

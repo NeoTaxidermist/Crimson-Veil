@@ -289,6 +289,7 @@ namespace CrimsonVeil.Player
             airDashAvailable = true;
             airJumpsUsed = 0;
             lastWallJumpSide = 0;
+            refreshWallSide = 0;
             SwingStarted?.Invoke();
             return true;
         }
@@ -390,6 +391,8 @@ namespace CrimsonVeil.Player
         float wallCoyoteTimer;
         int lastWallSide;
         int lastWallJumpSide;
+        /// <summary>The wall whose slide last gave back the double jump (0: none since the ground, a ledge, a rope).</summary>
+        int refreshWallSide;
         float inputLockTimer;
         float regrabTimer;
         bool airDashAvailable = true;
@@ -510,6 +513,7 @@ namespace CrimsonVeil.Player
                 airDashAvailable = true;
                 airJumpsUsed = 0;
                 lastWallJumpSide = 0;
+                refreshWallSide = 0;
                 bool jump = bufferTimer > 0f;
                 if (jump && inputSide == -AttachSide)
                 {
@@ -543,6 +547,7 @@ namespace CrimsonVeil.Player
                 airJumpsUsed = 0;
                 wallCoyoteTimer = 0f;
                 lastWallJumpSide = 0;
+                refreshWallSide = 0;
                 if (!wasGrounded && Velocity.y <= 0f)
                 {
                     IsJumping = false;
@@ -626,8 +631,14 @@ namespace CrimsonVeil.Player
             bool canWallJump = !canJump && bufferTimer > 0f && !IsGrounded && (sliding || wallCoyoteTimer > 0f)
                                && jumpWall != 0 && jumpWall != lastWallJumpSide;
             // Double jump: a fresh press in the air (a buffered one does not fire it late). Once it is spent, a
-            // press just before landing is buffered into a ground jump. A wall slide refreshes it like the ground.
-            if (sliding) airJumpsUsed = 0;
+            // press just before landing is buffered into a ground jump. A slide down a fresh wall refreshes it like the
+            // ground - not the wall he kicked off, nor one that gave it back already: leaving a wall, a double jump
+            // up and back onto it again and again climbed a single wall (v0.215; the air dash keeps the same rule)
+            if (sliding && contacts.wallSide != lastWallJumpSide && contacts.wallSide != refreshWallSide)
+            {
+                airJumpsUsed = 0;
+                refreshWallSide = contacts.wallSide;
+            }
             bool canAirJump = !canJump && !canWallJump && input.jumpPressed && !IsGrounded && !sliding
                               && airJumpsUsed < s.airJumps && !IsStunned;
 
@@ -826,6 +837,7 @@ namespace CrimsonVeil.Player
             coyoteTimer = bufferTimer = dashTimer = dashCooldownTimer = stunTimer = 0f;
             wallCoyoteTimer = inputLockTimer = regrabTimer = 0f;
             lastWallJumpSide = 0;
+            refreshWallSide = 0;
             ClimbProgress = 0f;
             airDashAvailable = true;
             airJumpsUsed = 0;

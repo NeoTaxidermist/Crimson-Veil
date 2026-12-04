@@ -30,6 +30,20 @@ namespace CrimsonVeil.Combat
 
         public static int Crimson { get; private set; }
         public static int Shards { get; private set; }
+        /// <summary>The weapons the veil has learnt from relics, as bits by the weapon's number (VeilForm): kept across
+        /// the scenes and in the saved game. (Until v0.215 they lived only on the hero of the scene: a game taken up
+        /// from the title screen knew only the sword - "hra si neukládá, že už jsem získal zbraně".)</summary>
+        public static int Weapons { get; private set; }
+
+        /// <summary>A weapon learnt (its VeilForm's number).</summary>
+        public static void LearnWeapon(int form)
+        {
+            if (form <= 0 || form >= 31 || (Weapons & (1 << form)) != 0) return;
+            Weapons |= 1 << form;
+            Changed?.Invoke();
+        }
+
+        public static bool KnowsWeapon(int form) => form > 0 && form < 31 && (Weapons & (1 << form)) != 0;
         /// <summary>The mend knot, 0..1: full, he can bind a wound.</summary>
         public static float Mend { get; private set; }
         static readonly int[] levels = new int[3];
@@ -67,7 +81,7 @@ namespace CrimsonVeil.Combat
 
         // ---- the chapter's start, to go back to ---------------------------------------------------------------
 
-        struct Snapshot { public int crimson, shards; public float mend; public int[] levels; }
+        struct Snapshot { public int crimson, shards, weapons; public float mend; public int[] levels; }
         static Snapshot chapterStart;
         static bool haveStart;
         static string chapterScene;
@@ -76,7 +90,7 @@ namespace CrimsonVeil.Combat
         public static void RememberChapterStart(string scene)
         {
             chapterScene = scene;
-            chapterStart = new Snapshot { crimson = Crimson, shards = Shards, mend = Mend, levels = (int[])levels.Clone() };
+            chapterStart = new Snapshot { crimson = Crimson, shards = Shards, weapons = Weapons, mend = Mend, levels = (int[])levels.Clone() };
             haveStart = true;
         }
 
@@ -88,7 +102,7 @@ namespace CrimsonVeil.Combat
         public static bool RestoreChapterStart()
         {
             if (!haveStart) return false;
-            Crimson = chapterStart.crimson; Shards = chapterStart.shards; Mend = chapterStart.mend;
+            Crimson = chapterStart.crimson; Shards = chapterStart.shards; Mend = chapterStart.mend; Weapons = chapterStart.weapons;
             for (int i = 0; i < levels.Length; i++) levels[i] = chapterStart.levels[i];
             Changed?.Invoke();
             return true;
@@ -111,6 +125,20 @@ namespace CrimsonVeil.Combat
             Crimson = Mathf.Max(0, crimson); Shards = Mathf.Max(0, shards); Mend = Mathf.Clamp01(mend);
             for (int i = 0; i < levels.Length; i++) levels[i] = lv != null && i < lv.Length ? Mathf.Clamp(lv[i], 0, MaxLevel) : 0;
             Changed?.Invoke();
+        }
+
+        /// <summary>A saved game's weapons (bits by VeilForm), as they were.</summary>
+        public static void ApplyWeapons(int weapons)
+        {
+            Weapons = weapons & ~1;   // (bit 0 is the loose scarf, no weapon)
+            Changed?.Invoke();
+        }
+
+        /// <summary>The weapons he came into the chapter with (for the saved game; 0 with no start).</summary>
+        public static int ChapterStartWeapons
+        {
+            get => haveStart ? chapterStart.weapons : 0;
+            set { if (haveStart) chapterStart.weapons = value & ~1; }
         }
 
         /// <summary>How he came into the chapter being played (for the saved game).</summary>
@@ -232,7 +260,7 @@ namespace CrimsonVeil.Combat
         /// <summary>A fresh start (a new chapter, tests).</summary>
         public static void Reset()
         {
-            Crimson = 0; Shards = 0; Mend = 0f;
+            Crimson = 0; Shards = 0; Mend = 0f; Weapons = 0;
             for (int i = 0; i < levels.Length; i++) levels[i] = 0;
             ChapterCap = 0; haveStart = false; Restarting = false; Loading = false;
             Changed?.Invoke();

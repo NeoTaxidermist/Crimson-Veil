@@ -597,8 +597,31 @@ namespace CrimsonVeil.EditorTools
             var go = new GameObject("Checkpoint");
             go.transform.position = pos;
             go.AddComponent<Checkpoint>();
+            DressCheckpoint(go);
             return go;
         }
+
+        /// <summary>Name of the altar model under a checkpoint.</summary>
+        public const string AltarName = "Altar";
+
+        /// <summary>
+        /// (v0.215, the user: "nejak jsi nevlozil do hry oltar, nema objekt") The checkpoint's altar - where he rests,
+        /// saves and spends the crimson - as a stone altar (Art/Ruins/Altar.fbx) standing where it stands, just
+        /// behind the path so he stands in front of it. Nothing happens if it has one already.
+        /// </summary>
+        public static GameObject DressCheckpoint(GameObject checkpoint)
+        {
+            var had = checkpoint.transform.Find(AltarName);
+            if (had != null) return had.gameObject;
+            Vector3 at = checkpoint.transform.position;   // (a checkpoint stands on the floor: placed, it is snapped onto it)
+            at.z = AltarDepth;
+            var altar = Ruin(AltarName, at, LevelLayer.Playfield);
+            altar.transform.SetParent(checkpoint.transform, true);
+            return altar;
+        }
+
+        /// <summary>How far behind the path (m) the altar stands: the hero passes in front of it.</summary>
+        public const float AltarDepth = 1.1f;
 
         public static GameObject CameraZone(Vector3 pos, float width = 20f)
         {
@@ -859,7 +882,7 @@ namespace CrimsonVeil.EditorTools
         /// <summary>Names of all modelled set pieces in Art/Ruins (Blender), for the catalog and tests.</summary>
         public static readonly string[] RuinModels =
             { "RuinWall", "Tower", "RuinStairs", "Aqueduct", "Castle", "CliffRuin", "Bramble", "Weeds", "Chain", "LeafPile",
-              "DeadTree", "Statue", "Cage", "Spires" };
+              "DeadTree", "Statue", "Cage", "Spires", "Altar" };
 
         public static GameObject Fern(Vector3 pos, LevelLayer layer, int seed = 1, float size = 1.6f, int fronds = 9)
         {

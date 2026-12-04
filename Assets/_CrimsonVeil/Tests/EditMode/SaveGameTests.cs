@@ -58,6 +58,26 @@ namespace CrimsonVeil.Tests
         }
 
         [Test]
+        public void LearntWeapons_AreSaved_AndTheChapterStartKeepsItsOwn()
+        {
+            HeroProgress.LearnWeapon(2);
+            HeroProgress.RememberChapterStart("Prototype_Ruins");   // (he came in knowing one)
+            HeroProgress.LearnWeapon(3);
+            HeroProgress.LearnWeapon(0);                            // (the loose scarf is no weapon to learn)
+            Assert.IsTrue(SaveGame.Save("Prototype_Ruins", new Vector3(4f, 0f, 0f)));
+
+            HeroProgress.Reset();
+            Assert.IsFalse(HeroProgress.KnowsWeapon(2));
+            Assert.IsTrue(SaveGame.Continue(loadScene: false));
+            Assert.IsTrue(HeroProgress.KnowsWeapon(2), "a weapon found before is still his after Continue");
+            Assert.IsTrue(HeroProgress.KnowsWeapon(3));
+            Assert.IsFalse(HeroProgress.KnowsWeapon(0));
+            Assert.IsTrue(HeroProgress.RestoreChapterStart());
+            Assert.IsTrue(HeroProgress.KnowsWeapon(2));
+            Assert.IsFalse(HeroProgress.KnowsWeapon(3), "restarting the chapter takes back what was found in it");
+        }
+
+        [Test]
         public void TheTestRoom_SavesNothing_ABadFileIsNoSave()
         {
             Assert.IsFalse(SaveGame.Save("TestRoom", Vector3.zero), "the test room is no chapter");

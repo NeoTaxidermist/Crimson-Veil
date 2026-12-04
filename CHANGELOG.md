@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.215.0] – 2026-12-04
+### Opraveno
+- **Hra si pamatuje získané zbraně.** Zbraň získaná z relikvie se zapíše do postupu hry a ukládá se s ním. Po vypnutí hry a volbě Pokračovat ji hrdina má zase. Restart kapitoly vrátí zbraně na stav, s jakým do kapitoly přišel. Relikvie zbraně, kterou už zná, se při startu tiše sebere a znovu se nenabízí.
+- **Z jedné zdi se už nedá vyšplhat.** Dřív stačilo pustit zeď, dát dvojskok a vrátit se na ni: skluz po zdi dvojskok vždy obnovil, a tak se dalo stoupat pořád dokola. Teď ho obnoví jen nová zeď, tedy ta, od které se neodrazil a která mu ho ještě nevrátila. Stejné pravidlo už měl úskok ve vzduchu. Podobně to řeší řada her, které šplhání po jedné zdi nechtějí: zeď musí být jiná, nebo se hrdina musí dotknout země. Mezi dvěma zdmi se dál stoupá cik-cak, jako dřív. Země, římsa i lano pravidlo nulují.
+- **Kamera nenechá hrdinu vyskočit z obrazu.** Výška kamery se nakonec vždy upraví tak, aby měl hrdina pod nohama i nad hlavou volné místo (pod nohama 22 % a nad hlavou 30 % poloviny výšky obrazu). Při rychlém pádu nebo dvojskoku zůstane alespoň 6 %. Dřív mohla kamera „sedět“ moc nízko nebo vysoko: v zónách kamery (pohled výš až o 4,5 m), při nahlížení přes hranu (níž o 3,5 m) a při skluzu po zdi, kdy podlaha obrazu zůstávala dole. Teď se skluz po zdi bere jako opora, takže kamera stoupá i klesá s hrdinou a při cik-cak skocích šachtou ho sleduje nahoru. Úmyslný pohled nahoru a dolů dál může hrdinu posunout blíž k okraji.
+### Přidáno
+- **Oltář u checkpointu.** Kamenný oltář na dvou ošlapaných schodech: kvádrové tělo, prasklá deska s ulomeným rohem, kamenná mísa s karmínovým žárem a karmínová látka přes přední hranu. Je to model z Blenderu, `Art/Ruins/Altar.fbx` ze skriptu `ArtSource/env/altar.py`. Stojí 1,1 m za cestou, takže hrdina chodí před ním. Je v prefabu Checkpoint, a tak ho mají všechny checkpointy ve všech scénách (v kapitole jich je 12).
+
 ## [0.214.0] – 2026-12-04
 ### Opraveno
 - **Bič už se kousek od držadla neohýbá.** V zapsaném šlehu vedl první kus šňůry od konce rukojeti, natočené s předloktím, k bodu šňůry, který natočený nebyl. Za rukojetí tak vždy vznikl zub 25–37°. Při šlehu nahoru se z něj stalo esíčko, kde šňůra šla nejdřív dopředu a pak zpátky nahoru. Teď první kus pokračuje jako další, takže se šňůra ohýbá plynule (3°, 6°, 9°, 11° místo −34°, −17°, +24°).

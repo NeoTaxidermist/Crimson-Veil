@@ -67,5 +67,27 @@ namespace CrimsonVeil.CameraSystem
             Focus = new Vector2(hero.x + Lead, FloorY + lead);
             return Focus;
         }
+
+        /// <summary>The hero's height (m) from his feet to the top of his head, for keeping him in the picture.</summary>
+        public const float HeroHeight = 1.9f;
+        /// <summary>Of the picture's half height: what is kept free under his feet and over his head when the camera
+        /// rests (<see cref="SoftBottom"/>, <see cref="SoftTop"/>) and what never is crossed (<see cref="HardMargin"/>).</summary>
+        public const float SoftBottom = 0.22f, SoftTop = 0.3f, HardMargin = 0.06f;
+
+        /// <summary>
+        /// (v0.215, the user: "nekdy se usidli moc nizko nebo vysoko, pak klidne vyskocim mimo obraz") The camera's height
+        /// moved just enough that the hero - feet at <paramref name="feetY"/> - stands in the picture with
+        /// <paramref name="bottom"/> / <paramref name="top"/> (parts of the half height) kept free under and over him.
+        /// The floor line, a zone's framing, the look down an edge or a lagging follow could leave him at the picture's
+        /// edge or out of it. If he doesn't fit with both, he is centred.
+        /// </summary>
+        public static float KeepInPicture(float camY, float feetY, float distance, float fovDeg, float bottom, float top)
+        {
+            float half = Mathf.Max(0.1f, distance) * Mathf.Tan(fovDeg * 0.5f * Mathf.Deg2Rad);
+            float lowest = feetY + HeroHeight - half * (1f - top);   // the camera this low still shows his head
+            float highest = feetY + half * (1f - bottom);           // ...this high still his feet
+            if (lowest > highest) return 0.5f * (lowest + highest);
+            return Mathf.Clamp(camY, lowest, highest);
+        }
     }
 }

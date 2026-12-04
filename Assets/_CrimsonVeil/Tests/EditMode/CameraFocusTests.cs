@@ -79,5 +79,26 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(60f, p.x, 0.01f);
             Assert.AreEqual(5f, p.y, 0.01f);
         }
+
+        [Test]
+        public void TheHero_IsKeptInThePicture_NeverAtItsEdge()
+        {
+            const float fov = 32f, d = 15f;
+            float half = d * Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
+            // resting framing (2 m over his feet) is left alone
+            Assert.AreEqual(2f, CameraFocus.KeepInPicture(2f, 0f, d, fov, CameraFocus.SoftBottom, CameraFocus.SoftTop), 1e-4f);
+            // a camera settled far below him (a look down an edge, a double jump off a low floor line): raised until his
+            // head has room over it
+            float y = CameraFocus.KeepInPicture(-6f, 0f, d, fov, CameraFocus.SoftBottom, CameraFocus.SoftTop);
+            Assert.LessOrEqual(CameraFocus.HeroHeight, y + half * (1f - CameraFocus.SoftTop) + 1e-4f);
+            Assert.Greater(y, -6f);
+            // ...far over him (a high zone, a lagging follow of a fall): lowered until his feet are well in it
+            y = CameraFocus.KeepInPicture(12f, 0f, d, fov, CameraFocus.SoftBottom, CameraFocus.SoftTop);
+            Assert.GreaterOrEqual(0f, y - half * (1f - CameraFocus.SoftBottom) - 1e-4f);
+            Assert.Less(y, 12f);
+            // too near to fit him with both margins: centred on him
+            y = CameraFocus.KeepInPicture(9f, 0f, 1f, fov, 0.4f, 0.4f);
+            Assert.AreEqual(CameraFocus.HeroHeight * 0.5f, y, 1e-3f);
+        }
     }
 }

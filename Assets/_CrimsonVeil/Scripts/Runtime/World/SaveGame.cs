@@ -20,6 +20,9 @@ namespace CrimsonVeil.World
         public int crimson, shards;
         public float mend;
         public int[] levels = new int[3];
+        /// <summary>The weapons learnt from relics (bits by VeilForm; v0.215: before it a save kept none of them).</summary>
+        public int weapons;
+        public int startWeapons;
         /// <summary>As he came into the chapter (for "Začít kapitolu znovu").</summary>
         public bool hasStart;
         public string startScene;
@@ -102,10 +105,12 @@ namespace CrimsonVeil.World
                 scene = scene, spawnX = spawn.x, spawnY = spawn.y,
                 crimson = HeroProgress.Crimson, shards = HeroProgress.Shards, mend = HeroProgress.Mend,
                 levels = HeroProgress.Levels,
+                weapons = HeroProgress.Weapons,
             };
             if (HeroProgress.GetChapterStart(out var s, out var c, out var sh, out var m, out var lv))
             {
                 d.hasStart = true; d.startScene = s; d.startCrimson = c; d.startShards = sh; d.startMend = m; d.startLevels = lv;
+                d.startWeapons = HeroProgress.ChapterStartWeapons;
             }
             d.gone.AddRange(gone);
             var cache = CrimsonCache.Current;
@@ -162,7 +167,12 @@ namespace CrimsonVeil.World
             if (d == null) return false;
             HeroProgress.Reset();
             HeroProgress.Apply(d.crimson, d.shards, d.mend, d.levels);
-            if (d.hasStart) HeroProgress.SetChapterStart(d.startScene, d.startCrimson, d.startShards, d.startMend, d.startLevels);
+            HeroProgress.ApplyWeapons(d.weapons);
+            if (d.hasStart)
+            {
+                HeroProgress.SetChapterStart(d.startScene, d.startCrimson, d.startShards, d.startMend, d.startLevels);
+                HeroProgress.ChapterStartWeapons = d.startWeapons;
+            }
             HeroProgress.Loading = true;
             gone.Clear();
             foreach (var k in d.gone) gone.Add(k);

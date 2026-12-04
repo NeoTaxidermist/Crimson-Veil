@@ -558,6 +558,7 @@ namespace CrimsonVeil.Tests
         [UnityTest]
         public IEnumerator RelicTouched_TeachesTheWeapon_RelicsBehindAreFound()
         {
+            CrimsonVeil.Combat.HeroProgress.ApplyWeapons(0);   // (what earlier tests taught him is not his here)
             veil.SetUnlocked(VeilForm.Sword);
             var behind = new GameObject("RelicBehind");
             behind.transform.position = new Vector3(-5f, 0f, 0f);

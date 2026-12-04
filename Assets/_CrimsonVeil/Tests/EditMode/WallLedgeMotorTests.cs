@@ -86,6 +86,47 @@ namespace CrimsonVeil.Tests
             Assert.LessOrEqual(m.Velocity.y, vyBefore + 0.01f, "no second kick off the same wall");
         }
 
+        void AirJump()
+        {
+            for (int i = 0; i < 15; i++) m.Tick(Dt, new MotorInput(), new MotorContacts());
+            m.Tick(Dt, new MotorInput { jumpPressed = true, jumpHeld = true }, new MotorContacts());
+        }
+
+        [Test]
+        public void SameWall_DoesNotGiveTheDoubleJumpBack_ASingleWallIsNoLadder()
+        {
+            Assert.Greater(s.airJumps, 0);
+            // kicked off it, up with the double jump and back onto the same wall
+            FallInto(1);
+            m.Tick(Dt, new MotorInput { moveX = 1f, jumpPressed = true, jumpHeld = true }, Wall(1));
+            AirJump();
+            Assert.AreEqual(s.airJumps - 1, m.AirJumpsLeft, "the double jump was spent");
+            FallInto(1, 120);
+            Assert.AreEqual(MotorState.WallSlide, m.State);
+            Assert.AreEqual(s.airJumps - 1, m.AirJumpsLeft, "the wall he kicked off doesn't give it back");
+
+            // let go of a wall, double jump, back onto it: it gave the jump back once already
+            SetUp();
+            FallInto(1);
+            AirJump();
+            FallInto(1, 120);
+            Assert.AreEqual(s.airJumps - 1, m.AirJumpsLeft, "a wall gives the double jump back once");
+        }
+
+        [Test]
+        public void TheOtherWall_GivesTheDoubleJumpBack_ZigzagUpAShaft()
+        {
+            FallInto(1);
+            m.Tick(Dt, new MotorInput { moveX = 1f, jumpPressed = true, jumpHeld = true }, Wall(1));
+            AirJump();
+            FallInto(-1, 120);
+            Assert.AreEqual(s.airJumps, m.AirJumpsLeft, "a fresh wall: the double jump is back");
+            m.Tick(Dt, new MotorInput { moveX = -1f, jumpPressed = true, jumpHeld = true }, Wall(-1));
+            AirJump();
+            FallInto(1, 120);
+            Assert.AreEqual(s.airJumps, m.AirJumpsLeft, "and back on the first: it's fresh again after the other");
+        }
+
         [Test]
         public void OppositeWall_AllowsTheNextWallJump()
         {

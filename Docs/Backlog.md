@@ -379,6 +379,15 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Návrh:** jeden společný bake, stupně detailu (LOD) pro nižší úrovně, předehřátí shaderu při načítání. Ve v0.153 už `SetupContacts` bere jen vzorek 30 tisíc vrcholů.
 - **Dopady:** načítání úrovní, respawn, testy (bossové ujeli kus cesty během dlouhého prvního snímku, testy arén mají proto `Time.maximumDeltaTime` 1/30 s).
 
+### Bič po v0.214.0 – poznámky, kdyby se pokračovalo · S  [uživatel 2026-12-04: „zatím to beru za dobré, ale ulož si k tomu poznámky, třeba budeme pokračovat“]
+- **Stav:** šleh (v0.211–v0.213: `WhipRod`, tabulka paže `VeilWhipGrip.Up`, `WhipCock`, `WhipRiseAt`) a v0.214 (zub za držadlem ve `WhipChain`, vtažení při přeměně přes `ReelIn`, podlaha jen `whipGround`) uživatel bere za dobré.
+- **Co ještě nesedí a mohlo by se dodělat:**
+  - **Přeměna v šálu:** šála je kratší než bič. Vzdálená část šňůry se proto přestane kreslit hned po začátku přeměny a na pár snímků se rozletí vlákna šály (`melt5.png` ve scratchpadu Lenova, snímky 72–76 klipu M46). Možné řešení: kreslit šňůru jako bič, dokud se nevtáhne přes ruku, a teprve potom vzhled šály.
+  - **Stoupavý úder bičem:** hrdina vyskočí až v `WhipRiseAt` 0,45, tedy asi 0,2 s po stisku. Uživatel to na pocit ještě nehodnotil.
+  - **Podlaha biče:** chybí nahrávka i test s překážkou nad hrdinou. Ověřeno jen tím, že nespadly stávající testy.
+  - **Nápřah nahoru:** v nápřahu (t 0,18–0,25) má šňůra u kořene ohyb až 50°, protože leží stočená za zády. Uživatel si ho nevšiml.
+- **Kde co je:** sonda `PROBE46` v `TempReadmeMedia.M46_CloseUps` (pěst, střed a špička po snímcích). Úhly kusů vůči rukojeti se měřily dočasným `ProbeKink` ve `VeilController`, který je po v0.214 zase odstraněný.
+
 ### Úder bičem nahoru po v0.160.0 · S  [hotovo ve v0.161.0, uživatel schválil: „je to dobré“]
 - **Co:** uživatel 2026-11-30 večer: „vypadá to dobře, ale teď není dobrý útok bičem nahoru“.
 - **Pravděpodobná příčina:** pevná dráha biče (`VeilWeaponPose.WhipBlowTurn`) bere nápřah jako `aim + WhipBack` (150°). Při míření nahoru (aim ~90°) leží bič při nápřahu dole za bokem a letí pod rukou nahoru, takže chybí přirozený švih. Do v0.159 to řešil `WhipLashTurn` z předloktí (pro strmé míření je tělo herní, `Mask.LegsOnly`).

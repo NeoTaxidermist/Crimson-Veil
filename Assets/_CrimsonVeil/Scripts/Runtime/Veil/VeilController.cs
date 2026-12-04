@@ -397,6 +397,9 @@ namespace CrimsonVeil.Veil
             meltFrom = new Vector2[Simulation.Count];
             facingScale = Facing;
             foreach (var f in startUnlocked) unlocked.Add(f);
+            // ...and the weapons he has learnt on the way (kept in the save: v0.215 - a continued game had lost them)
+            foreach (VeilForm f in Enum.GetValues(typeof(VeilForm)))
+                if (CrimsonVeil.Combat.HeroProgress.KnowsWeapon((int)f)) unlocked.Add(f);
         }
 
         public bool IsUnlocked(VeilForm form) => unlocked.Contains(form);
@@ -404,7 +407,9 @@ namespace CrimsonVeil.Veil
         /// <summary>A relic was found: the veil learns a new weapon.</summary>
         public void Unlock(VeilForm form)
         {
-            if (form == VeilForm.Flow || !unlocked.Add(form)) return;
+            if (form == VeilForm.Flow) return;
+            CrimsonVeil.Combat.HeroProgress.LearnWeapon((int)form);
+            if (!unlocked.Add(form)) return;
             WeaponUnlocked?.Invoke(form);
         }
 
@@ -1226,7 +1231,7 @@ namespace CrimsonVeil.Veil
             {
                 relicsChecked = true;
                 foreach (var r in VeilRelic.All)
-                    if (r != null && !r.Collected && r.transform.position.x < transform.position.x - 1f) r.Collect(this, quiet: true);
+                    if (r != null && !r.Collected && (r.transform.position.x < transform.position.x - 1f || IsUnlocked(r.form))) r.Collect(this, quiet: true);
             }
             HintDirection = CrimsonVeil.World.VeilHint.Pull(a, out float pull);
             HintPull = pull;

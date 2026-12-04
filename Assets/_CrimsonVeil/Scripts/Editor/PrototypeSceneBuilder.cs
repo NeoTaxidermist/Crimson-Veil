@@ -406,7 +406,7 @@ namespace CrimsonVeil.EditorTools
             new BlockDef("test floor", -37.45f, 0f, 47.1f, 6f, TerrainStyle.Ruin, 0, false),        // -61 .. -13.9 (meets the start floor under the wall)
             new BlockDef("test step", -26f, 1.4f, 2.4f, 1.4f, TerrainStyle.Ruin, 0, false),          // a hop up
             new BlockDef("test ledge block", -32.5f, 4.2f, 3f, 4.2f, TerrainStyle.Ruin, 0, false),   // higher than a jump: grab and climb
-            new BlockDef("test shaft right", -40.5f, 10f, 1f, 8f, TerrainStyle.Ruin, 0, false),       // hangs 2 m over the floor: walk in under it
+            new BlockDef("test shaft right", -40.5f, 10f, 1f, 7.7f, TerrainStyle.Ruin, 0, false),     // hangs 2.3 m over the floor: walk in under it (v0.215.6: 2 m was 7 cm over his head)
             new BlockDef("test shaft left", -44.5f, 10f, 1f, 10f, TerrainStyle.Ruin, 0, false),       // 3 m shaft between them
             new BlockDef("test deck", -49.5f, 10f, 9f, 1f, TerrainStyle.Ruin, 0, false),             // -54 .. -45, 10 m up: drop off for a hard landing
             new BlockDef("test tunnel", -50f, LowPassage + 1.5f, 6f, 1.5f, TerrainStyle.Ruin, 0, false), // -53 .. -47 under the deck, a low passage over the floor: crawl or slide
@@ -469,7 +469,7 @@ namespace CrimsonVeil.EditorTools
             new BlockDef("tower ledge B", 119.75f, 8f, 5.5f, 1.2f, TerrainStyle.Ruin, 19),        // 117 .. 122.5
             new BlockDef("tower ledge C", 128f, 12f, 6f, 1.2f, TerrainStyle.Ruin, 20),
             new BlockDef("tower ledge D", 119.75f, 16f, 5.5f, 1.2f, TerrainStyle.Ruin, 21),
-            new BlockDef("tower pillar", 120.8f, 25f, 1.2f, 7f, TerrainStyle.Ruin, 22, false),     // 120.2 .. 121.4, hangs 2 m over D
+            new BlockDef("tower pillar", 120.8f, 25f, 1.2f, 6.7f, TerrainStyle.Ruin, 22, false),   // 120.2 .. 121.4, hangs 2.3 m over D
             new BlockDef("tower top", 126.2f, 25f, 9.6f, 1.4f, TerrainStyle.Ruin, 23),            // 121.4 .. 131
             new BlockDef("tower right wall", 132f, 25f, 2f, 25f, TerrainStyle.Ruin, 24, false),    // 131 .. 133
             new BlockDef("rampart 1", 137f, 25f, 8f, 3f, TerrainStyle.Rock, 25),                  // 133 .. 141
@@ -493,7 +493,7 @@ namespace CrimsonVeil.EditorTools
             new BlockDef("belfry ledge 3", 235f, 19f, 6f, 1.2f, TerrainStyle.Ruin, 41),
             new BlockDef("belfry ledge 4", 226.2f, 23f, 5.6f, 1.2f, TerrainStyle.Ruin, 42),
             new BlockDef("belfry ledge 5", 235f, 27f, 6f, 1.2f, TerrainStyle.Ruin, 43),
-            new BlockDef("belfry pillar", 234.2f, 38f, 1.2f, 9f, TerrainStyle.Ruin, 44, false),   // 233.6 .. 234.8, hangs 2 m over ledge 5
+            new BlockDef("belfry pillar", 234.2f, 38f, 1.2f, 8.7f, TerrainStyle.Ruin, 44, false), // 233.6 .. 234.8, hangs 2.3 m over ledge 5
             new BlockDef("belfry lookout", 228.5f, 38f, 10.2f, 1.4f, TerrainStyle.Ruin, 45),     // 223.4 .. 233.6, over the pillar
             new BlockDef("belfry right wall", 239f, 38f, 2f, 43f, TerrainStyle.Ruin, 46, false),  // 238 .. 240, the shaft's outer wall, down past the floor
             // 11. the ridge high over the valley: up and along floating stones
@@ -513,7 +513,7 @@ namespace CrimsonVeil.EditorTools
             new BlockDef("chasm ledge 7", 289f, -6f, 4f, 1.2f, TerrainStyle.Ruin, 59),
             new BlockDef("chasm floor", 296f, -14f, 28f, 10f, TerrainStyle.Rock, 60),            // 282 .. 310
             // 13. out of the chasm: a 16 m wall-jump shaft by its right wall
-            new BlockDef("chasm pillar", 306.2f, 2f, 1.2f, 14f, TerrainStyle.Ruin, 61, false),   // 305.6 .. 306.8, hangs 2 m over the floor
+            new BlockDef("chasm pillar", 306.2f, 2f, 1.2f, 13.7f, TerrainStyle.Ruin, 61, false), // 305.6 .. 306.8, hangs 2.3 m over the floor
             new BlockDef("chasm right wall", 311f, 2f, 2f, 18f, TerrainStyle.Ruin, 62, false),    // 310 .. 312
             // 14. the garden at the end, and the end wall
             new BlockDef("garden", 325f, 2f, 26f, 14f, TerrainStyle.Rock, 63),                   // 312 .. 338

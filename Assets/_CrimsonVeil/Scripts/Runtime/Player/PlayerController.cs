@@ -198,6 +198,7 @@ namespace CrimsonVeil.Player
             else if (Motor.State != MotorState.LedgeHang)
             {
                 Vector3 step = new Vector3(v.x, v.y, 0f) * dt;
+                StepUnderTheRoof(step.x);
                 if (Motor.IsSwinging)
                 {
                     float free = SwingStepFree(step);
@@ -289,6 +290,34 @@ namespace CrimsonVeil.Player
             float dist = stand - crouchHeight * 0.6f - r + 0.02f;
             return Physics.SphereCast(origin, r, Vector3.up, out _, dist, environment, QueryTriggerInteraction.Ignore);
         }
+
+        /// <summary>
+        /// The step the controller may lift the body by, no more than there is room over the head - here and a little
+        /// ahead. To try a step the controller lifts the capsule first: walking upright under a wall hanging 2 m over
+        /// the floor (0.07 m over the head) that lift put him into the wall's lower edge and he stood still against it
+        /// for a sixth of a second at full run (the user: "kratky zaskub", v0.215.6).
+        /// </summary>
+        void StepUnderTheRoof(float stepX)
+        {
+            if (standHeight < 0f) return;
+            float full = IsLow ? Mathf.Min(standStep, LowStep) : standStep;
+            float r = controller.radius * 0.95f;
+            float topSphere = controller.center.y + controller.height * 0.5f - controller.radius;
+            float room = full;
+            float ahead = Mathf.Abs(stepX) > 1e-5f ? Mathf.Sign(stepX) * (controller.radius + RoofLookAhead) : 0f;
+            for (int i = 0; i < 2; i++)
+            {
+                var origin = transform.position + new Vector3(i == 0 ? 0f : ahead, topSphere, 0f);
+                if (i == 1 && ahead == 0f) break;
+                // (from the top of the capsule's own sphere: a cast starting inside a collider doesn't hit it)
+                if (Physics.SphereCast(origin, r, Vector3.up, out var hit, full + controller.radius + controller.skinWidth, environment, QueryTriggerInteraction.Ignore))
+                    room = Mathf.Min(room, hit.distance - (controller.radius - r) - controller.skinWidth - 0.01f);
+            }
+            controller.stepOffset = Mathf.Clamp(room, 0f, full);
+        }
+
+        /// <summary>How far (m) past the capsule the room over the head is looked for when stepping (where it goes next).</summary>
+        public const float RoofLookAhead = 0.35f;
 
         /// <summary>Shrinks the body to the crouch height (feet where they are) or stands it up again.</summary>
         void SetLow(bool low)

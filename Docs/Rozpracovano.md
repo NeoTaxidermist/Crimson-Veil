@@ -282,6 +282,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.215.6 (uživatel: „ve hře v různých levelech pro podlézání prostředí ve stoje dojde jakoby ke krátkému zaškubu. To musíš opravit a trochu tam zvětšit mezery pro průlez“):**
+    - **Měření:** kapsle postavy má výšku 1,9 m a krok (`stepOffset`) 0,3 m. Visící zdi byly 2,0 m nad podlahou, tedy 10 cm nad hlavou. Ovladač při kroku zvedl kapsli o 0,3 m do hrany zdi a postava na ní stála až 10 snímků.
+    - **Oprava:** `PlayerController.StepUnderTheRoof` před každým pohybem změří koulí nad hlavou (na místě a 0,35 m před sebou), kolik místa zbývá, a krok zmenší na tuto mezeru.
+    - **Mezery:** visící zdi visí 2,3 m nad podlahou (`PrototypeSceneBuilder`: test shaft right, tower pillar, belfry pillar, chasm pillar; scény TestRoom a Prototype_Ruins). Ověřeno skenem všech průchodů. Průlezy pro plížení (1,35 m) a lano (1,26 m) zůstaly.
+    - **Výsledek:** pod zdí v testovací místnosti jde postava rovnoměrně 13 cm za snímek (`TempReadmeMedia.M57_UnderTheTestWall`). Video `pod_zdi_v2156.mp4` uživatel dostal.
+    - **Testy:** nový `TraversalPlayTests.RunningUnderAWallHangingJustOverHisHead_HeNeverStopsAtItsEdge` (bez opravy selže). PlayMode Traversal, HeroBodyWall, HeroMoveSet, VeilSmoothness a HeroMocap prošly 71 ze 71, EditMode TestRoom, LevelExtension a WallLedgeMotor 25 z 25.
   - **v0.215.5 (uživatel: „jak daleko jsou dlaně? To jako nezměříš?“ a pak „hlava přece nemusí držet zeď, tam šlo o chodidla a dlaně“):**
     - **Měření:** kůže ruky a prstů podle vah kostí (`TempReadmeMedia` řádek `PALMS:`). Dlaně byly 8,3 a 10,4 cm od zdi, na obou zdech po celé klouzání. Chodidla byla 1,4–2,6 cm, ta byla v pořádku.
     - **Příčina:** `PalmToStone` přikládal `contactPoints` ruky, tuhý kus nasnímaný kolem kosti ruky. Nejpřednější bod visel 10,5 cm od jakékoli kůže. Patřily do něj kusy předloktí a šerpy a prsty v nasnímané poloze. Ani `bodyPoints` (nejbližší kost) nestačily, protože při nasnímání visí ruce u stehen a šerpy.

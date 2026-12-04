@@ -127,6 +127,37 @@ namespace CrimsonVeil.Tests
             Assert.Greater(maxY, 7f, "a 3.2 m shaft must be climbable");
         }
 
+        /// <summary>
+        /// (v0.215.6, the user: walking upright in under a wall hanging over the floor "dojde jakoby ke kratkemu
+        /// zaskubu") A wall hanging 2 m over the floor, 7 cm over the head of the game's capsule: run in under it, he
+        /// never stops at its lower edge. The controller lifted the capsule by its step offset (0.3 m) to try a step and
+        /// put it into that edge: at full run he stood still against it for ten frames.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator RunningUnderAWallHangingJustOverHisHead_HeNeverStopsAtItsEdge()
+        {
+            var cc = player.GetComponent<CharacterController>();
+            cc.height = 1.9f; cc.center = new Vector3(0f, 0.95f, 0f);   // (the game's hero)
+            Box(new Vector3(-3f, 2f + 2f, 0f), new Vector3(1f, 4f, 4f));   // -3.5 .. -2.5, from 2 m over the floor up
+            controller.Teleport(new Vector3(0f, 0.05f, 0f));
+            yield return Wait(0.3f);
+            input.moveX = -1f;
+            int stalled = 0;
+            float lastX = player.transform.position.x;
+            float end = Time.time + 1.2f;
+            while (Time.time < end && player.transform.position.x > -4.6f)
+            {
+                yield return null;
+                float x = player.transform.position.x;
+                // once at full run, near the wall and under it: every frame a good part of the run's step
+                if (x < -1.5f && lastX - x < 0.4f * controller.Motor.Velocity.x * -Time.deltaTime) stalled++;
+                lastX = x;
+            }
+            input.moveX = 0f;
+            Assert.Less(player.transform.position.x, -4.5f, "he went through under the wall");
+            Assert.AreEqual(0, stalled, "and never stood against its lower edge on the way");
+        }
+
         [UnityTest]
         public IEnumerator WallJump_GainsHeightOnTallWall()
         {

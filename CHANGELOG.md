@@ -5,6 +5,12 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.215.6] – 2026-12-04
+### Opraveno
+- **Průchod ve stoje pod zdí visící nad podlahou už nezaškubne.** Postava při běhu narazila na spodní hranu zdi a na zlomek vteřiny se zastavila (v testu stála 10 snímků). Příčinou bylo, že ovladač postavy zkouší každý krok jako schod a kapsli zvedne o 0,3 m, takže ji strčil do hrany zdi. Nad hlavou se teď před krokem změří volné místo a schod se zmenší tak, aby se do stropu nevešel (`PlayerController.StepUnderTheRoof`).
+### Změněno
+- **Průchody ve stoje jsou větší.** Visící zdi v testovací místnosti a v Ruinách (šachta, věž, zvonice, pilíř nad propastí) visí 2,3 m nad podlahou místo 2 m. Průlezy pro plížení zůstaly beze změny.
+
 ## [0.215.5] – 2026-12-04
 ### Opraveno
 - **Při klouzání po zdi leží dlaně na zdi.** Byly 8–10 cm od ní a teď jsou 1,5 cm, na obou zdech. Ke zdi se přikládaly body, které k ruce nepatřily. Část pocházela ze stehna, šerpy a rukávu, protože při nasnímání visely ruce u těla. Prsty k tomu zůstávaly v nasnímané poloze. Body dlaně se teď berou s pažemi odtaženými od těla, každý prst se svou kostí. Dlaň se ke zdi přiloží ještě jednou až po otevření prstů.

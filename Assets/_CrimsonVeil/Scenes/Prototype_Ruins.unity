@@ -19578,7 +19578,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4387241278244122041, guid: d3190b98f46ca1d48a3b062b16d82bc9, type: 3}
       propertyPath: height
-      value: 7
+      value: 6.7
       objectReference: {fileID: 0}
     - target: {fileID: 4601090469314524841, guid: d3190b98f46ca1d48a3b062b16d82bc9, type: 3}
       propertyPath: m_Name
@@ -19590,11 +19590,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7483705385213725765, guid: d3190b98f46ca1d48a3b062b16d82bc9, type: 3}
       propertyPath: m_Size.y
-      value: 7
+      value: 6.7
       objectReference: {fileID: 0}
     - target: {fileID: 7483705385213725765, guid: d3190b98f46ca1d48a3b062b16d82bc9, type: 3}
       propertyPath: m_Center.y
-      value: -3.5
+      value: -3.35
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -32556,7 +32556,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4387241278244122041, guid: d3190b98f46ca1d48a3b062b16d82bc9, type: 3}
       propertyPath: height
-      value: 9
+      value: 8.7
       objectReference: {fileID: 0}
     - target: {fileID: 4601090469314524841, guid: d3190b98f46ca1d48a3b062b16d82bc9, type: 3}
       propertyPath: m_Name
@@ -32568,11 +32568,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7483705385213725765, guid: d3190b98f46ca1d48a3b062b16d82bc9, type: 3}
       propertyPath: m_Size.y
-      value: 9
+      value: 8.7
       objectReference: {fileID: 0}
     - target: {fileID: 7483705385213725765, guid: d3190b98f46ca1d48a3b062b16d82bc9, type: 3}
       propertyPath: m_Center.y
-      value: -4.5
+      value: -4.35
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -42165,7 +42165,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4387241278244122041, guid: d3190b98f46ca1d48a3b062b16d82bc9, type: 3}
       propertyPath: height
-      value: 14
+      value: 13.7
       objectReference: {fileID: 0}
     - target: {fileID: 4601090469314524841, guid: d3190b98f46ca1d48a3b062b16d82bc9, type: 3}
       propertyPath: m_Name
@@ -42177,11 +42177,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7483705385213725765, guid: d3190b98f46ca1d48a3b062b16d82bc9, type: 3}
       propertyPath: m_Size.y
-      value: 14
+      value: 13.7
       objectReference: {fileID: 0}
     - target: {fileID: 7483705385213725765, guid: d3190b98f46ca1d48a3b062b16d82bc9, type: 3}
       propertyPath: m_Center.y
-      value: -7
+      value: -6.85
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

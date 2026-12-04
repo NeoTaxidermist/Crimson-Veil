@@ -39,6 +39,7 @@ namespace CrimsonVeil.Veil
         [SerializeField] float runGuardAngle = -25f;
         float forearmTurn;
         float forearmRaw;   // the forearm's own turn off the canonical, without the run's carry guard
+        readonly WhipRod whipRod = new WhipRod();
         float carry;
         float swordGuard; // 0..1: how far the sword is laid into its low guard (see UpdateTargets)
         const float SwordGuardBlend = 0.1f;
@@ -1860,6 +1861,17 @@ namespace CrimsonVeil.Veil
                     written ? VeilWeaponPose.WhipLagFor(AttackAim) : VeilWeaponPose.WhipLag, whipBuf,
                     written);
                 Array.Copy(whipBuf, restBuf, n);
+                // In a blow the lash is a rod of its own driven by the stock (WhipRod): its motion comes from the fist
+                // and the wrist and runs out along it; the written lash above only guides it, firmly in the wind-up,
+                // lightly through the throw and the crack.
+                if (written)
+                {
+                    whipRod.Tick(restBuf, handIndex, whipBuf, VeilWeaponPose.WhipGuideRate(t, AttackAim), dt);
+                    // held out after the crack it settles onto its written line, so it is let fall from one clean curve
+                    float settled = VeilWeaponPose.WhipRodSettled(t);
+                    if (settled > 0f) whipRod.Settle(restBuf, handIndex, whipBuf, settled);
+                }
+                else whipRod.Stop();
                 if (whipTaut == null || whipTaut.Length != n) whipTaut = new Vector2[n];
                 Array.Copy(restBuf, whipTaut, n);   // (the line it was thrown along: a melt takes it up onto this)
                 // ...and let go, it falls from the stock and lies on the floor; thrown or slack, it does not go into a wall

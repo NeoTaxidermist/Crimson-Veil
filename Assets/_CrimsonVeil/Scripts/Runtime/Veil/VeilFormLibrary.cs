@@ -927,6 +927,30 @@ namespace CrimsonVeil.Veil
             return WhipTipBend + (WhipStockBend - WhipTipBend) * rest * Mathf.Sqrt(rest);
         }
 
+        /// <summary>
+        /// How hard (per second) the whip's rod (WhipRod) is pulled towards the written lash at blow progress
+        /// <paramref name="t"/>: firmly while it is wound up behind him, lightly from the throw through the crack - there
+        /// the lash is the stock's to drive - and firmly again once it has cracked and is held.
+        /// </summary>
+        public static float WhipGuideRate(float t, float aimDegrees = 0f)
+        {
+            float throwing = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WhipWoundAt * 0.6f, WhipWoundAt, t))
+                             * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WhipCrackAt, WhipCrackAt + 0.06f, t)));
+            float light = Mathf.Lerp(WhipGuideLight, WhipGuideLightOverhead, Mathf.InverseLerp(0f, 60f, aimDegrees));
+            return Mathf.Lerp(WhipGuideFirm, light, throwing);
+        }
+
+        /// <summary>
+        /// How far (0..1) the whip's rod is laid onto the written lash at blow progress <paramref name="t"/>: not at all
+        /// until it has cracked and swung out, then wholly by the end of the hold - it is let fall from one clean curve.
+        /// </summary>
+        public static float WhipRodSettled(float t)
+            => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WhipCrackAt + 0.06f, WhipHeldTo - 0.02f, t));
+
+        /// <summary>The pulls of <see cref="WhipGuideRate"/> (per second). Thrown over his head (aimed 60° up and more)
+        /// the lash is led more firmly: left to itself it trailed low behind the arc, 2.9 m over his neck, not 3.5.</summary>
+        public const float WhipGuideFirm = 30f, WhipGuideLight = 8f, WhipGuideLightOverhead = 16f;
+
         /// <summary>Tightest bend (m, radius) of the lash where it leaves the stock and at its tip.</summary>
         public const float WhipStockBend = 0.5f, WhipTipBend = 0.04f;
 

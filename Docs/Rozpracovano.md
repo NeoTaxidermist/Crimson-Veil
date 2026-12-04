@@ -282,6 +282,25 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.212.0 (uživatel k v0.211: „to ještě zdaleka nestačí, to není vůbec plynulý pohyb, co by vycházel ze zápěstí“):**
+    - **`WhipRod` (nový, `Scripts/Runtime/Veil/WhipRod.cs`):** šňůra v zapsaném šlehu je verletova tyč. Hmotnost klesá od rukojeti (1) ke špičce (0,12). Kořen do `DrivenTo` 0,22 nese zapsaná dráha (`WhipChain`) a od `FreeFrom` 0,4 je šňůra volná. Na zapsanou dráhu ji táhne `VeilWeaponPose.WhipGuideRate(t)`: 30/s v nápřahu a po prásknutí, 8/s od nápřahu do `WhipCrackAt` + 0,06. Ohyb má limit `BendRadius(s)` = `WhipBendRadius` × 1,5 u rukojeti, nejméně 0,12 m, a vyrovnává se měkce z obou stran (`BendGive` 0,5).
+    - **Stejnost šlehu:**
+      - Simulace běží v pevném kroku 1/240 s.
+      - Počítá se vůči pěsti (`shape[handIndex]`). Ve skoku centimetr rozdílu polohy pěsti vůči krku dával 10 cm na špičce.
+      - První dva snímky šlehu (`TakenUpOver`) se tyč bere znovu ze zapsané dráhy, protože rukojeť teprve přechází na zapsanou ruku.
+      - Tyč, která minulý snímek neběžela, začne znovu (`Time.frameCount`).
+      - Výsledek: test stejnosti šlehu do 1 cm ve všech stavech.
+    - **Po prásknutí:** `VeilWeaponPose.WhipRodSettled(t)` od `WhipCrackAt` + 0,06 do `WhipHeldTo` − 0,02 položí tyč i její stav (`WhipRod.Settle`) na zapsanou čáru. Šňůra pak padá z jednoho oblouku, bez toho měla 3 vlnky.
+    - **Šleh nahoru:** vedení je při míření 60° a víc `WhipGuideLightOverhead` 16/s. S 8/s šňůra zaostávala nízko, vrchol byl 2,9 m, teď je 3,43 m.
+    - **Testy:**
+      - PlayMode HeroMoveSet, VeilSmoothness, CombatFeel, Casting, GrappleSwing, Combat, HitFeel a WhipSwingSound prošly 99 ze 100. Padá jen známý tunelový štít (1,501 m).
+      - EditMode VeilWeaponMotion, VeilCombo, HeroPoseSolver a HeroMocap prošly 84 z 84.
+      - Pozor: klip `M46` pouštěný v jedné dávce před VeilSmoothness rozhodí dva testy šály, samostatně projdou.
+    - **Co nevyšlo:**
+      - Tvrdé vyrovnání ohybu jen vnějším bodem roztáčelo šňůru do kruhů.
+      - Kořen ztužený 2,5× také dělal kruhy.
+      - Zapsaná dráha zůstává jako vodítko kvůli čitelnosti (Castlevania), plná simulace by byla jako v Indiana Jones.
+    - **Videa:** `zb_bic_rovne`, `zb_bic_nahoru`, `zb_bic_kombo` (klip `M46_CloseUps`).
   - **v0.211.0 (uživatel: „bič není držadlo a tenký provázek, ale je spletený tak, že u držadla je tlustý a postupně ke špičce se ztenčuje. Takže se přece nemůže u držadla takhle zalamovat. Nastuduj si, jak vypadají a fungují biče“, pak: „ano, přestav. Ale taky dbej na to, jak fungují v jiných hrách“):**
     - **Rešerše:**
       - Skutečný bič má krátké držadlo spojené se šňůrou bez kloubu. Šňůra je spletená přes jádra a rovnoměrně se zužuje, na konci je tenký konec a střapec.

@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.212.0] – 2026-12-04
+### Změněno
+- **Šňůra biče je fyzikální a pohyb jí dává ruka.** Při šlehu je šňůra řetěz bodů. U rukojeti je těžký a tuhý, ke špičce lehčí a ohebnější. Kořen šňůry nese rukojeť a dál šňůra letí volně, takže pohyb pěsti a zápěstí po ní proběhne jako vlna. Vzniká smyčka, která se odvalí dopředu, a na tenkém konci prásknutí. Zapsaná dráha šlehu šňůru jen lehce vede, aby bylo vidět, kam úder míří. Pevně ji drží jen v nápřahu a po prásknutí. Dřív se celá šňůra jen natáčela kolem pěsti podle zapsané dráhy a pohyb ruky v ní nebyl.
+- **Šleh je pořád stejný.** Simulace běží v pevných krocích (240 za sekundu) vůči pěsti, takže je šleh na místě, v běhu, ve skoku i ze salta stejný do 1 cm.
+- **Po prásknutí se šňůra uklidní na čáru šlehu** a pak spadne z jednoho oblouku, bez vlnek. Šleh nahoru je veden pevněji, takže vrchol zůstane asi 3,4 m nad krkem.
+- **Šňůra se ve vzduchu nezamotá.** Nejtěsnější smyčka má poloměr 12 cm a ohyb se vyrovnává měkce z obou stran. Při tvrdém vyrovnání se šňůra roztáčela do kruhů.
+
 ## [0.211.0] – 2026-12-04
 ### Změněno
 - **Bič se chová jako spletený bič.** U držadla je tlustý a tuhý, takže se tam ohne jen do širokého oblouku (poloměr nejméně 0,5 m). Ke špičce se postupně ztenčuje a ohýbá čím dál ostřeji, takže smyčka a prásknutí jsou až na tenkém konci. Dřív se mohl každý kus šňůry stočit jakkoli a u držadla se lámal do rohu.

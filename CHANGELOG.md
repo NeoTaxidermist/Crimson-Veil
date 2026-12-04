@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.206.1] – 2026-12-04
+### Opraveno
+- **Nápřah ze salta jde stejně jako ze skoku.** Útok během salta okamžitě uvolní šálu omotanou kolem těla. Bič se proto nápřahem zvedá za hrdinou a nezačíná u boku.
+
 ## [0.206.0] – 2026-12-04
 ### Změněno
 - **Útoky zblízka jsou předvídatelné i v pohybu.**

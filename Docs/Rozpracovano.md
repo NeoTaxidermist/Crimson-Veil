@@ -282,7 +282,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
-  - **Ještě nesedí:** nápřah ze salta začíná u těla, protože šála je kolem něj omotaná. Úder pak jde stejně jako ze skoku.
+  - **v0.206.1 (uživatel: „Tak to dodělej“):**
+    - **Šála:** `CutSomersault` pustí šálu z omotání hned (`sinceFlip = Somersault.LetGo`). Nápřah ze salta má teď stejnou dráhu jako ze skoku: špička na začátku −2,2 m oproti −2,5 m, jinak rozdíl většinou do 0,4 m. Video `bic_salto2.mp4`.
+    - **Testy:** VeilSmoothness, testy salta a nový test útoku ze salta prošly 8 z 8.
+    - **Pozor na pořadí testů:** v dávce s dočasným `TempReadmeMedia.M42_WhipInMotion` spadly dva testy VeilSmoothness (zlom 182 mm při „turn and run back“ a šála za zády u meče). Samotné i bez klipu procházejí. Klip v dávce něco nechává po sobě, proto natáčecí klipy pouštět zvlášť.
 - **Původní další krok (splněno pro meč):** předložit uživateli plán (data útoků s pevným obloukem, srpek tuše = přesně pole zásahu, rychlý nápřah, výpad, držený dokončovací postoj, kombo jen opakováním stejné zbraně, silnější odezva zásahu) a začít mečem. Kombo napříč zbraněmi hlídají testy `VeilComboTests`, `CastingPlayTests.SwordSwordWhip…` a `HeroMoveSetPlayTests.SwordSwordSpear…`. Rychlejší sek naráží na limit 1300°/s v `HeroPoseSolverTests`. Mapa kódu boje je v `Docs/claude/combat-feel.md`.
 
 ### Lenovo – 2026-12-01 večer (session „Crimson Veil – Lenovo“), větev `newVeil`

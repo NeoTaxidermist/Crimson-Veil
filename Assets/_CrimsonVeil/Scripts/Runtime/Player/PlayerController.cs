@@ -78,7 +78,9 @@ namespace CrimsonVeil.Player
             straightenFrom = Mathf.DeltaAngle(0f, Somersault.Angle(FlipProgress, FlipFacing));
             straightenTime = 0f;
             flipTime = -1f;
-            sinceFlip = 0f;
+            // (the whirl lets go of the scarf at once: wound round him it held the weapon in at his body through the
+            // wind-up - the lash began at his hip instead of from up behind him as from a leap)
+            sinceFlip = Somersault.LetGo;
         }
 
         /// <summary>The body's turn (degrees) as it comes upright after a blow cut the somersault short (0: upright).</summary>

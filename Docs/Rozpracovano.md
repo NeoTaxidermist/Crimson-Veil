@@ -282,6 +282,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.206.2 (uživatel chtěl mít build pro telefon popsaný v gitu):**
+    - **Server:** je v `Tools/phone`. `serve.ps1` vypíše adresu pro telefon a nabízí všechna APK z `Builds/Android`.
+    - **Log z telefonu:** jde do `Builds/Android/phone.log`, dřív do `apkserver/phone.log` ve scratchpadu.
+    - **Návod:** `Docs/claude/phone-build.md`.
+    - **Běží:** na Lenovu jako úloha na pozadí `bk9gihdbx`, port 8765. Starý server ze scratchpadu je zastavený.
+    - **Ověřeno:** stránka, stažení APK a příjem logu přes curl. Z telefonu zatím ne.
   - **v0.206.1 (uživatel: „Tak to dodělej“):**
     - **Šála:** `CutSomersault` pustí šálu z omotání hned (`sinceFlip = Somersault.LetGo`). Nápřah ze salta má teď stejnou dráhu jako ze skoku: špička na začátku −2,2 m oproti −2,5 m, jinak rozdíl většinou do 0,4 m. Video `bic_salto2.mp4`.
     - **Testy:** VeilSmoothness, testy salta a nový test útoku ze salta prošly 8 z 8.

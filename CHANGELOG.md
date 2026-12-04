@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.206.2] – 2026-12-04
+### Přidáno
+- **Server pro telefon v repozitáři (`Tools/phone`).** Skript `serve.ps1` spustí malý server v domácí síti a vypíše adresu, kterou otevřete v telefonu.
+  - Stránka nabízí ke stažení všechna APK ze složky `Builds/Android`.
+  - Vývojový build posílá na server log a měření a ty se ukládají do `Builds/Android/phone.log`.
+  - Dřív byl server jen v dočasné složce na Lenovu.
+- **Návod k buildu pro telefon** (`Docs/claude/phone-build.md`): jak build postavit, jak ho dostat do telefonu bez kabelu a jak číst log. Je tam i co nefungovalo.
+
 ## [0.206.1] – 2026-12-04
 ### Opraveno
 - **Nápřah ze salta jde stejně jako ze skoku.** Útok během salta okamžitě uvolní šálu omotanou kolem těla. Bič se proto nápřahem zvedá za hrdinou a nezačíná u boku.

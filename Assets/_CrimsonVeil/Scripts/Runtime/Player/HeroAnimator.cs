@@ -120,7 +120,7 @@ namespace CrimsonVeil.Player
                 var t = Find(bone);
                 return t == null ? null : RigJoint.Create(t, lateral, () => t.position + t.up * reach, measure);
             }
-            upperArmL = upperL; upperArmR = upperR;
+            upperArmL = upperL; upperArmR = upperR; shoulderBoneR = shoulderRT;
             lowerArmL = Find("LowerArm.L"); lowerArmR = Find("LowerArm.R");
             handL = Find("Hand.L"); handR = Find("Hand.R");
             // (for the brace on a wall: found here, as a search reads every bone's name - a new string each)
@@ -235,7 +235,7 @@ namespace CrimsonVeil.Player
         }
 
         RigJoint pelvis, neckJ, shoulderL, shoulderR, wristL, wristR, toeL, toeR;
-        Transform upperArmL, upperArmR, lowerArmL, lowerArmR, handL, handR;
+        Transform upperArmL, upperArmR, lowerArmL, lowerArmR, handL, handR, shoulderBoneR;
 
         /// <summary>
         /// Hanging and mantling, the hands stay on the lip while the body moves: the pose only roughly places the arms,
@@ -750,6 +750,65 @@ namespace CrimsonVeil.Player
 
             if (veilAnchor != null)
                 veilAnchor.position = neck.position + veilAnchorOffset;
+            // the whip hand goes its written way through a lash, whatever the body is doing (after the veil's knot is set:
+            // the way is written from it)
+            ArmOnTheLash(s);
+        }
+
+        /// <summary>
+        /// Through a whip's lash the whip arm is set onto its written way (VeilWhipGrip) from the veil's knot at the neck:
+        /// the wrist on the way, the elbow bent as it was recorded, the fist turned so the palm is where it was. The lash
+        /// follows the fist, so it is the same every time - standing, running, in a leap or out of a somersault. (The arm
+        /// was the sum of the captured throw - another in the air - the procedural keys eased in from whatever pose he was
+        /// in, and the gait: the fist went up to 0.8 m another way and the lash with it.)
+        /// </summary>
+        /// <summary>How far (m) the collarbone lets the whip shoulder go towards a fist out of the arm's reach.</summary>
+        public const float ShoulderGive = 0.12f;
+
+        void ArmOnTheLash(in HeroState s)
+        {
+            if (veil == null || veil.Hand == null || upperArmR == null || lowerArmR == null) return;
+            if (veil.Hand != handR) return;
+            if (!s.attacking || s.attackForm != VeilForm.Whip || s.lowBlow || s.hanging || s.climbing || s.swinging || s.wallSliding) return;
+            if (veil.Latched != null) return;
+            // (the veil steps the blow on after the body is posed: the arm is set for where the blow is this frame)
+            float t = s.attackT + Time.deltaTime / Mathf.Max(0.05f, VeilFormLibrary.AttackDuration(VeilForm.Whip));
+            float w = VeilWhipGrip.Weight(t);
+            if (w <= 0f) return;
+            VeilWhipGrip.Sample(t, s.attackAim, out Vector2 wrist, out Vector2 palm, out Vector2 elbow);
+            Vector3 a = veil.Anchor != null ? veil.Anchor.position : neck.position + veilAnchorOffset;
+            float f = veil.Facing >= 0f ? 1f : -1f;
+            var target = new Vector3(a.x + f * wrist.x, a.y + wrist.y, handR.position.z);
+            // (the fist keeps the depth the pose gave it as far as the arm then still reaches its place in the picture: in
+            // a leap the pose held it further into the picture, and the straight arm ended 0.1 m short of it)
+            {
+                Vector3 sh = upperArmR.position;
+                float reachAll = Vector3.Distance(sh, lowerArmR.position) + Vector3.Distance(lowerArmR.position, handR.position);
+                float flat = new Vector2(target.x - sh.x, target.y - sh.y).magnitude;
+                float room = Mathf.Sqrt(Mathf.Max(0f, reachAll * reachAll * 0.98f - flat * flat));
+                target.z = sh.z + Mathf.Clamp(target.z - sh.z, -room, room);
+            }
+            var pole = new Vector3(a.x + f * elbow.x, a.y + elbow.y, lowerArmR.position.z);
+            // Out of the arm's reach (in a leap the shoulder rides higher, and the lash ends with the arm straight down
+            // before him) the collarbone gives the rest: the shoulder is let down towards the fist.
+            if (shoulderBoneR != null)
+            {
+                float reach = Vector3.Distance(upperArmR.position, lowerArmR.position) + Vector3.Distance(lowerArmR.position, handR.position);
+                Vector3 to = target - upperArmR.position;
+                float over = to.magnitude - reach * 0.99f;
+                Vector3 bone = upperArmR.position - shoulderBoneR.position;
+                if (over > 0f && bone.sqrMagnitude > 1e-6f)
+                {
+                    var turn = Quaternion.FromToRotation(bone, bone + to.normalized * Mathf.Min(over, ShoulderGive));
+                    shoulderBoneR.rotation = Quaternion.Slerp(Quaternion.identity, turn, w) * shoulderBoneR.rotation;
+                }
+            }
+            LimbReach.Solve(upperArmR, lowerArmR, handR, target, pole, w);
+            // the fist turned about the wrist so the palm (where the whip's stock is held) lies the recorded way from it
+            Vector3 now = VeilController.PalmPoint(handR) - handR.position;
+            var want = new Vector3(f * (palm.x - wrist.x), palm.y - wrist.y, now.z);
+            if (now.sqrMagnitude < 1e-8f || want.sqrMagnitude < 1e-8f) return;
+            handR.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(now, want), w) * handR.rotation;
         }
 
         // --- ground contact -------------------------------------------------------------------------------------

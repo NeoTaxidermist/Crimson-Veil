@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.208.0] – 2026-12-04
+### Změněno
+- **Šleh bičem je pevně zapsaný pohyb, ve všech stavech stejný.** Na místě, v běhu, ve skoku, ze salta i v pádu jde bič kolem těla stejně, nápřah i úder, s rozdílem nejvýš 1–2 cm. Dřív se ve skoku lišil až o 0,8 m, ze salta až o 2 m.
+  - **Ruka:** ruka s bičem jede po zapsané dráze nahrané ze šlehu na místě (rovně, nahoru a dolů ze skoku). Paži na ni dosadí natahovací výpočet, stejný, jaký drží ruce na laně. Dřív se ruka skládala z mocapu (ve vzduchu jiného), z plynulého dobíhání z předchozí pózy a z běhu.
+  - **Tvar biče:** šlehnutý bič má od prvního snímku vlastní hotový tvar a na svou dráhu se chytí do dvou snímků. Dřív rostl z vlající šály a nápřah šel tam, kam zrovna vlála.
+  - **Povolený bič:** bič, který zůstal ležet volně po předchozím šlehu, se při dalším šlehu napne hned. Proto je první šleh stejný jako desátý.
+  - **Konec šlehu ve vzduchu:** natažená paže dosáhne tam, kam má, i když je rameno výš. Klíční kost povolí a ruka nejde tolik do hloubky obrazu.
+
 ## [0.207.0] – 2026-12-04
 ### Změněno
 - **Bič šlehá pokaždé stejně.**

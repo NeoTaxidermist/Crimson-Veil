@@ -282,6 +282,26 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.208.0 (uživatel: „To to jako nemůžeš udělat pořádně? To musí mít přece jasné řešení. Aby pohyby z ran byly vždy stejné“):**
+    - **Rozbor (`M41`, měřeno od uzlu u krku):** rozdíl šlehu mezi stavy dělala hlavně ruka, ve skoku při nápřahu o 0,78 m jinde. Ruka byla součtem tří vlivů:
+      - mocapu, který je ve vzduchu jiný (`AirSlash`) než na zemi (`WhipA/B/C`);
+      - plynulého dobíhání pózy z té předchozí;
+      - běhu.
+      V nápřahu k tomu bič rostl z vlající šály (morph) a nesl s sebou povolení z minulého šlehu.
+    - **Oprava:**
+      - **Dráha ruky:** `VeilWhipGrip` je tabulka zápěstí, dlaně a lokte od uzlu u krku v 60 fps pro rovně, nahoru a dolů. Je nahraná sondou `TempReadmeMedia.M44_WhipGripRecord` ze šlehu na místě.
+      - **Dosazení paže:** `HeroAnimator.ArmOnTheLash` ji dosadí přes `LimbReach` (váha `VeilWhipGrip.Weight`, nástup 0,08, puštění od 0,85) a dlaň natočí podle záznamu. Když paže nedosáhne, povolí klíční kost (`ShoulderGive`) a omezí se hloubka ruky.
+      - **Bič ve `VeilController`:** v zapsaném šlehu se lano nemorfuje ze šály (`lashWritten`), `HeldBeyond` naběhne do `WhipTakenUpBy` 0,08 a `whipSlack` se v nápřahu nuluje.
+    - **Měření:** od třetího snímku (t ≥ 0,1) jsou na místě, v běhu, ve skoku, ze salta, v pádu i nahoru v běhu rozdíly do 0,02 m. Liší se jen první dva snímky (do 0,3 m), než se šála chytí biče.
+    - **Testy:**
+      - `TheWhip_LashesTheSameWay_EveryTime` porovnává pět způsobů šlehu, limit je 5 cm a naměřeno do 1 cm. Měří se na konci snímku, jinak by ve výskoku vyšlo 13 cm, což je chyba měření.
+      - PlayMode HeroMoveSet, CombatFeel, GrappleSwing, Casting, Creature a VeilSmoothness prošly 98 z 98.
+      - EditMode cílené prošly 93 z 94 (padá jen známý test kolen).
+    - **Videa:** `bic_stoj_v3`, `bic_skok_beh_v3`, `bic_salto_v3`, `bic_nahoru_3x_v3` a `bic_vrany_v3` (mp4) uživatel dostal.
+    - **Pozor:** při změně animace šlehu (keys, mocap `WhipA`) se `VeilWhipGrip` musí nahrát znovu. Postup:
+      1. Dočasně vypnout `ArmOnTheLash`.
+      2. Na místě, nahoru a ve skoku dolů zaznamenat v 60 fps polohu `Hand`, `PalmPoint(Hand)` a `Hand.parent` od `veil.Anchor`, x krát `Facing`. Dělá to sonda `M44` v lokálním `TempReadmeMedia` na Lenovu.
+      3. Pole v tabulce přepsat.
   - **v0.207.0 (uživatel: „pořád mám problém s bičem, asi ho necháváme moc volný při animaci … pohyb by měl být vždycky stejný a hlavně při útoku nad hlavu musí opsat hezký oblouk, aby se to dalo používat na hejno vran“):**
     - **Rozbor:** bič v okně úderu leží přesně na svém cíli (`HeldBeyond`), měkká fyzika to nebyla. Nestálý byl samotný cíl:
       - klidové vlnění `VeilWeaponPose.Idle`, na špičce až ±0,28 m podle času;

@@ -890,48 +890,67 @@ namespace CrimsonVeil.Tests
             Assert.IsNull(veil.Latched, "no ring near: a blow, not a grapple");
         }
 
-        // The user: "asi ho necháváme moc volný při animaci, chápeme, že by pohyb měl být vždycky stejný". Two lashes,
-        // struck at different moments of the whip's idle ripple, go the same way to a few centimetres.
+        // The user: "asi ho necháváme moc volný při animaci, chápeme, že by pohyb měl být vždycky stejný", and then "aby
+        // pohyby z ran byly vždy stejné". A lash struck standing (at two moments of the whip's idle ripple), running, in a
+        // leap and out of a somersault goes the same way about his body to a couple of centimetres, wind-up and all: the
+        // arm is set onto its written way (VeilWhipGrip), the lash is its own shape from its first frame.
         [UnityTest]
         public IEnumerator TheWhip_LashesTheSameWay_EveryTime()
         {
-            yield return StartAt(new Vector3(-12f, 0.05f, 0f));
-            // (frames of a fixed length: both blows are sampled at the same moments of their progress - the tip flies at
+            // (frames of a fixed length: the blows are sampled at the same moments of their progress - the tip flies at
             // up to 40 m/s, a frame apart it is a metre apart)
             Time.captureFramerate = 60;
+            string[] ways = { "standing", "standing later", "running", "in a leap", "out of a somersault" };
             var paths = new List<List<(float t, Vector2 tip)>>();
-            foreach (int idle in new[] { 72, 94 })
+            foreach (var way in ways)
             {
-                for (int f = 0; f < idle; f++) yield return null;
+                yield return StartAt(new Vector3(-12f, 0.05f, 0f));
+                for (int f = 0; f < (way == "standing later" ? 94 : 72); f++) yield return null;
+                if (way == "running") { input.moveX = 1f; for (int f = 0; f < 24; f++) yield return null; }
+                if (way == "in a leap" || way == "out of a somersault")
+                {
+                    input.jump = true; input.jumpHeld = true;
+                    for (int f = 0; f < 8; f++) yield return null;
+                    if (way == "out of a somersault") { input.jump = true; for (int f = 0; f < 8; f++) yield return null; }
+                }
                 var path = new List<(float, Vector2)>();
                 input.cast = VeilForm.Whip;
                 for (int f = 0; f < 60; f++)
                 {
+                    // (at the frame's end, the veil stepped: before it the body has already risen with the leap, the
+                    // lash not yet - 0.13 m a frame apart)
                     yield return null;
+                    yield return new WaitForEndOfFrame();
                     float t = veil.AttackProgress;
-                    if (t < 0.15f || t > 0.62f) continue;
+                    // (from the third frame: over the first two the cloth is taken onto the lash - VeilController.WhipTakenUpBy)
+                    Assert.Less(VeilController.WhipTakenUpBy, 0.1f, "the lash on its line before the third frame");
+                    if (t < 0.1f || t > 0.66f) continue;
                     var p = veil.Simulation.Positions;
-                    path.Add((t, (Vector2)(p[veil.Simulation.Count - 1] - veil.transform.position)));
+                    Vector2 tip = p[veil.Simulation.Count - 1] - veil.Anchor.position;   // (about his body: the knot at his neck)
+                    tip.x *= veil.Facing;
+                    path.Add((t, tip));
                 }
                 paths.Add(path);
+                input.moveX = 0f; input.jumpHeld = false;
                 for (int f = 0; f < 36; f++) yield return null;
             }
             Time.captureFramerate = 0;
-            int k = Mathf.Min(paths[0].Count, paths[1].Count);
-            Assert.GreaterOrEqual(k, 10, "the lash was sampled through the blow");
-            // (the wind-up, while the lash is still forming out of the scarf, is the cloth's: it may part a little more)
-            float worst = 0f, worstAt = 0f, windUp = 0f;
-            var window = CrimsonVeil.Combat.VeilCombatProfile.ActiveWindow(VeilForm.Whip);
-            for (int i = 0; i < k; i++)
+            for (int w = 1; w < ways.Length; w++)
             {
-                Assert.AreEqual(paths[0][i].t, paths[1][i].t, 1e-3f, "the same moments of the two blows");
-                float d = Vector2.Distance(paths[0][i].tip, paths[1][i].tip);
-                if (paths[0][i].t < window.x) { windUp = Mathf.Max(windUp, d); continue; }
-                if (d > worst) { worst = d; worstAt = paths[0][i].t; }
+                int k = Mathf.Min(paths[0].Count, paths[w].Count);
+                Assert.GreaterOrEqual(k, 15, $"the lash {ways[w]} was sampled through the blow");
+                float worst = 0f, worstAt = 0f;
+                for (int i = 0; i < k; i++)
+                {
+                    Assert.AreEqual(paths[0][i].t, paths[w][i].t, 1e-3f, "the same moments of the blows");
+                    float d = Vector2.Distance(paths[0][i].tip, paths[w][i].tip);
+                    if (d > worst) { worst = d; worstAt = paths[0][i].t; }
+                }
+                var each = new System.Text.StringBuilder();
+                for (int i = 0; i < k; i++) each.Append($" {paths[0][i].t:F2}:{Vector2.Distance(paths[0][i].tip, paths[w][i].tip):F2}");
+                Debug.Log($"[whip same] {ways[w]}: {k} samples, the most its tip parts from the standing lash's: {worst:F2} m at {worstAt:F2} ({each})");
+                Assert.Less(worst, 0.05f, $"the lash {ways[w]} is the standing one, wind-up and all");
             }
-            Debug.Log($"[whip same] {k} samples, the most the two lashes' tips part while they can hit: {worst:F2} m at {worstAt:F2}, in the wind-up {windUp:F2} m");
-            Assert.Less(worst, 0.1f, "the same lash every time, all the while it can hit");
-            Assert.Less(windUp, 0.35f, "and nearly the same wind-up");
         }
 
         // The user: "ještě horší je to, když zavolám útok během kotoulu ... doanimovat postavu, aby se narovnala, a pak

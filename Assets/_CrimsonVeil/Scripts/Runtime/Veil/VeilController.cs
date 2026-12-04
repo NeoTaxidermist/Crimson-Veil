@@ -59,6 +59,8 @@ namespace CrimsonVeil.Veil
         float ropeFromAt;
         /// <summary>Seconds over which the whip is taken onto its line (out of the scarf, off a ring it has let go).</summary>
         public const float WhipHoldEase = 0.1f;
+        /// <summary>By when (blow progress) a written lash is wholly on its line.</summary>
+        public const float WhipTakenUpBy = 0.08f;
         /// <summary>0 = the lash thrown and taut, 1 = hanging slack from the hand.</summary>
         public float WhipSlack => whipSlack;
         Func<Vector2, float> slackFloor;
@@ -987,9 +989,15 @@ namespace CrimsonVeil.Veil
             // crumpled into ripples, stood out level in the air, and round a ring its end hung up to 2 m short of the
             // iron. Held on while it melted, it was swung round the hand by the unwinding and the scarf fell in a heap
             // at his feet.) The hold comes on over a moment, so nothing jumps onto the line.
+            // A written lash is taken onto its line from its first frame, fully within WhipTakenUpBy of the blow: the
+            // scarf it is formed from (fluttering, whirled by a somersault, dragged by a run) is forgotten at once, so
+            // the wind-up is the same every time. (Left to the cloth until an eighth of the blow and eased on over 0.1 s
+            // more, the wind-up went up to 0.7 m another way out of a somersault.)
+            bool lashing = ShapeForm == VeilForm.Whip && Form == VeilForm.Whip && Latched == null && AttackProgress >= 0f && !LowBlow;
             bool onItsLine = ShapeForm == VeilForm.Whip && Form == VeilForm.Whip
-                             && (Latched != null || morph >= 1f || !(AttackProgress >= 0f && AttackProgress < VeilWeaponPose.WhipWoundAt * 0.5f));
+                             && (Latched != null || morph >= 1f || lashing || !(AttackProgress >= 0f && AttackProgress < VeilWeaponPose.WhipWoundAt * 0.5f));
             whipHold = onItsLine ? Mathf.MoveTowards(whipHold, 1f, dt / WhipHoldEase) : 0f;
+            if (lashing) whipHold = Mathf.Max(whipHold, Mathf.Clamp01(AttackProgress / WhipTakenUpBy));
             Simulation.HeldBeyond = Mathf.SmoothStep(0f, 1f, whipHold);
             // The shield's ring, once it has been thrown round him, is held on its circle the same way. (Left to the
             // cloth's springs its free end could not keep up with a body running at 8 m/s, and least of all with one
@@ -1652,6 +1660,9 @@ namespace CrimsonVeil.Veil
                 bool falls = Latched == null && (VeilWeaponPose.WhipFalls(t) || (t < 0f && sinceLash < WhipLieTime && lashedOnce))
                              && Mathf.Abs(facingScale) > 0.98f;
                 if (t >= 0f) lashedOnce = true;
+                // (a written lash takes up whatever lay slack from the one before at once: the line it is thrown along is
+                // then the same for the first lash and the tenth - the cloth is brought onto it over WhipTakenUpBy)
+                if (t >= 0f && !LowBlow && t < VeilWeaponPose.WhipWoundAt) whipSlack = 0f;
                 whipSlack = Mathf.MoveTowards(whipSlack, falls ? 1f : 0f, dt / (falls ? VeilWeaponPose.WhipSlackTime : VeilWeaponPose.WhipTakeUpTime));
             }
             // A level cut of the sword goes its own written way, the same every time (VeilWeaponPose.SwordArc): the
@@ -1799,6 +1810,7 @@ namespace CrimsonVeil.Veil
             if (ShapeForm == VeilForm.Shield && morph < 1f)
                 VeilTransform.SweepRing(restBuf, Mathf.Clamp(Mathf.CeilToInt(HandFraction * (n - 1)), 0, n - 1),
                     VeilFormLibrary.ShieldCenter, grip, Mathf.SmoothStep(0f, 1f, morph));
+            bool lashWritten = whip && written && Latched == null;
 
             for (int i = 0; i < n; i++)
             {
@@ -1807,7 +1819,9 @@ namespace CrimsonVeil.Veil
                 Vector2 rest = restBuf[i];
 
                 Vector2 l;
-                if (morph < 1f)
+                // (a written lash is its own shape from its first frame: grown out of the scarf, its wind-up took the
+                // scarf's flutter - wherever the scarf was, up to 2 m another way out of a somersault)
+                if (morph < 1f && !(weapon && lashWritten))
                 {
                     float m = VeilTransform.MorphProgress(morph, f);
                     // From loose cloth the blade *grows* out of the palm, overshooting a touch before it settles.

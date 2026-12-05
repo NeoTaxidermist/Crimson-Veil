@@ -812,18 +812,51 @@ namespace CrimsonVeil.Combat
         // ------------------------------------------------------------------ the body
 
         /// <summary>The cleaver is in the arm on the camera's side (in front of his body whichever way he faces).</summary>
+        /// <summary>(v0.216.4) Over how much of his turn (the visual's right side, -1..1 along x) the weapons pass from hand
+        /// to hand: half a turn's worth either side of facing the camera.</summary>
+        public const float HandOverBand = 0.9f;
+        /// <summary>(v0.216.4) How far before him (towards the camera) the weapons pass from hand to hand, metres.</summary>
+        public const float HandOverReach = 0.45f;
+
+        /// <summary>(v0.216.4, the user: "ano" - the weapons leapt from hand to hand as he turned) How far the cleaver is in his
+        /// right hand (and the hook in his left), 0-1, by how far he has turned: the cleaver is in the hand on the camera's
+        /// side, and as he turns he passes both weapons across before him instead of their swapping hands in one frame.</summary>
+        public float CleaverInRight => handOver >= 0f ? Mathf.SmoothStep(0f, 1f, handOver) : SideNow() >= 0f ? 1f : 0f;
+
+        /// <summary>(v0.216.4) The least time the weapons take to pass from hand to hand, seconds: his turn crosses the
+        /// camera in a tenth of a second, and they flew across him in six frames.</summary>
+        public const float HandOverTime = 0.35f;
+
+        float handOver = -1f;
+
+        float SideNow() => Current == State.Spin ? spinSide : visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
+
+        /// <summary>(v0.216.4) Follows his turn, but no faster than <see cref="HandOverTime"/> from hand to hand.</summary>
+        void StepHandOver(float dt)
+        {
+            float side = SideNow();
+            float want = PassesHands ? Mathf.InverseLerp(-HandOverBand, HandOverBand, side) : side >= 0f ? 1f : 0f;
+            handOver = handOver < 0f || !PassesHands ? want : Mathf.MoveTowards(handOver, want, dt / HandOverTime);
+        }
+
+        /// <summary>(v0.216.4) Off only to show the weapons leaping from hand to hand as before, side by side.</summary>
+        public static bool PassesHands = true;
+
+        /// <summary>Whether the weapons are passing from hand to hand (v0.216.4).</summary>
+        public bool HandingOver { get { float h = CleaverInRight; return h > 0.001f && h < 0.999f; } }
+
         Transform CleaverHand(out Transform forearm)
         {
-            float side = Current == State.Spin ? spinSide : visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            forearm = side >= 0f ? rig.LowerArmR : rig.LowerArmL;
-            return side >= 0f ? rig.HandR : rig.HandL;
+            bool right = CleaverInRight >= 0.5f;   // (v0.216.4: as the weapons pass, not as he turns)
+            forearm = right ? rig.LowerArmR : rig.LowerArmL;
+            return right ? rig.HandR : rig.HandL;
         }
 
         Transform HookHand(out Transform forearm)
         {
-            float side = Current == State.Spin ? spinSide : visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            forearm = side >= 0f ? rig.LowerArmL : rig.LowerArmR;
-            return side >= 0f ? rig.HandL : rig.HandR;
+            bool right = CleaverInRight < 0.5f;
+            forearm = right ? rig.LowerArmR : rig.LowerArmL;
+            return right ? rig.HandR : rig.HandL;
         }
 
         float Progress()
@@ -901,12 +934,12 @@ namespace CrimsonVeil.Combat
                 for (int i = 0; i < mocapBones.Length; i++) mocapBones[i].localRotation = mocapRest[i];
             if (mocapHips != null) mocapHips.localPosition = mocapHipsRest;
             // armL/elbowL of the pose are the cleaver arm (on the camera's side), armR/elbowR the hook arm
-            float side = Current == State.Spin ? spinSide : visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            var cArm = side >= 0f ? rig.ArmR : rig.ArmL; var cElbow = side >= 0f ? rig.ElbowR : rig.ElbowL;
-            var hArm = side >= 0f ? rig.ArmL : rig.ArmR; var hElbow = side >= 0f ? rig.ElbowL : rig.ElbowR;
+            // (v0.216.4) blended as the weapons pass from hand to hand: the cleaver arm's pose passed to the other arm in one frame
+            StepHandOver(dt);
+            float inR = CleaverInRight;
             rig.Spine?.Set(posed.spine); rig.Chest?.Set(posed.chest); rig.Head?.Set(posed.head);
-            cArm?.Set(posed.armL); cElbow?.Set(posed.elbowL);
-            hArm?.Set(posed.armR); hElbow?.Set(posed.elbowR);
+            rig.ArmR?.Set(Mathf.Lerp(posed.armR, posed.armL, inR)); rig.ElbowR?.Set(Mathf.Lerp(posed.elbowR, posed.elbowL, inR));
+            rig.ArmL?.Set(Mathf.Lerp(posed.armL, posed.armR, inR)); rig.ElbowL?.Set(Mathf.Lerp(posed.elbowL, posed.elbowR, inR));
             rig.ThighL?.Set(legL); rig.ThighR?.Set(legR); rig.KneeL?.Set(-kneeL); rig.KneeR?.Set(-kneeR);
             // (v0.216.0) the wrists at their rest under the procedural pose (the captured moves turn them)
             var ch = CleaverHand(out var cf); var hh = HookHand(out var hf);
@@ -1025,6 +1058,28 @@ namespace CrimsonVeil.Combat
             return best;
         }
 
+        /// <summary>(v0.216.4) The prop on its way from one fist to the other as he turns: held in each, and placed between
+        /// the two holds by <paramref name="inRight"/> (0 the left fist, 1 the right), swung out before him on the way
+        /// (towards the camera) so it does not pass through his belly. False without two fists or a measured handle.</summary>
+        bool PassAcross(Transform prop, in HeldProp.Handle h, float inRight, bool edgeBack, out Vector3 between)
+        {
+            between = default;
+            if (!h.found || rig.HandL == null || rig.HandR == null || !rig.HasFist(rig.HandL) || !rig.HasFist(rig.HandR)) return false;
+            HeldProp.HoldByHandle(prop, h, rig.Grip(rig.HandL), rig.Fist(rig.HandL), Vector3.forward, Vector3.up, edgeBack);
+            Vector3 pL = prop.position; Quaternion rL = prop.rotation;
+            HeldProp.HoldByHandle(prop, h, rig.Grip(rig.HandR), rig.Fist(rig.HandR), Vector3.forward, Vector3.up, edgeBack);
+            Vector3 pR = prop.position; Quaternion rR = prop.rotation;
+            between = Vector3.Lerp(rig.Grip(rig.HandL), rig.Grip(rig.HandR), inRight);
+            var cam = Camera.main;
+            Vector3 toCam = cam != null ? cam.transform.position - between : Vector3.back;
+            toCam.y = 0f;
+            toCam = toCam.sqrMagnitude > 1e-4f ? toCam.normalized : Vector3.back;
+            Vector3 swing = toCam * (Mathf.Sin(inRight * Mathf.PI) * HandOverReach);
+            between += swing;
+            prop.SetPositionAndRotation(Vector3.Lerp(pL, pR, inRight) + swing, Quaternion.Slerp(rL, rR, inRight));
+            return true;
+        }
+
         void PlaceWeapons(float dt)
         {
             Vector3 front = new Vector3(Facing, 0f, 0f);
@@ -1041,10 +1096,19 @@ namespace CrimsonVeil.Combat
                     if (Current == State.Spin || Current == State.SpinWindup) edge = front;
                     // (v0.216.0) in the fist, across it, turning with the wrist
                     // (v0.216.1) by its handle, not by its origin in the blade
-                    if (rig.HasFist(hand)) HeldProp.HoldByHandle(cleaver, cleaverHandle, rig.Grip(hand), rig.Fist(hand), cleaverAxis, cleaverEdge, ButcherPose.CleaverEdgeBack);
-                    else cleaver.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(cleaverAxis, along, cleaverEdge, edge));
-                    if (cleaverHandle.found && EdgeLeads) LeadWithEdge(hand, fore, dt, front);
-                    HeldProp.KeepAbove(cleaver, rig.Grip(hand), transform.position.y, Current == State.Stuck ? 0.25f : 0.02f);
+                    if (HandingOver && PassAcross(cleaver, cleaverHandle, CleaverInRight, ButcherPose.CleaverEdgeBack, out Vector3 between))
+                    {
+                        // (v0.216.4) passing to the other hand: no wrist snap, no roll, and their measures start afresh
+                        hasLastHead = hasHeadAt = false; cleaverSnap = 0f; cleaverRoll = 0f; snapAim = Vector3.zero;
+                        HeldProp.KeepAbove(cleaver, between, transform.position.y, 0.02f);
+                    }
+                    else
+                    {
+                        if (rig.HasFist(hand)) HeldProp.HoldByHandle(cleaver, cleaverHandle, rig.Grip(hand), rig.Fist(hand), cleaverAxis, cleaverEdge, ButcherPose.CleaverEdgeBack);
+                        else cleaver.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(cleaverAxis, along, cleaverEdge, edge));
+                        if (cleaverHandle.found && EdgeLeads) LeadWithEdge(hand, fore, dt, front);
+                        HeldProp.KeepAbove(cleaver, rig.Grip(hand), transform.position.y, Current == State.Stuck ? 0.25f : 0.02f);
+                    }
                 }
             }
             if (hook != null)
@@ -1064,6 +1128,8 @@ namespace CrimsonVeil.Combat
                 if (HookOut || hookReturning)
                 {
                     Vector3 from = fist ? rig.Grip(hand) : hand.position;
+                    if (fist && HandingOver && rig.HasFist(rig.HandL) && rig.HasFist(rig.HandR))
+                        from = Vector3.Lerp(rig.Grip(rig.HandR), rig.Grip(rig.HandL), CleaverInRight);   // (v0.216.4) in the hook's hand as it passes
                     Vector3 run = hookAt - from;
                     if (fist)
                     {
@@ -1084,9 +1150,14 @@ namespace CrimsonVeil.Combat
                 }
                 else
                 {
-                    if (rig.HasFist(hand)) HeldProp.HoldByHandle(hook, hookHandle, rig.Grip(hand), rig.Fist(hand), hookAxis, hookEdge, ButcherPose.HookEdgeBack);
-                    else hook.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(hookAxis, along, hookEdge, front));
-                    HeldProp.KeepAbove(hook, rig.Grip(hand), transform.position.y);
+                    if (HandingOver && PassAcross(hook, hookHandle, 1f - CleaverInRight, ButcherPose.HookEdgeBack, out Vector3 between))
+                        HeldProp.KeepAbove(hook, between, transform.position.y);
+                    else
+                    {
+                        if (rig.HasFist(hand)) HeldProp.HoldByHandle(hook, hookHandle, rig.Grip(hand), rig.Fist(hand), hookAxis, hookEdge, ButcherPose.HookEdgeBack);
+                        else hook.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(hookAxis, along, hookEdge, front));
+                        HeldProp.KeepAbove(hook, rig.Grip(hand), transform.position.y);
+                    }
                     hookAt = hook.position;
                     chainLine.enabled = false;
                 }

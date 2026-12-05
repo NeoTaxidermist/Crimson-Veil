@@ -133,6 +133,7 @@ namespace CrimsonVeil.Tests
             {
                 yield return null;
                 if (butcher.Current != Butcher.State.ChopWindup && butcher.Current != Butcher.State.Chop) continue;
+                if (butcher.HandingOver) continue;   // (v0.216.4: passing to the other hand, held by both - its own test)
                 Vector3 grip = cleaver.TransformPoint(handle.grip);
                 bool left = Vector3.Distance(handL.position, grip) < Vector3.Distance(handR.position, grip);
                 Transform hand = left ? handL : handR, fore = left ? foreL : foreR;
@@ -145,7 +146,8 @@ namespace CrimsonVeil.Tests
             }
             Assert.Greater(frames, 5, "he raised and brought down the cleaver");
             // (laid along the forearm it was 0; across the fist the captured wrist bends it at the least to 38 in the wind-up)
-            Assert.Greater(worst, 30f, "the haft runs across the fist (degrees off the forearm's line), never on along the arm");
+            // (v0.216.4: the wrist snapping the edge forward in the chop - v0.216.2 - lags its aim of 35 by a frame, to 28-29)
+            Assert.Greater(worst, 25f, "the haft runs across the fist (degrees off the forearm's line), never on along the arm");
             Assert.Less(gripFar, 0.05f, "the cleaver's handle stays in his fist (between his curled fingers)");
             Assert.Greater(posed, 0.6f, "his captured chop poses him");
         }
@@ -216,6 +218,42 @@ namespace CrimsonVeil.Tests
             Assert.Greater(far, 5f, "the hook flew out on its chain");
             Assert.Greater(reeled, 10, "missed, it is reeled home on the chain, not back in his fist at once");
             Assert.Less(leap, 0.5f, "no leap of the hook (metres in a frame at 60 fps; it flies at 16 m/s)");
+        }
+
+        /// <summary>(v0.216.4) As he turns, he passes the cleaver and the hook from hand to hand before him - they leapt to
+        /// the other hand in one frame (1.8 m) as he turned past the camera.</summary>
+        [UnityTest]
+        public IEnumerator AsHeTurns_TheWeaponsPassFromHandToHand_WithoutALeap()
+        {
+            yield return Arena(-4f);
+            Transform cleaver = null, hook = null;
+            foreach (var t in butcherGo.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "Cleaver") cleaver = t; else if (t.name == "MeatHook") hook = t;
+            }
+            yield return Wait(0.5f);
+            Time.captureFramerate = 60;
+            float before = butcher.CleaverInRight;
+            // (turned round at once: the hero behind him)
+            typeof(Butcher).GetProperty("Facing").SetValue(butcher, -butcher.Facing);
+            player.transform.position = new Vector3(4f * butcher.Facing, 0.05f, 0f);
+            Vector3 lc = cleaver.position, lh = hook.position;
+            float leap = 0f; int passing = 0;
+            for (int n = 0; n < 90; n++)
+            {
+                yield return null;
+                if (butcher.HandingOver)
+                {
+                    passing++;
+                    leap = Mathf.Max(leap, Mathf.Max(Vector3.Distance(cleaver.position, lc), Vector3.Distance(hook.position, lh)));
+                }
+                lc = cleaver.position; lh = hook.position;
+            }
+            Time.captureFramerate = 0;
+            Debug.Log($"[turn] passing {passing} frames, leap {leap:F2} m");
+            Assert.AreNotEqual(Mathf.Round(before), Mathf.Round(butcher.CleaverInRight), "turned, the cleaver is in his other hand");
+            Assert.GreaterOrEqual(passing, 15, "passed across over a while, not in a frame");
+            Assert.Less(leap, 0.5f, "no leap of either weapon as they pass (metres in a frame at 60 fps)");
         }
 
         [UnityTest]

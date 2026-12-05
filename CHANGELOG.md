@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.216.4] – 2026-12-05
+### Opraveno
+- **Řezník při otočce přendá zbraně z ruky do ruky před tělem.** Dřív sekáček i hák v jediném snímku přeskočily do druhé ruky, sekáček až o 1,8 m přes hlavu.
+  - **Předávka:** trvá nejméně 0,35 s. Obě zbraně jdou před tělem (ke kameře) z jedné pěsti do druhé a paže si mezitím plynule vymění pózu.
+  - **Hák na řetězu:** řetěz během předávky vede od ruky, která hák zrovna přebírá.
+  - **Měření (60 fps):** největší krok za snímek při otočce klesl z 1,82 m (sekáček) a 1,42 m (hák) na 0,45 m.
+  - **Test:** `AsHeTurns_TheWeaponsPassFromHandToHand_WithoutALeap`. Test úchopu sekáčku má mez 25° místo 30°, protože zápěstí při seku ostřím napřed (v0.216.2) jeden snímek dobíhá na 28–29°.
+
 ## [0.216.3] – 2026-12-05
 ### Opraveno
 - **Řezníkův hák už neskáče.**

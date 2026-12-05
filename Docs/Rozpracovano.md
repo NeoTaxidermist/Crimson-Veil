@@ -282,6 +282,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.216.4 (uživatel: „ano“ – oprava přeskoku zbraní při otočce):**
+    - **Měření:** `TempReadmeMedia.M65_ButcherTurn` (60 fps, otočka vynucená přes `Facing`, porovnání vypnuto/zapnuto `Butcher.PassesHands`).
+    - **Příčina:** ruka se zbraní se volila podle znaménka natočení, takže při otočce obě zbraně i póza paží přeskočily v jednom snímku.
+    - **Oprava:** `handOver` sleduje natočení (`HandOverBand` 0,9), ale nejvýš rychlostí `HandOverTime` 0,35 s. `PassAcross` drží zbraň v obou pěstích, prolíná mezi nimi a vysune ji ke kameře (`HandOverReach` 0,45 m). Paže se prolínají podle `CleaverInRight`.
+    - **Výsledek:** největší krok za snímek 1,82 m / 1,42 m → 0,45 m, předávka trvá asi 20 snímků.
+    - **Ještě nesedí:** zrcadlený mocap se přepne v polovině předávky s prolnutím 0,1 s. Ve hře uživatel neověřil.
   - **v0.216.3 (uživatel: „a hák oprav taky“):**
     - **Měření:** `TempReadmeMedia.M64_ButcherHook` (60 fps, chycení i netrefa).
     - **Nalezené skoky:**

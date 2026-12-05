@@ -282,6 +282,20 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.216.3 (uživatel: „a hák oprav taky“):**
+    - **Měření:** `TempReadmeMedia.M64_ButcherHook` (60 fps, chycení i netrefa).
+    - **Nalezené skoky:**
+      - Při hodu skok 0,7 m, protože `ThrowHook` začínal od zápěstí místo od drženého háku. První snímky letu pak hák letěl rukojetí napřed (`Lay` podle krátkého a nestabilního vektoru ruka–hák).
+      - Po netrefě nebo zaseknutí se hák při přechodu do Recover teleportoval z 10 m do pěsti.
+      - Při dosednutí se hák otočil skokem.
+    - **Opravy v `Butcher.cs`:**
+      - `HookHome` je místo drženého háku (počítá se z `Grip`, `Fist` a změřené rukojeti), hod i návrat míří tam.
+      - Za letu hák míří hlavou od pěsti a ohybem nahoru (`HookOnChain`), je to vyhlazené. Řetěz je napojený na oko násady.
+      - Po netrefě nebo zaseknutí se hák stahuje po řetězu (`hookReturning`, `HookReel`), poslední metr zpomaluje.
+      - Do úchopu se hák otáčí podle vzdálenosti od pěsti (od 2 m).
+    - **Ještě nesedí:** když se řezník otočí, obě zbraně v jednom snímku přeskočí do druhé ruky (při nápřahu háku skok 1,8 m). Je to tím, že zbraň vždy drží ruka blíž ke kameře. To zůstává na později.
+    - **Test:** nový test `TheHook_LeavesTheFist_AndIsReeledHome_WithoutALeap` měří doletěnou vzdálenost (8,9 m), počet snímků stahování (24) a nejdelší krok za snímek při 60 fps (0,37 m, limit 0,5 m). Ostatní ButcherPlayTests prošly. Snímky jsou v `reznik_hak.png` (poslané uživateli).
+    - **Neověřeno ve hře uživatelem.**
   - **v0.216.2 (uživatel: „a čepel má jít vždycky kupředu v tom pohybu, tak se přece seká“):**
     - **Příčina:** podle zachyceného pohybu ležela násada po směru švihu (rychlost hlavy z 85–97 % podél násady). Sekáček tak letěl špičkou napřed a samotné natočení kolem rukojeti ostří dopředu dostat nemohlo.
     - **Oprava:** `Butcher.LeadWithEdge` při úderu (`Cuts`: Chop, Sweep, Spin) otočí celou ruku. Násada se tak postaví napříč pohybu zápěstí co nejvíc „ven od ramene“, ale nejméně `HaftOffForearm` 35° od linie předloktí (`BlowHaft`, cíl je vyhlazený). Pak se sekáček natočí kolem násady tak, aby ostří vedlo ve směru letu hlavy. Při zaseknutí míří ostří dolů, jinak dopředu a nahoru. Směr pohybu se měří ze zápěstí, protože úchop a hlavu posouvá samo natočení (jinak se to zpětně rozkmitalo).

@@ -124,6 +124,8 @@ namespace CrimsonVeil.Combat
         readonly float[] recentHits = new float[ShrugHits];
         int hitIndex;
         Vector3 hookAt, hookVel, hookFrom;
+        bool hookReturning, hookWasOut;   // (v0.216.3) reeled home on the chain
+        Quaternion hookChainRot = Quaternion.identity;
         CrimsonVeil.World.GrapplePoint hookRing;
 
         Transform visual, cleaver, hook;
@@ -313,7 +315,7 @@ namespace CrimsonVeil.Combat
                 case State.HookPull:
                 {
                     // the hero torn to him on the chain; the hook comes home and the chop follows at once
-                    hookAt = Vector3.MoveTowards(hookAt, HookHome(), HookSpeed * 1.3f * dt);
+                    hookAt = Vector3.MoveTowards(hookAt, HookHome(), HookReel((hookAt - HookHome()).magnitude, 1.3f) * dt);
                     if ((hookAt - HookHome()).sqrMagnitude < 0.05f || stateTime > 0.7f) { pulled = true; Enter(State.ChopWindup); }
                     break;
                 }
@@ -510,16 +512,41 @@ namespace CrimsonVeil.Combat
             }
         }
 
+        /// <summary>Where the hook sits in his fist (its origin, as <see cref="hookAt"/> is kept): it is thrown from
+        /// there and comes home there (v0.216.3 - from the wrist it leapt 0.7 m as it left the fist and as it came back).</summary>
         Vector3 HookHome()
         {
             var hand = HookHand(out _);
-            return hand != null ? hand.position : transform.position + new Vector3(-Facing * 0.5f, 1.3f, 0f);
+            if (hand == null) return transform.position + new Vector3(-Facing * 0.5f, 1.3f, 0f);
+            if (hook != null && hookHandle.found && rig.HasFist(hand))
+                return rig.Grip(hand) - HeldHookRotation(hand) * Vector3.Scale(hook.lossyScale, hookHandle.grip);
+            return hand.position;
         }
+
+        /// <summary>(v0.216.3) How fast the chain draws the hook home: slowing the last metre into the fist.</summary>
+        static float HookReel(float left, float pace) => HookSpeed * pace * Mathf.Clamp(left / 1.2f, 0.3f, 1f);
+
+        Quaternion HeldHookRotation(Transform hand) => HeldProp.Hold(rig.Fist(hand), hookHandle.haft, hookHandle.edge, ButcherPose.HookEdgeBack);
+
+        /// <summary>(v0.216.3) The hook on its chain: its head along <paramref name="dir"/> (away from his fist - leading as it
+        /// flies out, trailing as the chain draws it home), its curve upwards.</summary>
+        Quaternion HookOnChain(Vector3 dir)
+        {
+            Vector3 up = Vector3.ProjectOnPlane(Vector3.up, dir);
+            if (up.sqrMagnitude < 1e-4f) up = Vector3.ProjectOnPlane(Vector3.forward, dir);
+            return Quaternion.LookRotation(dir, up) * Quaternion.Inverse(Quaternion.LookRotation(hookHandle.haft, hookHandle.edge));
+        }
+
+        /// <summary>The hook is out of his fist and on its way home on the chain after a miss or the stone (v0.216.3: it
+        /// was back in his fist at once, from as far as the chain reaches).</summary>
+        public bool HookReturning => hookReturning;
 
         void ThrowHook()
         {
             hookFrom = HookHome();
             hookAt = hookFrom;
+            hookReturning = false;
+            if (hook != null) hookChainRot = hook.rotation;   // (turned from the fist's hold, not flicked)
             Vector3 aim = HasTarget ? TargetPos : hookFrom + new Vector3(Facing * HookRange, 0f, 0f);
             Vector3 d = aim - hookFrom; d.z = 0f;
             if (d.sqrMagnitude < 0.01f) d = new Vector3(Facing, 0f, 0f);
@@ -1025,13 +1052,35 @@ namespace CrimsonVeil.Combat
                 var hand = HookHand(out var fore);
                 if (hand == null) return;
                 Vector3 along = fore != null ? (hand.position - fore.position).normalized : Vector3.down;
-                if (HookOut)
+                bool fist = rig.HasFist(hand) && hookHandle.found;
+                // (v0.216.3) back from a miss or the stone: reeled home on the chain, not back in the fist at once
+                if (hookWasOut && !HookOut) hookReturning = (hookAt - HookHome()).sqrMagnitude > 0.0025f;
+                hookWasOut = HookOut;
+                if (!HookOut && hookReturning)
                 {
-                    Vector3 run = hookAt - hand.position;
-                    hook.SetPositionAndRotation(hookAt, HeldProp.Lay(hookAxis, run.sqrMagnitude > 1e-4f ? -run.normalized : Vector3.up, hookEdge, front));
+                    hookAt = Vector3.MoveTowards(hookAt, HookHome(), HookReel((hookAt - HookHome()).magnitude, 1.4f) * dt);
+                    if ((hookAt - HookHome()).sqrMagnitude < 0.01f) hookReturning = false;
+                }
+                if (HookOut || hookReturning)
+                {
+                    Vector3 from = fist ? rig.Grip(hand) : hand.position;
+                    Vector3 run = hookAt - from;
+                    if (fist)
+                    {
+                        // (v0.216.3) head first along the chain, eased out of the fist and back into it - it flicked
+                        // round handle first as it left, and leapt into the fist as it came home
+                        Vector3 dir = run.sqrMagnitude > 0.36f ? run.normalized : hookVel.sqrMagnitude > 0.01f ? hookVel.normalized : front;
+                        hookChainRot = Quaternion.Slerp(hookChainRot, HookOnChain(dir), 1f - Mathf.Exp(-20f * dt));
+                        // turned into the fist's hold by how near home it is, not by time: it comes in fast
+                        float home = Mathf.InverseLerp(2f, 0.05f, (hookAt - HookHome()).magnitude);
+                        if (Current == State.HookFly) home = 0f;
+                        hook.SetPositionAndRotation(hookAt, Quaternion.Slerp(hookChainRot, HeldHookRotation(hand), Mathf.SmoothStep(0f, 1f, home)));
+                    }
+                    else hook.SetPositionAndRotation(hookAt, HeldProp.Lay(hookAxis, run.sqrMagnitude > 1e-4f ? -run.normalized : Vector3.up, hookEdge, front));
                     chainLine.enabled = true;
-                    chainLine.SetPosition(0, hand.position);
-                    chainLine.SetPosition(1, hookAt);
+                    chainLine.SetPosition(0, from);
+                    // the chain on the hook's eye, at the end of its shank
+                    chainLine.SetPosition(1, hookHandle.found ? hook.TransformPoint(hookHandle.grip - hookHandle.haft * 0.12f) : hookAt);
                 }
                 else
                 {

@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.216.3] – 2026-12-05
+### Opraveno
+- **Řezníkův hák už neskáče.**
+  - **Hod:** hák vylétá z místa, kde ho řezník drží v pěsti. Dřív při hodu odskočil asi o 0,7 m k zápěstí a první snímky letěl rukojetí napřed.
+  - **Let:** hák letí hlavou napřed a řetěz vede k oku na konci násady.
+  - **Netrefa nebo zaseknutí:** po minutí nebo zaseknutí ve zdi se hák stáhne po řetězu zpátky do ruky. Dřív se v jediném snímku vrátil do pěsti až z 10 m.
+  - **Návrat do pěsti:** před pěstí zpomalí a otočí se do úchopu podle vzdálenosti, takže dosedne plynule.
+
 ## [0.216.2] – 2026-12-05
 ### Opraveno
 - **Řezník seká ostřím napřed.** Při seku shora i při švihu do strany letěl sekáček špičkou nebo plochou napřed, protože násada mířila po směru pohybu. Při úderu teď řezník cukne zápěstím: násada se postaví napříč pohybu a sekáček se natočí kolem rukojeti tak, aby ostří vedlo. Při zaseknutí míří ostří do země, v nápřahu a při chůzi dopředu a nahoru. Ostří je teď při seku v průměru 22° od směru letu (dřív 51°) a při švihu 16° (dřív 70°).

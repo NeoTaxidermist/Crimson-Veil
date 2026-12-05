@@ -181,6 +181,43 @@ namespace CrimsonVeil.Tests
             }
         }
 
+        /// <summary>(v0.216.3, the user: "a hák oprav taky") The hook leaves his fist from where he held it, and missed, it is
+        /// reeled home on the chain - it leapt 0.7 m out of the fist as it was thrown and was back in it at once from as far
+        /// as the chain reaches.</summary>
+        [UnityTest]
+        public IEnumerator TheHook_LeavesTheFist_AndIsReeledHome_WithoutALeap()
+        {
+            yield return Arena(7.5f);
+            Transform hook = null;
+            foreach (var t in butcherGo.GetComponentsInChildren<Transform>(true)) if (t.name == "MeatHook") hook = t;
+            Assert.IsNotNull(hook, "the hook");
+            yield return Until(() => butcher.Current == Butcher.State.HookWindup, 6f);
+            Assert.AreEqual(Butcher.State.HookWindup, butcher.Current, "from afar he throws the hook");
+            // (from late in the wind-up: the throw itself is watched)
+            yield return Wait(Butcher.HookWindupTime * 0.6f);
+            Time.captureFramerate = 60;
+            Vector3 last = hook.position;
+            float leap = 0f, far = 0f; int reeled = 0, after = 0; bool wasOut = false;
+            while (after < 10)
+            {
+                // (out of its way: it misses and falls back at the chain's end)
+                if (butcher.Current == Butcher.State.HookFly) player.transform.position = new Vector3(-25f, 0.05f, 0f);
+                yield return null;
+                leap = Mathf.Max(leap, Vector3.Distance(hook.position, last));
+                last = hook.position;
+                far = Mathf.Max(far, Vector3.Distance(hook.position, butcher.transform.position));
+                if (butcher.HookReturning) reeled++;
+                if (butcher.HookOut) wasOut = true;
+                else if (wasOut && !butcher.HookReturning) after++;
+                if (reeled + after > 600) break;
+            }
+            Time.captureFramerate = 0;
+            Debug.Log($"[hook] leap {leap:F2} m a frame, far {far:F1} m, reeled {reeled} frames");
+            Assert.Greater(far, 5f, "the hook flew out on its chain");
+            Assert.Greater(reeled, 10, "missed, it is reeled home on the chain, not back in his fist at once");
+            Assert.Less(leap, 0.5f, "no leap of the hook (metres in a frame at 60 fps; it flies at 16 m/s)");
+        }
+
         [UnityTest]
         public IEnumerator TheChop_GoesThroughTheShield_AndTheCleaverSticks()
         {

@@ -76,6 +76,7 @@ namespace CrimsonVeil.Tests
         public void TearDown()
         {
             Time.timeScale = 1f;
+            Time.captureFramerate = 0;
             DormancyWatch.Enabled = true;
             if (player != null) Object.Destroy(player);
             if (execGo != null) Object.Destroy(execGo);
@@ -95,6 +96,116 @@ namespace CrimsonVeil.Tests
             typeof(Executioner).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(exec, value);
 
         void HoldShield() { input.cast = VeilForm.Shield; input.held = VeilForm.Shield; }
+
+        // ---- (v0.216.7, the user: "teď vylepši další bosse") the axe in his fist, its edge as one cuts
+
+        Transform Part(string name)
+        {
+            foreach (var t in execGo.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t;
+            return null;
+        }
+
+        HeldProp.Handle AxeHandle => (HeldProp.Handle)typeof(Executioner).GetField("axeHandle", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(exec);
+
+        /// <summary>(v0.216.7) Through his walk, the verdict's wind-up and the verdict the axe is in his fist by its handle -
+        /// near the end of its long haft, across the fist, not laid on along the forearm - and in the verdict its edge
+        /// leads the way its head travels.</summary>
+        [UnityTest]
+        public IEnumerator TheAxe_IsHeldInHisFistByItsHandle_AndItsEdgeLeadsTheVerdict()
+        {
+            yield return Arena(-3f);
+            var axe = Part("Axe");
+            Transform handL = Part("Hand.L"), handR = Part("Hand.R"), foreL = Part("LowerArm.L"), foreR = Part("LowerArm.R");
+            Transform fL0 = Part("Finger.L.0.1"), fL3 = Part("Finger.L.3.1"), fR0 = Part("Finger.R.0.1"), fR3 = Part("Finger.R.3.1");
+            var h = AxeHandle;
+            Assert.IsTrue(h.found, "the axe's handle is measured (kept in the prefab)");
+            Time.captureFramerate = 60;
+            float gripFar = 0f, worstOff = 90f, leadSum = 0f; int frames = 0, fast = 0; bool struck = false;
+            float end = Time.time + 6f;
+            while (Time.time < end && exec.Current != Executioner.State.Stuck)
+            {
+                yield return null;
+                var st = exec.Current;
+                if (st == Executioner.State.Verdict) struck = true;
+                if (exec.HandingOver || exec.AxeSettling || (st != Executioner.State.Walk && st != Executioner.State.VerdictWindup && st != Executioner.State.Verdict)) continue;
+                Vector3 grip = axe.TransformPoint(h.grip);
+                bool left = Vector3.Distance(handL.position, grip) < Vector3.Distance(handR.position, grip);
+                Vector3 fist = left ? Vector3.Lerp(fL0.position, fL3.position, 0.5f) : Vector3.Lerp(fR0.position, fR3.position, 0.5f);
+                gripFar = Mathf.Max(gripFar, Vector3.Distance(grip, fist));
+                Vector3 arm = ((left ? handL : handR).position - (left ? foreL : foreR).position).normalized;
+                worstOff = Mathf.Min(worstOff, 90f - Mathf.Abs(90f - Vector3.Angle(exec.AxeHaftNow, arm)));
+                frames++;
+                Vector3 v = exec.AxeHeadVelocity;
+                if (st == Executioner.State.Verdict && v.magnitude > 3f) { leadSum += Vector3.Angle(exec.AxeEdgeNow, v); fast++; }
+            }
+            Time.captureFramerate = 0;
+            Debug.Log($"[axe] {frames} frames, grip off the fist {gripFar:F3} m, haft at the least {worstOff:F0} deg off the forearm, verdict lead mean {leadSum / Mathf.Max(1, fast):F0} over {fast}");
+            Assert.IsTrue(struck, "he brought the verdict down");
+            Assert.Greater(frames, 30, "frames walking, winding up and striking");
+            Assert.Less(gripFar, 0.06f, "the axe's handle stays in his fist (between his curled fingers)");
+            Assert.Greater(worstOff, 25f, "the haft runs across the fist, never on along the forearm (degrees off its line)");
+            Assert.Greater(fast, 2, "the axe's head moves fast in the verdict");
+            // (the long haft swung from the shoulder: the head travels partly along it as the arm reaches - 45 measured)
+            Assert.Less(leadSum / fast, 50f, "in the verdict the edge leads the way the head travels (mean degrees off it)");
+        }
+
+        /// <summary>(v0.216.7) Between the blows - walking, winding up, stuck, pulling the axe out, pointing it at the
+        /// condemned - its edge faces away from him, never back at his own head.</summary>
+        [UnityTest]
+        public IEnumerator BetweenTheBlows_TheAxesEdge_NeverFacesHisHead()
+        {
+            yield return Arena(-3f);
+            var head = Part("Head");
+            Time.captureFramerate = 60;
+            float least = 180f; int frames = 0; bool recovered = false;
+            float end = Time.time + 9f;
+            while (Time.time < end)
+            {
+                yield return null;
+                var st = exec.Current;
+                if (st == Executioner.State.Recover) recovered = true;
+                if (exec.HandingOver || Executioner.Cuts(st)) continue;
+                if (st == Executioner.State.Charge || st == Executioner.State.ChargeWindup) continue;   // (dragged behind him, edge down)
+                Vector3 toHead = Vector3.ProjectOnPlane(head.position - exec.AxeHeadNow, exec.AxeHaftNow);
+                if (toHead.sqrMagnitude < 0.01f) continue;
+                least = Mathf.Min(least, Vector3.Angle(exec.AxeEdgeNow, toHead));
+                frames++;
+            }
+            Time.captureFramerate = 0;
+            Debug.Log($"[axe away] {frames} frames, the edge at the least {least:F0} deg off his head");
+            Assert.IsTrue(recovered, "he struck, got stuck and pulled the axe out");
+            Assert.Greater(frames, 100, "frames between the blows");
+            Assert.Greater(least, 90f, "the edge never faces back towards his head (degrees off the way to it)");
+        }
+
+        /// <summary>(v0.216.7) As he turns, the axe passes from hand to hand before him - it swapped hands in one frame,
+        /// leaping over a metre.</summary>
+        [UnityTest]
+        public IEnumerator AsHeTurns_TheAxePassesFromHandToHand_WithoutALeap()
+        {
+            yield return Arena(-4f);
+            var axe = Part("Axe");
+            yield return Wait(0.5f);
+            Time.captureFramerate = 60;
+            float inR0 = exec.AxeInRight;
+            player.transform.position = new Vector3(exec.transform.position.x + 4f * -exec.Facing, 0.05f, 0f);
+            typeof(Executioner).GetProperty("Facing").SetValue(exec, -exec.Facing);
+            Vector3 last = axe.position;
+            float leap = 0f; int passing = 0;
+            for (int n = 0; n < 90; n++)
+            {
+                yield return null;
+                if (health.Model != null && health.Model.Current < health.Model.Max) health.Model.Restore();
+                if (exec.HandingOver) passing++;
+                if (!Executioner.Cuts(exec.Current)) leap = Mathf.Max(leap, Vector3.Distance(axe.position, last));
+                last = axe.position;
+            }
+            Time.captureFramerate = 0;
+            Debug.Log($"[axe turn] passing {passing} frames, worst step {leap:F2} m, in the right hand {inR0:F2} -> {exec.AxeInRight:F2}");
+            Assert.Greater(Mathf.Abs(exec.AxeInRight - inR0), 0.9f, "the axe went to his other hand");
+            Assert.GreaterOrEqual(passing, 15, "passed over at least a quarter of a second");
+            Assert.Less(leap, 0.45f, "never leaping from hand to hand (worst step a frame, m)");
+        }
 
         void LifeTo(float share) => exec.Health.TryDamage(new DamageInfo { amount = exec.Health.Current - Executioner.MaxHealth * share });
 

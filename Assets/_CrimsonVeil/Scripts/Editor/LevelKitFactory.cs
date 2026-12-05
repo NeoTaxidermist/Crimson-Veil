@@ -452,7 +452,8 @@ namespace CrimsonVeil.EditorTools
             Capsule(go, new Vector3(0f, 1.4f, 0f), 2.8f, 0.5f);
             if (RiggedCreature(go, "Executioner", 10f, 4f, 6f, boss: true) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
-            go.AddComponent<CrimsonVeil.Combat.Executioner>();
+            var exec = go.AddComponent<CrimsonVeil.Combat.Executioner>();
+            BakeHandle(exec, "axeHandle", "Axe", nearButt: true);   // (v0.216.7: swung by the end of its long haft)
             return go;
         }
 
@@ -518,11 +519,11 @@ namespace CrimsonVeil.EditorTools
             return go;
         }
 
-        static void BakeHandle(Component owner, string field, string prop)
+        static void BakeHandle(Component owner, string field, string prop, bool nearButt = false)
         {
             Transform t = null;
             foreach (var c in owner.GetComponentsInChildren<Transform>(true)) if (c.name == prop) { t = c; break; }
-            var h = CrimsonVeil.Combat.HeldProp.HandleOf(t);
+            var h = CrimsonVeil.Combat.HeldProp.HandleOf(t, nearButt);
             if (!h.found) return;
             var so = new SerializedObject(owner);
             var p = so.FindProperty(field);

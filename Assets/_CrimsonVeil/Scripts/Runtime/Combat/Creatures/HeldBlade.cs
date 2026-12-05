@@ -1,0 +1,262 @@
+using UnityEngine;
+
+namespace CrimsonVeil.Combat
+{
+    /// <summary>
+    /// (v0.216.7, the user: "teď vylepši další bosse") A bladed weapon held in a boss's fist by its measured handle, its
+    /// edge turned as one cuts - taken out of the Butcher's cleaver (v0.216.2-v0.216.6) for every boss with a blade:
+    /// in a blow the wrist snaps the haft square to the swing and the edge leads the way the head travels; between the
+    /// blows the edge faces away from him (from his head out to the blade), never back at his own head; stuck in the
+    /// floor or held up in a guard, a fixed way. Call <see cref="Lead"/> each frame after the prop is put in the fist.
+    /// </summary>
+    public sealed class HeldBlade
+    {
+        /// <summary>How far the wrist may snap the blade into the line of the blow, degrees (v0.216.2).</summary>
+        public const float WristSnapMax = 85f;
+        /// <summary>The least a held haft keeps off the forearm's line, degrees (v0.216.2): a wrist bends only so far.</summary>
+        public const float HaftOffForearm = 35f;
+        /// <summary>How far forward (his facing) the edge leans between the blows, against away from his head (v0.216.5).</summary>
+        public const float AwayForward = 0.4f;
+
+        public readonly Transform Prop;
+        public readonly HeldProp.Handle Handle;
+        public readonly bool EdgeBack;
+        /// <summary>How far along the haft (from the grip, in the prop's measure) the head is taken: where it cuts.</summary>
+        public readonly float HeadAt;
+
+        float roll, snap;
+        Vector3 lastWrist, headAt, snapAim;
+        bool hasLastWrist, hasHeadAt;
+
+        public HeldBlade(Transform prop, HeldProp.Handle handle, bool edgeBack = false, float headAt = 0.7f)
+        {
+            Prop = prop; Handle = handle; EdgeBack = edgeBack; HeadAt = headAt;
+        }
+
+        public bool Ready => Prop != null && Handle.found;
+        /// <summary>The edge, as it now points.</summary>
+        public Vector3 EdgeNow => Ready ? Prop.TransformDirection(Handle.edge).normalized : Vector3.zero;
+        /// <summary>From the handle to the head, as it now points.</summary>
+        public Vector3 HaftNow => Ready ? Prop.TransformDirection(Handle.haft).normalized : Vector3.zero;
+        /// <summary>Where it cuts: a point on the haft's line, out at the head (the roll does not move it).</summary>
+        public Vector3 HeadNow => Ready ? Prop.TransformPoint(Handle.grip + Handle.haft * HeadAt) : Vector3.zero;
+        /// <summary>Where the head travels, m/s.</summary>
+        public Vector3 HeadVelocity { get; private set; }
+        /// <summary>Where the wrist that holds it travels, m/s.</summary>
+        public Vector3 WristVelocity { get; private set; }
+        /// <summary>How far the wrist snaps the blade into the blow, 0-1.</summary>
+        public float Snap => snap;
+
+        /// <summary>Away from him, across the haft: from his head out to the blade's head, and a little forward.</summary>
+        public Vector3 AwayFrom(Vector3 head, int facing)
+        {
+            if (!Ready) return Vector3.zero;
+            Vector3 away = (HeadNow - head).normalized + new Vector3(facing, 0f, 0f) * AwayForward;
+            return Vector3.ProjectOnPlane(away, HaftNow).normalized;
+        }
+
+        /// <summary>Its measures start afresh (passed to the other hand, or put down).</summary>
+        public void Reset()
+        {
+            hasLastWrist = hasHeadAt = false; snap = 0f; roll = 0f; snapAim = Vector3.zero; aimHand = null;
+        }
+
+        /// <summary>
+        /// Turns the blade, already held in <paramref name="hand"/>'s fist by its handle: <paramref name="cuts"/> in a blow
+        /// (the wrist snaps it square to the swing, the edge leads), else the edge to <paramref name="fixedEdge"/> when it
+        /// is given (stuck down, a guard up), else away from <paramref name="head"/> (or forward and up when
+        /// <paramref name="away"/> is off).
+        /// </summary>
+        public void Lead(BossRig rig, Transform hand, Transform fore, float dt, Vector3 front, bool cuts, Vector3 fixedEdge, Vector3 head, int facing, bool away = true)
+        {
+            if (!Ready || hand == null) return;
+            Vector3 grip = Prop.TransformPoint(Handle.grip);
+            // the wrist's own travel - not the head's nor the fist's, which the snap and the roll themselves move
+            Vector3 vel = hasLastWrist && dt > 1e-5f ? (hand.position - lastWrist) / dt : Vector3.zero;
+            lastWrist = hand.position; hasLastWrist = true;
+            WristVelocity = vel;
+            float speed = vel.magnitude;
+            Vector3 way = speed > 1e-3f ? vel / speed : front;
+            float cutting = cuts ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.5f, 5f, speed)) : 0f;
+            snap = Mathf.Lerp(snap, cutting, 1f - Mathf.Exp(-25f * dt));
+
+            Vector3 haft = Prop.TransformDirection(Handle.haft).normalized;
+            if (snap <= 0.01f) snapAim = Vector3.zero;
+            Transform shoulder = fore != null ? fore.parent : null;
+            if (snap > 0.01f && shoulder != null && rig.HasFist(hand))
+            {
+                // out from the shoulder, square to the blow - yet a wrist bends only so far: kept off the forearm's line
+                Vector3 outward = BlowHaft(grip - shoulder.position, way, (hand.position - fore.position).normalized, haft);
+                // (eased: as the swing turns, or the arm reaches along it, the way square to it swings fast - it flicked)
+                if (snapAim.sqrMagnitude < 0.5f) snapAim = haft;
+                if (outward.sqrMagnitude > 1e-4f) snapAim = Vector3.Slerp(snapAim, outward, 1f - Mathf.Exp(-28f * dt)).normalized;
+                if (snapAim.sqrMagnitude > 0.5f)
+                {
+                    Quaternion turn = Quaternion.FromToRotation(haft, snapAim);
+                    turn.ToAngleAxis(out float angle, out Vector3 axis);
+                    if (angle > 180f) angle -= 360f;
+                    angle = Mathf.Clamp(angle, -WristSnapMax, WristSnapMax) * snap;
+                    hand.rotation = Quaternion.AngleAxis(angle, axis) * hand.rotation;
+                    HeldProp.HoldByHandle(Prop, Handle, rig.Grip(hand), rig.Fist(hand), Handle.haft, Handle.edge, EdgeBack);
+                    grip = Prop.TransformPoint(Handle.grip);
+                    haft = Prop.TransformDirection(Handle.haft).normalized;
+                }
+            }
+            Vector3 edgeW = Prop.TransformDirection(Handle.edge).normalized;
+            Vector3 at = HeadNow;
+            HeadVelocity = hasHeadAt && dt > 1e-5f ? (at - headAt) / dt : Vector3.zero;
+            headAt = at; hasHeadAt = true;
+            if (HeadVelocity.sqrMagnitude > 1f) way = HeadVelocity.normalized;
+
+            Vector3 want = (front + Vector3.up * 0.5f).normalized;
+            if (away) { Vector3 a = AwayFrom(head, facing); if (a.sqrMagnitude > 0.5f) want = a; }
+            if (fixedEdge.sqrMagnitude > 0.5f) want = fixedEdge;
+            else if (cuts) want = Vector3.Slerp(want, way, cutting);
+            Vector3 across = Vector3.ProjectOnPlane(want, haft);
+            if (across.sqrMagnitude > 0.04f)
+            {
+                float target = roll + Vector3.SignedAngle(Quaternion.AngleAxis(roll, haft) * edgeW, across, haft);
+                roll = Mathf.LerpAngle(roll, target, 1f - Mathf.Exp(-(cuts ? 60f : 14f) * dt));
+            }
+            Quaternion q = Quaternion.AngleAxis(roll, haft);
+            Prop.SetPositionAndRotation(grip + q * (Prop.position - grip), q * Prop.rotation);
+        }
+
+        /// <summary>(v0.216.2) The haft's way in a blow: square to the way it travels, as near to out from the shoulder
+        /// as it goes, yet at least <see cref="HaftOffForearm"/> off the forearm's line - and of two ways as good, the one
+        /// nearer where the haft now lies (else it flicked from side to side of the forearm frame by frame).</summary>
+        public static Vector3 BlowHaft(Vector3 fromShoulder, Vector3 way, Vector3 forearm, Vector3 now)
+        {
+            Vector3 a = Vector3.ProjectOnPlane(fromShoulder, way);
+            if (a.sqrMagnitude < 1e-6f) a = Vector3.ProjectOnPlane(forearm, way);
+            if (a.sqrMagnitude < 1e-6f) return Vector3.zero;
+            a.Normalize();
+            Vector3 b = Vector3.Cross(way, a);
+            float minDot = Mathf.Cos(HaftOffForearm * Mathf.Deg2Rad);
+            Vector3 best = Vector3.zero; float bestScore = -2f;
+            for (int i = 0; i < 72; i++)
+            {
+                float t = i * (Mathf.PI * 2f / 72f);
+                Vector3 d = a * Mathf.Cos(t) + b * Mathf.Sin(t);
+                float score = Vector3.Dot(d, a) + 0.5f * Vector3.Dot(d, now);
+                if (Vector3.Dot(d, forearm) > minDot) continue;
+                if (score > bestScore) { bestScore = score; best = d; }
+            }
+            return best;
+        }
+
+        /// <summary>(v0.216.7) Without a captured move to turn the wrist: the hand turned so the haft runs the way the
+        /// pose wants it - but only as far as a wrist turns (<paramref name="maxDegrees"/>), so it stays across the fist,
+        /// not glued on along the forearm. Call with the wrist at its rest; the prop is then held again by its handle.</summary>
+        public void AimHaft(BossRig rig, Transform hand, Transform fore, Vector3 dir, float maxDegrees, float dt, float rate = 10f)
+        {
+            if (!Ready || hand == null || !rig.HasFist(hand)) return;
+            if (dir.sqrMagnitude > 1e-6f) TurnTowards(rig, hand, fore, dir, maxDegrees);
+            // (eased: from one pose's way to the next the axe swung round in a frame, 0.8 m at its head)
+            Quaternion want = hand.localRotation;
+            if (aimHand != hand) { aimHand = hand; aimLocal = want; }
+            else aimLocal = Quaternion.Slerp(aimLocal, want, 1f - Mathf.Exp(-rate * dt));
+            hand.localRotation = aimLocal;
+            // (as the arm swings faster than the eased wrist follows, the forearm caught up with the haft: kept off it still)
+            if (fore != null)
+            {
+                Vector3 haft = rig.Fist(hand) * Vector3.up, arm = (hand.position - fore.position).normalized;
+                float a = Vector3.Angle(haft, arm), lineOff = Mathf.Min(a, 180f - a);
+                if (lineOff < HaftOffForearm)
+                {
+                    Vector3 lineDir = a <= 90f ? arm : -arm;
+                    Vector3 axis = Vector3.Cross(lineDir, haft);
+                    if (axis.sqrMagnitude < 1e-8f) axis = Vector3.Cross(lineDir, Vector3.forward);
+                    // (pushed off at a wrist's pace, and kept: pushed off at once the head leapt half a metre)
+                    float push = Mathf.Min(HaftOffForearm - lineOff, PushOffSpeed * dt);
+                    hand.rotation = Quaternion.AngleAxis(push, axis.normalized) * hand.rotation;
+                    aimLocal = hand.localRotation;
+                }
+            }
+        }
+
+        /// <summary>How fast the forearm pushes a haft it catches up with off its line, degrees a second (v0.216.7).</summary>
+        public const float PushOffSpeed = 720f;
+
+        Transform aimHand;
+        Quaternion aimLocal = Quaternion.identity;
+
+        void TurnTowards(BossRig rig, Transform hand, Transform fore, Vector3 dir, float maxDegrees)
+        {
+            Vector3 haft = rig.Fist(hand) * Vector3.up;
+            // never on along the forearm's line: kept at least HaftOffForearm off it, on the side the haft now lies
+            if (fore != null)
+            {
+                Vector3 arm = (hand.position - fore.position).normalized;
+                dir = dir.normalized;
+                float a = Vector3.Angle(dir, arm), lineOff = Mathf.Min(a, 180f - a);
+                if (lineOff < HaftOffForearm)
+                {
+                    Vector3 lineDir = a <= 90f ? arm : -arm;
+                    Vector3 side = Vector3.ProjectOnPlane(dir, arm);
+                    if (side.sqrMagnitude < 1e-4f) side = Vector3.ProjectOnPlane(haft, arm);
+                    if (side.sqrMagnitude > 1e-6f)
+                        dir = Quaternion.AngleAxis(HaftOffForearm, Vector3.Cross(lineDir, side.normalized)) * lineDir;
+                }
+            }
+            Quaternion turn = Quaternion.FromToRotation(haft, dir.normalized);
+            turn.ToAngleAxis(out float angle, out Vector3 axis);
+            if (angle > 180f) angle -= 360f;
+            if (Mathf.Abs(angle) < 1e-3f || axis.sqrMagnitude < 1e-6f) return;
+            hand.rotation = Quaternion.AngleAxis(Mathf.Clamp(angle, -maxDegrees, maxDegrees), axis) * hand.rotation;
+        }
+    }
+
+    /// <summary>
+    /// (v0.216.4, the Butcher; v0.216.7 shared) A boss's weapon passing from hand to hand as he turns: it is in the hand
+    /// on the camera's side, and rather than swapping hands in one frame as he turns it is carried across before him, at
+    /// no less than <see cref="Time"/> from hand to hand.
+    /// </summary>
+    public sealed class HandOver
+    {
+        /// <summary>Over how much of his turn (the visual's right side, -1..1 along x) the weapon passes.</summary>
+        public const float Band = 0.9f;
+        /// <summary>The least time it takes from hand to hand, seconds.</summary>
+        public const float Time = 0.35f;
+        /// <summary>How far before him (towards the camera) it passes, metres.</summary>
+        public const float Reach = 0.45f;
+
+        float value = -1f;
+
+        /// <summary>Follows his turn (<paramref name="side"/>: the visual's right, along x), no faster than <see cref="Time"/>;
+        /// off (<paramref name="passes"/> false) it swaps at once, as it did.</summary>
+        public void Step(float side, float dt, bool passes = true)
+        {
+            float want = passes ? Mathf.InverseLerp(-Band, Band, side) : side >= 0f ? 1f : 0f;
+            value = value < 0f || !passes ? want : Mathf.MoveTowards(value, want, dt / Time);
+        }
+
+        /// <summary>How far the weapon is in his right hand, 0-1 (before the first step: by <paramref name="side"/>).</summary>
+        public float InRight(float side) => value >= 0f ? Mathf.SmoothStep(0f, 1f, value) : side >= 0f ? 1f : 0f;
+
+        /// <summary>Whether it is passing now.</summary>
+        public bool Passing { get { float h = InRight(1f); return h > 0.001f && h < 0.999f; } }
+
+        /// <summary>The prop on its way from one fist to the other: held in each, placed between the two holds by
+        /// <paramref name="inRight"/> (0 the left fist, 1 the right), swung out before him (towards the camera) so it does not
+        /// pass through his belly. False without two fists or a measured handle.</summary>
+        public static bool PassAcross(BossRig rig, Transform prop, in HeldProp.Handle h, float inRight, bool edgeBack, out Vector3 between)
+        {
+            between = default;
+            if (!h.found || rig.HandL == null || rig.HandR == null || !rig.HasFist(rig.HandL) || !rig.HasFist(rig.HandR)) return false;
+            HeldProp.HoldByHandle(prop, h, rig.Grip(rig.HandL), rig.Fist(rig.HandL), Vector3.forward, Vector3.up, edgeBack);
+            Vector3 pL = prop.position; Quaternion rL = prop.rotation;
+            HeldProp.HoldByHandle(prop, h, rig.Grip(rig.HandR), rig.Fist(rig.HandR), Vector3.forward, Vector3.up, edgeBack);
+            Vector3 pR = prop.position; Quaternion rR = prop.rotation;
+            between = Vector3.Lerp(rig.Grip(rig.HandL), rig.Grip(rig.HandR), inRight);
+            var cam = Camera.main;
+            Vector3 toCam = cam != null ? cam.transform.position - between : Vector3.back;
+            toCam.y = 0f;
+            toCam = toCam.sqrMagnitude > 1e-4f ? toCam.normalized : Vector3.back;
+            Vector3 swing = toCam * (Mathf.Sin(inRight * Mathf.PI) * Reach);
+            between += swing;
+            prop.SetPositionAndRotation(Vector3.Lerp(pL, pR, inRight) + swing, Quaternion.Slerp(rL, rR, inRight));
+            return true;
+        }
+    }
+}

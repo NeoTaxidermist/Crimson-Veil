@@ -282,6 +282,13 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.216.7 (uživatel: „teď vylepši další bosse“):** první je popravčí.
+    - **Úchop:** `HeldProp.MeasureHandle(..., nearButt)` dává úchop 16 % délky od konce topůrka (`LongHaftGrip`). Zapnuté jen v `LevelKitFactory` pro popravčího (`BakeHandle(..., nearButt: true)`), prefab je přestavěný. Grip (0, −0,157, −0,281), ostří (0,−1,0).
+    - **Sdílený kód:** nový `HeldBlade.cs`: `HeldBlade` (ostří, švih zápěstí, `AimHaft` s odtlačením od předloktí rychlostí 720°/s) a `HandOver` (předávání z ruky do ruky). Řezník je na něj převedený beze změny chování (ButcherPlayTests 21 z 21).
+    - **Popravčí:** `Executioner.HoldsByHandle`, `PlaceAxe` drží sekeru za rukojeť, `EaseAxe` 0,35 s po předání. Stará cesta „položená na předloktí“ zůstala jako záloha.
+    - **Měření:** `TempReadmeMedia.M67_ExecutionerAxe` (vypnuto/zapnuto, log `readme/execaxe/log.txt`). Srovnání `popravci_sekera.png` poslané uživateli.
+    - **Testy:** ExecutionerPlayTests + M67 prošly 13 z 13, ButcherPlayTests 21 z 21.
+    - **Ještě nesedí:** při švihu (Sweep) ostří vede jen průměrně 75° od směru. Ve hře uživatel neověřil. Na řadu přijdou `Reaper` (kosa), `Jester` a `PlagueDoctor`. Ent nemá kosti prstů.
   - **v0.216.6 (uživatel u srovnání v0.216.5: „vždyť ten nahoře je dobře, ostřím dopředu, a ten spodní blbě“):**
     - **Příčina:** `HeldProp.MeasureHandle` bral za ostří stranu čepele, která sahá dál od rukojeti. U sekáčku je to 0,32 m proti 0,31 m, takže vyhrál hřbet. Všechno natáčení ostří (v0.216.0–v0.216.5) tedy natáčelo hřbet a značky v `M66` byly na hřbetu.
     - **Oprava:** když se dosahy liší o méně než 20 %, rozhodne tloušťka krajní pětiny čepele (ostří 0,001 m, hřbet 0,048 m). Prefab je přestavěný (`cleaverHandle.edge` (0,−1,0) → (0,1,0)), hák zůstal (0,1,0).

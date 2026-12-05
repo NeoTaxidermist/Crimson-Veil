@@ -135,7 +135,7 @@ namespace CrimsonVeil.Combat
         float legL, legR, kneeL, kneeR;
         // (v0.216.2) measured when the prefab is built (LevelKitFactory): in the game the model's mesh cannot be read
         [SerializeField] HeldProp.Handle cleaverHandle, hookHandle;
-        float cleaverRoll, cleaverSnap; Vector3 lastHead, headAt, snapAim; bool hasLastHead, hasHeadAt;   // (v0.216.2) the edge leads the blade
+        HeldBlade blade;   // (v0.216.2) the edge leads the blade (v0.216.7: shared with the other bosses)
         Vector3 cleaverAxis, hookAxis, cleaverEdge, hookEdge;   // (v0.168: the edge from the blade's own shape - a fixed "back" lay along the haft, and the blade turned anyhow)
         CreatureTurn turn = new CreatureTurn(1);
 
@@ -151,6 +151,7 @@ namespace CrimsonVeil.Combat
             if (cleaver != null) { cleaver.SetParent(visual, true); cleaverAxis = HeldProp.LongAxis(cleaver); cleaverEdge = HeldProp.BladeAxis(cleaver, cleaverAxis); }
             if (hook != null) { hook.SetParent(visual, true); hookAxis = HeldProp.LongAxis(hook); hookEdge = HeldProp.BladeAxis(hook, hookAxis); }
             if (!cleaverHandle.found) cleaverHandle = HeldProp.HandleOf(cleaver);   // (v0.216.1)
+            blade = new HeldBlade(cleaver, cleaverHandle, ButcherPose.CleaverEdgeBack);
             if (!hookHandle.found) hookHandle = HeldProp.HandleOf(hook);
             CarcassTemplate = visual != null ? CreatureParts.Find(visual, "Carcass") : null;
             MeatTemplate = visual != null ? CreatureParts.Find(visual, "MeatChunk") : null;
@@ -956,15 +957,15 @@ namespace CrimsonVeil.Combat
         public static bool Cuts(State s) => s == State.Chop || s == State.Sweep || s == State.Spin;
 
         /// <summary>The edge, as it now points (v0.216.2), for tests.</summary>
-        public Vector3 CleaverEdgeNow => cleaver != null && cleaverHandle.found ? cleaver.TransformDirection(cleaverHandle.edge).normalized : Vector3.zero;
+        public Vector3 CleaverEdgeNow => blade != null ? blade.EdgeNow : Vector3.zero;
         /// <summary>From the handle to the head, as it now points (v0.216.2), for tests.</summary>
-        public Vector3 CleaverHaftNow => cleaver != null && cleaverHandle.found ? cleaver.TransformDirection(cleaverHandle.haft).normalized : Vector3.zero;
+        public Vector3 CleaverHaftNow => blade != null ? blade.HaftNow : Vector3.zero;
         /// <summary>Where the head of the cleaver travels, m/s (v0.216.2), for tests.</summary>
-        public Vector3 CleaverHeadVelocity { get; private set; }
+        public Vector3 CleaverHeadVelocity => blade != null ? blade.HeadVelocity : Vector3.zero;
         /// <summary>Where the wrist that holds it travels, m/s (v0.216.2), for tests.</summary>
-        public Vector3 CleaverWristVelocity { get; private set; }
+        public Vector3 CleaverWristVelocity => blade != null ? blade.WristVelocity : Vector3.zero;
         /// <summary>How far the wrist snaps the cleaver into the blow, 0-1 (v0.216.2), for tests.</summary>
-        public float CleaverSnap => cleaverSnap;
+        public float CleaverSnap => blade != null ? blade.Snap : 0f;
 
         /// <summary>(v0.216.2) Off only to show the cleaver as it was held before, side by side.</summary>
         public static bool EdgeLeads = true;
@@ -972,111 +973,19 @@ namespace CrimsonVeil.Combat
         /// <summary>(v0.216.5) Off only to show the edge as it pointed before (forward and up, whatever the arm did), side by side.</summary>
         public static bool EdgeAway = true;
 
+        Vector3 HeadPoint { get { Transform head = rig?.Head?.Transform; return head != null ? head.position : transform.position + Vector3.up * 2f; } }
+
         /// <summary>(v0.216.5, the user: "pořád bych řekl, že si ostřím sekáčku míří k hlavě a ne od sebe") Away from him,
         /// across the haft: from his head out to the cleaver's head, and a little forward - raised over his shoulder the
         /// edge faces up and back, never down at his own head; lowered at his side it faces down and forward.</summary>
-        public Vector3 CleaverAwayNow
-        {
-            get
-            {
-                if (cleaver == null || !cleaverHandle.found) return Vector3.zero;
-                Transform head = rig?.Head?.Transform;
-                Vector3 from = head != null ? head.position : transform.position + Vector3.up * 2f;
-                Vector3 at = cleaver.TransformPoint(cleaverHandle.grip + cleaverHandle.haft * 0.7f);
-                Vector3 away = (at - from).normalized + new Vector3(Facing, 0f, 0f) * 0.4f;
-                return Vector3.ProjectOnPlane(away, CleaverHaftNow).normalized;
-            }
-        }
+        public Vector3 CleaverAwayNow => blade != null ? blade.AwayFrom(HeadPoint, Facing) : Vector3.zero;
 
         /// <summary>(v0.216.2) How far the wrist may snap the cleaver into the line of the blow, degrees.</summary>
-        public const float WristSnapMax = 85f;
-
-        /// <summary>(v0.216.2, the user: "a čepel má jít vždycky kupředu v tom pohybu, tak se přece seká") In a blow the wrist
-        /// snaps the cleaver out into the line of the arm - the haft square to the way the fist travels - as one cuts:
-        /// held as the captured fist held it, the haft lay along the swing and the cleaver went in tip first. The whole hand
-        /// turns, so the fingers stay round the handle. Then the cleaver rolls about its haft so its edge leads: in a blow the
-        /// way the fist travels, stuck downwards, otherwise forward and up, towards the next blow.</summary>
-        void LeadWithEdge(Transform hand, Transform fore, float dt, Vector3 front)
-        {
-            Vector3 grip = cleaver.TransformPoint(cleaverHandle.grip);
-            // the wrist's own travel - not the head's nor the fist's, which the snap and the roll themselves move
-            Vector3 vel = hasLastHead && dt > 1e-5f ? (hand.position - lastHead) / dt : Vector3.zero;
-            lastHead = hand.position; hasLastHead = true;
-            CleaverWristVelocity = vel;
-            float speed = vel.magnitude;
-            Vector3 way = speed > 1e-3f ? vel / speed : front;
-            float cutting = Cuts(Current) ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.5f, 5f, speed)) : 0f;
-            cleaverSnap = Mathf.Lerp(cleaverSnap, cutting, 1f - Mathf.Exp(-25f * dt));
-
-            Vector3 haft = cleaver.TransformDirection(cleaverHandle.haft).normalized;
-            if (cleaverSnap <= 0.01f) snapAim = Vector3.zero;
-            Transform shoulder = fore != null ? fore.parent : null;
-            if (cleaverSnap > 0.01f && shoulder != null && rig.HasFist(hand))
-            {
-                // out from the shoulder, square to the blow - yet a wrist bends only so far: kept off the forearm's line
-                Vector3 outward = BlowHaft(grip - shoulder.position, way, (hand.position - fore.position).normalized, haft);
-                // (eased: as the swing turns, or the arm reaches along it, the way square to it swings fast - the cleaver flicked)
-                if (snapAim.sqrMagnitude < 0.5f) snapAim = haft;
-                if (outward.sqrMagnitude > 1e-4f) snapAim = Vector3.Slerp(snapAim, outward, 1f - Mathf.Exp(-28f * dt)).normalized;
-                if (snapAim.sqrMagnitude > 0.5f)
-                {
-                    Quaternion turn = Quaternion.FromToRotation(haft, snapAim);
-                    turn.ToAngleAxis(out float angle, out Vector3 axis);
-                    if (angle > 180f) angle -= 360f;
-                    angle = Mathf.Clamp(angle, -WristSnapMax, WristSnapMax) * cleaverSnap;
-                    hand.rotation = Quaternion.AngleAxis(angle, axis) * hand.rotation;
-                    HeldProp.HoldByHandle(cleaver, cleaverHandle, rig.Grip(hand), rig.Fist(hand), cleaverAxis, cleaverEdge, ButcherPose.CleaverEdgeBack);
-                    grip = cleaver.TransformPoint(cleaverHandle.grip);
-                    haft = cleaver.TransformDirection(cleaverHandle.haft).normalized;
-                }
-            }
-            Vector3 edgeW = cleaver.TransformDirection(cleaverHandle.edge).normalized;
-            // the head's travel (a point on the haft's line: the roll below does not move it) - the edge leads that
-            Vector3 head = cleaver.TransformPoint(cleaverHandle.grip + cleaverHandle.haft * 0.7f);
-            CleaverHeadVelocity = hasHeadAt && dt > 1e-5f ? (head - headAt) / dt : Vector3.zero;
-            headAt = head; hasHeadAt = true;
-            if (CleaverHeadVelocity.sqrMagnitude > 1f) way = CleaverHeadVelocity.normalized;
-
-            Vector3 want = (front + Vector3.up * 0.5f).normalized;
-            if (EdgeAway) { Vector3 away = CleaverAwayNow; if (away.sqrMagnitude > 0.5f) want = away; }
-            if (Current == State.Stuck) want = Vector3.down;
-            else if (Current == State.Guard) want = Vector3.up;
-            else if (Cuts(Current)) want = Vector3.Slerp(want, way, cutting);
-            Vector3 across = Vector3.ProjectOnPlane(want, haft);
-            if (across.sqrMagnitude > 0.04f)
-            {
-                float target = cleaverRoll + Vector3.SignedAngle(Quaternion.AngleAxis(cleaverRoll, haft) * edgeW, across, haft);
-                cleaverRoll = Mathf.LerpAngle(cleaverRoll, target, 1f - Mathf.Exp(-(Cuts(Current) ? 60f : 14f) * dt));
-            }
-            Quaternion q = Quaternion.AngleAxis(cleaverRoll, haft);
-            cleaver.SetPositionAndRotation(grip + q * (cleaver.position - grip), q * cleaver.rotation);
-        }
-
+        public const float WristSnapMax = HeldBlade.WristSnapMax;
         /// <summary>The least a held haft keeps off the forearm's line, degrees (v0.216.2): a wrist bends only so far.</summary>
-        public const float HaftOffForearm = 35f;
-
-        /// <summary>(v0.216.2) The haft's way in a blow: square to the way it travels, as near to out from the shoulder
-        /// as it goes, yet at least <see cref="HaftOffForearm"/> off the forearm's line - and of two ways as good, the one
-        /// nearer where the haft now lies (else it flicked from side to side of the forearm frame by frame).</summary>
-        public static Vector3 BlowHaft(Vector3 fromShoulder, Vector3 way, Vector3 forearm, Vector3 now)
-        {
-            Vector3 a = Vector3.ProjectOnPlane(fromShoulder, way);
-            if (a.sqrMagnitude < 1e-6f) a = Vector3.ProjectOnPlane(forearm, way);
-            if (a.sqrMagnitude < 1e-6f) return Vector3.zero;
-            a.Normalize();
-            Vector3 b = Vector3.Cross(way, a);
-            float minDot = Mathf.Cos(HaftOffForearm * Mathf.Deg2Rad);
-            Vector3 best = Vector3.zero; float bestScore = -2f;
-            for (int i = 0; i < 72; i++)
-            {
-                float t = i * (Mathf.PI * 2f / 72f);
-                Vector3 d = a * Mathf.Cos(t) + b * Mathf.Sin(t);
-                float score = Vector3.Dot(d, a) + 0.5f * Vector3.Dot(d, now);
-                if (Vector3.Dot(d, forearm) > minDot) continue;
-                if (score > bestScore) { bestScore = score; best = d; }
-            }
-            return best;
-        }
+        public const float HaftOffForearm = HeldBlade.HaftOffForearm;
+        /// <summary>(v0.216.2) The haft's way in a blow (v0.216.7: <see cref="HeldBlade.BlowHaft"/>).</summary>
+        public static Vector3 BlowHaft(Vector3 fromShoulder, Vector3 way, Vector3 forearm, Vector3 now) => HeldBlade.BlowHaft(fromShoulder, way, forearm, now);
 
         /// <summary>(v0.216.4) The prop on its way from one fist to the other as he turns: held in each, and placed between
         /// the two holds by <paramref name="inRight"/> (0 the left fist, 1 the right), swung out before him on the way
@@ -1119,14 +1028,16 @@ namespace CrimsonVeil.Combat
                     if (HandingOver && PassAcross(cleaver, cleaverHandle, CleaverInRight, ButcherPose.CleaverEdgeBack, out Vector3 between))
                     {
                         // (v0.216.4) passing to the other hand: no wrist snap, no roll, and their measures start afresh
-                        hasLastHead = hasHeadAt = false; cleaverSnap = 0f; cleaverRoll = 0f; snapAim = Vector3.zero;
+                        blade.Reset();
                         HeldProp.KeepAbove(cleaver, between, transform.position.y, 0.02f);
                     }
                     else
                     {
                         if (rig.HasFist(hand)) HeldProp.HoldByHandle(cleaver, cleaverHandle, rig.Grip(hand), rig.Fist(hand), cleaverAxis, cleaverEdge, ButcherPose.CleaverEdgeBack);
                         else cleaver.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(cleaverAxis, along, cleaverEdge, edge));
-                        if (cleaverHandle.found && EdgeLeads) LeadWithEdge(hand, fore, dt, front);
+                        if (cleaverHandle.found && EdgeLeads)
+                            blade.Lead(rig, hand, fore, dt, front, Cuts(Current),
+                                Current == State.Stuck ? Vector3.down : Current == State.Guard ? Vector3.up : Vector3.zero, HeadPoint, Facing, EdgeAway);
                         HeldProp.KeepAbove(cleaver, rig.Grip(hand), transform.position.y, Current == State.Stuck ? 0.25f : 0.02f);
                     }
                 }

@@ -288,26 +288,28 @@ namespace CrimsonVeil.Combat
         static readonly System.Collections.Generic.Dictionary<Mesh, Handle> handles = new System.Collections.Generic.Dictionary<Mesh, Handle>();
 
         /// <summary>The prop's handle (cached per mesh; <see cref="Handle.found"/> false without a mesh or a narrow end).</summary>
-        public static Handle HandleOf(Transform t)
+        public static Handle HandleOf(Transform t, bool nearButt = false)
         {
             var mf = t != null ? t.GetComponent<MeshFilter>() : null;
             var mesh = mf != null ? mf.sharedMesh : null;
             if (mesh == null) return default;
-            if (handles.TryGetValue(mesh, out var known)) return known;
+            if (!nearButt && handles.TryGetValue(mesh, out var known)) return known;
             // (v0.216.2) in play - in the game - an imported model's vertices cannot be read: measured when the prefab is built
             if (!mesh.isReadable && Application.isPlaying) return default;
-            var h = MeasureHandle(mesh.vertices, mesh.triangles, mesh.bounds);
-            handles[mesh] = h;
+            var h = MeasureHandle(mesh.vertices, mesh.triangles, mesh.bounds, nearButt);
+            if (!nearButt) handles[mesh] = h;
             return h;
         }
 
         /// <summary>A narrow end's bins are under this share of the widest cross-section.</summary>
         public const float HandleNarrow = 0.65f;
+        /// <summary>(v0.216.7) How far up a long haft the fist holds it, a share of the whole length from the butt.</summary>
+        public const float LongHaftGrip = 0.16f;
         const int Bins = 24;
 
         /// <summary>The handle from the mesh's surface (sampled evenly over its triangles, so a broad flat blade of a few
         /// big triangles counts as broad), cut into slices along its length.</summary>
-        public static Handle MeasureHandle(Vector3[] v, int[] tri, Bounds b)
+        public static Handle MeasureHandle(Vector3[] v, int[] tri, Bounds b, bool nearButt = false)
         {
             var e = b.extents;
             int k = e.x >= e.y && e.x >= e.z ? 0 : (e.y >= e.z ? 1 : 2), a1 = (k + 1) % 3, a2 = (k + 2) % 3;
@@ -358,6 +360,15 @@ namespace CrimsonVeil.Combat
             for (int i = first; i <= last; i++) { m1 += (lo1[i] + hi1[i]) * 0.5f; m2 += (lo2[i] + hi2[i]) * 0.5f; }
             m1 /= run; m2 /= run;
             h.grip[k] = b.min[k] + (first + last + 1) * 0.5f / Bins * len;
+            // (v0.216.7, <paramref name="nearButt"/>) a long haft swung by its end - the Executioner's axe, two metres of
+            // it - is held near its butt, not in its middle (held there, half the haft stuck out behind the fist): at most
+            // LongHaftGrip of the length from the butt
+            float runLen = run / (float)Bins * len;
+            if (nearButt && runLen * 0.5f > LongHaftGrip * len)
+            {
+                float butt = atHigh ? b.max[k] : b.min[k];
+                h.grip[k] = butt + (atHigh ? -1f : 1f) * LongHaftGrip * len;
+            }
             h.grip[a1] = m1; h.grip[a2] = m2;
             h.haft = Vector3.zero; h.haft[k] = atHigh ? -1f : 1f;
             // the edge: the head's side that reaches further from the handle's line (in the broader of the two axes)

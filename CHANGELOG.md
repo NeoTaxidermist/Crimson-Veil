@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.216.7] – 2026-12-05
+### Změněno
+- **Popravčí drží sekeru v pěsti za konec topůrka, jako řezník sekáček.** Dosud ji měl položenou v půlce topůrka podél předloktí a při otočce mu skočila z ruky do ruky (přes 1 m za snímek).
+  - **Úchop:** rukojeť se u dlouhé sekery hledá blízko konce topůrka (`HeldProp.LongHaftGrip`, 16 % délky od konce). Zapíná se jen pro popravčího, sekáček řezníka zůstal beze změny.
+  - **Zápěstí:** ruka natáčí topůrko směrem, kam ho chce póza, plynule a vždy aspoň 35° od předloktí. Topůrko nikdy neleží podél paže.
+  - **Ostří:** při rozsudku (seku shora) vede ostří směr pohybu hlavice, průměrně 33° od něj. Mezi seky míří ostří od jeho hlavy, nejméně 106° od ní. Zaseknutá sekera a útok s vlečenou sekerou mají ostří dolů.
+  - **Otočka:** sekera přejde z ruky do ruky před tělem (`HandOver`, 0,35 s) a pak plynule dosedne do nového úchopu. Největší krok mimo seky je teď 0,29 m, dřív 1,15 m.
+  - **Společný kód:** úchop, ostří a předávání jsou ve třídě `HeldBlade` / `HandOver`, kterou používá řezník i popravčí. Další bossové ji mohou použít stejně.
+  - **Testy:** `ExecutionerPlayTests` `TheAxe_IsHeldInHisFistByItsHandle_AndItsEdgeLeadsTheVerdict`, `BetweenTheBlows_TheAxesEdge_NeverFacesHisHead`, `AsHeTurns_TheAxePassesFromHandToHand_WithoutALeap`.
+
 ## [0.216.6] – 2026-12-05
 ### Opraveno
 - **Sekáček má ostří tam, kde ho má model.** Za ostří se dosud považoval hřbet čepele, takže od v0.216.0 se natáčel hřbet: hřbet vedl sek, hřbetem se sekáček zasekl do podlahy a v0.216.5 ho otočila „od sebe“, čímž skutečné ostří mířilo k hlavě.

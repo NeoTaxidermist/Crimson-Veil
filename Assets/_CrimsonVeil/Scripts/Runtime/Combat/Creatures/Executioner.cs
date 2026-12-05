@@ -73,6 +73,10 @@ namespace CrimsonVeil.Combat
 
         Transform visual, axe;
         Vector3 axeAxis, axeEdge;   // (v0.168: the edge from the blade's own shape - a fixed "back" lay along the haft, and the blade turned anyhow)
+        // (v0.216.7) the axe's handle, measured when the prefab is built (in the game the model's mesh cannot be read)
+        [SerializeField] HeldProp.Handle axeHandle;
+        HeldBlade blade;
+        readonly HandOver handOver = new HandOver();
         BossRig rig = BossRig.Empty;
         CreaturePose posed;
         float legL, legR, kneeL, kneeR;
@@ -88,6 +92,8 @@ namespace CrimsonVeil.Combat
             visual = CreatureParts.Find(transform, "Visual");
             axe = visual != null ? CreatureParts.Find(visual, "Axe") : null;
             if (axe != null) { axe.SetParent(visual, true); axeAxis = HeldProp.LongAxis(axe, signed: false); axeEdge = HeldProp.BladeAxis(axe, axeAxis); }
+            if (axe != null && !axeHandle.found) axeHandle = HeldProp.HandleOf(axe);
+            blade = new HeldBlade(axe, axeHandle, false, AxeHeadAt(axe, axeHandle));
             if (visual != null)
                 foreach (var r in visual.GetComponentsInChildren<Renderer>(true))
                     foreach (var m in r.sharedMaterials)
@@ -355,13 +361,48 @@ namespace CrimsonVeil.Combat
 
         // ------------------------------------------------------------------ the body
 
+        /// <summary>(v0.216.7) Off only to show the axe as it was held before (laid along the forearm), side by side.</summary>
+        public static bool HoldsByHandle = true;
+
+        float SideNow() => visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
+
+        /// <summary>How far the axe is in his right hand, 0-1 (v0.216.7: passed from hand to hand as he turns).</summary>
+        public float AxeInRight => handOver.InRight(SideNow());
+        /// <summary>Whether the axe is passing from hand to hand (v0.216.7).</summary>
+        public bool HandingOver => HoldsByHandle && handOver.Passing;
+
         /// <summary>The axe is in the arm on the camera's side (before his body whichever way he faces).</summary>
         Transform AxeHand(out Transform forearm)
         {
-            float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            forearm = side >= 0f ? rig.LowerArmR : rig.LowerArmL;
-            return side >= 0f ? rig.HandR : rig.HandL;
+            bool right = AxeInRight >= 0.5f;   // (v0.216.7: as the axe passes, not as he turns)
+            forearm = right ? rig.LowerArmR : rig.LowerArmL;
+            return right ? rig.HandR : rig.HandL;
         }
+
+        /// <summary>Where the axe cuts: out along the haft from the grip, most of the way to its far end (in its measure).</summary>
+        static float AxeHeadAt(Transform axe, in HeldProp.Handle h)
+        {
+            var mf = axe != null ? axe.GetComponent<MeshFilter>() : null;
+            if (mf == null || mf.sharedMesh == null || !h.found) return 0.7f;
+            var b = mf.sharedMesh.bounds;
+            float far = 0f;
+            for (int i = 0; i < 8; i++)
+            {
+                var c = new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
+                far = Mathf.Max(far, Vector3.Dot(c - h.grip, h.haft));
+            }
+            return far * 0.85f;
+        }
+
+        // ---- for tests (v0.216.7)
+        public Vector3 AxeEdgeNow => blade != null ? blade.EdgeNow : Vector3.zero;
+        public Vector3 AxeHaftNow => blade != null ? blade.HaftNow : Vector3.zero;
+        public Vector3 AxeHeadVelocity => blade != null ? blade.HeadVelocity : Vector3.zero;
+        public Vector3 AxeHeadNow => blade != null ? blade.HeadNow : Vector3.zero;
+        public Vector3 AxeAwayNow => blade != null ? blade.AwayFrom(HeadPoint, Facing) : Vector3.zero;
+        Vector3 HeadPoint { get { Transform head = rig?.Head?.Transform; return head != null ? head.position : transform.position + Vector3.up * 2.3f; } }
+        /// <summary>Is this a blow, where the axe cuts the air?</summary>
+        public static bool Cuts(State s) => s == State.Verdict || s == State.Sweep;
 
         float Progress()
         {
@@ -411,18 +452,42 @@ namespace CrimsonVeil.Combat
                 visual.localPosition = new Vector3(posed.lunge * Facing, posed.lift, 0f);
             }
             // armL/elbowL of the pose are the axe arm (on the camera's side), armR/elbowR the other
-            float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            var aArm = side >= 0f ? rig.ArmR : rig.ArmL; var aElbow = side >= 0f ? rig.ElbowR : rig.ElbowL;
-            var oArm = side >= 0f ? rig.ArmL : rig.ArmR; var oElbow = side >= 0f ? rig.ElbowL : rig.ElbowR;
+            // (v0.216.7) blended as the axe passes from hand to hand: the axe arm's pose passed to the other arm in one frame
+            handOver.Step(SideNow(), dt, HoldsByHandle);
+            float inR = AxeInRight;
             rig.Spine?.Set(posed.spine); rig.Chest?.Set(posed.chest); rig.Head?.Set(posed.head);
-            aArm?.Set(posed.armL); aElbow?.Set(posed.elbowL);
-            oArm?.Set(posed.armR); oElbow?.Set(posed.elbowR);
+            rig.ArmR?.Set(Mathf.Lerp(posed.armR, posed.armL, inR)); rig.ElbowR?.Set(Mathf.Lerp(posed.elbowR, posed.elbowL, inR));
+            rig.ArmL?.Set(Mathf.Lerp(posed.armL, posed.armR, inR)); rig.ElbowL?.Set(Mathf.Lerp(posed.elbowL, posed.elbowR, inR));
             rig.ThighL?.Set(legL); rig.ThighR?.Set(legR); rig.KneeL?.Set(-kneeL); rig.KneeR?.Set(-kneeR);
+            // (v0.216.7) the wrists at their rest under the pose: the axe hand is turned below, each frame afresh
+            rig.Wrist(rig.HandL, rig.LowerArmL, 0f, 0f);
+            rig.Wrist(rig.HandR, rig.LowerArmR, 0f, 0f);
             rig.Hands?.Apply(1f, 1f, dt);
-            PlaceAxe();
+            PlaceAxe(dt);
         }
 
-        void PlaceAxe()
+        /// <summary>(v0.216.7) How long after the axe has passed to the other hand it still eases into the new hold, s: the
+        /// pass holds it as each bare fist does, the hand it reaches turns it the pose's way - it leapt 0.7 m between them.</summary>
+        public const float PassEaseTime = 0.35f;
+        float passEase; Vector3 lastAxePos; Quaternion lastAxeRot; bool hasLastAxe;
+        /// <summary>Whether the axe is still easing into the hand it was passed to (v0.216.7).</summary>
+        public bool AxeSettling => passEase > 0f;
+
+        void EaseAxe(float dt)
+        {
+            if (hasLastAxe && passEase > 0f)
+            {
+                // (let go of gradually: cut off at once it leapt the last of the way, half a metre)
+                float k = 1f - Mathf.Exp(-Mathf.Lerp(120f, 20f, passEase / PassEaseTime) * dt);
+                axe.SetPositionAndRotation(Vector3.Lerp(lastAxePos, axe.position, k), Quaternion.Slerp(lastAxeRot, axe.rotation, k));
+            }
+            lastAxePos = axe.position; lastAxeRot = axe.rotation; hasLastAxe = true;
+        }
+
+        /// <summary>How far the wrist turns the axe the way the pose wants it, degrees (v0.216.7).</summary>
+        public const float WristTurnMax = 180f;
+
+        void PlaceAxe(float dt)
         {
             if (axe == null) return;
             var hand = AxeHand(out var fore);
@@ -445,8 +510,33 @@ namespace CrimsonVeil.Combat
                     // at rest, upright before him, its blade up by his shoulder
                     dir = (Vector3.up + front * 0.15f).normalized; edge = front; break;
             }
+            float above = Current == State.Stuck ? 0.25f : 0.02f;
+            if (HoldsByHandle && axeHandle.found && rig.HasFist(hand))
+            {
+                bool passing = HandingOver;
+                passEase = passing ? PassEaseTime : Mathf.Max(0f, passEase - dt);
+                if (passing && HandOver.PassAcross(rig, axe, axeHandle, AxeInRight, false, out Vector3 between))
+                {
+                    blade.Reset();
+                    HeldProp.KeepAbove(axe, between, transform.position.y, above);
+                    EaseAxe(dt);
+                    return;
+                }
+                // (v0.216.7, the user: "teď vylepši další bosse") in his fist by its handle, across it - not laid on along the
+                // forearm like a stick glued on; the wrist turns it the way the pose wants, as far as a wrist goes; in a blow
+                // its edge leads, between the blows it faces away from him, stuck or pointed it faces down
+                bool cuts = Cuts(Current);
+                blade.AimHaft(rig, hand, fore, cuts ? Vector3.zero : dir, WristTurnMax, dt, cuts ? 30f : 10f);
+                HeldProp.HoldByHandle(axe, axeHandle, rig.Grip(hand), rig.Fist(hand), axeAxis, axeEdge);
+                // (pointing it at the condemned the axe is held up by his head: its edge away from him, not down at it)
+                bool down = Current == State.Stuck || Current == State.ChargeWindup || Current == State.Charge;
+                blade.Lead(rig, hand, fore, dt, front, cuts, down ? Vector3.down : Vector3.zero, HeadPoint, Facing);
+                HeldProp.KeepAbove(axe, rig.Grip(hand), transform.position.y, above);
+                EaseAxe(dt);
+                return;
+            }
             axe.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(axeAxis, dir, axeEdge, edge));
-            HeldProp.KeepAbove(axe, rig.Grip(hand), transform.position.y, Current == State.Stuck ? 0.25f : 0.02f);
+            HeldProp.KeepAbove(axe, rig.Grip(hand), transform.position.y, above);
         }
     }
 

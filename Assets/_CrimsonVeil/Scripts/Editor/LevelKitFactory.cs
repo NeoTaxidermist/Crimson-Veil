@@ -482,6 +482,9 @@ namespace CrimsonVeil.EditorTools
             var reaper = go.AddComponent<CrimsonVeil.Combat.Reaper>();
             var wraith = LevelKitCatalog.Entries.Find(e => e.id == "Wraith");
             if (wraith != null) reaper.SoulPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(wraith.PrefabPath);
+            // (v0.217.0) his reap, captured (Meshy text-to-motion) and baked for his bones
+            reaper.ReapMotion = MotionBaker.ReaperReap();
+            BakeHandle(reaper, "scytheHandle", "Scythe", nearButt: true);
             return go;
         }
 

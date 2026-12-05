@@ -63,6 +63,29 @@ namespace CrimsonVeil.Combat
 
         /// <summary>The wraith he calls up as a soul (set by the level kit).</summary>
         public GameObject SoulPrefab;
+        /// <summary>(v0.217.0) His reap as a captured move (Meshy text-to-motion, baked by the level kit); without it the
+        /// reap is posed by hand as before.</summary>
+        public BakedMotion ReapMotion;
+        /// <summary>Whether the captured reap is played (tests and clips compare it off).</summary>
+        public static bool UsesCapturedReap = true;
+
+        // (v0.217.0) where in the captured reap each part of his falls, s: the clip winds back over his right shoulder
+        // from about 0.3 s, swings through low before him 1.33-1.75 s (as long as his reap), and comes back to rest by 3 s
+        public const float ClipWindFrom = 0.3f, ClipStrikeAt = 1.33f, ClipStrikeEnd = 1.75f, ClipEnd = 2.97f, ClipBlendIn = 0.15f;
+        MotionPose reapPose;
+        bool reaping;
+        /// <summary>(v0.217.0) The scythe's snath as measured from its mesh (kept in the prefab): in the captured reap it is
+        /// held in his fist by it, its blade led as one cuts (<see cref="HeldBlade"/>).</summary>
+        [SerializeField] HeldProp.Handle scytheHandle;
+        HeldBlade blade;
+        /// <summary>The scythe's blade, as it now points (from the snath out).</summary>
+        public Vector3 ScytheEdgeNow => blade != null ? blade.EdgeNow : Vector3.zero;
+        /// <summary>Where the scythe's head travels, m/s.</summary>
+        public Vector3 ScytheHeadVelocity => blade != null ? blade.HeadVelocity : Vector3.zero;
+        /// <summary>How much of the captured reap is on his body now, 0-1.</summary>
+        public float ReapMotionWeight { get; private set; }
+        /// <summary>Where in the captured reap he is now, s.</summary>
+        public float ReapMotionTime { get; private set; }
 
         public override bool EngagedWithHero => !IsDead && HasTarget
             && Mathf.Abs(target.Position.x - transform.position.x) < SightRange && Mathf.Abs(target.Position.y - transform.position.y) < 6f;
@@ -107,6 +130,31 @@ namespace CrimsonVeil.Combat
         void SetupRig()
         {
             rig = BossRig.Build(visual, chestTo: "Neck");
+            var model = visual != null ? CreatureParts.Find(visual, "Model") : null;
+            if (ReapMotion != null && model != null) reapPose = new MotionPose(ReapMotion, model);
+            if (scythe != null && scytheHandle.found) blade = new HeldBlade(scythe, scytheHandle, false, 0.9f);
+        }
+
+        /// <summary>(v0.217.0) Where in the captured reap he is and how much of it is on him: the wind-up, the reap and the
+        /// recovery after it run through the clip; anything else lets it go.</summary>
+        void ReapClip(float dt)
+        {
+            if (Current == State.ReapWindup || Current == State.Reap) reaping = true;
+            else if (Current != State.Recover) reaping = false;
+            float p = Progress(), want = 0f;
+            if (reaping && UsesCapturedReap && reapPose != null && reapPose.Ready)
+            {
+                switch (Current)
+                {
+                    case State.ReapWindup: ReapMotionTime = Mathf.Lerp(ClipWindFrom, ClipStrikeAt, p); want = 1f; break;
+                    case State.Reap: ReapMotionTime = Mathf.Lerp(ClipStrikeAt, ClipStrikeEnd, p); want = 1f; break;
+                    case State.Recover:
+                        ReapMotionTime = Mathf.Lerp(ClipStrikeEnd, ClipEnd, p);
+                        want = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.4f, 1f, p)); break;
+                }
+            }
+            // (in quickly, but not in a frame; out with the recovery)
+            ReapMotionWeight = want > ReapMotionWeight ? Mathf.MoveTowards(ReapMotionWeight, want, dt / ClipBlendIn) : want;
         }
 
         protected override void OnEnable() { base.OnEnable(); Active = this; }
@@ -493,14 +541,17 @@ namespace CrimsonVeil.Combat
             float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
             var aArm = side >= 0f ? rig.ArmR : rig.ArmL; var aElbow = side >= 0f ? rig.ElbowR : rig.ElbowL;
             var oArm = side >= 0f ? rig.ArmL : rig.ArmR; var oElbow = side >= 0f ? rig.ElbowL : rig.ElbowR;
+            reapPose?.Restore();
             rig.Spine?.Set(posed.spine); rig.Chest?.Set(posed.chest); rig.Head?.Set(posed.head);
             aArm?.Set(posed.armL); aElbow?.Set(posed.elbowL);
             oArm?.Set(posed.armR); oElbow?.Set(posed.elbowR);
+            ReapClip(dt);
+            if (ReapMotionWeight > 0f) reapPose.Apply(ReapMotionTime, ReapMotionWeight);
             rig.Hands?.Apply(1f, 1f, dt);
-            PlaceScythe();
+            PlaceScythe(dt);
         }
 
-        void PlaceScythe()
+        void PlaceScythe(float dt)
         {
             if (scythe == null || !scythe.gameObject.activeSelf) return;
             var hand = ScytheHand(out var fore);
@@ -524,6 +575,21 @@ namespace CrimsonVeil.Combat
                     dir = (Vector3.up + front * 0.08f).normalized; edge = front; break;
             }
             scythe.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(scytheAxis, dir, bladeAxis, edge));
+            // (v0.217.0) in the captured reap: in his fist by the snath, the way his wrist turns it, the blade led
+            float w = ReapMotionWeight;
+            if (w > 0f && blade != null && blade.Ready && rig.HasFist(hand))
+            {
+                Vector3 p0 = scythe.position; Quaternion r0 = scythe.rotation;
+                // (the snath runs out from his chest through his fists, as a two-handed swing levers it: back over his
+                // shoulder in the wind-up, low before him in the reap - the captured wrists alone pointed it anywhere)
+                Vector3 chest = rig.Chest != null ? rig.Chest.Transform.position : transform.position + Vector3.up * 2.1f;
+                blade.AimHaft(rig, hand, fore, rig.Grip(hand) - chest, 180f, dt, Current == State.Reap ? 30f : 12f);
+                HeldProp.HoldByHandle(scythe, scytheHandle, rig.Grip(hand), rig.Fist(hand), scytheAxis, bladeAxis);
+                Vector3 head = rig.Head != null ? rig.Head.Transform.position : transform.position + Vector3.up * 2.5f;
+                blade.Lead(rig, hand, fore, dt, front, Current == State.Reap, Vector3.zero, head, Facing);
+                scythe.SetPositionAndRotation(Vector3.Lerp(p0, scythe.position, w), Quaternion.Slerp(r0, scythe.rotation, w));
+            }
+            else blade?.Reset();
             HeldProp.KeepAbove(scythe, rig.Grip(hand), transform.position.y);
         }
     }

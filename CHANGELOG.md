@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.217.0] – 2026-12-05
+### Přidáno
+- **Reaper seká kosou podle zachyceného pohybu z Meshy.** Uživatel chtěl u dalšího bosse zkusit pohyb z Meshy místo ručně psané pózy.
+  - **Pohyb:** Meshy text-to-motion vytvořil 3s pohyb: postava drží velkou kosu oběma rukama, napřáhne se nad pravé rameno s pootočením trupu, švihne nízko před sebou a kosa dobíhá nahoru. Stálo to 10 kreditů. Zdrojové FBX je v `Art/Enemy/Motion/ReaperReapMotion.fbx`.
+  - **Převod na jeho kosti:** Reaper nemá nohy (jen plášť), takže na Humanoid se nehodí. Nový `MotionBaker` (editor) upeče pohyb trupu, hlavy a obou paží do `BakedMotion` (`ReaperReap.asset`). `MotionPose` ho za běhu položí na jeho kosti: kost se natočí jako zdrojová a paže míří stejným směrem, takže sedí i při jiných délkách paží.
+  - **Časování:** nápřah (0,75 s) jede po klipu 0,3–1,33 s, sek (0,35 s) po 1,33–1,75 s a zotavení po zbytku. Pohyb nastoupí za 0,15 s a ke konci zotavení plynule odezní.
+  - **Kosa:** při seku je v pěsti za násadu (16 % délky od konce), násada vede od hrudi přes pěst ven a ostří vede pohyb hlavy kosy (průměrně 17° od směru).
+  - **Ostatní útoky** (hák, přesýpací hodiny, hod kosou, poslední žeň) jsou dál ruční. Pohyb jde vypnout (`Reaper.UsesCapturedReap`).
+  - **Test:** `ReaperPlayTests.HisReap_IsTheCapturedMove_UpOverHisHead_DownLowBeforeHim_AndLetGo`.
+
 ## [0.216.8] – 2026-12-05
 ### Opraveno
 - **Popravčímu vede ostří sekery i při švihu zespodu.** Dosud bylo při švihu v průměru 75° od směru pohybu hlavice, teď 21°. Při seku shora je to teď 23° místo 33°.

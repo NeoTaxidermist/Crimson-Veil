@@ -282,6 +282,17 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.217.0 (uživatel: „zkusit Meshy na jednom útoku“, pak „Ano, nech vygenerovat“):** Reaperův sek podle pohybu z Meshy.
+    - **Meshy:** text-to-motion (prime, 3 s), úloha `01a247d9-0d47-7344-9329-50dd80ee6b4c`, stálo 10 kreditů, zůstatek 1013. Hotový pohyb „Reaping Swing“ z knihovny se nehodil: je to jednoruční sek z podřepu. Kostra je SMPL-H (Pelvis, Spine1–3, L_Collar/L_Shoulder/L_Elbow/L_Wrist…) a FBX obsahuje i figurínu (16 MB). Meshy soubory drží jen 3 dny, proto je FBX v repu.
+    - **Převod:** `MotionBaker.Upper` (Hips←Pelvis, Spine←Spine1, Chest←Spine3, Neck, Head, ramena, paže, ruce s mířením na prostředníček) → `BakedMotion`. Hodnoty jsou otočení od prvního snímku a směr ke kosti-potomkovi, v prostoru postavy (+z dopředu u obou modelů). `MotionPose.Restore()` musí běžet před pózováním každý snímek. Bez toho zůstávaly boky, klíční kosti a zápěstí natočené i po odeznění pohybu (skok 0,7 m).
+    - **Kosa:** `scytheHandle` je zapečený s `nearButt`. `HeldBlade.AimHaft` k (pěst − hruď) a `Lead`, s vahou pohybu proti staré `Lay` póze. Samotné zápěstí z pohybu natáčelo kosu nahodile, čepel v nápřahu mířila k hrdinovi.
+    - **Měření:** `TempReadmeMedia.M68_ReaperReap` (vypnuto/zapnuto, `readme/reaperreap`). Srovnání `reaper_zuti.png` je poslané uživateli. Ruka v nápřahu 3,49 m, při seku 1,83 m, největší krok mimo sek 0,21 m, ostří vede průměrně 17°.
+    - **Testy:** Reaper, Executioner a Butcher PlayMode prošly 44 ze 44.
+    - **Ještě nesedí / k posouzení:**
+      - Sek jde kolem těla do hloubky scény, takže ve dvou snímcích je kosa schovaná za tělem a nápřah je spíš svislý než přes rameno dozadu.
+      - Trup se točí asi o 90° na každou stranu.
+      - Uživatel to ve hře neviděl.
+      - Ostatní Reaperovy útoky jsou ruční.
   - **v0.216.8 (uživatel: „tak to dodělej, když to nesedí“ = ostří při švihu popravčího):**
     - **Měření** (řádky `CUT` v `M67`, ostří proti nejlepšímu možnému natočení kolem topůrka): uprostřed švihu bylo natočení nejlepší možné, ale topůrko nebylo kolmo na švih (nejlepší 47°). Na začátku a konci švihu se hlavice točila sama od zápěstí a ostří ji táhlo hřbetem napřed (až 157°).
     - **Oprava:**

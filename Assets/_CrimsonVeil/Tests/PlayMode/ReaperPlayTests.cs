@@ -259,5 +259,48 @@ namespace CrimsonVeil.Tests
             Assert.IsTrue(Struck(life, charge), "the last reap took its due, far as he stood");
             Assert.LessOrEqual(health.Model.Current, life - 1f + 1e-3f, "a heavy one");
         }
+
+        /// <summary>(v0.217.0, the user: "zkusit Meshy na jednom útoku" - "Ano, nech vygenerovat") His reap is the captured
+        /// move (Meshy text-to-motion, baked for his bones): in the wind-up his fists go up over his head, in the reap they
+        /// come down low before him, after it the move lets him go - and never a leap of his hands.</summary>
+        [UnityTest]
+        public IEnumerator HisReap_IsTheCapturedMove_UpOverHisHead_DownLowBeforeHim_AndLetGo()
+        {
+            yield return Arena(-2.5f);
+            Assert.IsNotNull(reaper.ReapMotion, "the captured reap is baked into his prefab");
+            Transform hand = null;
+            foreach (var t in reaperGo.GetComponentsInChildren<Transform>(true)) if (t.name == "Hand.R") hand = t;
+            Time.captureFramerate = 60;
+            float weight = 0f, high = -9f, low = 9f, leap = 0f, lead = 0f; int fast = 0; bool reaped = false, letGo = false;
+            Vector3 last = hand.position; int n = 0;
+            float end = Time.time + 5f;
+            while (Time.time < end && !letGo)
+            {
+                yield return null; n++;
+                if (health.Model != null && health.Model.Current < health.Model.Max) health.Model.Restore();
+                var st = reaper.Current;
+                float y = hand.position.y - reaper.transform.position.y;
+                if (st == Reaper.State.ReapWindup) { weight = Mathf.Max(weight, reaper.ReapMotionWeight); high = Mathf.Max(high, y); }
+                if (st == Reaper.State.Reap)
+                {
+                    reaped = true; low = Mathf.Min(low, y);
+                    Vector3 v = reaper.ScytheHeadVelocity;
+                    if (v.magnitude > 3f) { lead += Vector3.Angle(reaper.ScytheEdgeNow, v); fast++; }
+                }
+                else if (n > 1) leap = Mathf.Max(leap, Vector3.Distance(hand.position, last));
+                if (reaped && st != Reaper.State.Reap && reaper.ReapMotionWeight <= 0f) letGo = true;
+                last = hand.position;
+            }
+            Time.captureFramerate = 0;
+            Debug.Log($"[reap motion] weight {weight:F2}, hand high {high:F2} low {low:F2} m, worst step {leap:F2} m, blade lead mean {lead / Mathf.Max(1, fast):F0} over {fast}");
+            Assert.Greater(weight, 0.99f, "the captured move carries his wind-up");
+            Assert.Greater(high, 3.0f, "in the wind-up his fist goes up over his head (m over his feet)");
+            Assert.IsTrue(reaped, "he reaped");
+            Assert.Less(low, 2.3f, "in the reap his fist comes down low before him");
+            Assert.IsTrue(letGo, "after the reap the move lets him go");
+            Assert.Less(leap, 0.3f, "his hand never leaps outside the reap (m a frame)");
+            Assert.Greater(fast, 5, "the scythe's head moves fast in the reap");
+            Assert.Less(lead / fast, 45f, "in the reap the blade leads the way the scythe's head travels (mean degrees off it)");
+        }
     }
 }

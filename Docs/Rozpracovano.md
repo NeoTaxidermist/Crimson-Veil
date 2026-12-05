@@ -282,6 +282,19 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.216.0 (uživatel: „vylepši pohyby bossů a nepřátel, třeba řezník drží ten sekáček prapodivně atd. Obecně ty zbraně v rukou jsou divné“, „vycházíme už ze současných modelů“; kredity Meshy schválil pro řezníka jako pilota):**
+    - Před tím otagovaný `alpha_12` na v0.215.7 (uživatel: „otaguj jako další alphu“), pushnutý.
+    - **Příčina divných zbraní:** zbraně nejsou připevněné k ruce. Každý snímek se kladou podél předloktí (`dir = ruka − předloktí`) se světovým směrem ostří podle stavu. Nesledují zápěstí a paže jsou jen panty bez natočení.
+    - **Úchop (`BossRig.Fist/Wrist`, `HeldProp.Hold`):** rám pěsti se změří z kostí prstů (malík → ukazovák = násada, zápěstí → prostředník = ostří). Řezník ho používá pro sekáček i hák. Ostatní bossové mají `BossRig` stejný, ale úchop zatím nepoužívají.
+    - **Pohyby (Meshy, pohyb z textu prime, 40 kreditů, zůstatek ~1 023):** `chop` (použitý), `chop2` (zkusmo, dvojitý nápřah a předklon s hlavou 0,9 m nad zemí, nepoužitý), `sweep`, `walk`. Zdroje jsou v `Art/Mocap/meshy/butcher/<klíč>/` (mimo git, jen na Lenovu) i s `_meta.json`.
+    - **Pečení:** `BossMocapBaker` (menu Crimson Veil/Mocap/Bake Butcher clips) peče přes `HeroMocapBaker.Bake(…, modelPath)` na `Butcher.fbx`. Každý klip je i zrcadlově (`_L`), protože řezník drží sekáček v ruce blíž ke kameře. Výstup je v `Animations/Butcher/` + `ButcherMocapLibrary.asset` a prefab ho má v poli `moves`.
+    - **Za běhu:** na modelu běží `HeroMocap` (bez stylové vrstvy) a `ButcherMoves.Choose` určuje, který úsek klipu stav hraje podle průběhu stavu. Chůze je gait podle rychlosti. Před procedurální pózou se kosti klipu vrátí do klidu.
+    - **Kontrola:** snímky `TempReadmeMedia.M60_ButcherPoses`, `M61_ButcherClips`, `M62_ButcherFight` (necommitovat), listy `butcher_before.png`, `butcher_mocap1.png`, `fight1.png` ve scratchpadu.
+    - **Testy:** nový `ButcherPlayTests.TheCleaver_IsHeldAcrossHisFist_AndHisCapturedChopPosesHim`. PlayMode Butcher a HeroMocap prošly 21 z 21, EditMode ButcherLogic, HeroMocap, LowBlow a TestRoom 53 z 53.
+    - **Ještě nesedí / další krok:**
+      - V zaseknutí se řezník i při váze 0,65 hodně skrčí, hlava je asi 1,2 m nad zemí. Sekáček leží spíš naplocho u nohou, ne zaseknutý daleko před ním.
+      - Hák, břicho, chycení a hod, maso, kryt, otočka, řev a vrávorání jsou dál procedurální. Další pohyby z textu stojí asi 7 × 10 kreditů.
+      - Ostatní bossové (popravčí, smrtka, šašek, doktor, ent) a mnich se štítem drží zbraně postaru. `BossRig.Fist` je připravený, smrtka a ent ale nemají kosti prstů.
   - **v0.215.7 (uživatel: „když se luk mění zpátky na šálu, tak je to skvěle plynulé a sedne hned na první dobrou na límec. Ostatní zbraně to tak ale nemají a šála se jakoby zhmotní o něco níž a pak jakoby poskočí k límci“, pak „nepotřebuju video“):**
     - **Měření** (`TempReadmeMedia.M59_MeltBack`, nekomitovat): po puštění zbraně se šála objevila pod límcem. U meče a kopí to bylo 24 cm, u biče prameny až k zemi a u štítu 68 cm. U meče se navíc řetěz přehoupl přes hlavu. Luk je krátký a leží u hrudi, proto se stáhne rovnou k límci.
     - **Příčiny:**

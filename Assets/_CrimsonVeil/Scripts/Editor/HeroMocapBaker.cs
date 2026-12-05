@@ -310,8 +310,14 @@ namespace CrimsonVeil.EditorTools
         /// <param name="to01">Where it ends.</param>
         public static AnimationClip Bake(AnimationClip source, string name, bool loop, HipsMode hipsMode, float from01, float to01,
                                          out float impact, out Measure measure)
+            => Bake(source, name, loop, hipsMode, from01, to01, out impact, out measure, HeroPath);
+
+        /// <param name="modelPath">(v0.216.0) The model the clip is baked onto: the hero, or a boss on the same bones
+        /// (the Butcher). Its avatar is built the same way, straightened into the T-pose from its own rest.</param>
+        public static AnimationClip Bake(AnimationClip source, string name, bool loop, HipsMode hipsMode, float from01, float to01,
+                                         out float impact, out Measure measure, string modelPath)
         {
-            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(HeroPath);
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
             var hero = (GameObject)Object.Instantiate(asset);
             hero.name = "HeroBake";
             try

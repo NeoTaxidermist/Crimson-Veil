@@ -135,6 +135,7 @@ MonoBehaviour:
   maxHealth: 2
   contactDamage: 0.5
   killY: -25
+  moves: {fileID: 11400000, guid: 6c9f813f90f3b544d8415e79fe19e9f0, type: 2}
 --- !u!1001 &7386592471242294545
 PrefabInstance:
   m_ObjectHideFlags: 0

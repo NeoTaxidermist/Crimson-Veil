@@ -503,7 +503,15 @@ namespace CrimsonVeil.EditorTools
             Capsule(go, new Vector3(0f, 1.65f, 0f), 3.3f, 0.82f);
             if (RiggedCreature(go, "Butcher", 9f, 3f, 5f, boss: true) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
-            go.AddComponent<CrimsonVeil.Combat.Butcher>();
+            var butcher = go.AddComponent<CrimsonVeil.Combat.Butcher>();
+            // (v0.216.0) his captured moves
+            var moves = AssetDatabase.LoadAssetAtPath<HeroMocapLibrary>(BossMocapBaker.ButcherLibrary);
+            if (moves != null)
+            {
+                var so = new SerializedObject(butcher);
+                so.FindProperty("moves").objectReferenceValue = moves;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
             return go;
         }
 

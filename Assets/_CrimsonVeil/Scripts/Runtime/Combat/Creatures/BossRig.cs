@@ -80,6 +80,10 @@ namespace CrimsonVeil.Combat
             r.HandL = F("Hand.L"); r.HandR = F("Hand.R"); r.LowerArmL = F("LowerArm.L"); r.LowerArmR = F("LowerArm.R");
             // (the fist's grip: between the first and the last finger's middle joints)
             r.GripL0 = F("Finger.L.0.1"); r.GripL3 = F("Finger.L.3.1"); r.GripR0 = F("Finger.R.0.1"); r.GripR3 = F("Finger.R.3.1");
+            r.fistL = FistOf(r.HandL, F("Finger.L.0.0"), F("Finger.L.3.0"), F("Finger.L.1.0"));
+            r.fistR = FistOf(r.HandR, F("Finger.R.0.0"), F("Finger.R.3.0"), F("Finger.R.1.0"));
+            if (r.HandL != null) r.restHandL = r.HandL.localRotation;
+            if (r.HandR != null) r.restHandR = r.HandR.localRotation;
             var hips = F("Hips");
             if (hips != null)
             {
@@ -87,6 +91,53 @@ namespace CrimsonVeil.Combat
                 if (hh.IsReady) r.Hands = hh;
             }
             return r;
+        }
+
+        // ---- the fist (v0.216.0, the user: "řezník drží ten sekáček prapodivně ... obecně ty zbraně v rukou jsou divné") ----
+        // A haft lay on along the forearm, like a stick glued on as the arm runs on. A fist holds it across: it runs
+        // through the curled fingers from the little finger out past the thumb, the edge towards the knuckles - and it
+        // turns with the wrist.
+
+        Quaternion? fistL, fistR;
+        Quaternion restHandL = Quaternion.identity, restHandR = Quaternion.identity;
+
+        /// <summary>The fist's frame in the hand's own axes: up the haft (little finger to index, out past the thumb),
+        /// forward where the knuckles face (wrist to the middle finger's root). Null without the finger bones.</summary>
+        static Quaternion? FistOf(Transform hand, Transform index, Transform little, Transform middle)
+        {
+            if (hand == null || index == null || little == null || middle == null) return null;
+            Vector3 haft = index.position - little.position, knuckles = middle.position - hand.position;
+            if (haft.sqrMagnitude < 1e-8f) return null;
+            knuckles = Vector3.ProjectOnPlane(knuckles, haft.normalized);
+            if (knuckles.sqrMagnitude < 1e-8f) return null;
+            return Quaternion.Inverse(hand.rotation) * Quaternion.LookRotation(knuckles.normalized, haft.normalized);
+        }
+
+        /// <summary>Whether this hand closes as a fist round a haft (it has the finger bones).</summary>
+        public bool HasFist(Transform hand) => (hand == HandL ? fistL : hand == HandR ? fistR : null) != null;
+
+        /// <summary>The fist's frame now: up the haft, forward to the knuckles (the hand's own turn without fingers).</summary>
+        public Quaternion Fist(Transform hand)
+        {
+            var f = hand == HandL ? fistL : hand == HandR ? fistR : null;
+            return hand.rotation * (f ?? Quaternion.identity);
+        }
+
+        /// <summary>
+        /// The wrist: the hand back at its rest on the forearm, turned round the forearm by <paramref name="twist"/>
+        /// (degrees), then bent by <paramref name="cock"/> in the haft's plane - + tips what it holds towards its edge
+        /// (the blow follows through), - cocks it back (the swing is loaded).
+        /// </summary>
+        public void Wrist(Transform hand, Transform forearm, float twist, float cock)
+        {
+            if (hand == null) return;
+            hand.localRotation = hand == HandL ? restHandL : restHandR;
+            if (forearm != null)
+            {
+                Vector3 along = hand.position - forearm.position;
+                if (along.sqrMagnitude > 1e-8f) hand.rotation = Quaternion.AngleAxis(twist, along.normalized) * hand.rotation;
+            }
+            hand.rotation = Quaternion.AngleAxis(cock, Fist(hand) * Vector3.right) * hand.rotation;
         }
 
         /// <summary>Where a fist holds a prop: in the middle of the curled fingers, not at the wrist (from there a prop
@@ -214,6 +265,18 @@ namespace CrimsonVeil.Combat
                 var q = Quaternion.FromToRotation(v, want);
                 prop.SetPositionAndRotation(grip + q * (prop.position - grip), q * prop.rotation);
             }
+        }
+
+        /// <summary>(v0.216.0) The prop held in a fist (<paramref name="fist"/>: up the haft, forward to the knuckles):
+        /// its length up the haft, its <paramref name="edgeLocal"/> to the knuckles (<paramref name="edgeBack"/>: to the
+        /// back of the hand - a hook's point, a blade held the other way round).</summary>
+        public static Quaternion Hold(Quaternion fist, Vector3 axis, Vector3 edgeLocal, bool edgeBack = false)
+        {
+            Vector3 e = Vector3.ProjectOnPlane(edgeLocal, axis);
+            if (e.sqrMagnitude < 1e-8f) e = Vector3.Cross(axis, Vector3.right);
+            if (e.sqrMagnitude < 1e-8f) e = Vector3.Cross(axis, Vector3.up);
+            if (edgeBack) e = -e;
+            return fist * Quaternion.Inverse(Quaternion.LookRotation(e.normalized, axis));
         }
 
         /// <summary>The prop laid along <paramref name="dir"/>, turned round its length so its <paramref name="edgeLocal"/>

@@ -1,3 +1,4 @@
+using CrimsonVeil.Player;
 using UnityEngine;
 
 namespace CrimsonVeil.Combat
@@ -170,7 +171,33 @@ namespace CrimsonVeil.Combat
         {
             rig = BossRig.Build(visual);
             beltChain = rig.Bone("Tatter.3.0");   // (the outer chain on his hip, a hook at its end)
+            // (v0.216.0) his captured moves over the procedural pose
+            if (moves != null && rig.Model != null)
+            {
+                mocap = gameObject.AddComponent<HeroMocap>();
+                mocap.styleLayer = false;
+                mocap.Bind(moves, rig.Model);
+                var list = new System.Collections.Generic.List<Transform>();
+                foreach (var n in HeroMocap.BoneNames) { var t = rig.Bone(n); if (t != null) list.Add(t); }
+                mocapBones = list.ToArray();
+                mocapRest = new Quaternion[mocapBones.Length];
+                for (int i = 0; i < mocapBones.Length; i++) mocapRest[i] = mocapBones[i].localRotation;
+                mocapHips = rig.Bone("Hips");
+                if (mocapHips != null) mocapHipsRest = mocapHips.localPosition;
+            }
         }
+
+        Transform[] mocapBones;
+        Quaternion[] mocapRest;
+        Transform mocapHips;
+        Vector3 mocapHipsRest;
+
+        [Tooltip("(v0.216.0) His captured moves (Meshy's motions from text baked onto his bones: Editor BossMocapBaker).")]
+        [SerializeField] HeroMocapLibrary moves;
+        HeroMocap mocap;
+        string lastBlow;
+        /// <summary>How much of him his captured moves pose this frame (0: the procedural pose alone).</summary>
+        public float MocapWeight => mocap != null ? mocap.Weight : 0f;
 
         void SetupChain()
         {
@@ -458,6 +485,9 @@ namespace CrimsonVeil.Combat
             if (s == State.SpinWindup) spinTimer = SpinCooldown;
             if (s == State.Hold) holdHits = 0;
             if (s == State.Roar) GameSound.Play(Cue.BossRoar);
+            if (s == State.Chop) lastBlow = ButcherMoves.Chop;
+            else if (s == State.Sweep) lastBlow = ButcherMoves.Sweep;
+            else if (s != State.Stuck && s != State.Recover) lastBlow = null;
             Current = s;
             stateTime = 0f;
             shoved = false;
@@ -830,8 +860,14 @@ namespace CrimsonVeil.Combat
                 visual.localRotation = turn.Step(Facing, dt, 0.45f);
                 if (Current == State.Spin) { spinAngle += 840f * dt; visual.localRotation = Quaternion.AngleAxis(spinAngle, Vector3.up) * visual.localRotation; }
                 else spinAngle = 0f;
-                visual.localPosition = new Vector3(posed.lunge * Facing, posed.lift, 0f);
+                // (v0.216.0) a captured move crouches him itself: the procedural rise and fall gives way to it
+                visual.localPosition = new Vector3(posed.lunge * Facing, posed.lift * (1f - MocapWeight), 0f);
             }
+            // (v0.216.0) every bone a clip moves back at its rest first: what the procedural pose does not set (the hips'
+            // place, the neck, the shoulders, the feet) stayed where the last clip left it when it faded out
+            if (mocapBones != null)
+                for (int i = 0; i < mocapBones.Length; i++) mocapBones[i].localRotation = mocapRest[i];
+            if (mocapHips != null) mocapHips.localPosition = mocapHipsRest;
             // armL/elbowL of the pose are the cleaver arm (on the camera's side), armR/elbowR the hook arm
             float side = Current == State.Spin ? spinSide : visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
             var cArm = side >= 0f ? rig.ArmR : rig.ArmL; var cElbow = side >= 0f ? rig.ElbowR : rig.ElbowL;
@@ -840,6 +876,13 @@ namespace CrimsonVeil.Combat
             cArm?.Set(posed.armL); cElbow?.Set(posed.elbowL);
             hArm?.Set(posed.armR); hElbow?.Set(posed.elbowR);
             rig.ThighL?.Set(legL); rig.ThighR?.Set(legR); rig.KneeL?.Set(-kneeL); rig.KneeR?.Set(-kneeR);
+            // (v0.216.0) the wrists at their rest under the procedural pose (the captured moves turn them)
+            var ch = CleaverHand(out var cf); var hh = HookHand(out var hf);
+            rig.Wrist(ch, cf, 0f, 0f);
+            rig.Wrist(hh, hf, 0f, 0f);
+            // (v0.216.0) the captured move over all that (the cleaver in his left hand: the mirrored clip)
+            if (mocap != null && mocap.IsReady)
+                mocap.Apply(ButcherMoves.Choose(Current, Progress(), lastBlow, moving, dt > 0f ? moved / dt : 0f, ch == rig.HandL), dt);
             rig.Hands?.Apply(1f, 1f, dt);
             PlaceWeapons();
         }
@@ -858,7 +901,10 @@ namespace CrimsonVeil.Combat
                     if (Current == State.Stuck) edge = Vector3.down;
                     if (Current == State.Guard) edge = Vector3.up;
                     if (Current == State.Spin || Current == State.SpinWindup) edge = front;
-                    cleaver.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(cleaverAxis, along, cleaverEdge, edge));
+                    // (v0.216.0) in the fist, across it, turning with the wrist
+                    var held = rig.HasFist(hand) ? HeldProp.Hold(rig.Fist(hand), cleaverAxis, cleaverEdge, ButcherPose.CleaverEdgeBack)
+                                                 : HeldProp.Lay(cleaverAxis, along, cleaverEdge, edge);
+                    cleaver.SetPositionAndRotation(rig.Grip(hand), held);
                     HeldProp.KeepAbove(cleaver, rig.Grip(hand), transform.position.y, Current == State.Stuck ? 0.25f : 0.02f);
                 }
             }
@@ -877,7 +923,8 @@ namespace CrimsonVeil.Combat
                 }
                 else
                 {
-                    hook.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(hookAxis, along, hookEdge, front));
+                    hook.SetPositionAndRotation(rig.Grip(hand), rig.HasFist(hand) ? HeldProp.Hold(rig.Fist(hand), hookAxis, hookEdge, ButcherPose.HookEdgeBack)
+                                                                                  : HeldProp.Lay(hookAxis, along, hookEdge, front));
                     HeldProp.KeepAbove(hook, rig.Grip(hand), transform.position.y);
                     hookAt = rig.Grip(hand);
                     chainLine.enabled = false;
@@ -969,6 +1016,9 @@ namespace CrimsonVeil.Combat
 
         static float Ease(float t) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t));
         static float Snap(float t) { t = Mathf.Clamp01(t); return 1f - (1f - t) * (1f - t) * (1f - t); }
+
+        /// <summary>(v0.216.0) Whether the cleaver's and the hook's edge face the back of the fist instead of the knuckles.</summary>
+        public const bool CleaverEdgeBack = false, HookEdgeBack = false;
 
         public static CreaturePose Body(Butcher.State s, float t, float moving, float phase, float time,
                                         out float thighL, out float thighR, out float kneeL, out float kneeR)

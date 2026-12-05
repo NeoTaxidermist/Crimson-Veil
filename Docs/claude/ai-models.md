@@ -162,3 +162,17 @@ asi 100 pohybů z textu.
   - pohyb dává jen hrubou pózu. Kontakty (dlaně a chodidla na zdi, tětiva v prstech) dělá dál IK ve `HeroAnimator`;
   - pečení přepíše všechny klipy plovoucím šumem. Před commitem vrátit všechno kromě opravdu změněných klipů, i
     `HeroMocapLibrary.asset` (impact se při novém pečení posunul u kopí a štítu).
+
+**Pilot na bossovi, řezník (v0.216.0, 40 kreditů):**
+- Tři pohyby z textu (prime, FBX, 3–4 s): sek shora do země, sek do strany, těžká chůze. Jeden pokus navíc (`chop2`)
+  dopadl hůř než první.
+- Kostra bossů má stejné názvy kostí jako hrdina, takže se peče stejně: `BossMocapBaker` volá
+  `HeroMocapBaker.Bake(…, modelPath)`. Avatar se staví z modelu bosse narovnaného do T-pózy (`TPose`).
+- Za běhu se používá `HeroMocap` hrdiny (bez stylové vrstvy). Stav bosse vybírá úsek klipu podle svého průběhu
+  (`ButcherMoves`), takže úder klipu dopadne, když dopadne úder hry.
+- Zbraň drží rám pěsti (`BossRig.Fist`), takže se otáčí se zápěstím z klipu.
+- **Úskalí:**
+  - pohyb z textu přehání. Předklon a dřep při dopadu jsou příliš hluboké a ztlumí se jen váhou klipu (prolnutím
+    s procedurální pózou);
+  - zadání „bends at the waist“ dalo ještě hlubší předklon a dvojitý nápřah;
+  - klíč „Walk“ koliduje s chůzí hrdiny (`HeroMocap.GaitStride` ho tempuje rychlostí hrdiny), proto je klíč `HeavyWalk`.

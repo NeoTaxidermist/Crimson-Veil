@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796861014e2fa634e9152abb9504bc0a, type: 3}
+  m_Name: ButcherMocapLibrary
+  m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.Player.HeroMocapLibrary
+  entries:
+  - key: Chop
+    clip: {fileID: 7400000, guid: 4c76fe9e705cb1f40a4e8b78508aa44b, type: 2}
+    loop: 0
+    impact: 0
+    stride: 0
+    sync: 0
+  - key: Chop_L
+    clip: {fileID: 7400000, guid: a27f8a323e0594a44b74ed9f650cd0e6, type: 2}
+    loop: 0
+    impact: 0
+    stride: 0
+    sync: 0
+  - key: Sweep
+    clip: {fileID: 7400000, guid: 6c4a8eb397142f740b3bf27d665acee1, type: 2}
+    loop: 0
+    impact: 0
+    stride: 0
+    sync: 0
+  - key: Sweep_L
+    clip: {fileID: 7400000, guid: af01c2dce4e55d944894ca6adf7fe451, type: 2}
+    loop: 0
+    impact: 0
+    stride: 0
+    sync: 0
+  - key: HeavyWalk
+    clip: {fileID: 7400000, guid: e31b3d2113329c448a8aeec265b49ff8, type: 2}
+    loop: 1
+    impact: 0
+    stride: 2.2127242
+    sync: 0.22471909
+  - key: HeavyWalk_L
+    clip: {fileID: 7400000, guid: 2de64686a04f54d4d8ddf4b9e43cc950, type: 2}
+    loop: 1
+    impact: 0
+    stride: 2.107526
+    sync: 0.011235954

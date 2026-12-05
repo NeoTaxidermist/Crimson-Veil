@@ -101,6 +101,47 @@ namespace CrimsonVeil.Tests
 
         void HoldShield() { input.cast = VeilForm.Shield; input.held = VeilForm.Shield; }
 
+        /// <summary>(v0.216.0, the user: "řezník drží ten sekáček prapodivně") Through the wind-up and the chop the cleaver
+        /// stays in his fist - its haft across the fist, not on along the forearm like a stick glued on - and his captured
+        /// move poses him.</summary>
+        [UnityTest]
+        public IEnumerator TheCleaver_IsHeldAcrossHisFist_AndHisCapturedChopPosesHim()
+        {
+            yield return Arena(2.3f);
+            Transform cleaver = null, handL = null, handR = null, foreL = null, foreR = null, fL0 = null, fL3 = null, fR0 = null, fR3 = null;
+            foreach (var t in butcherGo.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "Cleaver") cleaver = t;
+                else if (t.name == "Hand.L") handL = t; else if (t.name == "Hand.R") handR = t;
+                else if (t.name == "LowerArm.L") foreL = t; else if (t.name == "LowerArm.R") foreR = t;
+                else if (t.name == "Finger.L.0.1") fL0 = t; else if (t.name == "Finger.L.3.1") fL3 = t;
+                else if (t.name == "Finger.R.0.1") fR0 = t; else if (t.name == "Finger.R.3.1") fR3 = t;
+            }
+            Assert.IsNotNull(cleaver, "the cleaver");
+            var axis = HeldProp.LongAxis(cleaver);
+            float worst = 90f, gripFar = 0f, posed = 0f;
+            int frames = 0;
+            float end = Time.time + 4f;
+            while (Time.time < end && butcher.Current != Butcher.State.Stuck)
+            {
+                yield return null;
+                if (butcher.Current != Butcher.State.ChopWindup && butcher.Current != Butcher.State.Chop) continue;
+                bool left = Vector3.Distance(handL.position, cleaver.position) < Vector3.Distance(handR.position, cleaver.position);
+                Transform hand = left ? handL : handR, fore = left ? foreL : foreR;
+                Vector3 haft = cleaver.TransformDirection(axis), arm = (hand.position - fore.position).normalized;
+                worst = Mathf.Min(worst, 90f - Mathf.Abs(90f - Vector3.Angle(haft, arm)));
+                Vector3 fist = left ? Vector3.Lerp(fL0.position, fL3.position, 0.5f) : Vector3.Lerp(fR0.position, fR3.position, 0.5f);
+                gripFar = Mathf.Max(gripFar, Vector3.Distance(cleaver.position, fist));
+                posed = Mathf.Max(posed, butcher.MocapWeight);
+                frames++;
+            }
+            Assert.Greater(frames, 5, "he raised and brought down the cleaver");
+            // (laid along the forearm it was 0; across the fist the captured wrist bends it at the least to 38 in the wind-up)
+            Assert.Greater(worst, 30f, "the haft runs across the fist (degrees off the forearm's line), never on along the arm");
+            Assert.Less(gripFar, 0.05f, "the cleaver stays in his fist (between his curled fingers)");
+            Assert.Greater(posed, 0.6f, "his captured chop poses him");
+        }
+
         [UnityTest]
         public IEnumerator TheChop_GoesThroughTheShield_AndTheCleaverSticks()
         {

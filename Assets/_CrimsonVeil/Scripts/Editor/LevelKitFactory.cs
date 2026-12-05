@@ -512,7 +512,25 @@ namespace CrimsonVeil.EditorTools
                 so.FindProperty("moves").objectReferenceValue = moves;
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
+            // (v0.216.2) the handles measured here, where the model's mesh can be read - in the game it cannot
+            BakeHandle(butcher, "cleaverHandle", "Cleaver");
+            BakeHandle(butcher, "hookHandle", "MeatHook");
             return go;
+        }
+
+        static void BakeHandle(Component owner, string field, string prop)
+        {
+            Transform t = null;
+            foreach (var c in owner.GetComponentsInChildren<Transform>(true)) if (c.name == prop) { t = c; break; }
+            var h = CrimsonVeil.Combat.HeldProp.HandleOf(t);
+            if (!h.found) return;
+            var so = new SerializedObject(owner);
+            var p = so.FindProperty(field);
+            p.FindPropertyRelative("grip").vector3Value = h.grip;
+            p.FindPropertyRelative("haft").vector3Value = h.haft;
+            p.FindPropertyRelative("edge").vector3Value = h.edge;
+            p.FindPropertyRelative("found").boolValue = true;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         public static GameObject RootCrawler(Vector3 pos)

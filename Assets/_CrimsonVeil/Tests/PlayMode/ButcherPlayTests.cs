@@ -80,6 +80,7 @@ namespace CrimsonVeil.Tests
         public void TearDown()
         {
             Time.timeScale = 1f;
+            Time.captureFramerate = 0;
             DormancyWatch.Enabled = true;
             if (player != null) Object.Destroy(player);
             if (butcherGo != null) Object.Destroy(butcherGo);
@@ -120,7 +121,8 @@ namespace CrimsonVeil.Tests
             Assert.IsNotNull(cleaver, "the cleaver");
             // (v0.216.1, the user: "vždyť ho ale nedrží za držadlo a chybí mu kus ruky") the handle measured from the mesh:
             // the narrow end beyond the broad blade - the fist closes round its middle, not round the blade
-            var handle = HeldProp.HandleOf(cleaver);
+            // (v0.216.2: measured when the prefab is built - in play the model's mesh cannot be read)
+            var handle = (HeldProp.Handle)typeof(Butcher).GetField("cleaverHandle", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(butcher);
             Assert.IsTrue(handle.found, "the cleaver's handle is found in its mesh");
             var mesh = cleaver.GetComponent<MeshFilter>().sharedMesh;
             Assert.Greater(Vector3.Dot(mesh.bounds.center - handle.grip, handle.haft), 0.2f, "the blade lies beyond the handle, the way the haft runs");
@@ -146,6 +148,37 @@ namespace CrimsonVeil.Tests
             Assert.Greater(worst, 30f, "the haft runs across the fist (degrees off the forearm's line), never on along the arm");
             Assert.Less(gripFar, 0.05f, "the cleaver's handle stays in his fist (between his curled fingers)");
             Assert.Greater(posed, 0.6f, "his captured chop poses him");
+        }
+
+        /// <summary>(v0.216.2, the user: "a čepel má jít vždycky kupředu v tom pohybu, tak se přece seká") In the chop and in the
+        /// sweep, wherever the cleaver's head travels fast, its edge leads the way, not its back nor its flat.</summary>
+        [UnityTest]
+        public IEnumerator TheCleaversEdge_LeadsTheBlade_InTheChopAndTheSweep()
+        {
+            foreach (bool sweep in new[] { false, true })
+            {
+                yield return Arena(sweep ? 3.2f : 2.3f);
+                Time.captureFramerate = 120;   // (the blow is over in a few frames: sampled finely)
+                if (sweep) typeof(Butcher).GetField("nextHeavy", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(butcher, 1);
+                var blow = sweep ? Butcher.State.Sweep : Butcher.State.Chop;
+                yield return Until(() => butcher.Current == blow, 4f);
+                Assert.AreEqual(blow, butcher.Current, sweep ? "the sweep" : "the chop");
+                float sum = 0f, worst = 0f; int fast = 0;
+                while (butcher.Current == blow)
+                {
+                    yield return null;
+                    Vector3 v = butcher.CleaverHeadVelocity, e = butcher.CleaverEdgeNow;
+                    if (butcher.Current != blow || v.magnitude < 3f || e == Vector3.zero) continue;
+                    float a = Vector3.Angle(e, v);
+                    sum += a; worst = Mathf.Max(worst, a); fast++;
+                }
+                Debug.Log($"[edge] {blow}: {fast} fast frames, mean {sum / Mathf.Max(1, fast):F0} deg, worst {worst:F0} deg");
+                Assert.Greater(fast, 1, $"the cleaver's head moves fast in the {blow}");
+                Assert.Less(sum / fast, 35f, $"in the {blow} the edge leads the way the head travels (mean degrees off it)");
+                Assert.Less(worst, 80f, $"in the {blow} never the back or the flat of the cleaver first");
+                TearDown();
+                yield return null;
+            }
         }
 
         [UnityTest]

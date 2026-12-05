@@ -5,6 +5,11 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.216.2] – 2026-12-05
+### Opraveno
+- **Řezník seká ostřím napřed.** Při seku shora i při švihu do strany letěl sekáček špičkou nebo plochou napřed, protože násada mířila po směru pohybu. Při úderu teď řezník cukne zápěstím: násada se postaví napříč pohybu a sekáček se natočí kolem rukojeti tak, aby ostří vedlo. Při zaseknutí míří ostří do země, v nápřahu a při chůzi dopředu a nahoru. Ostří je teď při seku v průměru 22° od směru letu (dřív 51°) a při švihu 16° (dřív 70°).
+- **Úchop za rukojeť platí i ve hře.** Rukojeť se v0.216.1 měřila z modelu až za běhu, jenže ve hře model číst nejde. Fungovalo to jen v editoru, ve hře by řezník držel sekáček zase za čepel. Rukojeť se teď změří při stavbě prefabu a uloží se do něj.
+
 ## [0.216.1] – 2026-12-05
 ### Opraveno
 - **Řezník drží sekáček a hák za rukojeť.** Pěst se dřív svírala kolem počátku modelu, který leží v čepeli. Řezník tak držel sekáček za čepel a čepel zakrývala pěst i kus předloktí, takže to vypadalo, že mu chybí kus ruky. Rukojeť se teď najde přímo v modelu zbraně jako úzký konec za širokou čepelí. Pěst sevře její střed, čepel vychází ven za palcem a ostří míří tam, kam čepel od rukojeti víc vybíhá.

@@ -273,6 +273,7 @@ namespace CrimsonVeil.Combat
         /// blade, a hook's shank beyond its curve). The fist closed at the handle's middle - the prop's origin lay in the
         /// blade, the fist held the blade and the blade swallowed the fist and half the forearm.
         /// </summary>
+        [System.Serializable]
         public struct Handle
         {
             /// <summary>The handle's middle, in the prop's own space.</summary>
@@ -293,6 +294,8 @@ namespace CrimsonVeil.Combat
             var mesh = mf != null ? mf.sharedMesh : null;
             if (mesh == null) return default;
             if (handles.TryGetValue(mesh, out var known)) return known;
+            // (v0.216.2) in play - in the game - an imported model's vertices cannot be read: measured when the prefab is built
+            if (!mesh.isReadable && Application.isPlaying) return default;
             var h = MeasureHandle(mesh.vertices, mesh.triangles, mesh.bounds);
             handles[mesh] = h;
             return h;

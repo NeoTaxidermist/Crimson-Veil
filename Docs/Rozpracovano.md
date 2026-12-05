@@ -282,6 +282,13 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.216.2 (uživatel: „a čepel má jít vždycky kupředu v tom pohybu, tak se přece seká“):**
+    - **Příčina:** podle zachyceného pohybu ležela násada po směru švihu (rychlost hlavy z 85–97 % podél násady). Sekáček tak letěl špičkou napřed a samotné natočení kolem rukojeti ostří dopředu dostat nemohlo.
+    - **Oprava:** `Butcher.LeadWithEdge` při úderu (`Cuts`: Chop, Sweep, Spin) otočí celou ruku. Násada se tak postaví napříč pohybu zápěstí co nejvíc „ven od ramene“, ale nejméně `HaftOffForearm` 35° od linie předloktí (`BlowHaft`, cíl je vyhlazený). Pak se sekáček natočí kolem násady tak, aby ostří vedlo ve směru letu hlavy. Při zaseknutí míří ostří dolů, jinak dopředu a nahoru. Směr pohybu se měří ze zápěstí, protože úchop a hlavu posouvá samo natočení (jinak se to zpětně rozkmitalo).
+    - **Druhá chyba (z v0.216.1):** model řezníka nemá zapnuté Read/Write, takže `HeldProp.HandleOf` ve hře rukojeť nenajde. V editoru to fungovalo, dřívější test prošel jen díky měření uloženému z editoru. Rukojeť teď měří `LevelKitFactory` při stavbě prefabu a ukládá ji do serializovaných polí `cleaverHandle` a `hookHandle`. `HandleOf` za běhu nečitelný mesh přeskočí.
+    - **Měření** (`TempReadmeMedia.M63_ButcherEdge`, 60 fps, úhel ostří od směru letu): sek dřív v průměru 51°, nejhůř 92°, teď 22° a 30°. Švih dřív 70° a 92°, teď 16° a 35°. Srovnání je v `reznik_ostri.png` (poslané uživateli). Na tmavé siluetě je ostří vidět hůř než v číslech.
+    - **Testy:** nový test `TheCleaversEdge_LeadsTheBlade_InTheChopAndTheSweep` (120 fps, průměr pod 35°, nejhůř pod 80°). ButcherPlayTests prošly 18 z 18.
+    - **Neověřeno ve hře uživatelem.**
   - **v0.216.1 (uživatel: „vždyť ho ale nedrží za držadlo a chybí mu kus ruky“):**
     - **Příčina:** pěst se svírala kolem počátku modelu sekáčku, který leží v čepeli (rukojeť je 0,98 m od něj). Čepel pak zakrývala pěst i kus předloktí.
     - **Oprava:** `HeldProp.HandleOf/MeasureHandle` měří rukojeť z povrchu modelu. Povrch rozdělí na 24 řezů podél délky a za rukojeť bere konec s řezy užšími než 65 % nejširšího. Úchop je ve středu rukojeti, násada míří k hlavě zbraně a ostří na stranu, kam čepel víc vybíhá. Zbraň do pěsti vkládá `HeldProp.HoldByHandle`, výsledky se ukládají podle meshe. Měření jde použít i pro ostatní bosse.

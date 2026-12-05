@@ -17,6 +17,46 @@ namespace CrimsonVeil.Tests
             }, ref heavy);
         }
 
+        /// <summary>(v0.216.6, the user: "vždyť ten nahoře je dobře, ostřím dopředu, a ten spodní blbě") The cleaver's edge,
+        /// as measured and kept in the prefab, is the thin side of its blade - ground to nothing - not its thick back:
+        /// its handle sits in the middle of the blade's height, and by reach alone the back was taken for the edge.</summary>
+        [Test]
+        public void TheCleaversEdge_IsTheThinSideOfItsBlade_NotItsBack()
+        {
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_CrimsonVeil/LevelKit/Prefabs/Butcher.prefab");
+            Assert.IsNotNull(prefab, "the Butcher's prefab");
+            Transform cleaver = null;
+            foreach (var t in prefab.GetComponentsInChildren<Transform>(true)) if (t.name == "Cleaver") cleaver = t;
+            Assert.IsNotNull(cleaver, "the cleaver");
+            var so = new UnityEditor.SerializedObject(prefab.GetComponentInChildren<Butcher>(true));
+            var hp = so.FindProperty("cleaverHandle");
+            Vector3 grip = hp.FindPropertyRelative("grip").vector3Value, haft = hp.FindPropertyRelative("haft").vector3Value, edge = hp.FindPropertyRelative("edge").vector3Value;
+            Assert.IsTrue(hp.FindPropertyRelative("found").boolValue, "its handle is measured");
+            Vector3 thin = Vector3.Cross(haft, edge);
+            var v = cleaver.GetComponent<MeshFilter>().sharedMesh.vertices;
+            float reach = 0f, eMin = float.MaxValue, eMax = float.MinValue;
+            foreach (var q in v) reach = Mathf.Max(reach, Vector3.Dot(q - grip, haft));
+            foreach (var q in v)
+            {
+                if (Vector3.Dot(q - grip, haft) < reach * 0.45f) continue;
+                float e = Vector3.Dot(q - grip, edge); eMin = Mathf.Min(eMin, e); eMax = Mathf.Max(eMax, e);
+            }
+            float Thickness(bool edgeSide)
+            {
+                float lo = float.MaxValue, hi = float.MinValue;
+                foreach (var q in v)
+                {
+                    if (Vector3.Dot(q - grip, haft) < reach * 0.45f) continue;
+                    float e = Vector3.Dot(q - grip, edge);
+                    if (edgeSide ? e < eMax - 0.15f * (eMax - eMin) : e > eMin + 0.15f * (eMax - eMin)) continue;
+                    float th = Vector3.Dot(q - grip, thin); lo = Mathf.Min(lo, th); hi = Mathf.Max(hi, th);
+                }
+                return hi - lo;
+            }
+            float atEdge = Thickness(true), atBack = Thickness(false);
+            Assert.Less(atEdge, atBack * 0.5f, $"the edge side ({atEdge:F3} m thick) is the thin one, the back ({atBack:F3} m) the thick one");
+        }
+
         [Test]
         public void HuggedClose_InFrontOrBehind_TheBelly()
         {

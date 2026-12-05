@@ -282,6 +282,11 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.216.6 (uživatel u srovnání v0.216.5: „vždyť ten nahoře je dobře, ostřím dopředu, a ten spodní blbě“):**
+    - **Příčina:** `HeldProp.MeasureHandle` bral za ostří stranu čepele, která sahá dál od rukojeti. U sekáčku je to 0,32 m proti 0,31 m, takže vyhrál hřbet. Všechno natáčení ostří (v0.216.0–v0.216.5) tedy natáčelo hřbet a značky v `M66` byly na hřbetu.
+    - **Oprava:** když se dosahy liší o méně než 20 %, rozhodne tloušťka krajní pětiny čepele (ostří 0,001 m, hřbet 0,048 m). Prefab je přestavěný (`cleaverHandle.edge` (0,−1,0) → (0,1,0)), hák zůstal (0,1,0).
+    - **Ověření:** `M66` se značkou na skutečném ostří (`reznik_ostri_skutecne.png`, poslané uživateli). PlayMode ButcherPlayTests prošly 21 z 21, EditMode ButcherLogicTests 10 z 10 včetně nového testu tloušťky.
+    - **Ještě nesedí:** ve hře uživatel neověřil.
   - **v0.216.5 (uživatel: „pořád bych řekl, že si ostřím sekáčku míří k hlavě a ne od sebe“):**
     - **Měření:** `TempReadmeMedia.M66_ButcherEdgeAway` (60 fps, vypnuto/zapnuto `Butcher.EdgeAway`, na ostří velká koule, na hřbetu malá).
     - **Příčina:** mimo sek `LeadWithEdge` točil ostří k pevnému směru „dopředu a nahoru“. U sekáčku dole před předkloněným tělem to je k jeho obličeji.

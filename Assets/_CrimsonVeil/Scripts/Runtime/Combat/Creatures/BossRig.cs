@@ -316,6 +316,7 @@ namespace CrimsonVeil.Combat
             float len = Mathf.Max(1e-5f, b.size[k]);
             uint seed = 12345u;
             float Rand() { seed = seed * 1664525u + 1013904223u; return (seed >> 8) / 16777216f; }
+            var pts = new System.Collections.Generic.List<Vector3>(24000);
             float total = 0f;
             for (int i = 0; i + 2 < tri.Length; i += 3) total += Vector3.Cross(v[tri[i + 1]] - v[tri[i]], v[tri[i + 2]] - v[tri[i]]).magnitude;
             float per = 40000f / Mathf.Max(1e-6f, total);   // (about 20 000 points over the whole surface)
@@ -328,6 +329,7 @@ namespace CrimsonVeil.Combat
                     float r1 = Rand(), r2 = Rand();
                     if (r1 + r2 > 1f) { r1 = 1f - r1; r2 = 1f - r2; }
                     var p = A + (B - A) * r1 + (C - A) * r2;
+                    pts.Add(p);
                     int bin = Mathf.Clamp((int)((p[k] - b.min[k]) / len * Bins), 0, Bins - 1);
                     lo1[bin] = Mathf.Min(lo1[bin], p[a1]); hi1[bin] = Mathf.Max(hi1[bin], p[a1]);
                     lo2[bin] = Mathf.Min(lo2[bin], p[a2]); hi2[bin] = Mathf.Max(hi2[bin], p[a2]);
@@ -367,8 +369,33 @@ namespace CrimsonVeil.Combat
                 up2 = Mathf.Max(up2, hi2[i] - m2); dn2 = Mathf.Max(dn2, m2 - lo2[i]);
             }
             h.edge = Vector3.zero;
-            if (up1 + dn1 >= up2 + dn2) h.edge[a1] = dn1 > up1 ? -1f : 1f;
-            else h.edge[a2] = dn2 > up2 ? -1f : 1f;
+            bool along1 = up1 + dn1 >= up2 + dn2;
+            int ax = along1 ? a1 : a2, ox = along1 ? a2 : a1;
+            float up = along1 ? up1 : up2, dn = along1 ? dn1 : dn2, mid = along1 ? m1 : m2;
+            float sign = dn > up ? -1f : 1f;
+            // (v0.216.6, the user: "vždyť ten nahoře je dobře, ostřím dopředu, a ten spodní blbě") a head reaching about as
+            // far either side of the handle - the Butcher's cleaver, its handle in the middle of the blade's height: 0.31 m
+            // against 0.32 m - is told by which side is thin: the edge is ground to nothing, the back is thick (0.001 m
+            // against 0.048 m). By its reach alone the back was taken for the edge.
+            if (Mathf.Min(up, dn) > 0.8f * Mathf.Max(up, dn))
+            {
+                float upLo = float.MaxValue, upHi = float.MinValue, dnLo = float.MaxValue, dnHi = float.MinValue;
+                foreach (var q in pts)
+                {
+                    int bin = Mathf.Clamp((int)((q[k] - b.min[k]) / len * Bins), 0, Bins - 1);
+                    if (bin >= first && bin <= last) continue;
+                    float c = q[ax] - mid;
+                    if (c > 0.8f * up) { upLo = Mathf.Min(upLo, q[ox]); upHi = Mathf.Max(upHi, q[ox]); }
+                    else if (c < -0.8f * dn) { dnLo = Mathf.Min(dnLo, q[ox]); dnHi = Mathf.Max(dnHi, q[ox]); }
+                }
+                float thickUp = upHi - upLo, thickDn = dnHi - dnLo;
+                if (thickUp >= 0f && thickDn >= 0f)
+                {
+                    if (thickUp < 0.6f * thickDn) sign = 1f;
+                    else if (thickDn < 0.6f * thickUp) sign = -1f;
+                }
+            }
+            h.edge[ax] = sign;
             h.found = true;
             return h;
         }

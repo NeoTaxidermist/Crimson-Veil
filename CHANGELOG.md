@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.216.6] – 2026-12-05
+### Opraveno
+- **Sekáček má ostří tam, kde ho má model.** Za ostří se dosud považoval hřbet čepele, takže od v0.216.0 se natáčel hřbet: hřbet vedl sek, hřbetem se sekáček zasekl do podlahy a v0.216.5 ho otočila „od sebe“, čímž skutečné ostří mířilo k hlavě.
+  - **Příčina:** ostří se v modelu hledalo jako strana čepele, která sahá dál od rukojeti. Rukojeť sekáčku ale sedí skoro uprostřed výšky čepele (0,31 m na jednu stranu, 0,32 m na druhou), takže vyhrál hřbet.
+  - **Teď:** když čepel sahá na obě strany skoro stejně, rozhodne tloušťka. Ostří je tenké (asi 1 mm), hřbet tlustý (asi 5 cm). Prefab Řezníka je přestavěný. Hák se nezměnil.
+  - **Výsledek:** po seku v předklonu míří skutečné ostří dolů a dopředu, v nápřahu nahoru od hlavy, při seku ve směru úderu a zaseknuté v podlaze dolů.
+  - **Test:** EditMode `TheCleaversEdge_IsTheThinSideOfItsBlade_NotItsBack`.
+
 ## [0.216.5] – 2026-12-05
 ### Opraveno
 - **Řezník drží sekáček ostřím od sebe.** Mezi seky (nápřah, vytažení sekáčku z podlahy, zvedání, chůze) mířilo ostří pořád „dopředu a nahoru“ bez ohledu na ruku. Když se po seku předklonil se sekáčkem dole, mířilo mu ostří rovnou do obličeje.

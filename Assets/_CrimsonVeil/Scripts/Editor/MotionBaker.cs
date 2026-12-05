@@ -72,7 +72,15 @@ namespace CrimsonVeil.EditorTools
                         if (!byName.TryGetValue(maps[b].src, out var s)) { m.turn[f * n + b] = Quaternion.identity; continue; }
                         Quaternion w = toRoot * s.rotation;
                         if (f == 0) first[b] = w;
-                        m.turn[f * n + b] = w * Quaternion.Inverse(first[b]);
+                        Quaternion q = w * Quaternion.Inverse(first[b]);
+                        // (v0.217.1) kept on one cover from frame to frame, so a share of the turn runs on unbroken past
+                        // a half turn (else at 180 deg it flipped to the other way round)
+                        if (f > 0)
+                        {
+                            Quaternion prev = m.turn[(f - 1) * n + b];
+                            if (prev.x * q.x + prev.y * q.y + prev.z * q.z + prev.w * q.w < 0f) q = new Quaternion(-q.x, -q.y, -q.z, -q.w);
+                        }
+                        m.turn[f * n + b] = q;
                         if (!string.IsNullOrEmpty(maps[b].srcAim) && byName.TryGetValue(maps[b].srcAim, out var c))
                             m.dir[f * n + b] = (toRoot * (c.position - s.position)).normalized;
                     }

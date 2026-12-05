@@ -106,8 +106,8 @@ MonoBehaviour:
   SoulPrefab: {fileID: 4784963606827938747, guid: b49791fb10ea9354690a138b627b8fbf, type: 3}
   ReapMotion: {fileID: 11400000, guid: 1f53575b817691d429d3902a64df09a8, type: 2}
   scytheHandle:
-    grip: {x: 0.0057706023, y: 0.18954733, z: -0.19478254}
-    haft: {x: 0, y: 0, z: 1}
+    grip: {x: 0.0015313588, y: 0.09447263, z: 0.30368316}
+    haft: {x: -0.00879674, y: -0.17413314, z: 0.98468274}
     edge: {x: 0, y: -1, z: 0}
     found: 1
 --- !u!1 &5424775781054848432

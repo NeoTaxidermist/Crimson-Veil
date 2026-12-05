@@ -145,7 +145,23 @@ namespace CrimsonVeil.Combat
         public Vector3 Grip(Transform hand)
         {
             Transform f0 = hand == HandL ? GripL0 : GripR0, f3 = hand == HandL ? GripL3 : GripR3;
-            return f0 != null && f3 != null ? Vector3.Lerp(f0.position, f3.position, 0.5f) : hand.position;
+            if (f0 == null || f3 == null) return hand.position;
+            if (GripInCurl) return Vector3.Lerp(Curl(f0), Curl(f3), 0.5f);
+            return Vector3.Lerp(f0.position, f3.position, 0.5f);
+        }
+
+        /// <summary>(v0.217.1, the user: "pořád nesedí v ruce") The grip inside the curled fingers, not on their middle
+        /// joints: long claws (the Reaper's, 0.2 m) closed round a snath run through those joints, and their tips stood
+        /// 0.1 m off it - the haft lay through the fingers, the claw open beside it.</summary>
+        public bool GripInCurl;
+
+        /// <summary>The middle of a curled finger's loop: its root, middle joint, last joint and tip.</summary>
+        static Vector3 Curl(Transform mid)
+        {
+            Transform root = mid.parent, last = mid.childCount > 0 ? mid.GetChild(0) : null;
+            if (root == null || last == null) return mid.position;
+            Vector3 tip = last.childCount > 0 ? last.GetChild(0).position : last.position + (last.position - mid.position);
+            return (root.position + mid.position + last.position + tip) * 0.25f;
         }
     }
 
@@ -288,7 +304,7 @@ namespace CrimsonVeil.Combat
         static readonly System.Collections.Generic.Dictionary<Mesh, Handle> handles = new System.Collections.Generic.Dictionary<Mesh, Handle>();
 
         /// <summary>The prop's handle (cached per mesh; <see cref="Handle.found"/> false without a mesh or a narrow end).</summary>
-        public static Handle HandleOf(Transform t, bool nearButt = false)
+        public static Handle HandleOf(Transform t, bool nearButt = false, float gripShare = 0f)
         {
             var mf = t != null ? t.GetComponent<MeshFilter>() : null;
             var mesh = mf != null ? mf.sharedMesh : null;
@@ -296,7 +312,7 @@ namespace CrimsonVeil.Combat
             if (!nearButt && handles.TryGetValue(mesh, out var known)) return known;
             // (v0.216.2) in play - in the game - an imported model's vertices cannot be read: measured when the prefab is built
             if (!mesh.isReadable && Application.isPlaying) return default;
-            var h = MeasureHandle(mesh.vertices, mesh.triangles, mesh.bounds, nearButt);
+            var h = MeasureHandle(mesh.vertices, mesh.triangles, mesh.bounds, nearButt, gripShare);
             if (!nearButt) handles[mesh] = h;
             return h;
         }
@@ -309,7 +325,7 @@ namespace CrimsonVeil.Combat
 
         /// <summary>The handle from the mesh's surface (sampled evenly over its triangles, so a broad flat blade of a few
         /// big triangles counts as broad), cut into slices along its length.</summary>
-        public static Handle MeasureHandle(Vector3[] v, int[] tri, Bounds b, bool nearButt = false)
+        public static Handle MeasureHandle(Vector3[] v, int[] tri, Bounds b, bool nearButt = false, float gripShare = 0f)
         {
             var e = b.extents;
             int k = e.x >= e.y && e.x >= e.z ? 0 : (e.y >= e.z ? 1 : 2), a1 = (k + 1) % 3, a2 = (k + 2) % 3;
@@ -371,6 +387,30 @@ namespace CrimsonVeil.Combat
             }
             h.grip[a1] = m1; h.grip[a2] = m2;
             h.haft = Vector3.zero; h.haft[k] = atHigh ? -1f : 1f;
+            // (v0.217.1, the user: "kosa není meč. Ať to drží v ruce a ještě tak třetina násady kouká za rukou") a long
+            // bent snath held a given share of the whole length up from its butt: the fist on the snath's own line there
+            // (its slice's middle, not the run's mean) and the haft along the snath's slope (a line fitted through its
+            // slices' middles)
+            if (nearButt && gripShare > 0f)
+            {
+                float butt = atHigh ? b.max[k] : b.min[k];
+                h.grip[k] = butt + (atHigh ? -1f : 1f) * gripShare * len;
+                int gb = Mathf.Clamp((int)((h.grip[k] - b.min[k]) / len * Bins), first, last);
+                if (hi1[gb] >= lo1[gb]) { h.grip[a1] = (lo1[gb] + hi1[gb]) * 0.5f; h.grip[a2] = (lo2[gb] + hi2[gb]) * 0.5f; }
+                float sx = 0f, sxx = 0f, s1 = 0f, sx1 = 0f, s2 = 0f, sx2 = 0f; int cnt = 0;
+                for (int i = first; i <= last; i++)
+                {
+                    if (hi1[i] < lo1[i]) continue;
+                    float x = b.min[k] + (i + 0.5f) / Bins * len, c1 = (lo1[i] + hi1[i]) * 0.5f, c2 = (lo2[i] + hi2[i]) * 0.5f;
+                    sx += x; sxx += x * x; s1 += c1; sx1 += x * c1; s2 += c2; sx2 += x * c2; cnt++;
+                }
+                float den = cnt * sxx - sx * sx;
+                if (cnt >= 3 && Mathf.Abs(den) > 1e-8f)
+                {
+                    var dir = Vector3.zero; dir[k] = 1f; dir[a1] = (cnt * sx1 - sx * s1) / den; dir[a2] = (cnt * sx2 - sx * s2) / den;
+                    h.haft = (atHigh ? -dir : dir).normalized;
+                }
+            }
             // the edge: the head's side that reaches further from the handle's line (in the broader of the two axes)
             float up1 = 0f, dn1 = 0f, up2 = 0f, dn2 = 0f;
             for (int i = 0; i < Bins; i++)

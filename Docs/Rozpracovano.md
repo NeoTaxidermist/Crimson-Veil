@@ -282,6 +282,30 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.217.1 (uživatel: „Vždyť je ta kosa nahoře zase obráceně. Seká se špičkou dopředu. A taky vůbec nedrží v ruce“, pak „Kosa není meč. Ať to drží v ruce a ještě tak třetina násady kouká za rukou. A taky pořád nesedí v ruce a ruka je nějaká přerušená“):**
+    - **Příčina:** `reaper_ai_fit.py` navázal celou ruku AI modelu jen na kost `Hand` („vygenerované prsty neleží na kostech prstů“). `HeroHands` sice kosti prstů ohýbal, ale síť se nepohnula (0 vrcholů). Kosti prstů navíc visely 10–20 cm za konečky drápů, a `rig.Grip` (střední klouby) byl tedy ve vzduchu.
+    - **Oprava modelu:** `ArtSource/reaper_fingers.py` (Blender, pracuje s `ReaperAI.blend` a exportuje `Reaper.fbx`).
+      - Najde drápy jako větve sítě: geodetická vzdálenost od zápěstí, řezy čím dál od něj. Kotník prstu je tam, kde se větev oddělí.
+      - Na 4 nejdelší drápy položí kosti prstů (16–26 cm) a kost dlaně položí od zápěstí ke kotníkům.
+      - Váhy: tři kosti po délce drápu, přechod 1,5 cm.
+      - Pravé ruce obrací pořadí prstů (výchozí `REAPER_FINGERS_FLIP=R`), protože v pořadí riggu se pěst svírala ven. Kontrola: konečky při čtvrtinové pěsti jdou k tělu.
+      - Záloha původních souborů byla ve scratchpadu (`bak/`).
+    - **Kód:**
+      - `Reaper.SnathGrip` 0,33 přes `BakeHandle(gripShare)` a `HeldProp.MeasureHandle(gripShare)`: úchop je ve středu řezu a osa násady je proložená přímkou.
+      - `BossRig.GripInCurl`: úchop je ve středu smyčky prstu.
+      - `KeepWristStraight` (30°) a `FistOnSnath` (natočení druhé pěsti kolem násady).
+      - `FlattenSnath` (`SnathDepth` 0,25): srovná násadu i čepel k rovině obrazovky. Při seku čepel natočí podle rychlosti hlavy v rovině.
+      - Druhá ruka se svírá jen podle váhy pohybu.
+    - **Měření** (`M68`, řádky `HOLD`):
+      - Prsty držící ruky jsou 4–7 cm od osy násady, násada má poloměr asi 7 cm.
+      - Ohyb zápěstí je 32–42° místo 100°.
+      - Uživatel dostal `reaper_kosa_v3.png` a `reaper_kosa_detail_v3.png`.
+    - **Testy:** `ReaperPlayTests` prošly 10 z 10 (ostří vede 31°, nejhorší krok ruky 0,30 m, těsně pod limitem). Executioner a Butcher se znovu nespouštěly: `BossRig` i `HeldProp` mají nové chování jen přes nové parametry.
+    - **Ještě nesedí / k posouzení:**
+      - V nápřahu je držící pěst občas za kápí.
+      - Druhá ruka při nápřahu prsty kolem násady úplně nesevře.
+      - Skok ruky 0,30 m je na hraně testu.
+      - Uživatel to ve hře neviděl.
   - **v0.217.0 (uživatel: „zkusit Meshy na jednom útoku“, pak „Ano, nech vygenerovat“):** Reaperův sek podle pohybu z Meshy.
     - **Meshy:** text-to-motion (prime, 3 s), úloha `01a247d9-0d47-7344-9329-50dd80ee6b4c`, stálo 10 kreditů, zůstatek 1013. Hotový pohyb „Reaping Swing“ z knihovny se nehodil: je to jednoruční sek z podřepu. Kostra je SMPL-H (Pelvis, Spine1–3, L_Collar/L_Shoulder/L_Elbow/L_Wrist…) a FBX obsahuje i figurínu (16 MB). Meshy soubory drží jen 3 dny, proto je FBX v repu.
     - **Převod:** `MotionBaker.Upper` (Hips←Pelvis, Spine←Spine1, Chest←Spine3, Neck, Head, ramena, paže, ruce s mířením na prostředníček) → `BakedMotion`. Hodnoty jsou otočení od prvního snímku a směr ke kosti-potomkovi, v prostoru postavy (+z dopředu u obou modelů). `MotionPose.Restore()` musí běžet před pózováním každý snímek. Bez toho zůstávaly boky, klíční kosti a zápěstí natočené i po odeznění pohybu (skok 0,7 m).

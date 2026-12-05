@@ -484,7 +484,7 @@ namespace CrimsonVeil.EditorTools
             if (wraith != null) reaper.SoulPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(wraith.PrefabPath);
             // (v0.217.0) his reap, captured (Meshy text-to-motion) and baked for his bones
             reaper.ReapMotion = MotionBaker.ReaperReap();
-            BakeHandle(reaper, "scytheHandle", "Scythe", nearButt: true);
+            BakeHandle(reaper, "scytheHandle", "Scythe", nearButt: true, gripShare: CrimsonVeil.Combat.Reaper.SnathGrip);
             return go;
         }
 
@@ -522,11 +522,11 @@ namespace CrimsonVeil.EditorTools
             return go;
         }
 
-        static void BakeHandle(Component owner, string field, string prop, bool nearButt = false)
+        static void BakeHandle(Component owner, string field, string prop, bool nearButt = false, float gripShare = 0f)
         {
             Transform t = null;
             foreach (var c in owner.GetComponentsInChildren<Transform>(true)) if (c.name == prop) { t = c; break; }
-            var h = CrimsonVeil.Combat.HeldProp.HandleOf(t, nearButt);
+            var h = CrimsonVeil.Combat.HeldProp.HandleOf(t, nearButt, gripShare);
             if (!h.found) return;
             var so = new SerializedObject(owner);
             var p = so.FindProperty(field);

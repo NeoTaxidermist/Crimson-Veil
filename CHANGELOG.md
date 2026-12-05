@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.217.1] – 2026-12-05
+### Opraveno
+- **Reaper drží kosu v pěsti, ne jako meč.** Uživatel: „Vždyť je ta kosa nahoře zase obráceně. Seká se špičkou dopředu. A taky vůbec nedrží v ruce“ a pak „Kosa není meč. Ať to drží v ruce a ještě tak třetina násady kouká za rukou. A taky pořád nesedí v ruce a ruka je nějaká přerušená“.
+  - **Prsty se svírají:** v modelu z AI byly všechny vrcholy ruky navázané jen na dlaň, takže drápy zůstaly vždy otevřené. Kosti prstů navíc visely 10–20 cm za konečky a pěst se svírala do vzduchu. Nový skript `ArtSource/reaper_fingers.py` najde na síti každý dráp jako větev ruky, položí na něj tři kosti prstu i kost dlaně (od zápěstí ke kotníkům) a dráp na ně naváže. Pravá ruka má prsty v obráceném pořadí, aby se pěst svírala k dlani.
+  - **Úchop:** pěst drží násadu v třetině délky od konce (`Reaper.SnathGrip` 0,33), třetina násady kouká za rukou. Úchop leží na ose násady v tom místě a násada má směr podle svého sklonu (`HeldProp.MeasureHandle`, `gripShare`). Bod úchopu je uvnitř sevřených prstů (`BossRig.GripInCurl`).
+  - **Zápěstí:** zápěstí se ohne nejvýš o 30° (`Reaper.WristMaxBend`), zbytek převezme předloktí. Zápěstí se dřív ohýbalo o 100° a ruka vypadala oddělená od paže.
+  - **Druhá ruka:** při seku drží násadu výš a pěst je kolem násady natočená tak, aby navazovala na předloktí. Jinak visí volně, sevře se jen při seku.
+  - **Kosa v rovině obrazovky:** násada i čepel se srovnají k rovině obrazovky (`Reaper.SnathDepth` 0,25), dřív při seku mířily do hloubky a byla vidět jen čárka. Při rychlém seku vede špička pohyb hlavy kosy, jak ho vidí hráč (průměrně 31°).
+  - **Pohyb:** přechod mezi pózou a zachyceným pohybem jde po stejné straně jako minule (`MotionPose`), takže předloktí už v půlobratu nepřeskočí. Podíl otočení trupu (0,45) a rozpažení do hloubky (0,35) je ubraný.
+  - **Test:** úhel ostří proti pohybu se v `HisReap_*` měří v rovině obrazovky.
+
 ## [0.217.0] – 2026-12-05
 ### Přidáno
 - **Reaper seká kosou podle zachyceného pohybu z Meshy.** Uživatel chtěl u dalšího bosse zkusit pohyb z Meshy místo ručně psané pózy.

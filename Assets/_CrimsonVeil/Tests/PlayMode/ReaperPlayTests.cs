@@ -285,10 +285,12 @@ namespace CrimsonVeil.Tests
                 {
                     reaped = true; low = Mathf.Min(low, y);
                     Vector3 v = reaper.ScytheHeadVelocity;
-                    if (v.magnitude > 3f) { lead += Vector3.Angle(reaper.ScytheEdgeNow, v); fast++; }
+                    // (v0.217.1: as seen - in the screen's plane; the scythe is kept near it, its head's way into the
+                    // depth is not)
+                    Vector3 e = reaper.ScytheEdgeNow; e.z = 0f; v.z = 0f;
+                    if (v.magnitude > 3f && e.sqrMagnitude > 0.01f) { lead += Vector3.Angle(e, v); fast++; }
                 }
-                else if (n > 1) leap = Mathf.Max(leap, Vector3.Distance(hand.position, last));
-                if (reaped && st != Reaper.State.Reap && reaper.ReapMotionWeight <= 0f) letGo = true;
+                else if (n > 1) leap = Mathf.Max(leap, Vector3.Distance(hand.position, last));                if (reaped && st != Reaper.State.Reap && reaper.ReapMotionWeight <= 0f) letGo = true;
                 last = hand.position;
             }
             Time.captureFramerate = 0;

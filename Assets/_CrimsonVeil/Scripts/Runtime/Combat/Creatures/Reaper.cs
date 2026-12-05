@@ -71,7 +71,13 @@ namespace CrimsonVeil.Combat
 
         // (v0.217.0) where in the captured reap each part of his falls, s: the clip winds back over his right shoulder
         // from about 0.3 s, swings through low before him 1.33-1.75 s (as long as his reap), and comes back to rest by 3 s
-        public const float ClipWindFrom = 0.3f, ClipStrikeAt = 1.33f, ClipStrikeEnd = 1.75f, ClipEnd = 2.97f, ClipBlendIn = 0.15f;
+        public const float ClipWindFrom = 0.3f, ClipStrikeAt = 1.33f, ClipStrikeEnd = 1.75f, ClipEnd = 2.97f, ClipBlendIn = 0.15f, ClipBlendOut = 0.3f;
+        /// <summary>(v0.217.1, the user: "doladit: nápřah víc přes rameno dozadu a menší otáčení trupu") How much of the
+        /// captured trunk's turn and of the arms' reach into the scene's depth he takes: swung round him in full the
+        /// scythe went behind his body two frames of the reap.</summary>
+        public const float ReapTwist = 0.45f, ReapSpread = 0.35f;
+        /// <summary>(v0.217.1) How far back (against his facing) the snath leans in the wind-up, over the shoulder.</summary>
+        public const float WindupLeanBack = 1.2f;
         MotionPose reapPose;
         bool reaping;
         /// <summary>(v0.217.0) The scythe's snath as measured from its mesh (kept in the prefab): in the captured reap it is
@@ -130,8 +136,9 @@ namespace CrimsonVeil.Combat
         void SetupRig()
         {
             rig = BossRig.Build(visual, chestTo: "Neck");
+            rig.GripInCurl = true;
             var model = visual != null ? CreatureParts.Find(visual, "Model") : null;
-            if (ReapMotion != null && model != null) reapPose = new MotionPose(ReapMotion, model);
+            if (ReapMotion != null && model != null) reapPose = new MotionPose(ReapMotion, model) { Twist = ReapTwist, Spread = ReapSpread };
             if (scythe != null && scytheHandle.found) blade = new HeldBlade(scythe, scytheHandle, false, 0.9f);
         }
 
@@ -154,7 +161,9 @@ namespace CrimsonVeil.Combat
                 }
             }
             // (in quickly, but not in a frame; out with the recovery)
-            ReapMotionWeight = want > ReapMotionWeight ? Mathf.MoveTowards(ReapMotionWeight, want, dt / ClipBlendIn) : want;
+            // (and out never in a frame either: left before the recovery ran out, the last of it dropped at once, 0.67 m)
+            ReapMotionWeight = want > ReapMotionWeight ? Mathf.MoveTowards(ReapMotionWeight, want, dt / ClipBlendIn)
+                : Mathf.Max(want, Mathf.MoveTowards(ReapMotionWeight, 0f, dt / ClipBlendOut));
         }
 
         protected override void OnEnable() { base.OnEnable(); Active = this; }
@@ -547,7 +556,11 @@ namespace CrimsonVeil.Combat
             oArm?.Set(posed.armR); oElbow?.Set(posed.elbowR);
             ReapClip(dt);
             if (ReapMotionWeight > 0f) reapPose.Apply(ReapMotionTime, ReapMotionWeight);
-            rig.Hands?.Apply(1f, 1f, dt);
+            // (v0.217.1: the claws now close - reaper_fingers.py - the scythe hand round the snath, the other only while it
+            // takes the snath in the reap; else it hangs a claw)
+            bool rightHolds = ScytheHand(out _) == rig.HandR;
+            float other = ReapMotionWeight;
+            rig.Hands?.Apply(rightHolds ? 1f : other, rightHolds ? other : 1f, dt);
             PlaceScythe(dt);
         }
 
@@ -574,23 +587,138 @@ namespace CrimsonVeil.Combat
                     // at rest: upright beside him, the blade over his head running forward (as he is drawn)
                     dir = (Vector3.up + front * 0.08f).normalized; edge = front; break;
             }
-            scythe.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(scytheAxis, dir, bladeAxis, edge));
-            // (v0.217.0) in the captured reap: in his fist by the snath, the way his wrist turns it, the blade led
-            float w = ReapMotionWeight;
-            if (w > 0f && blade != null && blade.Ready && rig.HasFist(hand))
+            if (blade == null || !blade.Ready || !rig.HasFist(hand))
             {
-                Vector3 p0 = scythe.position; Quaternion r0 = scythe.rotation;
-                // (the snath runs out from his chest through his fists, as a two-handed swing levers it: back over his
-                // shoulder in the wind-up, low before him in the reap - the captured wrists alone pointed it anywhere)
-                Vector3 chest = rig.Chest != null ? rig.Chest.Transform.position : transform.position + Vector3.up * 2.1f;
-                blade.AimHaft(rig, hand, fore, rig.Grip(hand) - chest, 180f, dt, Current == State.Reap ? 30f : 12f);
-                HeldProp.HoldByHandle(scythe, scytheHandle, rig.Grip(hand), rig.Fist(hand), scytheAxis, bladeAxis);
-                Vector3 head = rig.Head != null ? rig.Head.Transform.position : transform.position + Vector3.up * 2.5f;
-                blade.Lead(rig, hand, fore, dt, front, Current == State.Reap, Vector3.zero, head, Facing);
-                scythe.SetPositionAndRotation(Vector3.Lerp(p0, scythe.position, w), Quaternion.Slerp(r0, scythe.rotation, w));
+                scythe.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(scytheAxis, dir, bladeAxis, edge));
+                HeldProp.KeepAbove(scythe, rig.Grip(hand), transform.position.y);
+                return;
             }
-            else blade?.Reset();
+            // (v0.217.1, the user: "vždyť je ta kosa zase obráceně, seká se špičkou dopředu, a taky vůbec nedrží v ruce")
+            // always in his fist by the snath - laid on by its middle the hand closed on air - turned the pose's way; in
+            // the captured reap the snath runs out from his chest through his fist, as a two-handed swing levers it (the
+            // captured wrists alone pointed it anywhere), back over his shoulder in the wind-up
+            float w = ReapMotionWeight;
+            Vector3 aim = dir;
+            if (w > 0f)
+            {
+                Vector3 chest = rig.Chest != null ? rig.Chest.Transform.position : transform.position + Vector3.up * 2.1f;
+                Vector3 lever = (rig.Grip(hand) - chest).normalized;
+                if (Current == State.ReapWindup) lever = (lever - front * WindupLeanBack * Mathf.SmoothStep(0f, 1f, Progress() * 2f)).normalized;
+                aim = Vector3.Slerp(dir, lever, w);
+            }
+            // (the snath kept near the screen's plane: as the captured arms reached into the depth it pointed at the
+            // camera and the scythe shrank to a stroke - the reap itself unseen)
+            aim.z *= SnathDepth;
+            if (aim.sqrMagnitude > 1e-6f) aim.Normalize(); else aim = dir;
+            bool cuts = Current == State.Reap || Current == State.Final;
+            blade.AimHaft(rig, hand, fore, aim, 180f, dt, cuts ? 30f : 10f);
+            HeldProp.HoldByHandle(scythe, scytheHandle, rig.Grip(hand), rig.Fist(hand), scytheAxis, bladeAxis);
+            // the blade's point forward, at the hero - it hung back behind him; in the reap it leads the way the scythe's
+            // head travels (tip first); the hook catches with the point down
+            Vector3 point = Current == State.HookWindup || Current == State.Hook ? Vector3.down : front;
+            Vector3 head = rig.Head != null ? rig.Head.Transform.position : transform.position + Vector3.up * 2.5f;
+            blade.Lead(rig, hand, fore, dt, front, cuts, cuts ? Vector3.zero : point, head, Facing);
+            FlattenSnath(hand);
+            KeepWristStraight(hand, fore);
             HeldProp.KeepAbove(scythe, rig.Grip(hand), transform.position.y);
+            OtherHandOnSnath(hand, w);
+        }
+
+        /// <summary>(v0.217.1) The blow's snap swings the snath out from the shoulder - into the depth too, and the reap
+        /// itself was seen end-on, a stroke: the fist and the scythe in it turned together back toward the screen's plane.</summary>
+        void FlattenSnath(Transform hand)
+        {
+            Vector3 haft = scythe.TransformDirection(scytheHandle.haft).normalized;
+            Vector3 want = new Vector3(haft.x, haft.y, haft.z * SnathDepth);
+            if (want.sqrMagnitude < 1e-6f) return;
+            Quaternion r = Quaternion.FromToRotation(haft, want.normalized);
+            Vector3 before = rig.Grip(hand);
+            hand.rotation = r * hand.rotation;
+            Vector3 after = rig.Grip(hand);
+            scythe.SetPositionAndRotation(after + r * (scythe.position - before), r * scythe.rotation);
+            // and the blade rolled about the snath toward the screen's plane too (the edge leading into the depth, the
+            // blade was seen edge-on)
+            haft = scythe.TransformDirection(scytheHandle.haft).normalized;
+            Vector3 edge = scythe.TransformDirection(scytheHandle.edge).normalized;
+            Vector3 flat = Vector3.ProjectOnPlane(new Vector3(edge.x, edge.y, edge.z * SnathDepth), haft);
+            // (in the reap, as fast as the head travels, the point leads its way as seen - tip first)
+            Vector3 vel = blade != null ? blade.HeadVelocity : Vector3.zero; vel.z = 0f;
+            if (Current == State.Reap || Current == State.Final)
+            {
+                Vector3 lead = Vector3.ProjectOnPlane(vel, haft);
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2f, 6f, vel.magnitude));
+                if (lead.sqrMagnitude > 1e-4f && flat.sqrMagnitude > 1e-4f) flat = Vector3.Slerp(flat.normalized, lead.normalized, k);
+            }
+            if (flat.sqrMagnitude < 1e-4f) return;
+            float roll = Vector3.SignedAngle(Vector3.ProjectOnPlane(edge, haft), flat, haft);
+            Quaternion q = Quaternion.AngleAxis(roll, haft);
+            scythe.SetPositionAndRotation(after + q * (scythe.position - after), q * scythe.rotation);
+        }
+
+        /// <summary>(v0.217.1) How far his wrist bends off the forearm's line at most, degrees (at rest 8).</summary>
+        public const float WristMaxBend = 30f;
+
+        /// <summary>(v0.217.1, the user: "a ruka je nějaká přerušená") The fist turned to the snath's way bent his wrist
+        /// 100 deg off the forearm and its skin pinched to nothing - the hand hung apart from the arm. The forearm turns
+        /// with it instead (the fist as it is, the scythe carried along with it).</summary>
+        void KeepWristStraight(Transform hand, Transform fore)
+        {
+            if (fore == null) return;
+            Transform knuckle = hand == rig.HandR ? rig.GripR0 : rig.GripL0;
+            knuckle = knuckle != null ? knuckle.parent : null;
+            if (knuckle == null) return;
+            Vector3 handDir = (knuckle.position - hand.position).normalized, foreDir = (hand.position - fore.position).normalized;
+            float a = Vector3.Angle(foreDir, handDir);
+            if (a <= WristMaxBend) return;
+            Vector3 axis = Vector3.Cross(foreDir, handDir);
+            if (axis.sqrMagnitude < 1e-8f) return;
+            Quaternion keep = hand.rotation;
+            Vector3 before = rig.Grip(hand);
+            fore.rotation = Quaternion.AngleAxis(a - WristMaxBend, axis.normalized) * fore.rotation;
+            hand.rotation = keep;
+            scythe.position += rig.Grip(hand) - before;
+        }
+
+        /// <summary>(v0.217.1, the user: "kosa není meč. Ať to drží v ruce a ještě tak třetina násady kouká za rukou")
+        /// Where his fist holds the snath: this share of the scythe's length up from the butt - a third of the snath
+        /// sticks out behind his hand; held at its very end it was swung like a sword.</summary>
+        public const float SnathGrip = 0.33f;
+
+        /// <summary>(v0.217.1) How much of the snath's way into the scene's depth is kept, 0-1.</summary>
+        public const float SnathDepth = 0.25f;
+
+        /// <summary>(v0.217.1) How far up the snath from the first fist his other fist takes it, in the scythe's measure.</summary>
+        public const float SecondGrip = 0.55f;
+
+        /// <summary>(v0.217.1) In the captured reap his other hand takes the snath too, further up (a long scythe is
+        /// swung two-handed): the arm reaches the fist there, the fist turned along the snath - it hung open beside it.</summary>
+        void OtherHandOnSnath(Transform hand, float weight)
+        {
+            Transform other = hand == rig.HandR ? rig.HandL : rig.HandR;
+            Transform lower = other != null ? other.parent : null, upper = lower != null ? lower.parent : null;
+            if (weight <= 0f || other == null || upper == null || !rig.HasFist(other)) return;
+            Vector3 haft = scythe.TransformDirection(scytheHandle.haft).normalized;
+            Vector3 at = scythe.TransformPoint(scytheHandle.grip + scytheHandle.haft.normalized * SecondGrip);
+            for (int pass = 0; pass < 3; pass++)
+            {
+                FistOnSnath(other, lower, haft, weight);
+                Vector3 wristOff = other.position - rig.Grip(other);
+                Player.LimbReach.Solve(upper, lower, other, at + wristOff, lower.position + Vector3.down * 0.4f, weight);
+            }
+            FistOnSnath(other, lower, haft, weight);
+        }
+
+        /// <summary>(v0.217.1) The fist round the snath, rolled about it so the hand runs on from the forearm as far as it
+        /// can: turned the shortest way the wrist bent 50-100 deg and the hand hung apart from the arm.</summary>
+        void FistOnSnath(Transform hand, Transform fore, Vector3 haft, float weight)
+        {
+            Quaternion local = Quaternion.Inverse(hand.rotation) * rig.Fist(hand);
+            Vector3 foreDir = hand.position - fore.position;
+            Vector3 knuckles = Vector3.ProjectOnPlane(foreDir, haft);
+            if (knuckles.sqrMagnitude < 1e-6f) knuckles = Vector3.ProjectOnPlane(rig.Fist(hand) * Vector3.forward, haft);
+            if (knuckles.sqrMagnitude < 1e-6f) return;
+            Quaternion want = Quaternion.LookRotation(knuckles.normalized, haft) * Quaternion.Inverse(local);
+            hand.rotation = Quaternion.Slerp(hand.rotation, want, weight);
         }
     }
 

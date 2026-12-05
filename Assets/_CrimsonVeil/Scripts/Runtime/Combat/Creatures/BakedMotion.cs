@@ -77,7 +77,43 @@ namespace CrimsonVeil.Combat
         }
 
         public bool Ready => motion != null && root != null && bone.Length > 0;
+
+        /// <summary>(v0.217.1) How much of the trunk's turn is taken (the bones only turned, not aimed), 0-1: a side
+        /// view reads a reap swung round the body poorly, the scythe hidden behind it.</summary>
+        public float Twist = 1f;
+        /// <summary>(v0.217.1) How much of the arms' reach out to his sides (the depth of the scene) is taken, 0-1: the
+        /// rest goes up, down, before and behind him, in the screen's plane.</summary>
+        public float Spread = 1f;
         public float Length => motion != null ? motion.Length : 0f;
+
+        Vector3[] lastAxis;
+
+        /// <summary>(v0.217.1) From the pose toward the move by <paramref name="k"/>, the way it went last frame: the
+        /// shortest way flips side when the two are near a half turn apart (the forearm as the move let go, 0.67 m).</summary>
+        Quaternion Toward(int i, Quaternion from, Quaternion to, float k)
+        {
+            if (k >= 1f) { if (lastAxis != null) lastAxis[i] = Vector3.zero; return to; }
+            if (lastAxis == null) lastAxis = new Vector3[bone.Length];
+            (to * Quaternion.Inverse(from)).ToAngleAxis(out float angle, out Vector3 axis);
+            if (float.IsNaN(axis.x) || axis.sqrMagnitude < 1e-8f) return from;
+            if (angle > 180f) { angle = 360f - angle; axis = -axis; }
+            // (only near a half turn: through nought the axis turns over of itself)
+            if (angle > 120f && lastAxis[i].sqrMagnitude > 0.5f && Vector3.Dot(axis, lastAxis[i]) < 0f) { angle = 360f - angle; axis = -axis; }
+            lastAxis[i] = axis;
+            return Quaternion.AngleAxis(angle * k, axis) * from;
+        }
+
+        /// <summary>(v0.217.1) A share of a turn, along the way the baked turn ran (it is kept on one cover frame to frame):
+        /// not the shortest way, which past a half turn swung the share round the other side in a frame.</summary>
+        public static Quaternion Share(Quaternion q, float k)
+        {
+            float w = Mathf.Clamp(q.w, -1f, 1f);
+            float half = Mathf.Acos(w);                       // 0..pi: the turn is 2*half, 0..360 deg
+            float s = Mathf.Sin(half);
+            if (s < 1e-5f) return w > 0f ? Quaternion.identity : q;
+            Vector3 axis = new Vector3(q.x, q.y, q.z) / s;
+            return Quaternion.AngleAxis(2f * half * Mathf.Rad2Deg * k, axis);
+        }
 
         /// <summary>Its bones back at their rest, as the move left them last frame - call before the body is posed each
         /// frame: bones the boss's own pose never sets (hips, collars, wrists) stayed where the move had turned them.</summary>
@@ -98,13 +134,15 @@ namespace CrimsonVeil.Combat
             {
                 if (bone[i] == null) continue;
                 motion.Sample(t, i, out Quaternion q, out Vector3 d);
+                if (child[i] == null && Twist < 1f) q = Share(q, Twist);
+                if (Spread < 1f && d.sqrMagnitude > 0.5f) { d.x *= Spread; d.Normalize(); }
                 Quaternion want = root.rotation * (q * rest[i]);
                 if (child[i] != null && d.sqrMagnitude > 0.5f)
                 {
                     Vector3 now = want * toChild[i];
                     want = Quaternion.FromToRotation(now, root.rotation * d) * want;
                 }
-                bone[i].rotation = Quaternion.Slerp(bone[i].rotation, want, weight);
+                bone[i].rotation = Toward(i, bone[i].rotation, want, weight);
             }
         }
     }

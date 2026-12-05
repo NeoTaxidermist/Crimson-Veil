@@ -282,6 +282,15 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.216.8 (uživatel: „tak to dodělej, když to nesedí“ = ostří při švihu popravčího):**
+    - **Měření** (řádky `CUT` v `M67`, ostří proti nejlepšímu možnému natočení kolem topůrka): uprostřed švihu bylo natočení nejlepší možné, ale topůrko nebylo kolmo na švih (nejlepší 47°). Na začátku a konci švihu se hlavice točila sama od zápěstí a ostří ji táhlo hřbetem napřed (až 157°).
+    - **Oprava:**
+      - `Executioner.CutAimRelease` 3/s místo 30, takže topůrko zůstane kolmo na švih.
+      - `HeldBlade.SnapRelease` 5/s: pouštění švihu, ale ne zaseknuté nebo ve stráži.
+      - Ostří vede hlavici podle její rychlosti, nejen podle rychlosti zápěstí.
+      - Natočení ostří je rychlé, dokud švih dobíhá.
+    - **Výsledek:** švih 75° → 21°, sek shora 33° → 23°. Mimo seky míří ostří od hlavy nejméně 115°, topůrko je nejméně 32° od předloktí. Snímky švihu jsou v `popravci_svih.png` (poslané uživateli).
+    - **Testy:** Executioner, Butcher a M67 prošly 35 z 35, včetně nového testu švihu.
   - **v0.216.7 (uživatel: „teď vylepši další bosse“):** první je popravčí.
     - **Úchop:** `HeldProp.MeasureHandle(..., nearButt)` dává úchop 16 % délky od konce topůrka (`LongHaftGrip`). Zapnuté jen v `LevelKitFactory` pro popravčího (`BakeHandle(..., nearButt: true)`), prefab je přestavěný. Grip (0, −0,157, −0,281), ostří (0,−1,0).
     - **Sdílený kód:** nový `HeldBlade.cs`: `HeldBlade` (ostří, švih zápěstí, `AimHaft` s odtlačením od předloktí rychlostí 720°/s) a `HandOver` (předávání z ruky do ruky). Řezník je na něj převedený beze změny chování (ButcherPlayTests 21 z 21).

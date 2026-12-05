@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.216.8] – 2026-12-05
+### Opraveno
+- **Popravčímu vede ostří sekery i při švihu zespodu.** Dosud bylo při švihu v průměru 75° od směru pohybu hlavice, teď 21°. Při seku shora je to teď 23° místo 33°.
+  - **Začátek švihu:** zápěstí pustilo natočení z nápřahu naráz, takže se hlavice sama otočila rychlostí 30 m/s a ostří táhla za sebou. Teď ho pouští pomalu (`Executioner.CutAimRelease`). Topůrko je pak kolmo na švih a ostří ho může vést.
+  - **Konec švihu:** zápěstí pouštělo švih naráz a hlavice se vymrštila zpátky hřbetem napřed. Teď povoluje pomaleji (`HeldBlade.SnapRelease`). Ostří vede hlavici, dokud se ještě pohybuje, i když už paže stojí.
+  - **Zaseknutá sekera a stráž:** dosednou dál hned, sekera v podlaze se nehýbe.
+  - **Test:** `ExecutionerPlayTests.InTheSweep_TheAxesEdge_LeadsTheWayItsHeadTravels`.
+
 ## [0.216.7] – 2026-12-05
 ### Změněno
 - **Popravčí drží sekeru v pěsti za konec topůrka, jako řezník sekáček.** Dosud ji měl položenou v půlce topůrka podél předloktí a při otočce mu skočila z ruky do ruky (přes 1 m za snímek).

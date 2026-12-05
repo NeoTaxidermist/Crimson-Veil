@@ -17,6 +17,8 @@ namespace CrimsonVeil.Combat
         public const float HaftOffForearm = 35f;
         /// <summary>How far forward (his facing) the edge leans between the blows, against away from his head (v0.216.5).</summary>
         public const float AwayForward = 0.4f;
+        /// <summary>How fast the wrist lets the snap go after a blow, 1/s (v0.216.8; it snaps in at 25).</summary>
+        public const float SnapRelease = 5f;
 
         public readonly Transform Prop;
         public readonly HeldProp.Handle Handle;
@@ -78,7 +80,10 @@ namespace CrimsonVeil.Combat
             float speed = vel.magnitude;
             Vector3 way = speed > 1e-3f ? vel / speed : front;
             float cutting = cuts ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.5f, 5f, speed)) : 0f;
-            snap = Mathf.Lerp(snap, cutting, 1f - Mathf.Exp(-25f * dt));
+            // (let go slower than it snaps: let go at once, the wrist whipped the head back 30 m/s, spine first -
+            // but not when it is stuck fast or held up: there it settles at once, else the stuck axe wandered in the floor)
+            bool release = cutting <= snap && fixedEdge.sqrMagnitude < 0.5f;
+            snap = Mathf.Lerp(snap, cutting, 1f - Mathf.Exp(-(release ? SnapRelease : 25f) * dt));
 
             Vector3 haft = Prop.TransformDirection(Handle.haft).normalized;
             if (snap <= 0.01f) snapAim = Vector3.zero;
@@ -111,12 +116,18 @@ namespace CrimsonVeil.Combat
             Vector3 want = (front + Vector3.up * 0.5f).normalized;
             if (away) { Vector3 a = AwayFrom(head, facing); if (a.sqrMagnitude > 0.5f) want = a; }
             if (fixedEdge.sqrMagnitude > 0.5f) want = fixedEdge;
-            else if (cuts) want = Vector3.Slerp(want, way, cutting);
+            else if (cuts)
+            {
+                // (as the wrist slows at the blow's end the head still travels on: the edge leads it while it does)
+                float leading = Mathf.Max(cutting, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3f, 8f, HeadVelocity.magnitude)));
+                want = Vector3.Slerp(want, way, leading);
+            }
             Vector3 across = Vector3.ProjectOnPlane(want, haft);
             if (across.sqrMagnitude > 0.04f)
             {
                 float target = roll + Vector3.SignedAngle(Quaternion.AngleAxis(roll, haft) * edgeW, across, haft);
-                roll = Mathf.LerpAngle(roll, target, 1f - Mathf.Exp(-(cuts ? 60f : 14f) * dt));
+                // (fast too while the wrist still lets a blow's snap go: the haft swings back, the edge must keep away)
+                roll = Mathf.LerpAngle(roll, target, 1f - Mathf.Exp(-(cuts || snap > 0.05f ? 60f : 14f) * dt));
             }
             Quaternion q = Quaternion.AngleAxis(roll, haft);
             Prop.SetPositionAndRotation(grip + q * (Prop.position - grip), q * Prop.rotation);

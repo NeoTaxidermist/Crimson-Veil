@@ -486,6 +486,9 @@ namespace CrimsonVeil.Combat
 
         /// <summary>How far the wrist turns the axe the way the pose wants it, degrees (v0.216.7).</summary>
         public const float WristTurnMax = 180f;
+        /// <summary>(v0.216.8) How fast, in a blow, the wrist lets the wind-up's turn go, 1/s: let go at 30 the head
+        /// swung round on its own at the blow's start, 30 m/s with the edge trailing.</summary>
+        public const float CutAimRelease = 3f;
 
         void PlaceAxe(float dt)
         {
@@ -526,7 +529,7 @@ namespace CrimsonVeil.Combat
                 // forearm like a stick glued on; the wrist turns it the way the pose wants, as far as a wrist goes; in a blow
                 // its edge leads, between the blows it faces away from him, stuck or pointed it faces down
                 bool cuts = Cuts(Current);
-                blade.AimHaft(rig, hand, fore, cuts ? Vector3.zero : dir, WristTurnMax, dt, cuts ? 30f : 10f);
+                blade.AimHaft(rig, hand, fore, cuts ? Vector3.zero : dir, WristTurnMax, dt, cuts ? CutAimRelease : 10f);
                 HeldProp.HoldByHandle(axe, axeHandle, rig.Grip(hand), rig.Fist(hand), axeAxis, axeEdge);
                 // (pointing it at the condemned the axe is held up by his head: its edge away from him, not down at it)
                 bool down = Current == State.Stuck || Current == State.ChargeWindup || Current == State.Charge;

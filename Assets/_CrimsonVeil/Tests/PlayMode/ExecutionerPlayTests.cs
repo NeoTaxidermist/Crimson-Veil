@@ -178,6 +178,35 @@ namespace CrimsonVeil.Tests
             Assert.Greater(least, 90f, "the edge never faces back towards his head (degrees off the way to it)");
         }
 
+        /// <summary>(v0.216.8, the user: "tak to dodělej, když to nesedí") In the sweep the axe's edge leads the way its
+        /// head travels - it trailed, 75 deg off on average: the wrist let the wind-up's turn and the snap go at once and
+        /// the head whipped round spine first.</summary>
+        [UnityTest]
+        public IEnumerator InTheSweep_TheAxesEdge_LeadsTheWayItsHeadTravels()
+        {
+            yield return Arena(-3f);
+            yield return Wait(0.3f);
+            Time.captureFramerate = 60;
+            typeof(Executioner).GetMethod("Enter", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .Invoke(exec, new object[] { Executioner.State.SweepWindup });
+            float lead = 0f; int fast = 0; bool swept = false;
+            float end = Time.time + 2f;
+            while (Time.time < end && !(swept && exec.Current != Executioner.State.Sweep))
+            {
+                yield return null;
+                if (health.Model != null && health.Model.Current < health.Model.Max) health.Model.Restore();
+                if (exec.Current != Executioner.State.Sweep) continue;
+                swept = true;
+                Vector3 v = exec.AxeHeadVelocity;
+                if (v.magnitude > 3f) { lead += Vector3.Angle(exec.AxeEdgeNow, v); fast++; }
+            }
+            Time.captureFramerate = 0;
+            Debug.Log($"[axe sweep] lead mean {lead / Mathf.Max(1, fast):F0} over {fast}");
+            Assert.IsTrue(swept, "he swept the axe through");
+            Assert.Greater(fast, 5, "the axe's head moves fast in the sweep");
+            Assert.Less(lead / fast, 35f, "in the sweep the edge leads the way the head travels (mean degrees off it)");
+        }
+
         /// <summary>(v0.216.7) As he turns, the axe passes from hand to hand before him - it swapped hands in one frame,
         /// leaping over a metre.</summary>
         [UnityTest]

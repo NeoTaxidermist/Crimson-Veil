@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.216.1] – 2026-12-05
+### Opraveno
+- **Řezník drží sekáček a hák za rukojeť.** Pěst se dřív svírala kolem počátku modelu, který leží v čepeli. Řezník tak držel sekáček za čepel a čepel zakrývala pěst i kus předloktí, takže to vypadalo, že mu chybí kus ruky. Rukojeť se teď najde přímo v modelu zbraně jako úzký konec za širokou čepelí. Pěst sevře její střed, čepel vychází ven za palcem a ostří míří tam, kam čepel od rukojeti víc vybíhá.
+
 ## [0.216.0] – 2026-12-05
 ### Změněno
 - **Řezník drží sekáček v pěsti a hýbe se podle nahraných pohybů (pilot pro bosse).** Dřív sekáček pokračoval rovně v prodloužení předloktí jako přilepený klacek a celé tělo se hýbalo jen sinusovkami a panty. Teď násada vede napříč pěstí od malíku k palci, ostří míří ke kloubům prstů a zbraň se otáčí se zápěstím. To platí pro sekáček i hák. Nápřah nad hlavu, sek do země, narovnání, sek do strany a těžkou chůzi hraje řezník z pohybů vygenerovaných v Meshy z textu a převedených na jeho vlastní kostru. Pohyb s sebou nese i zápěstí, takže sekáček míří, kam má. Ostatní útoky (hák, břicho, chycení, otočka, řev) jsou zatím procedurální a přecházejí do nahraných pohybů plynule.

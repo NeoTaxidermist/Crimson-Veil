@@ -267,6 +267,109 @@ namespace CrimsonVeil.Combat
             }
         }
 
+        /// <summary>
+        /// (v0.216.1, the user: "vždyť ho ale nedrží za držadlo a chybí mu kus ruky") Where a prop is held, measured from
+        /// its own mesh: the handle is the end whose cross-section stays narrow (a cleaver's grip beyond its broad
+        /// blade, a hook's shank beyond its curve). The fist closed at the handle's middle - the prop's origin lay in the
+        /// blade, the fist held the blade and the blade swallowed the fist and half the forearm.
+        /// </summary>
+        public struct Handle
+        {
+            /// <summary>The handle's middle, in the prop's own space.</summary>
+            public Vector3 grip;
+            /// <summary>From the handle towards the head (unit, the prop's own space).</summary>
+            public Vector3 haft;
+            /// <summary>Where the head reaches further from the handle's line, square to the haft (the cleaver's edge).</summary>
+            public Vector3 edge;
+            public bool found;
+        }
+
+        static readonly System.Collections.Generic.Dictionary<Mesh, Handle> handles = new System.Collections.Generic.Dictionary<Mesh, Handle>();
+
+        /// <summary>The prop's handle (cached per mesh; <see cref="Handle.found"/> false without a mesh or a narrow end).</summary>
+        public static Handle HandleOf(Transform t)
+        {
+            var mf = t != null ? t.GetComponent<MeshFilter>() : null;
+            var mesh = mf != null ? mf.sharedMesh : null;
+            if (mesh == null) return default;
+            if (handles.TryGetValue(mesh, out var known)) return known;
+            var h = MeasureHandle(mesh.vertices, mesh.triangles, mesh.bounds);
+            handles[mesh] = h;
+            return h;
+        }
+
+        /// <summary>A narrow end's bins are under this share of the widest cross-section.</summary>
+        public const float HandleNarrow = 0.65f;
+        const int Bins = 24;
+
+        /// <summary>The handle from the mesh's surface (sampled evenly over its triangles, so a broad flat blade of a few
+        /// big triangles counts as broad), cut into slices along its length.</summary>
+        public static Handle MeasureHandle(Vector3[] v, int[] tri, Bounds b)
+        {
+            var e = b.extents;
+            int k = e.x >= e.y && e.x >= e.z ? 0 : (e.y >= e.z ? 1 : 2), a1 = (k + 1) % 3, a2 = (k + 2) % 3;
+            var lo1 = new float[Bins]; var hi1 = new float[Bins]; var lo2 = new float[Bins]; var hi2 = new float[Bins];
+            for (int i = 0; i < Bins; i++) { lo1[i] = lo2[i] = float.MaxValue; hi1[i] = hi2[i] = float.MinValue; }
+            float len = Mathf.Max(1e-5f, b.size[k]);
+            uint seed = 12345u;
+            float Rand() { seed = seed * 1664525u + 1013904223u; return (seed >> 8) / 16777216f; }
+            float total = 0f;
+            for (int i = 0; i + 2 < tri.Length; i += 3) total += Vector3.Cross(v[tri[i + 1]] - v[tri[i]], v[tri[i + 2]] - v[tri[i]]).magnitude;
+            float per = 40000f / Mathf.Max(1e-6f, total);   // (about 20 000 points over the whole surface)
+            for (int i = 0; i + 2 < tri.Length; i += 3)
+            {
+                Vector3 A = v[tri[i]], B = v[tri[i + 1]], C = v[tri[i + 2]];
+                int n = Mathf.Clamp(Mathf.CeilToInt(Vector3.Cross(B - A, C - A).magnitude * per), 1, 400);
+                for (int j = 0; j < n; j++)
+                {
+                    float r1 = Rand(), r2 = Rand();
+                    if (r1 + r2 > 1f) { r1 = 1f - r1; r2 = 1f - r2; }
+                    var p = A + (B - A) * r1 + (C - A) * r2;
+                    int bin = Mathf.Clamp((int)((p[k] - b.min[k]) / len * Bins), 0, Bins - 1);
+                    lo1[bin] = Mathf.Min(lo1[bin], p[a1]); hi1[bin] = Mathf.Max(hi1[bin], p[a1]);
+                    lo2[bin] = Mathf.Min(lo2[bin], p[a2]); hi2[bin] = Mathf.Max(hi2[bin], p[a2]);
+                }
+            }
+            var width = new float[Bins];
+            float widest = 0f;
+            for (int i = 0; i < Bins; i++)
+            {
+                width[i] = hi1[i] >= lo1[i] ? Mathf.Max(hi1[i] - lo1[i], hi2[i] - lo2[i]) : 0f;
+                widest = Mathf.Max(widest, width[i]);
+            }
+            int Run(int from, int step)
+            {
+                int r = 0;
+                for (int i = from; i >= 0 && i < Bins && width[i] > 0f && width[i] < HandleNarrow * widest; i += step) r++;
+                return r;
+            }
+            int low = Run(0, 1), high = Run(Bins - 1, -1);
+            var h = new Handle();
+            if (Mathf.Max(low, high) < 2) return h;
+            bool atHigh = high >= low;
+            int run = atHigh ? high : low, first = atHigh ? Bins - run : 0, last = first + run - 1;
+            // the handle's line: its slices' middles
+            float m1 = 0f, m2 = 0f;
+            for (int i = first; i <= last; i++) { m1 += (lo1[i] + hi1[i]) * 0.5f; m2 += (lo2[i] + hi2[i]) * 0.5f; }
+            m1 /= run; m2 /= run;
+            h.grip[k] = b.min[k] + (first + last + 1) * 0.5f / Bins * len;
+            h.grip[a1] = m1; h.grip[a2] = m2;
+            h.haft = Vector3.zero; h.haft[k] = atHigh ? -1f : 1f;
+            // the edge: the head's side that reaches further from the handle's line (in the broader of the two axes)
+            float up1 = 0f, dn1 = 0f, up2 = 0f, dn2 = 0f;
+            for (int i = 0; i < Bins; i++)
+            {
+                if (i >= first && i <= last || hi1[i] < lo1[i]) continue;
+                up1 = Mathf.Max(up1, hi1[i] - m1); dn1 = Mathf.Max(dn1, m1 - lo1[i]);
+                up2 = Mathf.Max(up2, hi2[i] - m2); dn2 = Mathf.Max(dn2, m2 - lo2[i]);
+            }
+            h.edge = Vector3.zero;
+            if (up1 + dn1 >= up2 + dn2) h.edge[a1] = dn1 > up1 ? -1f : 1f;
+            else h.edge[a2] = dn2 > up2 ? -1f : 1f;
+            h.found = true;
+            return h;
+        }
+
         /// <summary>(v0.216.0) The prop held in a fist (<paramref name="fist"/>: up the haft, forward to the knuckles):
         /// its length up the haft, its <paramref name="edgeLocal"/> to the knuckles (<paramref name="edgeBack"/>: to the
         /// back of the hand - a hook's point, a blade held the other way round).</summary>
@@ -277,6 +380,16 @@ namespace CrimsonVeil.Combat
             if (e.sqrMagnitude < 1e-8f) e = Vector3.Cross(axis, Vector3.up);
             if (edgeBack) e = -e;
             return fist * Quaternion.Inverse(Quaternion.LookRotation(e.normalized, axis));
+        }
+
+        /// <summary>(v0.216.1) The prop placed in the fist by its handle: the handle's middle at <paramref name="at"/> (the
+        /// curled fingers), the head out past the thumb, the edge to the knuckles. Without a measured handle: by its
+        /// origin and its longest axis, as before.</summary>
+        public static void HoldByHandle(Transform prop, in Handle h, Vector3 at, Quaternion fist, Vector3 axis, Vector3 edgeLocal, bool edgeBack = false)
+        {
+            var rot = h.found ? Hold(fist, h.haft, h.edge, edgeBack) : Hold(fist, axis, edgeLocal, edgeBack);
+            prop.rotation = rot;
+            prop.position = h.found ? at - (prop.TransformPoint(h.grip) - prop.position) : at;
         }
 
         /// <summary>The prop laid along <paramref name="dir"/>, turned round its length so its <paramref name="edgeLocal"/>

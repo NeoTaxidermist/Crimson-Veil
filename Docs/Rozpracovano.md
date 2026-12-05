@@ -282,6 +282,11 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.216.1 (uživatel: „vždyť ho ale nedrží za držadlo a chybí mu kus ruky“):**
+    - **Příčina:** pěst se svírala kolem počátku modelu sekáčku, který leží v čepeli (rukojeť je 0,98 m od něj). Čepel pak zakrývala pěst i kus předloktí.
+    - **Oprava:** `HeldProp.HandleOf/MeasureHandle` měří rukojeť z povrchu modelu. Povrch rozdělí na 24 řezů podél délky a za rukojeť bere konec s řezy užšími než 65 % nejširšího. Úchop je ve středu rukojeti, násada míří k hlavě zbraně a ostří na stranu, kam čepel víc vybíhá. Zbraň do pěsti vkládá `HeldProp.HoldByHandle`, výsledky se ukládají podle meshe. Měření jde použít i pro ostatní bosse.
+    - **Test:** v testu úchopu se teď měří rukojeť (nalezená, čepel za ní, střed rukojeti do 5 cm od středu pěsti). ButcherPlayTests prošly 17 ze 17.
+    - **Neověřeno ve hře uživatelem.** Na detailech (`fists2.png`) drží pěst rukojeť a čepel vychází ven. Hák se při hodu odpojí z místa, kde ho drží za dřík, a během hodu letí za svůj původní počátek.
   - **v0.216.0 (uživatel: „vylepši pohyby bossů a nepřátel, třeba řezník drží ten sekáček prapodivně atd. Obecně ty zbraně v rukou jsou divné“, „vycházíme už ze současných modelů“; kredity Meshy schválil pro řezníka jako pilota):**
     - Před tím otagovaný `alpha_12` na v0.215.7 (uživatel: „otaguj jako další alphu“), pushnutý.
     - **Příčina divných zbraní:** zbraně nejsou připevněné k ruce. Každý snímek se kladou podél předloktí (`dir = ruka − předloktí`) se světovým směrem ostří podle stavu. Nesledují zápěstí a paže jsou jen panty bez natočení.

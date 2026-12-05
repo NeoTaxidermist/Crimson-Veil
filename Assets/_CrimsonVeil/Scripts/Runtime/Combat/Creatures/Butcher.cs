@@ -131,6 +131,7 @@ namespace CrimsonVeil.Combat
         BossRig rig = BossRig.Empty;
         CreaturePose posed;
         float legL, legR, kneeL, kneeR;
+        HeldProp.Handle cleaverHandle, hookHandle;
         Vector3 cleaverAxis, hookAxis, cleaverEdge, hookEdge;   // (v0.168: the edge from the blade's own shape - a fixed "back" lay along the haft, and the blade turned anyhow)
         CreatureTurn turn = new CreatureTurn(1);
 
@@ -145,6 +146,7 @@ namespace CrimsonVeil.Combat
             hook = visual != null ? CreatureParts.Find(visual, "MeatHook") : null;
             if (cleaver != null) { cleaver.SetParent(visual, true); cleaverAxis = HeldProp.LongAxis(cleaver); cleaverEdge = HeldProp.BladeAxis(cleaver, cleaverAxis); }
             if (hook != null) { hook.SetParent(visual, true); hookAxis = HeldProp.LongAxis(hook); hookEdge = HeldProp.BladeAxis(hook, hookAxis); }
+            cleaverHandle = HeldProp.HandleOf(cleaver); hookHandle = HeldProp.HandleOf(hook);   // (v0.216.1)
             CarcassTemplate = visual != null ? CreatureParts.Find(visual, "Carcass") : null;
             MeatTemplate = visual != null ? CreatureParts.Find(visual, "MeatChunk") : null;
             if (CarcassTemplate != null) { CarcassTemplate.SetParent(visual, true); CarcassTemplate.gameObject.SetActive(false); }
@@ -902,9 +904,9 @@ namespace CrimsonVeil.Combat
                     if (Current == State.Guard) edge = Vector3.up;
                     if (Current == State.Spin || Current == State.SpinWindup) edge = front;
                     // (v0.216.0) in the fist, across it, turning with the wrist
-                    var held = rig.HasFist(hand) ? HeldProp.Hold(rig.Fist(hand), cleaverAxis, cleaverEdge, ButcherPose.CleaverEdgeBack)
-                                                 : HeldProp.Lay(cleaverAxis, along, cleaverEdge, edge);
-                    cleaver.SetPositionAndRotation(rig.Grip(hand), held);
+                    // (v0.216.1) by its handle, not by its origin in the blade
+                    if (rig.HasFist(hand)) HeldProp.HoldByHandle(cleaver, cleaverHandle, rig.Grip(hand), rig.Fist(hand), cleaverAxis, cleaverEdge, ButcherPose.CleaverEdgeBack);
+                    else cleaver.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(cleaverAxis, along, cleaverEdge, edge));
                     HeldProp.KeepAbove(cleaver, rig.Grip(hand), transform.position.y, Current == State.Stuck ? 0.25f : 0.02f);
                 }
             }
@@ -923,10 +925,10 @@ namespace CrimsonVeil.Combat
                 }
                 else
                 {
-                    hook.SetPositionAndRotation(rig.Grip(hand), rig.HasFist(hand) ? HeldProp.Hold(rig.Fist(hand), hookAxis, hookEdge, ButcherPose.HookEdgeBack)
-                                                                                  : HeldProp.Lay(hookAxis, along, hookEdge, front));
+                    if (rig.HasFist(hand)) HeldProp.HoldByHandle(hook, hookHandle, rig.Grip(hand), rig.Fist(hand), hookAxis, hookEdge, ButcherPose.HookEdgeBack);
+                    else hook.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(hookAxis, along, hookEdge, front));
                     HeldProp.KeepAbove(hook, rig.Grip(hand), transform.position.y);
-                    hookAt = rig.Grip(hand);
+                    hookAt = hook.position;
                     chainLine.enabled = false;
                 }
             }

@@ -118,7 +118,12 @@ namespace CrimsonVeil.Tests
                 else if (t.name == "Finger.R.0.1") fR0 = t; else if (t.name == "Finger.R.3.1") fR3 = t;
             }
             Assert.IsNotNull(cleaver, "the cleaver");
-            var axis = HeldProp.LongAxis(cleaver);
+            // (v0.216.1, the user: "vždyť ho ale nedrží za držadlo a chybí mu kus ruky") the handle measured from the mesh:
+            // the narrow end beyond the broad blade - the fist closes round its middle, not round the blade
+            var handle = HeldProp.HandleOf(cleaver);
+            Assert.IsTrue(handle.found, "the cleaver's handle is found in its mesh");
+            var mesh = cleaver.GetComponent<MeshFilter>().sharedMesh;
+            Assert.Greater(Vector3.Dot(mesh.bounds.center - handle.grip, handle.haft), 0.2f, "the blade lies beyond the handle, the way the haft runs");
             float worst = 90f, gripFar = 0f, posed = 0f;
             int frames = 0;
             float end = Time.time + 4f;
@@ -126,19 +131,20 @@ namespace CrimsonVeil.Tests
             {
                 yield return null;
                 if (butcher.Current != Butcher.State.ChopWindup && butcher.Current != Butcher.State.Chop) continue;
-                bool left = Vector3.Distance(handL.position, cleaver.position) < Vector3.Distance(handR.position, cleaver.position);
+                Vector3 grip = cleaver.TransformPoint(handle.grip);
+                bool left = Vector3.Distance(handL.position, grip) < Vector3.Distance(handR.position, grip);
                 Transform hand = left ? handL : handR, fore = left ? foreL : foreR;
-                Vector3 haft = cleaver.TransformDirection(axis), arm = (hand.position - fore.position).normalized;
+                Vector3 haft = cleaver.TransformDirection(handle.haft), arm = (hand.position - fore.position).normalized;
                 worst = Mathf.Min(worst, 90f - Mathf.Abs(90f - Vector3.Angle(haft, arm)));
                 Vector3 fist = left ? Vector3.Lerp(fL0.position, fL3.position, 0.5f) : Vector3.Lerp(fR0.position, fR3.position, 0.5f);
-                gripFar = Mathf.Max(gripFar, Vector3.Distance(cleaver.position, fist));
+                gripFar = Mathf.Max(gripFar, Vector3.Distance(grip, fist));
                 posed = Mathf.Max(posed, butcher.MocapWeight);
                 frames++;
             }
             Assert.Greater(frames, 5, "he raised and brought down the cleaver");
             // (laid along the forearm it was 0; across the fist the captured wrist bends it at the least to 38 in the wind-up)
             Assert.Greater(worst, 30f, "the haft runs across the fist (degrees off the forearm's line), never on along the arm");
-            Assert.Less(gripFar, 0.05f, "the cleaver stays in his fist (between his curled fingers)");
+            Assert.Less(gripFar, 0.05f, "the cleaver's handle stays in his fist (between his curled fingers)");
             Assert.Greater(posed, 0.6f, "his captured chop poses him");
         }
 

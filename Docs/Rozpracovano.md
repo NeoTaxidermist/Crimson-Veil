@@ -282,6 +282,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.216.5 (uživatel: „pořád bych řekl, že si ostřím sekáčku míří k hlavě a ne od sebe“):**
+    - **Měření:** `TempReadmeMedia.M66_ButcherEdgeAway` (60 fps, vypnuto/zapnuto `Butcher.EdgeAway`, na ostří velká koule, na hřbetu malá).
+    - **Příčina:** mimo sek `LeadWithEdge` točil ostří k pevnému směru „dopředu a nahoru“. U sekáčku dole před předkloněným tělem to je k jeho obličeji.
+    - **Oprava:** `CleaverAwayNow` = od hlavy k čepeli + 0,4 dopředu, kolmo na násadu. Sek, zaseknutí a stráž mají svá pravidla dál.
+    - **Výsledek:** zotavení 124° → 10° od „od sebe“; k hlavě nejméně 1° → 130°. Srovnání `reznik_ostri_od_sebe.png` poslané uživateli.
+    - **Ještě nesedí:** ve hře uživatel neověřil. Při náběhu nápřahu je jeden krátký úsek, kdy ostří dotáčí (nejhůř 72° od „od sebe“, ale ne k hlavě).
   - **v0.216.4 (uživatel: „ano“ – oprava přeskoku zbraní při otočce):**
     - **Měření:** `TempReadmeMedia.M65_ButcherTurn` (60 fps, otočka vynucená přes `Facing`, porovnání vypnuto/zapnuto `Butcher.PassesHands`).
     - **Příčina:** ruka se zbraní se volila podle znaménka natočení, takže při otočce obě zbraně i póza paží přeskočily v jednom snímku.

@@ -183,6 +183,54 @@ namespace CrimsonVeil.Tests
             }
         }
 
+        /// <summary>(v0.216.5, the user: "pořád bych řekl, že si ostřím sekáčku míří k hlavě a ne od sebe") Between the blows -
+        /// raised for the chop, pulled back out of the floor, walking - the cleaver's edge faces away from him, never back at
+        /// his own head (bent over it after the chop, it faced up into his face).</summary>
+        [UnityTest]
+        public IEnumerator BetweenTheBlows_TheCleaversEdge_FacesAwayFromHim_NeverAtHisHead()
+        {
+            foreach (bool on in new[] { false, true })
+            {
+                Butcher.EdgeAway = on;
+                yield return Arena(2.3f);
+                Transform cleaver = null, head = null;
+                foreach (var t in butcherGo.GetComponentsInChildren<Transform>(true))
+                {
+                    if (t.name == "Cleaver") cleaver = t;
+                    else if (t.name == "Head" && head == null) head = t;
+                }
+                Assert.IsNotNull(head, "his head");
+                var handle = (HeldProp.Handle)typeof(Butcher).GetField("cleaverHandle", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(butcher);
+                Time.captureFramerate = 60;
+                float least = 180f; int frames = 0; bool recovered = false;
+                float end = Time.time + 6f;
+                while (Time.time < end && !(recovered && butcher.Current != Butcher.State.Recover))
+                {
+                    yield return null;
+                    var st = butcher.Current;
+                    if (st == Butcher.State.Recover) recovered = true;
+                    if (st != Butcher.State.ChopWindup && st != Butcher.State.Recover && st != Butcher.State.Walk) continue;
+                    if (butcher.HandingOver) continue;
+                    Vector3 haft = cleaver.TransformDirection(handle.haft).normalized, edge = cleaver.TransformDirection(handle.edge).normalized;
+                    Vector3 blade = cleaver.TransformPoint(handle.grip + handle.haft * 0.7f);
+                    Vector3 toHead = Vector3.ProjectOnPlane(head.position - blade, haft);
+                    if (toHead.sqrMagnitude < 0.01f) continue;
+                    least = Mathf.Min(least, Vector3.Angle(edge, toHead));
+                    frames++;
+                }
+                Debug.Log($"[edge away] {(on ? "on" : "off")}: {frames} frames, the edge at the least {least:F0} deg off his head");
+                if (on)
+                {
+                    Assert.IsTrue(recovered, "he chopped, got stuck and pulled the cleaver out");
+                    Assert.Greater(frames, 30, "frames between the blows");
+                    Assert.Greater(least, 100f, "the edge never faces back towards his head (degrees off the way to it)");
+                }
+                TearDown();
+                yield return null;
+            }
+            Butcher.EdgeAway = true;
+        }
+
         /// <summary>(v0.216.3, the user: "a hák oprav taky") The hook leaves his fist from where he held it, and missed, it is
         /// reeled home on the chain - it leapt 0.7 m out of the fist as it was thrown and was back in it at once from as far
         /// as the chain reaches.</summary>

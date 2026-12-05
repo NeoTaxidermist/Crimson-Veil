@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.216.5] – 2026-12-05
+### Opraveno
+- **Řezník drží sekáček ostřím od sebe.** Mezi seky (nápřah, vytažení sekáčku z podlahy, zvedání, chůze) mířilo ostří pořád „dopředu a nahoru“ bez ohledu na ruku. Když se po seku předklonil se sekáčkem dole, mířilo mu ostří rovnou do obličeje.
+  - **Teď:** ostří míří od jeho hlavy ven k čepeli, trochu dopředu. Nad ramenem tedy nahoru a dozadu, dole u boku dolů a dopředu. Při seku dál vede ostří ve směru pohybu (v0.216.2), zaseknutý sekáček má ostří dolů.
+  - **Měření (60 fps):** při zotavení po seku byl úhel ostří od směru „od sebe“ v průměru 124° (nejhůř 179°), teď 10°. Nejmenší úhel mezi ostřím a směrem k jeho hlavě byl 1°, teď 130°.
+  - **Test:** `BetweenTheBlows_TheCleaversEdge_FacesAwayFromHim_NeverAtHisHead`.
+
 ## [0.216.4] – 2026-12-05
 ### Opraveno
 - **Řezník při otočce přendá zbraně z ruky do ruky před tělem.** Dřív sekáček i hák v jediném snímku přeskočily do druhé ruky, sekáček až o 1,8 m přes hlavu.

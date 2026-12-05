@@ -969,6 +969,25 @@ namespace CrimsonVeil.Combat
         /// <summary>(v0.216.2) Off only to show the cleaver as it was held before, side by side.</summary>
         public static bool EdgeLeads = true;
 
+        /// <summary>(v0.216.5) Off only to show the edge as it pointed before (forward and up, whatever the arm did), side by side.</summary>
+        public static bool EdgeAway = true;
+
+        /// <summary>(v0.216.5, the user: "pořád bych řekl, že si ostřím sekáčku míří k hlavě a ne od sebe") Away from him,
+        /// across the haft: from his head out to the cleaver's head, and a little forward - raised over his shoulder the
+        /// edge faces up and back, never down at his own head; lowered at his side it faces down and forward.</summary>
+        public Vector3 CleaverAwayNow
+        {
+            get
+            {
+                if (cleaver == null || !cleaverHandle.found) return Vector3.zero;
+                Transform head = rig?.Head?.Transform;
+                Vector3 from = head != null ? head.position : transform.position + Vector3.up * 2f;
+                Vector3 at = cleaver.TransformPoint(cleaverHandle.grip + cleaverHandle.haft * 0.7f);
+                Vector3 away = (at - from).normalized + new Vector3(Facing, 0f, 0f) * 0.4f;
+                return Vector3.ProjectOnPlane(away, CleaverHaftNow).normalized;
+            }
+        }
+
         /// <summary>(v0.216.2) How far the wrist may snap the cleaver into the line of the blow, degrees.</summary>
         public const float WristSnapMax = 85f;
 
@@ -1019,6 +1038,7 @@ namespace CrimsonVeil.Combat
             if (CleaverHeadVelocity.sqrMagnitude > 1f) way = CleaverHeadVelocity.normalized;
 
             Vector3 want = (front + Vector3.up * 0.5f).normalized;
+            if (EdgeAway) { Vector3 away = CleaverAwayNow; if (away.sqrMagnitude > 0.5f) want = away; }
             if (Current == State.Stuck) want = Vector3.down;
             else if (Current == State.Guard) want = Vector3.up;
             else if (Cuts(Current)) want = Vector3.Slerp(want, way, cutting);

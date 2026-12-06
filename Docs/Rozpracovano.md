@@ -282,6 +282,14 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.218.5 (uživatel: „ano, udělej to“ = ruce se při předávání potkají):**
+    - **`Butcher.MeetHands`:** před `PlaceWeapons`. Váha je `SmoothStep(sin(π·inR))`. Pěsti jdou do středu mezi úchopy, posunutého ke kameře o `HandOverReach`·w, a od sebe jsou `HandOverFistGap` 0,16. Používá `LimbReach.Solve` jako Smrtka v `OtherHandOnSnath`.
+    - **`PassAcross`:**
+      - `t` je SmoothStep v pásu 0,5 ± `HandOverPass` 0,15.
+      - Rotace se zjemňuje z minulé (`HandOverTurnRate` 20). `done` ji ke konci předávání dotáhne do cílové pěsti (`handOverTo` ze `StepHandOver`).
+      - Pěsti se podle zbraně neotáčejí. Když si uprostřed předávání vyměnily zbraně, otočily se obě najednou a hák poskočil o 1 m.
+    - **`HeldBlade.TurnWrist`:** s `KeepFistInPlace` (jen Řezník) dorovná paži přes LimbReach, aby úchop zůstal na místě. Když by tím předloktí leželo na násadě (pod `HaftOffForearm`), vrátí paži.
+    - **Ještě nesedí:** první snímky stavů ChopWindup, Guard a Guard→Walk mají skok ruky ze zachyceného pohybu.
   - **v0.218.4 (uživatel: „žádný krátký záblesk nechci… násadu držím v prstech napevno, pohybuje se jen zápěstí a ruka“):**
     - **Pevný úchop:** `HeldBlade.Lead` a `KeepInPlane` už nerotují zbraň kolem násady. `TurnWrist` otočí ruku o `roll` a zavolá znovu `HoldByHandle`. Ruka se každý snímek nastavuje znovu (`AimHaft`), takže se otočení nesčítá.
     - **NoEdgeUp:**

@@ -5,6 +5,20 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.218.5] – 2026-12-06
+### Opraveno
+- **Řezník si zbraně předává z ruky do ruky, pěsti se při tom potkají.** Uživatel: „ano, udělej to“ (ruce se při předávání sekáčku mají potkat).
+  - **Dřív:** když se otáčel, ruce zůstávaly v zachyceném pohybu a sekáček s hákem mezi nimi proletěly, až 90 cm od obou dlaní.
+  - **Ruce se potkají:** během předávání obě paže sáhnou před tělo a pěsti se potkají vedle sebe, 16 cm od sebe (`Butcher.MeetHands`). Paže se natahují plynule, víc uprostřed předávání.
+  - **Zbraň zůstává v pěsti:** z pěsti do pěsti přejde jen ve chvíli, kdy se pěsti dotýkají (`HandOverPass`). Natáčí se plynule z polohy, ve které ji pěst držela, a ke konci předávání dosedne přesně tak, jak ji drží druhá pěst. Dřív na začátku a na konci předávání poskočila až o 70° za snímek.
+  - **Zápěstí řezníka:** když natáčí ostří, paže se dorovná tak, aby pěst zůstala na místě (`HeldBlade.KeepFistInPlace`). Řezník má pěst asi 40 cm od zápěstí, takže otočení samotným zápěstím posunulo sekáček o půl metru. U Kata se paže při dorovnání přepínala mezi dvěma polohami, proto ji ostatní bossové nemají.
+  - **Měření** (klip `M70_ButcherBlows`):
+    - Sekáček je ve všech 600 snímcích v pěsti, 14–15 cm od kloubů (jeden snímek 19 cm).
+    - Ostří nahoru nemíří v žádném snímku.
+    - Při otočce poskočí zbraň nejvýš o 0,41 m za snímek (sekáček 0,30 m), dřív 0,46 m.
+  - **Ještě nesedí:** na prvním snímku některých stavů (nápřah na sek, obrana, návrat do chůze) poskočí celá ruka se sekáčkem, protože se tam přepne zachycený pohyb. To je starší chyba.
+  - **Testy:** tolerance úchopu v `TheCleaver_IsHeldAcrossHisFist_*` je 6,5 cm. Měří se od středních kloubů prstů a ty se od v0.218.3 ohýbají kolem násady. Prošly testy Řezníka, Kata, Smrtky, Šaška, Morového doktora, bestiáře a tvorů (83 z 83).
+
 ## [0.218.4] – 2026-12-06
 ### Opraveno
 - **Zbraň drží bossové v pěsti napevno a ostří sekáčku se nahoru nemihne ani na snímek.** Uživatel: „já tam žádný krátký záblesk nechci. Však přece násadu zbraně držím v prstech napevno. A pohybuje se jen zápěstí a ruka. Tak jak se ti může u toho otáčet zbraň.“

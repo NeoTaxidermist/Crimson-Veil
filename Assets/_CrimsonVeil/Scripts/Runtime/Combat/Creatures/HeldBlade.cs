@@ -37,6 +37,10 @@ namespace CrimsonVeil.Combat
 
         /// <summary>(v0.218.3) Between the blows its edge never faces up.</summary>
         public bool NoEdgeUp;
+        /// <summary>(v0.218.5) As the wrist turns the edge, the arm follows so the fist stays where it held the weapon - for a
+        /// fist far out from the wrist (the Butcher's, 40 cm), where turned about the wrist it swung the weapon half a
+        /// metre. (The Executioner's arm so turned flicked from pose to pose as his haft neared his forearm's line.)</summary>
+        public bool KeepFistInPlace;
                 public bool Ready => Prop != null && Handle.found;
         /// <summary>The edge, as it now points.</summary>
         public Vector3 EdgeNow => Ready ? Prop.TransformDirection(Handle.edge).normalized : Vector3.zero;
@@ -190,7 +194,32 @@ namespace CrimsonVeil.Combat
                 Prop.SetPositionAndRotation(g + q * (Prop.position - g), q * Prop.rotation);
                 return;
             }
-            hand.rotation = q * hand.rotation;
+            // (v0.218.5) turned about the haft where the fist holds it, the arm following: turned about the wrist, a fist
+            // 40 cm out from it (the Butcher's) swung the weapon half a metre as the edge turned
+            Vector3 at = rig.Grip(hand);
+            Quaternion want = q * hand.rotation;
+            Transform lower = KeepFistInPlace ? hand.parent : null, upper = lower != null ? lower.parent : null;
+            Quaternion upper0 = upper != null ? upper.localRotation : Quaternion.identity, lower0 = lower != null ? lower.localRotation : Quaternion.identity;
+            for (int pass = 0; pass < 3; pass++)
+            {
+                hand.rotation = want;
+                if (upper == null) break;
+                Vector3 wristOff = hand.position - rig.Grip(hand);
+                CrimsonVeil.Player.LimbReach.Solve(upper, lower, hand, at + wristOff, lower.position + Vector3.down * 0.4f, 1f);
+            }
+            hand.rotation = want;
+            // (the arm so turned may not bring the forearm on along the haft - a wrist bends only so far: then about the
+            // wrist as before, the arm as the pose had it)
+            if (upper != null)
+            {
+                Vector3 haft = rig.Fist(hand) * Vector3.up, arm = (hand.position - lower.position).normalized;
+                float a = Vector3.Angle(haft, arm);
+                if (Mathf.Min(a, 180f - a) < HaftOffForearm)
+                {
+                    upper.localRotation = upper0; lower.localRotation = lower0;
+                    hand.rotation = want;
+                }
+            }
             HeldProp.HoldByHandle(Prop, Handle, rig.Grip(hand), rig.Fist(hand), Handle.haft, Handle.edge, EdgeBack);
         }
 

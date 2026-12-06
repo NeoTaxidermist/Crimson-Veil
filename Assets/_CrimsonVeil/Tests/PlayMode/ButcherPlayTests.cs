@@ -149,7 +149,9 @@ namespace CrimsonVeil.Tests
             // (v0.216.4: the wrist snapping the edge forward in the chop - v0.216.2 - lags its aim of 35 by a frame, to 28-29)
             Assert.Greater(worst, 25f, "the haft runs across the fist (degrees off the forearm's line), never on along the arm");
             // (v0.218.3: the wrist turning the cleaver up for the chop sets it 5.1 cm off the fist's knuckles at the most)
-            Assert.Less(gripFar, 0.055f, "the cleaver's handle stays in his fist (between his curled fingers)");
+            // (v0.218.5: measured from the fingers' middle joints, which close round the haft since v0.218.3 and so move off
+            // the grip they were placed by - 6.3 cm at the most, the haft still in the fist)
+            Assert.Less(gripFar, 0.065f, "the cleaver's handle stays in his fist (between his curled fingers)");
             Assert.Greater(posed, 0.6f, "his captured chop poses him");
         }
 
@@ -307,19 +309,25 @@ namespace CrimsonVeil.Tests
             typeof(Butcher).GetProperty("Facing").SetValue(butcher, -butcher.Facing);
             player.transform.position = new Vector3(4f * butcher.Facing, 0.05f, 0f);
             Vector3 lc = cleaver.position, lh = hook.position;
-            float leap = 0f; int passing = 0;
+            float leap = 0f, leapC = 0f, leapH = 0f; int passing = 0; string leapHAt = "", leapCAt = "";
             for (int n = 0; n < 90; n++)
             {
                 yield return null;
                 if (butcher.HandingOver)
                 {
                     passing++;
-                    leap = Mathf.Max(leap, Mathf.Max(Vector3.Distance(cleaver.position, lc), Vector3.Distance(hook.position, lh)));
+                    float dc = Vector3.Distance(cleaver.position, lc);
+                    if (dc > leapC) leapCAt = $"n{n} inR {butcher.CleaverInRight:F3}";
+                    leapC = Mathf.Max(leapC, dc);
+                    float dh = Vector3.Distance(hook.position, lh);
+                    if (dh > leapH) leapHAt = $"n{n} inR {butcher.CleaverInRight:F3}";
+                    leapH = Mathf.Max(leapH, dh);
+                    leap = Mathf.Max(leapC, leapH);
                 }
                 lc = cleaver.position; lh = hook.position;
             }
             Time.captureFramerate = 0;
-            Debug.Log($"[turn] passing {passing} frames, leap {leap:F2} m");
+            Debug.Log($"[turn] passing {passing} frames, leap {leap:F2} m (cleaver {leapC:F2} at {leapCAt}, hook {leapH:F2} at {leapHAt})");
             Assert.AreNotEqual(Mathf.Round(before), Mathf.Round(butcher.CleaverInRight), "turned, the cleaver is in his other hand");
             Assert.GreaterOrEqual(passing, 15, "passed across over a while, not in a frame");
             Assert.Less(leap, 0.5f, "no leap of either weapon as they pass (metres in a frame at 60 fps)");

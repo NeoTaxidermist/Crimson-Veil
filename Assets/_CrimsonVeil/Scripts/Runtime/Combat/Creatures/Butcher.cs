@@ -153,6 +153,7 @@ namespace CrimsonVeil.Combat
             if (!cleaverHandle.found) cleaverHandle = HeldProp.HandleOf(cleaver);   // (v0.216.1)
             blade = new HeldBlade(cleaver, cleaverHandle, ButcherPose.CleaverEdgeBack);
             blade.NoEdgeUp = true;   // (v0.218.3) between the blows never the edge up
+            blade.KeepFistInPlace = true;   // (v0.218.5)
             if (!hookHandle.found) hookHandle = HeldProp.HandleOf(hook);
             CarcassTemplate = visual != null ? CreatureParts.Find(visual, "Carcass") : null;
             MeatTemplate = visual != null ? CreatureParts.Find(visual, "MeatChunk") : null;
@@ -838,8 +839,12 @@ namespace CrimsonVeil.Combat
         {
             float side = SideNow();
             float want = PassesHands ? Mathf.InverseLerp(-HandOverBand, HandOverBand, side) : side >= 0f ? 1f : 0f;
+            if (Mathf.Abs(want - handOver) > 1e-4f && handOver >= 0f) handOverTo = want > handOver ? 1f : 0f;
             handOver = handOver < 0f || !PassesHands ? want : Mathf.MoveTowards(handOver, want, dt / HandOverTime);
         }
+
+        /// <summary>(v0.218.5) Which hand the weapons are passing to: 1 the cleaver to the right, 0 to the left.</summary>
+        float handOverTo = 1f;
 
         /// <summary>(v0.216.4) Off only to show the weapons leaping from hand to hand as before, side by side.</summary>
         public static bool PassesHands = true;
@@ -995,28 +1000,77 @@ namespace CrimsonVeil.Combat
         /// <summary>(v0.216.4) The prop on its way from one fist to the other as he turns: held in each, and placed between
         /// the two holds by <paramref name="inRight"/> (0 the left fist, 1 the right), swung out before him on the way
         /// (towards the camera) so it does not pass through his belly. False without two fists or a measured handle.</summary>
-        bool PassAcross(Transform prop, in HeldProp.Handle h, float inRight, bool edgeBack, out Vector3 between)
+        bool PassAcross(Transform prop, in HeldProp.Handle h, float inRight, bool edgeBack, float dt, bool ease, float toward, out Vector3 between, out Transform holder)
         {
-            between = default;
+            between = default; holder = null;
             if (!h.found || rig.HandL == null || rig.HandR == null || !rig.HasFist(rig.HandL) || !rig.HasFist(rig.HandR)) return false;
+            Quaternion before = prop.rotation;   // (as last placed: the prop is not the hand's child)
             HeldProp.HoldByHandle(prop, h, rig.Grip(rig.HandL), rig.Fist(rig.HandL), Vector3.forward, Vector3.up, edgeBack);
             Vector3 pL = prop.position; Quaternion rL = prop.rotation;
             HeldProp.HoldByHandle(prop, h, rig.Grip(rig.HandR), rig.Fist(rig.HandR), Vector3.forward, Vector3.up, edgeBack);
             Vector3 pR = prop.position; Quaternion rR = prop.rotation;
-            between = Vector3.Lerp(rig.Grip(rig.HandL), rig.Grip(rig.HandR), inRight);
+            // (v0.218.5, the user: "ano, udělej to" - the hands to meet) held fast in the one fist, and passed to the other
+            // only while the two fists meet before him (MeetHands brings them there): it flew between them, 90 cm off both
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f - HandOverPass, 0.5f + HandOverPass, inRight));
+            // (v0.218.5) turned on smoothly from how it was last held - as the pass began the hold changed from the wrist's
+            // to the pass's and it leapt 70 deg a frame - and wholly in the fist's hold again as the pass ends, so it does
+            // not leap as the fist's hold takes it back. (Not by turning the fists to it: as they swapped weapons in the
+            // middle both turned at once, and the Butcher's grip, 40 cm out from his wrist, swung the hook a metre.)
+            Quaternion cur = Quaternion.Slerp(rL, rR, t);
+            float done = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0f, Mathf.Abs(toward - inRight)));   // (only near the fist it goes to)
+            if (ease) cur = Quaternion.Slerp(before, cur, Mathf.Max(1f - Mathf.Exp(-HandOverTurnRate * dt), done));
+            holder = t < 0.5f ? rig.HandL : rig.HandR;
+            between = Vector3.Lerp(rig.Grip(rig.HandL), rig.Grip(rig.HandR), t);
+            prop.rotation = cur;
+            prop.position = between - (prop.TransformPoint(h.grip) - prop.position);
+            return true;
+        }
+
+        /// <summary>(v0.218.5) Over how much of the hand-over either side of its middle the weapons go from fist to fist
+        /// (while the fists meet).</summary>
+        public const float HandOverPass = 0.15f;
+        /// <summary>(v0.218.5) How far apart the two fists are as they meet to pass the weapons, metres (grip to grip).</summary>
+        public const float HandOverFistGap = 0.16f;
+
+        /// <summary>(v0.218.5, the user: "ano, udělej to") As the weapons pass, both arms reach before him and the fists meet,
+        /// side by side, a little towards the camera: the arms stayed as the captured move held them and the weapons flew
+        /// between the hands.</summary>
+        void MeetHands()
+        {
+            if (!PassesHands || !HandingOver || rig.HandL == null || rig.HandR == null || !rig.HasFist(rig.HandL) || !rig.HasFist(rig.HandR)) return;
+            float inR = CleaverInRight;
+            float w = Mathf.SmoothStep(0f, 1f, Mathf.Sin(inR * Mathf.PI));   // (eased in and out: reached for at once, the weapons leapt half a metre)
+            Vector3 gL = rig.Grip(rig.HandL), gR = rig.Grip(rig.HandR);
+            Vector3 mid = Vector3.Lerp(gL, gR, 0.5f);
             var cam = Camera.main;
-            Vector3 toCam = cam != null ? cam.transform.position - between : Vector3.back;
+            Vector3 toCam = cam != null ? cam.transform.position - mid : Vector3.back;
             toCam.y = 0f;
             toCam = toCam.sqrMagnitude > 1e-4f ? toCam.normalized : Vector3.back;
-            Vector3 swing = toCam * (Mathf.Sin(inRight * Mathf.PI) * HandOverReach);
-            between += swing;
-            prop.SetPositionAndRotation(Vector3.Lerp(pL, pR, inRight) + swing, Quaternion.Slerp(rL, rR, inRight));
-            return true;
+            mid += toCam * HandOverReach * w;
+            Vector3 side = gR - gL; side.y = 0f;
+            side = side.sqrMagnitude > 1e-4f ? side.normalized : Vector3.right;
+            Reach(rig.HandR, mid + side * (HandOverFistGap * 0.5f), w);
+            Reach(rig.HandL, mid - side * (HandOverFistGap * 0.5f), w);
+        }
+
+        /// <summary>(v0.218.5) How fast the weapons turn as they pass from fist to fist, 1/s.</summary>
+        public const float HandOverTurnRate = 20f;
+
+        void Reach(Transform hand, Vector3 grip, float w)
+        {
+            Transform lower = hand.parent, upper = lower != null ? lower.parent : null;
+            if (upper == null || w <= 0f) return;
+            for (int pass = 0; pass < 3; pass++)
+            {
+                Vector3 wristOff = hand.position - rig.Grip(hand);
+                CrimsonVeil.Player.LimbReach.Solve(upper, lower, hand, grip + wristOff, lower.position + Vector3.down * 0.4f, w);
+            }
         }
 
         void PlaceWeapons(float dt)
         {
             Vector3 front = new Vector3(Facing, 0f, 0f);
+            MeetHands();
             if (cleaver != null)
             {
                 var hand = CleaverHand(out var fore);
@@ -1030,7 +1084,7 @@ namespace CrimsonVeil.Combat
                     if (Current == State.Spin || Current == State.SpinWindup) edge = front;
                     // (v0.216.0) in the fist, across it, turning with the wrist
                     // (v0.216.1) by its handle, not by its origin in the blade
-                    if (HandingOver && PassAcross(cleaver, cleaverHandle, CleaverInRight, ButcherPose.CleaverEdgeBack, out Vector3 between))
+                    if (HandingOver && PassAcross(cleaver, cleaverHandle, CleaverInRight, ButcherPose.CleaverEdgeBack, dt, true, handOverTo, out Vector3 between, out Transform holder))
                     {
                         // (v0.216.4) passing to the other hand: no wrist snap, no roll, and their measures start afresh
                         blade.Reset();
@@ -1097,7 +1151,7 @@ namespace CrimsonVeil.Combat
                 }
                 else
                 {
-                    if (HandingOver && PassAcross(hook, hookHandle, 1f - CleaverInRight, ButcherPose.HookEdgeBack, out Vector3 between))
+                    if (HandingOver && PassAcross(hook, hookHandle, 1f - CleaverInRight, ButcherPose.HookEdgeBack, dt, true, 1f - handOverTo, out Vector3 between, out _))
                         HeldProp.KeepAbove(hook, between, transform.position.y);
                     else
                     {

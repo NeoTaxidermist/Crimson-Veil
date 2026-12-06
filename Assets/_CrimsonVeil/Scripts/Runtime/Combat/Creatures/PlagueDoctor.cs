@@ -88,8 +88,13 @@ namespace CrimsonVeil.Combat
         /// <summary>(v0.219.0) The cane and the censer held in his fists by their handles (false: laid along the pose's
         /// way at the grip, as before - for comparing).</summary>
         public static bool HoldsByHandle = true;
-        /// <summary>(v0.219.0) How far up the cane from its tip the fist holds it, a share of its length: under the skull.</summary>
+        /// <summary>(v0.219.0) How far up the cane from its tip its shaft is measured from (the way it runs).</summary>
         public const float CaneGrip = 0.86f;
+        /// <summary>(v0.219.1, the user: "hůl skutečně bude držet za tu hlavici (lebku) tak jako předtím") The fist on the
+        /// skull knob - the cane's own origin, where it was held before v0.219.0 - not on the shaft under it.</summary>
+        public static readonly Vector3 CaneKnob = Vector3.zero;
+        /// <summary>(v0.219.1) How far from the cane's line the fingers close round the skull, metres.</summary>
+        public const float KnobRadius = 0.08f;
         /// <summary>(v0.219.0) How far down the censer's chain from its top the fist holds it, a share of the whole length.</summary>
         public const float CenserGrip = 0.03f;
         public const float WristTurnMax = 120f, FistRadius = 0.04f, ChainRadius = 0.02f, PropDepth = 0.25f;
@@ -111,7 +116,7 @@ namespace CrimsonVeil.Combat
             cane = visual != null ? CreatureParts.Find(visual, "Cane") : null;
             censer = visual != null ? CreatureParts.Find(visual, "Censer") : null;
             if (cane != null) { cane.SetParent(visual, true); caneAxis = HeldProp.LongAxis(cane); caneEdge = HeldProp.BladeAxis(cane, caneAxis); }
-            if (cane != null && !caneHandle.found) caneHandle = HeldProp.HandleOf(cane, true, CaneGrip);
+            if (cane != null && !caneHandle.found) { caneHandle = HeldProp.HandleOf(cane, true, CaneGrip); caneHandle.grip = CaneKnob; }
             if (censer != null && !censerHandle.found) censerHandle = HeldProp.HandleOf(censer, true, CenserGrip);
             caneHeld = new HeldBlade(cane, caneHandle);
             if (censer != null)
@@ -530,7 +535,7 @@ namespace CrimsonVeil.Combat
         }
 
         /// <summary>
-        /// (v0.219.0, the user: "pusť se do dalšího bosse") The cane in his fist under its skull, the tip down ahead of him
+        /// (v0.219.0, the user: "pusť se do dalšího bosse"; v0.219.1: by the skull itself) The cane in his fist by its skull, the tip down ahead of him
         /// on the ground as he walks, levelled at the hero tip first to thrust, flung up as it bounces - the wrist turning
         /// it there; the censer hanging from his other fist by the top of its chain. Both were laid at the grip along a
         /// fixed way: the fist held the skull from its side, the arm stretched out level to it, and no finger closed.
@@ -553,7 +558,7 @@ namespace CrimsonVeil.Combat
             HeldProp.HoldByHandle(cane, caneHandle, rig.Grip(cHand), rig.Fist(cHand), caneAxis, caneEdge);
             caneHeld.KeepInPlane(rig, cHand, PropDepth);
             HeldProp.KeepAbove(cane, rig.Grip(cHand), floor);
-            rig.CloseFingers(cHand, cane.TransformPoint(caneHandle.grip), caneHeld.HaftNow, FistRadius);
+            rig.CloseFingers(cHand, cane.TransformPoint(caneHandle.grip), caneHeld.HaftNow, KnobRadius);
             if (censer != null && !CenserBroken && sHand != null)
             {
                 Vector3 down = CenserDown();

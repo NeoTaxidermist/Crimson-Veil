@@ -105,7 +105,7 @@ MonoBehaviour:
   killY: -25
   crowSwarm: {fileID: 1171209970049086896, guid: ac6d1fc946da4ee4e82d5d3dc54029a8, type: 3}
   caneHandle:
-    grip: {x: 0.00058624893, y: 0.028237674, z: 0.109534286}
+    grip: {x: 0, y: 0, z: 0}
     haft: {x: 0.00032799374, y: 0.026403021, z: -0.9996513}
     edge: {x: 0, y: -1, z: 0}
     found: 1

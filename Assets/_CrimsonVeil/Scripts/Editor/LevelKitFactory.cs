@@ -426,8 +426,13 @@ namespace CrimsonVeil.EditorTools
             if (RiggedCreature(go, "PlagueDoctor", 14f, 6f, 5f, boss: true) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
             var doc = go.AddComponent<CrimsonVeil.Combat.PlagueDoctor>();
-            // (v0.219.0) held by their handles: the cane under its skull, the censer by the top of its chain
+            // (v0.219.0) held by their handles: the cane by its skull (v0.219.1), the censer by the top of its chain
             BakeHandle(doc, "caneHandle", "Cane", nearButt: true, gripShare: CrimsonVeil.Combat.PlagueDoctor.CaneGrip);
+            {   // (v0.219.1) the shaft's way as measured, the fist on the skull knob
+                var so = new SerializedObject(doc);
+                so.FindProperty("caneHandle").FindPropertyRelative("grip").vector3Value = CrimsonVeil.Combat.PlagueDoctor.CaneKnob;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
             BakeHandle(doc, "censerHandle", "Censer", nearButt: true, gripShare: CrimsonVeil.Combat.PlagueDoctor.CenserGrip);
             // (v0.122) the crow swarm he lets out of his coat: the level kit's own prefab
             var crows = LevelKitCatalog.Entries.Find(e => e.id == "CrowSwarm");

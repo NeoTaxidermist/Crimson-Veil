@@ -282,6 +282,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.219.1 (uživatel: „Ne, morový doktor hůl skutečně bude držet za tu hlavici (lebku) tak jako předtím“):**
+    - **Úchop hole:** `caneHandle.grip` = `PlagueDoctor.CaneKnob` (0,0,0, počátek modelu v lebce). Builder ho nastaví po `BakeHandle`, směr násady zůstává změřený (−z k lebce). Prsty se svírají na poloměru `KnobRadius` 0,08.
+    - **Snímky** (M72) ukazují pěst na lebce, při chůzi jde hůl šikmo dopředu k zemi.
+    - **Ještě nesedí:** při otočce hůl i kadidelnice přeskočí do druhé ruky. Uživatel na otázku o předávce odpověděl jen tím, že chce úchop za lebku.
   - **v0.219.0 (uživatel: „pak se pusť do dalšího bosse“ = Morový doktor, další po Šaškovi):**
     - **Co se změnilo:** hůl a kadidelnice jsou v pěsti za držadlo. Držadla se měří při stavbě prefabu: `BakeHandle` s `nearButt` a `gripShare`. Hůl: úchop z=0,11, haft −z k lebce, délka 1,75 m. Kadidelnice: úchop z=−0,03, haft −z ke kleci.
       - `PlagueDoctor.HoldByHandles`: hůl řídí `AimHaft` (směr k lebce = −shaft), pak `HoldByHandle`, `KeepInPlane` 0,25, `KeepAbove` a `CloseFingers` (0,04). Kadidelnice visí podle `CenserDown` a prsty se sevřou na řetězu (0,02).

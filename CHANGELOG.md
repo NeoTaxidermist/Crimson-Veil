@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.219.1] – 2026-12-06
+### Změněno
+- **Morový doktor drží hůl zase za hlavici (lebku), jako před v0.219.0** (uživatel: „hůl skutečně bude držet za tu hlavici (lebku) tak jako předtím“).
+  - Pěst sedí na lebce (`CaneKnob`, počátek modelu hole), už ne na násadě pod ní.
+  - Zůstává, co přinesla v0.219.0: hůl natáčí zápěstí, je v rovině obrazovky a nad podlahou a prsty se sevřou kolem lebky (`KnobRadius` 0,08 m).
+- **Testy:** PlagueDoctorPlayTests 12 z 12.
+
 ## [0.219.0] – 2026-12-06
 ### Změněno
 - **Morový doktor drží hůl a kadidelnici v pěsti za držadlo.**

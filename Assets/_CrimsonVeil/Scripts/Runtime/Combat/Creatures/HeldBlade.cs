@@ -186,6 +186,32 @@ namespace CrimsonVeil.Combat
             }
         }
 
+        /// <summary>
+        /// (v0.218.0) The fist and what it holds turned together toward the screen's plane, keeping
+        /// <paramref name="depthKeep"/> (0-1) of its way into the scene's depth - and then rolled about its haft so its
+        /// edge lies near that plane too: held as the pose wanted, a knife's thrust pointed into the depth and was seen
+        /// as a stub (the Reaper's scythe, v0.217.1, the same).
+        /// </summary>
+        public void KeepInPlane(BossRig rig, Transform hand, float depthKeep)
+        {
+            if (!Ready || hand == null) return;
+            Vector3 haft = HaftNow;
+            Vector3 want = new Vector3(haft.x, haft.y, haft.z * depthKeep);
+            if (want.sqrMagnitude < 1e-6f) return;
+            Quaternion r = Quaternion.FromToRotation(haft, want.normalized);
+            Vector3 before = rig.Grip(hand);
+            hand.rotation = r * hand.rotation;
+            Vector3 after = rig.Grip(hand);
+            Prop.SetPositionAndRotation(after + r * (Prop.position - before), r * Prop.rotation);
+            haft = HaftNow;
+            Vector3 edge = EdgeNow;
+            Vector3 flat = Vector3.ProjectOnPlane(new Vector3(edge.x, edge.y, edge.z * depthKeep), haft);
+            if (flat.sqrMagnitude < 1e-4f) return;
+            float roll = Vector3.SignedAngle(Vector3.ProjectOnPlane(edge, haft), flat, haft);
+            Quaternion q = Quaternion.AngleAxis(roll, haft);
+            Prop.SetPositionAndRotation(after + q * (Prop.position - after), q * Prop.rotation);
+        }
+
         /// <summary>How fast the forearm pushes a haft it catches up with off its line, degrees a second (v0.216.7).</summary>
         public const float PushOffSpeed = 720f;
 

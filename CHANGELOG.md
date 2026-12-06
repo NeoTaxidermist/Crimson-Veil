@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.218.0] – 2026-12-06
+### Změněno
+- **Jester drží marottu a nůž v pěsti za rukojeť.** Uživatel: „Vylepši dalšího bosse“ (další v pořadí po Reaperovi). Dřív byly obě věci jen přiložené k ruce pevným směrem jako přilepené klacky a marotta při chůzi a smíchu visela nad rukou ve vzduchu.
+  - **Úchop:** rukojeti marotty i nože se změří ze sítě při stavbě prefabu (`LevelKitFactory.BakeHandle`). Pěst je drží napříč stejně jako u Kata a Řezníka (`HeldProp.HoldByHandle`, `HeldBlade`).
+  - **Nůž:** v klidu míří špičkou dolů před sebe, při bodnutí na hrdinu a při hodu vzhůru. Bodnutí je výpad, ne sek, takže zápěstí čepel nestáčí napříč do hloubky.
+  - **Marotta:** stojí hlavou vzhůru, co nejvíc nahoru a zároveň aspoň 45° mimo linii předloktí (`Jester.MarotteWay`). Při smíchu se zvednutou paží ji předloktí dřív tlačilo dozadu nebo naplocho dopředu.
+  - **V rovině obrazovky:** pěst s věcí se natočí k rovině obrazovky a v hloubce zůstane jen čtvrtina směru (`HeldBlade.KeepInPlane`, `Jester.PropDepth` 0,25). Bez toho mířil nůž při bodnutí do hloubky a byl vidět jen jako pahýl.
+  - **Testy:** `JesterPlayTests.HisKnife_HeldByItsHandle_PointsAtTheHero_AsHeStabs` a `HisMarotte_StandsUpFromHisFist_AsHeLaughs`.
+
 ## [0.217.1] – 2026-12-05
 ### Opraveno
 - **Reaper drží kosu v pěsti, ne jako meč.** Uživatel: „Vždyť je ta kosa nahoře zase obráceně. Seká se špičkou dopředu. A taky vůbec nedrží v ruce“ a pak „Kosa není meč. Ať to drží v ruce a ještě tak třetina násady kouká za rukou. A taky pořád nesedí v ruce a ruka je nějaká přerušená“.

@@ -135,6 +135,16 @@ MonoBehaviour:
   maxHealth: 2
   contactDamage: 0.5
   killY: -25
+  marotteHandle:
+    grip: {x: -0.0033516043, y: 0.0026820472, z: 0.2482209}
+    haft: {x: 0, y: 0, z: 1}
+    edge: {x: 1, y: 0, z: 0}
+    found: 1
+  knifeHandle:
+    grip: {x: -0.017662117, y: -0.0042405967, z: 0.33061928}
+    haft: {x: 0, y: 0, z: -1}
+    edge: {x: 1, y: 0, z: 0}
+    found: 1
 --- !u!1001 &7037908357870368358
 PrefabInstance:
   m_ObjectHideFlags: 0

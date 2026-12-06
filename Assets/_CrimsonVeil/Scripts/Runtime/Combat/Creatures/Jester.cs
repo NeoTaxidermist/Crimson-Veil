@@ -79,7 +79,17 @@ namespace CrimsonVeil.Combat
         int lastStepSign;
 
         Transform visual, marotte, knife;
-        Vector3 marotteAxis, knifeAxis;
+        Vector3 marotteAxis, knifeAxis, marotteEdge, knifeEdge;
+        // (v0.218.0) the props' handles, measured from their meshes when the prefab is built
+        [SerializeField] HeldProp.Handle marotteHandle, knifeHandle;
+        HeldBlade marotteHeld, knifeBlade;
+        /// <summary>(v0.218.0) The marotte and the knife held in his fists by their handles (false: laid along the
+        /// pose's way, as before - for comparing).</summary>
+        public static bool HoldsByHandle = true;
+        /// <summary>(v0.218.0) The knife's point, as it now points (zero without it), for the tests.</summary>
+        public Vector3 KnifePointNow => knifeBlade != null && knifeBlade.Ready ? knifeBlade.HaftNow : Vector3.zero;
+        /// <summary>(v0.218.0) The way the marotte's head stands from his fist (zero without it), for the tests.</summary>
+        public Vector3 MarotteUpNow => marotteHeld != null && marotteHeld.Ready ? marotteHeld.HaftNow : Vector3.zero;
         Material crimson;
         BossRig rig = BossRig.Empty;
         CreaturePose posed;
@@ -96,8 +106,12 @@ namespace CrimsonVeil.Combat
             visual = CreatureParts.Find(transform, "Visual");
             marotte = visual != null ? CreatureParts.Find(visual, "Marotte") : null;
             knife = visual != null ? CreatureParts.Find(visual, "Knife") : null;
-            if (marotte != null) { marotte.SetParent(visual, true); marotteAxis = HeldProp.LongAxis(marotte); }
-            if (knife != null) { knife.SetParent(visual, true); knifeAxis = HeldProp.LongAxis(knife); }
+            if (marotte != null) { marotte.SetParent(visual, true); marotteAxis = HeldProp.LongAxis(marotte); marotteEdge = HeldProp.BladeAxis(marotte, marotteAxis); }
+            if (knife != null) { knife.SetParent(visual, true); knifeAxis = HeldProp.LongAxis(knife); knifeEdge = HeldProp.BladeAxis(knife, knifeAxis); }
+            if (marotte != null && !marotteHandle.found) marotteHandle = HeldProp.HandleOf(marotte);
+            if (knife != null && !knifeHandle.found) knifeHandle = HeldProp.HandleOf(knife);
+            marotteHeld = new HeldBlade(marotte, marotteHandle);
+            knifeBlade = new HeldBlade(knife, knifeHandle, false, 0.6f);
             if (visual != null)
                 foreach (var r in visual.GetComponentsInChildren<Renderer>(true))
                     foreach (var m in r.sharedMaterials)
@@ -548,7 +562,7 @@ namespace CrimsonVeil.Combat
             kArm?.Set(posed.armR); kElbow?.Set(posed.elbowR);
             rig.ThighL?.Set(legL); rig.ThighR?.Set(legR); rig.KneeL?.Set(-kneeL); rig.KneeR?.Set(-kneeR);
             rig.Hands?.Apply(1f, 1f, dt);
-            PlaceProps();
+            PlaceProps(dt);
         }
 
         /// <summary>Where a fist holds a stick (<see cref="BossRig.Grip"/>); false without the hand.</summary>
@@ -559,9 +573,10 @@ namespace CrimsonVeil.Combat
             return true;
         }
 
-        void PlaceProps()
+        void PlaceProps(float dt)
         {
             Vector3 front = new Vector3(Facing, 0f, 0f);
+            if (HoldsByHandle && HoldByHandles(front, dt)) return;
             if (marotte != null && Grip(MarotteHand(), out var mAt))
             {
                 // held up by the shoulder (straight up as it laughs), the grip a little above its butt
@@ -577,6 +592,73 @@ namespace CrimsonVeil.Combat
                 knife.SetPositionAndRotation(kAt, Quaternion.FromToRotation(knifeAxis, dir));
                 HeldProp.KeepAbove(knife, kAt, transform.position.y);
             }
+        }
+
+        /// <summary>(v0.218.0) How far off his forearm's line the marotte is held, degrees.</summary>
+        public const float MarotteOffForearm = 45f;
+
+        /// <summary>(v0.218.0) The way the marotte stands from his fist: up and a little forward, or the most upright way
+        /// at least <see cref="MarotteOffForearm"/> off the forearm's line (<paramref name="forearm"/>).</summary>
+        public static Vector3 MarotteWay(Vector3 forearm, Vector3 front)
+        {
+            Vector3 best = (Vector3.up * 0.85f + front * 0.3f).normalized;
+            if (forearm.sqrMagnitude < 1e-6f) return best;
+            forearm.Normalize();
+            for (int deg = 15; deg <= 90; deg += 5)
+            {
+                foreach (float side in new[] { 1f, -1f })
+                {
+                    float r = deg * side * Mathf.Deg2Rad;
+                    Vector3 d = Vector3.up * Mathf.Cos(r) + front * Mathf.Sin(r);
+                    float a = Vector3.Angle(d, forearm);
+                    if (Mathf.Min(a, 180f - a) >= MarotteOffForearm) return d;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>(v0.218.0) How far his wrist turns a prop the pose's way, degrees.</summary>
+        public const float WristTurnMax = 120f;
+        /// <summary>(v0.218.0) How much of a prop's way into the scene's depth is kept, 0-1.</summary>
+        public const float PropDepth = 0.25f;
+
+        /// <summary>
+        /// (v0.218.0, the user: "vylepši dalšího bosse") The marotte and the knife in his fists by their handles, across
+        /// the fist - they were laid along a fixed way at the grip, like sticks glued on. The wrist turns each the way the
+        /// pose wants it: the marotte up by his shoulder (up as he laughs), the knife's point down before him at rest, at
+        /// the hero as he stabs (the edge leading the thrust), up as he throws. False without the fists or the handles.
+        /// </summary>
+        bool HoldByHandles(Vector3 front, float dt)
+        {
+            Transform mHand = MarotteHand(), kHand = KnifeHand();
+            if (mHand == null || kHand == null || !rig.HasFist(mHand) || !rig.HasFist(kHand)) return false;
+            if (marotteHeld == null || !marotteHeld.Ready || knifeBlade == null || !knifeBlade.Ready) return false;
+            Transform mFore = mHand.parent, kFore = kHand.parent;
+            float floor = transform.position.y;
+            Vector3 head = transform.position + Vector3.up * HeadHeight;
+            // the marotte: its little head up by his shoulder, facing out
+            // (a stick across the fist can't stand along the forearm: raised overhead as he laughs, the forearm upright,
+            // the marotte was pushed off it backwards, or flat forward as he leant into the laugh - the most upright of a
+            // few ways well off the forearm's line is taken, forward before backward)
+            Vector3 up = MarotteWay(mHand.position - mFore.position, front);
+            marotteHeld.AimHaft(rig, mHand, mFore, up, WristTurnMax, dt);
+            HeldProp.HoldByHandle(marotte, marotteHandle, rig.Grip(mHand), rig.Fist(mHand), marotteAxis, marotteEdge);
+            marotteHeld.Lead(rig, mHand, mFore, dt, front, false, front, head, Facing);
+            marotteHeld.KeepInPlane(rig, mHand, PropDepth);
+            HeldProp.KeepAbove(marotte, rig.Grip(mHand), floor);
+            // the knife: point down before him at rest, at the hero in the stab, up for the throw
+            bool stabbing = Current == State.Stab || Current == State.StabWindup;
+            bool throwing = Current == State.KnivesWindup || Current == State.Knives;
+            Vector3 point = stabbing ? front : throwing ? Vector3.up : (front * 0.3f + Vector3.down).normalized;
+            // (a thrust, not a slash: the point leads straight at the hero - as a cut the wrist snapped it square to the
+            // blow, into the depth)
+            knifeBlade.AimHaft(rig, kHand, kFore, point, WristTurnMax, dt, stabbing ? 30f : 12f);
+            HeldProp.HoldByHandle(knife, knifeHandle, rig.Grip(kHand), rig.Fist(kHand), knifeAxis, knifeEdge);
+            // (the edge down, as a knife is held to stab and to throw)
+            knifeBlade.Lead(rig, kHand, kFore, dt, front, false, Vector3.down, head, Facing);
+            knifeBlade.KeepInPlane(rig, kHand, PropDepth);
+            HeldProp.KeepAbove(knife, rig.Grip(kHand), floor);
+            return true;
         }
     }
 

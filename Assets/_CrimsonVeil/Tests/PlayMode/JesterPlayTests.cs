@@ -297,6 +297,51 @@ namespace CrimsonVeil.Tests
             Assert.Less(jester.Health.Current, Jester.MaxHealth, "the next one lands");
         }
 
+        // ---------------------------------------------------------------- v0.218.0
+
+        [UnityTest]
+        public IEnumerator HisKnife_HeldByItsHandle_PointsAtTheHero_AsHeStabs()
+        {
+            yield return Arena(-2.4f);
+            yield return Wait(0.3f);
+            typeof(Jester).GetMethod("Enter", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .Invoke(jester, new object[] { Jester.State.StabWindup });
+            yield return Until(() => jester.Current == Jester.State.Stab, 3f);
+            Assert.AreEqual(Jester.State.Stab, jester.Current, "he stabs");
+            yield return Wait(0.15f);
+            float worstAt = 1f, worstDepth = 0f;
+            while (jester.Current == Jester.State.Stab)
+            {
+                Vector3 p = jester.KnifePointNow;
+                float at = Vector3.Dot(p, Vector3.right * Mathf.Sign(player.transform.position.x - jester.transform.position.x));
+                worstAt = Mathf.Min(worstAt, at); worstDepth = Mathf.Max(worstDepth, Mathf.Abs(p.z));
+                yield return null;
+            }
+            Assert.Greater(worstAt, 0.75f, "the point at the hero all through the thrust");
+            Assert.Less(worstDepth, 0.35f, "and not into the scene's depth, where it was seen as a stub");
+        }
+
+        [UnityTest]
+        public IEnumerator HisMarotte_StandsUpFromHisFist_AsHeLaughs()
+        {
+            yield return Arena(5f);
+            Set("laughTimer", 0f);
+            yield return Until(() => jester.Current == Jester.State.LaughWindup, 2f);
+            Assert.AreEqual(Jester.State.LaughWindup, jester.Current);
+            yield return Wait(0.3f);
+            float worst = 1f;
+            float end = Time.time + 0.8f;
+            var seen = new System.Text.StringBuilder();
+            while (Time.time < end)
+            {
+                Vector3 u = jester.MarotteUpNow;
+                worst = Mathf.Min(worst, u.y);
+                seen.Append($" {jester.Current}:{u.x:F2},{u.y:F2}");
+                yield return null;
+            }
+            Assert.Greater(worst, 0.5f, "its head up, brandished - not pushed down along his raised forearm:" + seen);
+        }
+
         void Hit() => jester.ReceiveHit(new DamageInfo { amount = 1f, point = jester.transform.position + Vector3.up * 1.2f, source = player, kind = DamageKind.Slash });
 
         static int Shadows()

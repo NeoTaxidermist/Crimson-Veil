@@ -282,6 +282,17 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.218.0 (uživatel: „Vylepši dalšího bosse“ = Jester, další po Reaperovi):**
+    - **Co se změnilo:** marotta a nůž jsou v pěsti za rukojeť (změřenou při stavbě prefabu: `BakeHandle` v builderu Jestera). Dřív byly přiložené k ruce pevným směrem a marotta visela nad rukou.
+    - **Nůž:** v klidu dolů před sebe, při bodnutí na hrdinu (bez seku a „snapu“ zápěstí), při hodu vzhůru.
+    - **Marotta:** `Jester.MarotteWay` vybere nejvzpřímenější směr aspoň 45° od předloktí, nejdřív dopředu, pak dozadu. `HeldBlade.AimHaft` totiž drží násadu 35° od předloktí, takže se zvednutou paží při smíchu ji to tlačilo dozadu.
+    - **Rovina obrazovky:** nový `HeldBlade.KeepInPlane(rig, hand, depthKeep)` otočí pěst i věc k rovině obrazovky (u Jestera 0,25), pak věc pootočí kolem násady.
+    - **Nahrávka:** klip `TempReadmeMedia.M69_JesterProps` (staré/nové držení, `Jester.HoldsByHandle`) → `jester_cmp.png` (poslané uživateli).
+    - **Testy:** JesterPlayTests 15 z 15 (2 nové). Reaper, Executioner a Butcher prošly (spolu s Jesterem 57 z 59, ty 2 pády byly první verze nových testů).
+    - **Ještě nesedí:**
+      - Model nože je tlustý tmavý válec (8 cm), takže i správně držený nůž moc nepřipomíná. Spravit by to šlo jen novým modelem.
+      - Ve chůzi a při nápřahu stojí marotta před tmavým tělem a v siluetě splývá.
+      - Při nápřahu smíchu se marotta chvílemi kloní dozadu, protože dopředu by ležela podél předloktí.
   - **v0.217.1 (uživatel: „Vždyť je ta kosa nahoře zase obráceně. Seká se špičkou dopředu. A taky vůbec nedrží v ruce“, pak „Kosa není meč. Ať to drží v ruce a ještě tak třetina násady kouká za rukou. A taky pořád nesedí v ruce a ruka je nějaká přerušená“):**
     - **Příčina:** `reaper_ai_fit.py` navázal celou ruku AI modelu jen na kost `Hand` („vygenerované prsty neleží na kostech prstů“). `HeroHands` sice kosti prstů ohýbal, ale síť se nepohnula (0 vrcholů). Kosti prstů navíc visely 10–20 cm za konečky drápů, a `rig.Grip` (střední klouby) byl tedy ve vzduchu.
     - **Oprava modelu:** `ArtSource/reaper_fingers.py` (Blender, pracuje s `ReaperAI.blend` a exportuje `Reaper.fbx`).

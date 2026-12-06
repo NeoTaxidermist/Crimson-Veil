@@ -440,7 +440,9 @@ namespace CrimsonVeil.EditorTools
             Capsule(go, new Vector3(0f, 1.2f, 0f), 2.4f, 0.38f);
             if (RiggedCreature(go, "Jester", 6f, 2f, 5f, boss: true) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
-            go.AddComponent<CrimsonVeil.Combat.Jester>();
+            var jester = go.AddComponent<CrimsonVeil.Combat.Jester>();
+            BakeHandle(jester, "marotteHandle", "Marotte");   // (v0.218.0: held by their handles)
+            BakeHandle(jester, "knifeHandle", "Knife");
             return go;
         }
 

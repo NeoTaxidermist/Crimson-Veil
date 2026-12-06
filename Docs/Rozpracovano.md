@@ -282,6 +282,16 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.219.0 (uživatel: „pak se pusť do dalšího bosse“ = Morový doktor, další po Šaškovi):**
+    - **Co se změnilo:** hůl a kadidelnice jsou v pěsti za držadlo. Držadla se měří při stavbě prefabu: `BakeHandle` s `nearButt` a `gripShare`. Hůl: úchop z=0,11, haft −z k lebce, délka 1,75 m. Kadidelnice: úchop z=−0,03, haft −z ke kleci.
+      - `PlagueDoctor.HoldByHandles`: hůl řídí `AimHaft` (směr k lebce = −shaft), pak `HoldByHandle`, `KeepInPlane` 0,25, `KeepAbove` a `CloseFingers` (0,04). Kadidelnice visí podle `CenserDown` a prsty se sevřou na řetězu (0,02).
+      - **Pozor:** po změně držadel je potřeba přestavět jen prefab PlagueDoctor (`LevelKitCatalog.Find("PlagueDoctor").build()` + `SaveAsPrefabAsset`). Ve hře se síť přečíst nedá.
+    - **Snímky:** klip `TempReadmeMedia.M72_PlagueProps` → `scratchpad/readme/plague`.
+    - **Ještě nesedí:**
+      - Při otočce přeskočí hůl i kadidelnice do druhé ruky. Je to stejné pravidlo „hůl v ruce u kamery“ jako dřív a předávku jako u Řezníka nemá.
+      - Při bodnutí je hůl ve výšce hlavy hrdiny.
+      - Zápěstí a přechody mezi pózami nejsou vyhlazené.
+      - Ve hře to uživatel neviděl.
   - **v0.218.6 (uživatel: „Oprav to a pak se pusť do dalšího bosse“):**
     - **Ruka se sekáčkem:** `Butcher.SmoothArms` běží po `PlaceWeapons`. Omezuje nadloktí a předloktí (`ArmTurnMax` 360°/s, při předávce 900°/s) a zápěstí ve světě (`HandTurnMax` 540°/s). V úderech omezení není. Zbraně se pak znovu položí do pěsti, ve které jsou (`HeldIn`).
       - **Při předávce:** zbraně se jen posunou s pěstmi (`Moved`).

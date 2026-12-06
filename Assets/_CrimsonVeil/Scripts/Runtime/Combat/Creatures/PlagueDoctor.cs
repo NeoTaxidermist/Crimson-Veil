@@ -81,7 +81,20 @@ namespace CrimsonVeil.Combat
         bool quickCane, struck;
 
         Transform visual, cane, censer;
-        Vector3 caneAxis, censerAxis;
+        Vector3 caneAxis, censerAxis, caneEdge;
+        // (v0.219.0) the cane and the censer by their handles, measured from their meshes when the prefab is built
+        [SerializeField] HeldProp.Handle caneHandle, censerHandle;
+        HeldBlade caneHeld;
+        /// <summary>(v0.219.0) The cane and the censer held in his fists by their handles (false: laid along the pose's
+        /// way at the grip, as before - for comparing).</summary>
+        public static bool HoldsByHandle = true;
+        /// <summary>(v0.219.0) How far up the cane from its tip the fist holds it, a share of its length: under the skull.</summary>
+        public const float CaneGrip = 0.86f;
+        /// <summary>(v0.219.0) How far down the censer's chain from its top the fist holds it, a share of the whole length.</summary>
+        public const float CenserGrip = 0.03f;
+        public const float WristTurnMax = 120f, FistRadius = 0.04f, ChainRadius = 0.02f, PropDepth = 0.25f;
+        /// <summary>(v0.219.0) The way from the cane's tip to its skull now (zero without it), for the tests.</summary>
+        public Vector3 CaneUpNow => caneHeld != null && caneHeld.Ready ? caneHeld.HaftNow : Vector3.zero;
         Material crimson;
         BossRig rig = BossRig.Empty;
         CreaturePose posed;
@@ -97,7 +110,10 @@ namespace CrimsonVeil.Combat
             visual = CreatureParts.Find(transform, "Visual");
             cane = visual != null ? CreatureParts.Find(visual, "Cane") : null;
             censer = visual != null ? CreatureParts.Find(visual, "Censer") : null;
-            if (cane != null) { cane.SetParent(visual, true); caneAxis = HeldProp.LongAxis(cane); }
+            if (cane != null) { cane.SetParent(visual, true); caneAxis = HeldProp.LongAxis(cane); caneEdge = HeldProp.BladeAxis(cane, caneAxis); }
+            if (cane != null && !caneHandle.found) caneHandle = HeldProp.HandleOf(cane, true, CaneGrip);
+            if (censer != null && !censerHandle.found) censerHandle = HeldProp.HandleOf(censer, true, CenserGrip);
+            caneHeld = new HeldBlade(cane, caneHandle);
             if (censer != null)
             {
                 censer.SetParent(visual, true);
@@ -510,7 +526,57 @@ namespace CrimsonVeil.Combat
             sArm?.Set(posed.armR); sElbow?.Set(posed.elbowR);
             rig.ThighL?.Set(legL); rig.ThighR?.Set(legR); rig.KneeL?.Set(-kneeL); rig.KneeR?.Set(-kneeR);
             rig.Hands?.Apply(1f, 1f, dt);
-            PlaceProps();
+            if (!HoldsByHandle || !HoldByHandles(dt)) PlaceProps();
+        }
+
+        /// <summary>
+        /// (v0.219.0, the user: "pusť se do dalšího bosse") The cane in his fist under its skull, the tip down ahead of him
+        /// on the ground as he walks, levelled at the hero tip first to thrust, flung up as it bounces - the wrist turning
+        /// it there; the censer hanging from his other fist by the top of its chain. Both were laid at the grip along a
+        /// fixed way: the fist held the skull from its side, the arm stretched out level to it, and no finger closed.
+        /// False without the fists or the cane's handle.
+        /// </summary>
+        bool HoldByHandles(float dt)
+        {
+            Transform cHand = CaneHand(out var cFore), sHand = CenserHand(out var sFore);
+            if (cane == null || cHand == null || !rig.HasFist(cHand) || caneHeld == null || !caneHeld.Ready) return false;
+            Vector3 front = new Vector3(Facing, 0f, 0f);
+            float floor = transform.position.y;
+            rig.OpenFingers(cHand);
+            if (sHand != null && rig.HasFist(sHand)) rig.OpenFingers(sHand);
+            // the way from the tip to the skull: the shaft runs the other way from the fist
+            bool thrust = Current == State.CaneWindup || Current == State.Cane;
+            Vector3 shaft = (front * 0.28f + Vector3.down).normalized;
+            if (thrust) shaft = (front + Vector3.down * 0.15f).normalized;
+            if (Current == State.CaneBounced) shaft = (Vector3.up + front * 0.4f).normalized;
+            caneHeld.AimHaft(rig, cHand, cFore, -shaft, WristTurnMax, dt, thrust ? 30f : 10f);
+            HeldProp.HoldByHandle(cane, caneHandle, rig.Grip(cHand), rig.Fist(cHand), caneAxis, caneEdge);
+            caneHeld.KeepInPlane(rig, cHand, PropDepth);
+            HeldProp.KeepAbove(cane, rig.Grip(cHand), floor);
+            rig.CloseFingers(cHand, cane.TransformPoint(caneHandle.grip), caneHeld.HaftNow, FistRadius);
+            if (censer != null && !CenserBroken && sHand != null)
+            {
+                Vector3 down = CenserDown();
+                if (censerHandle.found && rig.HasFist(sHand))
+                {
+                    // hanging from the fist: the chain's top in it, the cage below, the way it swings
+                    Vector3 g = rig.Grip(sHand);
+                    censer.rotation = Quaternion.FromToRotation(censerHandle.haft, down);
+                    censer.position = g - (censer.TransformPoint(censerHandle.grip) - censer.position);
+                    rig.CloseFingers(sHand, g, down, ChainRadius);
+                }
+                else censer.SetPositionAndRotation(rig.Grip(sHand), Lay(censerAxis, down));
+            }
+            return true;
+        }
+
+        /// <summary>Which way the censer hangs from his fist: swaying, swung round as he lets the miasma out.</summary>
+        Vector3 CenserDown()
+        {
+            float swing = Mathf.Sin(Time.time * 2.1f) * 12f;
+            if (Current == State.MiasmaWindup) swing = Mathf.Sin(Progress() * Mathf.PI * 4f) * 75f;
+            if (Current == State.Miasma) swing = 80f * Facing;
+            return Quaternion.AngleAxis(swing, Vector3.forward) * Vector3.down;
         }
 
         static Quaternion Lay(Vector3 axis, Vector3 dir) => Quaternion.FromToRotation(axis, dir);

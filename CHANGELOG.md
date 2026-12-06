@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.219.0] – 2026-12-06
+### Změněno
+- **Morový doktor drží hůl a kadidelnici v pěsti za držadlo.**
+  - **Dřív:** obojí bylo přilepené k ruce pevným směrem. Hůl držel za lebku z boku, paži měl nataženou vodorovně až k ní a prsty kolem ničeho nesvíral.
+  - **Hůl:** pěst ji drží pod lebkou (`CaneGrip` 0,86 délky od hrotu). Při chůzi stojí hůl svisle u těla a hrot jde k zemi. Při bodnutí hrotem míří na hrdinu, při odražení letí vzhůru. Natáčí ji zápěstí (`HeldBlade.AimHaft`, nejvýš 120°), hůl zůstává v rovině obrazovky a prsty se kolem ní sevřou.
+  - **Kadidelnice:** visí z pěsti za horní konec řetězu (`CenserGrip` 0,03) a houpe se jako dřív. Prsty se sevřou kolem řetězu.
+  - **Držadla:** měří se při stavbě prefabu (`LevelKitFactory.PlagueDoctor`, `BakeHandle`). `PlagueDoctor.HoldsByHandle` = false vrací staré držení pro srovnání.
+- **Testy:** PlagueDoctorPlayTests 12 z 12.
+
 ## [0.218.6] – 2026-12-06
 ### Opraveno
 - **Řezník: ruka se sekáčkem už neposkočí při začátku nápřahu, stráže a při přechodu ze stráže do chůze.**

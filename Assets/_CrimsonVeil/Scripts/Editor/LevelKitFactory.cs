@@ -442,7 +442,9 @@ namespace CrimsonVeil.EditorTools
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
             var jester = go.AddComponent<CrimsonVeil.Combat.Jester>();
             BakeHandle(jester, "marotteHandle", "Marotte");   // (v0.218.0: held by their handles)
-            BakeHandle(jester, "knifeHandle", "Knife");
+            // (v0.218.1) the kunai laid by ArtSource/jester_knife.py: the grip's middle at its origin, the blade along +z, its
+            // flat across x - measured, the narrow point of the blade was taken for the handle
+            BakeHandleAt(jester, "knifeHandle", Vector3.zero, Vector3.forward, Vector3.right);
             return go;
         }
 
@@ -522,6 +524,18 @@ namespace CrimsonVeil.EditorTools
             BakeHandle(butcher, "cleaverHandle", "Cleaver");
             BakeHandle(butcher, "hookHandle", "MeatHook");
             return go;
+        }
+
+        /// <summary>(v0.218.1) A prop's handle as its model lays it, not measured.</summary>
+        static void BakeHandleAt(Component owner, string field, Vector3 grip, Vector3 haft, Vector3 edge)
+        {
+            var so = new SerializedObject(owner);
+            var p = so.FindProperty(field);
+            p.FindPropertyRelative("grip").vector3Value = grip;
+            p.FindPropertyRelative("haft").vector3Value = haft.normalized;
+            p.FindPropertyRelative("edge").vector3Value = edge.normalized;
+            p.FindPropertyRelative("found").boolValue = true;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void BakeHandle(Component owner, string field, string prop, bool nearButt = false, float gripShare = 0f)

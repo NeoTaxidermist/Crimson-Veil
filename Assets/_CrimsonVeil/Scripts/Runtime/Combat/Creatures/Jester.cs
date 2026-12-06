@@ -89,6 +89,9 @@ namespace CrimsonVeil.Combat
         /// <summary>(v0.218.0) The knife's point, as it now points (zero without it), for the tests.</summary>
         public Vector3 KnifePointNow => knifeBlade != null && knifeBlade.Ready ? knifeBlade.HaftNow : Vector3.zero;
         /// <summary>(v0.218.0) The way the marotte's head stands from his fist (zero without it), for the tests.</summary>
+        int marotteHeldDeg = int.MinValue;
+        public Vector3 MarotteWantNow { get; private set; }
+        public Vector3 MarotteForearmNow { get; private set; }
         public Vector3 MarotteUpNow => marotteHeld != null && marotteHeld.Ready ? marotteHeld.HaftNow : Vector3.zero;
         Material crimson;
         BossRig rig = BossRig.Empty;
@@ -597,24 +600,49 @@ namespace CrimsonVeil.Combat
         /// <summary>(v0.218.0) How far off his forearm's line the marotte is held, degrees.</summary>
         public const float MarotteOffForearm = 45f;
 
+        // the ways tried, degrees from upright (+ forward), nearest 15 forward first, forward before backward at the same
+        // distance: never further forward than 60 (flat at the hero it read as a club, not a sceptre)
+        static readonly int[] MarotteTries = BuildTries();
+        static int[] BuildTries()
+        {
+            var l = new System.Collections.Generic.List<int>();
+            for (int d = -60; d <= 60; d += 5) l.Add(d);
+            l.Sort((a, b) => { int c = Mathf.Abs(a - 15).CompareTo(Mathf.Abs(b - 15)); return c != 0 ? c : b.CompareTo(a); });
+            return l.ToArray();
+        }
+
         /// <summary>(v0.218.0) The way the marotte stands from his fist: up and a little forward, or the most upright way
         /// at least <see cref="MarotteOffForearm"/> off the forearm's line (<paramref name="forearm"/>).</summary>
         public static Vector3 MarotteWay(Vector3 forearm, Vector3 front)
         {
+            int held = int.MinValue;
+            return MarotteWay(forearm, front, ref held);
+        }
+
+        /// <summary>(v0.218.1) As <see cref="MarotteWay(Vector3, Vector3)"/>, keeping the way it held
+        /// (<paramref name="held"/>, degrees from upright, + forward) while that is still 5 degrees short of the limit off
+        /// the forearm or better: as the forearm swept past upright the marotte flipped from back to forward.</summary>
+        public static Vector3 MarotteWay(Vector3 forearm, Vector3 front, ref int held)
+        {
             Vector3 best = (Vector3.up * 0.85f + front * 0.3f).normalized;
             if (forearm.sqrMagnitude < 1e-6f) return best;
             forearm.Normalize();
-            for (int deg = 15; deg <= 90; deg += 5)
+            float Off(int deg)
             {
-                foreach (float side in new[] { 1f, -1f })
-                {
-                    float r = deg * side * Mathf.Deg2Rad;
-                    Vector3 d = Vector3.up * Mathf.Cos(r) + front * Mathf.Sin(r);
-                    float a = Vector3.Angle(d, forearm);
-                    if (Mathf.Min(a, 180f - a) >= MarotteOffForearm) return d;
-                }
+                float r = deg * Mathf.Deg2Rad;
+                float a = Vector3.Angle(Vector3.up * Mathf.Cos(r) + front * Mathf.Sin(r), forearm);
+                return Mathf.Min(a, 180f - a);
             }
-            return best;
+            int pick = int.MinValue;
+            // (v0.218.1) nearest a little forward, forward before backward: tried by turns from upright, it leant back as
+            // he raised it to laugh)
+            foreach (int deg in MarotteTries) if (Off(deg) >= MarotteOffForearm) { pick = deg; break; }
+            if (held != int.MinValue && Off(held) >= MarotteOffForearm - 5f
+                && (pick == int.MinValue || Mathf.Abs(pick - 15) >= Mathf.Abs(held - 15) - 10)) pick = held;
+            if (pick == int.MinValue) return best;
+            held = pick;
+            float rr = pick * Mathf.Deg2Rad;
+            return Vector3.up * Mathf.Cos(rr) + front * Mathf.Sin(rr);
         }
 
         /// <summary>(v0.218.0) How far his wrist turns a prop the pose's way, degrees.</summary>
@@ -640,7 +668,8 @@ namespace CrimsonVeil.Combat
             // (a stick across the fist can't stand along the forearm: raised overhead as he laughs, the forearm upright,
             // the marotte was pushed off it backwards, or flat forward as he leant into the laugh - the most upright of a
             // few ways well off the forearm's line is taken, forward before backward)
-            Vector3 up = MarotteWay(mHand.position - mFore.position, front);
+            Vector3 up = MarotteWay(mHand.position - mFore.position, front, ref marotteHeldDeg);
+            MarotteWantNow = up; MarotteForearmNow = (mHand.position - mFore.position).normalized;
             marotteHeld.AimHaft(rig, mHand, mFore, up, WristTurnMax, dt);
             HeldProp.HoldByHandle(marotte, marotteHandle, rig.Grip(mHand), rig.Fist(mHand), marotteAxis, marotteEdge);
             marotteHeld.Lead(rig, mHand, mFore, dt, front, false, front, head, Facing);
@@ -721,7 +750,9 @@ namespace CrimsonVeil.Combat
             var p = new CreaturePose
             {
                 spine = 12f + Mathf.Sin(time * 2.2f) * 3f, chest = 4f, head = Mathf.Sin(time * 1.7f) * 10f,
-                armL = 18f + Mathf.Sin(time * 1.6f) * 6f, elbowL = 105f + Mathf.Sin(time * 1.6f + 0.6f) * 8f,
+                // (v0.218.1) the marotte arm forward, the fist out before his chest: held by his side the stick stood up
+                // over his body and its little head over his face, lost in his outline)
+                armL = 48f + Mathf.Sin(time * 1.6f) * 6f, elbowL = 62f + Mathf.Sin(time * 1.6f + 0.6f) * 8f,
                 armR = -8f - step * 22f * moving, elbowR = 18f + 10f * moving,
                 lift = (plant - 0.4f) * 0.18f * moving + 0.03f * Mathf.Sin(time * 4f),
             };
@@ -740,7 +771,7 @@ namespace CrimsonVeil.Combat
                 {
                     float b = Snap(t / 0.5f);
                     p.spine = Mathf.Lerp(-10f, 18f, b); p.armR = Mathf.Lerp(-60f, 110f, b); p.elbowR = Mathf.Lerp(50f, 5f, b);
-                    p.armL = -20f; thighL = 50f; thighR = 20f; kneeL = 80f; kneeR = 40f;
+                    p.armL = 30f; thighL = 50f; thighR = 20f; kneeL = 80f; kneeR = 40f;
                     break;
                 }
                 case Jester.State.FlipWindup:
@@ -770,11 +801,13 @@ namespace CrimsonVeil.Combat
                 case Jester.State.LaughWindup:
                 {
                     float w = Ease(t * 1.5f), shake = Mathf.Sin(time * 30f) * 6f * w;
-                    p.spine = Mathf.Lerp(p.spine, -18f, w) + shake; p.head = Mathf.Lerp(0f, -30f, w); p.armL = Mathf.Lerp(p.armL, 160f, w); p.elbowL = 10f;
+                    // (v0.218.1) raised up and forward - the forearm slanting, the marotte upright over it: raised straight
+                    // up, the stick across the fist could only lie back or flat)
+                    p.spine = Mathf.Lerp(p.spine, -18f, w) + shake; p.head = Mathf.Lerp(0f, -30f, w); p.armL = Mathf.Lerp(p.armL, 85f, w); p.elbowL = Mathf.Lerp(p.elbowL, 25f, w);
                     break;
                 }
                 case Jester.State.Laugh:
-                    p.spine = 20f + Mathf.Sin(time * 25f) * 8f; p.head = 15f; p.armL = 150f; p.elbowL = 10f; p.armR = -30f;
+                    p.spine = 20f + Mathf.Sin(time * 25f) * 8f; p.head = 15f; p.armL = 75f; p.elbowL = 25f; p.armR = -30f;
                     break;
                 case Jester.State.Split:
                     p.spine = -8f; p.armL = -70f; p.armR = -70f; p.elbowL = p.elbowR = 5f; p.lift = 0.1f * Mathf.Sin(t * Mathf.PI);

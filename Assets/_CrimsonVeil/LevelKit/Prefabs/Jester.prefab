@@ -141,8 +141,8 @@ MonoBehaviour:
     edge: {x: 1, y: 0, z: 0}
     found: 1
   knifeHandle:
-    grip: {x: -0.017662117, y: -0.0042405967, z: 0.33061928}
-    haft: {x: 0, y: 0, z: -1}
+    grip: {x: 0, y: 0, z: 0}
+    haft: {x: 0, y: 0, z: 1}
     edge: {x: 1, y: 0, z: 0}
     found: 1
 --- !u!1001 &7037908357870368358

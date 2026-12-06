@@ -5,6 +5,14 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.218.1] – 2026-12-06
+### Opraveno
+- **Jesterův nůž a marotta.** Uživatel: „Oprav to, co ještě nesedí“ (po v0.218.0).
+  - **Nůž je kunai:** model z AI (kroužek, omotaná rukojeť, plochá čepel s krvavou špičkou) se při převodu do hry rozdrtil na tmavý zmačkaný válec 8 cm silný. Vygenerovaná síť je totiž hromada volných trojúhelníků, a když se zjednodušila, jak byla, zkolabovala. Nový skript `ArtSource/jester_knife.py` ji nejdřív přetaví na jednu uzavřenou slupku, pak ji zjednoduší a přenese UV z původní sítě. Nůž je 50 cm dlouhý, úchop je uprostřed omotané rukojeti a čepel míří dopředu. Úchop se při stavbě prefabu zapisuje přímo (`BakeHandleAt`), protože měření sítě vybralo za rukojeť úzkou špičku čepele. Stejný model mají i házené nože.
+  - **Marotta je vidět:** paže s marottou je předpažená, pěst je před hrudí a marotta stojí 0,1–1,2 m před tělem. Dřív stála přes tělo a její hlavička zakrývala obličej, takže v siluetě splývala.
+  - **Marotta se nekloní dozadu:** při smíchu je paže zvednutá dopředu, ne kolmo vzhůru. Směr marotty se vybírá nejblíž mírnému náklonu dopředu a drží se, dokud ještě vyhovuje, takže už nepřeskakuje dozadu a dopředu. Ve všech pózách teď stojí do 10–15° od svislice.
+  - **Test:** `HisMarotte_StandsUpFromHisFist_AsHeLaughs` hlídá i to, že se marotta nekloní dozadu.
+
 ## [0.218.0] – 2026-12-06
 ### Změněno
 - **Jester drží marottu a nůž v pěsti za rukojeť.** Uživatel: „Vylepši dalšího bosse“ (další v pořadí po Reaperovi). Dřív byly obě věci jen přiložené k ruce pevným směrem jako přilepené klacky a marotta při chůzi a smíchu visela nad rukou ve vzduchu.

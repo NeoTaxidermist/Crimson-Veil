@@ -282,6 +282,18 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.218.1 (uživatel: „Oprav to, co ještě nesedí“ = tři body z v0.218.0):**
+    - **Nůž:** kunai `ai/knife_v1.glb` byl v pořádku, ale `ai_weapons.py` ho rozdrtil. Vygenerovaná síť je polévka volných trojúhelníků a COLLAPSE decimace ji zmačká. Na tenké věci z TRELLIS je potřeba nejdřív voxel remesh. `ArtSource/jester_knife.py` dělá remesh 2,5 mm, decimaci na 9k (vyšlo 18k), přenos UV přes Data Transfer, položení do rámce (úchop v počátku, čepel +z, plocha v x, 50 cm) a export Jester.fbx z JesterAI.blend. V buildru Jestera je `BakeHandleAt` (úchop (0,0,0), násada +z).
+      - **Pozor:** stejný problém můžou mít i jiné tenké zbraně z `ai_weapons.py`. Nekontroloval jsem je.
+    - **Marotta:** póza `armL` 48 a `elbowL` 62 (pěst před hrudí), při hodu nožů `armL` 30, při nápřahu smíchu 85/25 a při smíchu 75/25.
+      - **Směr:** `MarotteWay` zkouší směry seřazené podle vzdálenosti od 15° dopředu a při shodě vyhraje dopředu. Rozsah je ±60°.
+      - **Držení směru:** drží předchozí směr (`marotteHeldDeg`), dokud je aspoň 40° od předloktí.
+      - **Měření:** marotta je ve všech stavech do ~10° od svislice a 0,1–1,2 m před tělem.
+    - **Nahrávka:** `jester_cmp2.png`, poslané uživateli.
+    - **Testy:** JesterPlayTests 15 z 15.
+    - **Ještě nesedí:**
+      - Pěst drží marottu spíš konečky dlouhých prstů než celou dlaní.
+      - Při smíchu už marotta není zvednutá nad hlavu, ale drží se vzpřímeně před hrudí.
   - **v0.218.0 (uživatel: „Vylepši dalšího bosse“ = Jester, další po Reaperovi):**
     - **Co se změnilo:** marotta a nůž jsou v pěsti za rukojeť (změřenou při stavbě prefabu: `BakeHandle` v builderu Jestera). Dřív byly přiložené k ruce pevným směrem a marotta visela nad rukou.
     - **Nůž:** v klidu dolů před sebe, při bodnutí na hrdinu (bez seku a „snapu“ zápěstí), při hodu vzhůru.

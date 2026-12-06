@@ -177,6 +177,10 @@ namespace CrimsonVeil.Combat
         // Long modelled claws are curled into a loose loop (the Jester's 0.35 m fingers 8-15 cm round a haft 3 cm thick):
         // its middle on the haft, the haft still only lay in the open claw. Each finger is closed round it, joint by joint.
 
+        /// <summary>(v0.218.3) The fingers of a hand that holds something, this size of their modelled length (the
+        /// Jester's: bones 13-15 cm long could only loop round a haft 9 cm off it - a claw beside it, not a fist).</summary>
+        public float GripFingerScale = 1f;
+
         readonly Transform[] fingersL = new Transform[4], fingersR = new Transform[4];
         Quaternion[][] restFingersL, restFingersR;
 
@@ -215,6 +219,8 @@ namespace CrimsonVeil.Combat
             Transform[] roots = hand == HandL ? fingersL : hand == HandR ? fingersR : null;
             if (roots == null || axis.sqrMagnitude < 1e-8f) return;
             axis.Normalize();
+            if (GripFingerScale != 1f)
+                foreach (var r in roots) if (r != null) r.localScale = Vector3.one * GripFingerScale;
             for (int i = 0; i < roots.Length; i++)
             {
                 var j0 = roots[i];
@@ -233,6 +239,14 @@ namespace CrimsonVeil.Combat
             }
         }
 
+        /// <summary>(v0.218.3) The hand's fingers closed round what it holds by <paramref name="handle"/> (the line of its
+        /// haft) - the bosses' captured fists closed on air beside the haft, or it ran through their middle joints.</summary>
+        public void CloseOn(Transform hand, Transform prop, in HeldProp.Handle handle, float radius)
+        {
+            if (hand == null || prop == null || !handle.found) return;
+            CloseFingers(hand, prop.TransformPoint(handle.grip), prop.TransformDirection(handle.haft), radius);
+        }
+
         /// <summary>
         /// Bends a joint (in the plane of its bone and the haft) so the point it carries comes as near
         /// <paramref name="radius"/> off the haft's line as it can - never inside it. (Turned straight at a point on the
@@ -241,18 +255,26 @@ namespace CrimsonVeil.Combat
         static void Wrap(Transform joint, Vector3 end, Vector3 grip, Vector3 axis, float radius)
         {
             Vector3 bone = end - joint.position;
+            if (bone.sqrMagnitude < 1e-10f) return;
             Vector3 jOn = grip + axis * Vector3.Dot(joint.position - grip, axis);
-            Vector3 hinge = Vector3.Cross(bone, jOn - joint.position);
-            if (hinge.sqrMagnitude < 1e-10f || bone.sqrMagnitude < 1e-10f) return;
-            hinge.Normalize();
+            // (two ways to bend: towards the haft, and round it - about a line along the haft. A bone pointing straight at
+            // the haft has no "towards": bent only that way the Butcher's fingers stayed run through it)
+            Vector3 toward = Vector3.Cross(bone, jOn - joint.position);
             float best = Off(end, grip, axis, radius), bestDeg = 0f;
-            for (float deg = -40f; deg <= 100f; deg += 4f)
+            Vector3 bestHinge = axis;
+            for (int h = 0; h < 2; h++)
             {
-                Vector3 e = joint.position + Quaternion.AngleAxis(deg, hinge) * bone;
-                float f = Off(e, grip, axis, radius);
-                if (f < best - 1e-6f) { best = f; bestDeg = deg; }
+                Vector3 hinge = h == 0 ? toward : axis;
+                if (hinge.sqrMagnitude < 1e-8f) continue;
+                hinge.Normalize();
+                for (float deg = -100f; deg <= 100f; deg += 4f)
+                {
+                    Vector3 e = joint.position + Quaternion.AngleAxis(deg, hinge) * bone;
+                    float f = Off(e, grip, axis, radius) + Mathf.Abs(deg) * 1e-4f;   // (of two as good, the smaller bend)
+                    if (f < best - 1e-6f) { best = f; bestDeg = deg; bestHinge = hinge; }
+                }
             }
-            if (bestDeg != 0f) joint.rotation = Quaternion.AngleAxis(bestDeg, hinge) * joint.rotation;
+            if (bestDeg != 0f) joint.rotation = Quaternion.AngleAxis(bestDeg, bestHinge) * joint.rotation;
         }
 
         /// <summary>How far a point lies from the haft's skin (four times as bad inside it).</summary>

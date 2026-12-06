@@ -486,6 +486,8 @@ namespace CrimsonVeil.Combat
 
         /// <summary>How far the wrist turns the axe the way the pose wants it, degrees (v0.216.7).</summary>
         public const float WristTurnMax = 180f;
+        /// <summary>(v0.218.3) How far off the haft's line his closed fingers lie.</summary>
+        public const float FistRadius = 0.04f;
         /// <summary>(v0.216.8) How fast, in a blow, the wrist lets the wind-up's turn go, 1/s: let go at 30 the head
         /// swung round on its own at the blow's start, 30 m/s with the edge trailing.</summary>
         public const float CutAimRelease = 3f;
@@ -535,6 +537,7 @@ namespace CrimsonVeil.Combat
                 bool down = Current == State.Stuck || Current == State.ChargeWindup || Current == State.Charge;
                 blade.Lead(rig, hand, fore, dt, front, cuts, down ? Vector3.down : Vector3.zero, HeadPoint, Facing);
                 HeldProp.KeepAbove(axe, rig.Grip(hand), transform.position.y, above);
+                rig.CloseOn(hand, axe, axeHandle, FistRadius);   // (v0.218.3) the fingers round the haft
                 EaseAxe(dt);
                 return;
             }

@@ -152,6 +152,7 @@ namespace CrimsonVeil.Combat
             if (hook != null) { hook.SetParent(visual, true); hookAxis = HeldProp.LongAxis(hook); hookEdge = HeldProp.BladeAxis(hook, hookAxis); }
             if (!cleaverHandle.found) cleaverHandle = HeldProp.HandleOf(cleaver);   // (v0.216.1)
             blade = new HeldBlade(cleaver, cleaverHandle, ButcherPose.CleaverEdgeBack);
+            blade.NoEdgeUp = true;   // (v0.218.3) between the blows never the edge up
             if (!hookHandle.found) hookHandle = HeldProp.HandleOf(hook);
             CarcassTemplate = visual != null ? CreatureParts.Find(visual, "Carcass") : null;
             MeatTemplate = visual != null ? CreatureParts.Find(visual, "MeatChunk") : null;
@@ -953,6 +954,10 @@ namespace CrimsonVeil.Combat
             PlaceWeapons(dt);
         }
 
+        /// <summary>(v0.218.3) Where the raised cleaver's blade stands from the fist: up, tipped a little forward (not back over
+        /// his head, where an edge to the front faced his own head).</summary>
+        public static Vector3 RaisedHaft(Vector3 front) => (Vector3.up + front * 0.25f).normalized;
+
         /// <summary>Is this a blow, where the cleaver cuts the air (v0.216.2)?</summary>
         public static bool Cuts(State s) => s == State.Chop || s == State.Sweep || s == State.Spin;
 
@@ -1021,7 +1026,7 @@ namespace CrimsonVeil.Combat
                     // the cleaver held as the forearm runs on, its edge towards where the blow goes (forward and down)
                     Vector3 edge = Current == State.SweepWindup || Current == State.Sweep ? front : (front - Vector3.up * 0.6f).normalized;
                     if (Current == State.Stuck) edge = Vector3.down;
-                    if (Current == State.Guard) edge = Vector3.up;
+                    if (Current == State.Guard) edge = front;
                     if (Current == State.Spin || Current == State.SpinWindup) edge = front;
                     // (v0.216.0) in the fist, across it, turning with the wrist
                     // (v0.216.1) by its handle, not by its origin in the blade
@@ -1033,12 +1038,19 @@ namespace CrimsonVeil.Combat
                     }
                     else
                     {
+                        // (v0.218.3, the user: "řezník pořád u některých útoků má sekáček čepelí nahoru") raised for the chop the
+                        // fist held the cleaver hanging, blade down past it, and its edge - away from his head - faced up; in the
+                        // guard it was turned up on purpose. Raised now, the blade stands up from the fist, the edge at the hero.
+                        bool raised = Current == State.ChopWindup || Current == State.Guard;
+                        if (cleaverHandle.found && rig.HasFist(hand))
+                            blade.AimHaft(rig, hand, fore, raised ? RaisedHaft(front) : Vector3.zero, ButcherPose.WristTurnMax, dt, Cuts(Current) ? 25f : 10f);
                         if (rig.HasFist(hand)) HeldProp.HoldByHandle(cleaver, cleaverHandle, rig.Grip(hand), rig.Fist(hand), cleaverAxis, cleaverEdge, ButcherPose.CleaverEdgeBack);
                         else cleaver.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(cleaverAxis, along, cleaverEdge, edge));
                         if (cleaverHandle.found && EdgeLeads)
                             blade.Lead(rig, hand, fore, dt, front, Cuts(Current),
-                                Current == State.Stuck ? Vector3.down : Current == State.Guard ? Vector3.up : Vector3.zero, HeadPoint, Facing, EdgeAway);
+                                Current == State.Stuck ? Vector3.down : raised ? front : Vector3.zero, HeadPoint, Facing, EdgeAway);
                         HeldProp.KeepAbove(cleaver, rig.Grip(hand), transform.position.y, Current == State.Stuck ? 0.25f : 0.02f);
+                        if (rig.HasFist(hand)) rig.CloseOn(hand, cleaver, cleaverHandle, ButcherPose.FistRadius);
                     }
                 }
             }
@@ -1088,6 +1100,7 @@ namespace CrimsonVeil.Combat
                         if (rig.HasFist(hand)) HeldProp.HoldByHandle(hook, hookHandle, rig.Grip(hand), rig.Fist(hand), hookAxis, hookEdge, ButcherPose.HookEdgeBack);
                         else hook.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(hookAxis, along, hookEdge, front));
                         HeldProp.KeepAbove(hook, rig.Grip(hand), transform.position.y);
+                        if (rig.HasFist(hand)) rig.CloseOn(hand, hook, hookHandle, ButcherPose.FistRadius);
                     }
                     hookAt = hook.position;
                     chainLine.enabled = false;
@@ -1182,6 +1195,10 @@ namespace CrimsonVeil.Combat
 
         /// <summary>(v0.216.0) Whether the cleaver's and the hook's edge face the back of the fist instead of the knuckles.</summary>
         public const bool CleaverEdgeBack = false, HookEdgeBack = false;
+        /// <summary>(v0.218.3) How far his wrist turns the cleaver from the captured pose to raise it.</summary>
+        public const float WristTurnMax = 120f;
+        /// <summary>(v0.218.3) How far off a handle's line his closed fingers lie.</summary>
+        public const float FistRadius = 0.05f;
 
         public static CreaturePose Body(Butcher.State s, float t, float moving, float phase, float time,
                                         out float thighL, out float thighR, out float kneeL, out float kneeR)

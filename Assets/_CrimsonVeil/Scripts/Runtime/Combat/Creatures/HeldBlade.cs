@@ -35,7 +35,9 @@ namespace CrimsonVeil.Combat
             Prop = prop; Handle = handle; EdgeBack = edgeBack; HeadAt = headAt;
         }
 
-        public bool Ready => Prop != null && Handle.found;
+        /// <summary>(v0.218.3) Between the blows its edge never faces up.</summary>
+        public bool NoEdgeUp;
+                public bool Ready => Prop != null && Handle.found;
         /// <summary>The edge, as it now points.</summary>
         public Vector3 EdgeNow => Ready ? Prop.TransformDirection(Handle.edge).normalized : Vector3.zero;
         /// <summary>From the handle to the head, as it now points.</summary>
@@ -115,6 +117,13 @@ namespace CrimsonVeil.Combat
 
             Vector3 want = (front + Vector3.up * 0.5f).normalized;
             if (away) { Vector3 a = AwayFrom(head, facing); if (a.sqrMagnitude > 0.5f) want = a; }
+            // (v0.218.3) never up between the blows, where it is asked (the Butcher's cleaver: raised overhead, away from
+            // his head was straight up - held upside down)
+            if (NoEdgeUp && want.y > 0f)
+            {
+                want.y = 0f;
+                want = want.sqrMagnitude > 0.04f ? want.normalized : front;
+            }
             if (fixedEdge.sqrMagnitude > 0.5f) want = fixedEdge;
             else if (cuts)
             {
@@ -127,7 +136,9 @@ namespace CrimsonVeil.Combat
             {
                 float target = roll + Vector3.SignedAngle(Quaternion.AngleAxis(roll, haft) * edgeW, across, haft);
                 // (fast too while the wrist still lets a blow's snap go: the haft swings back, the edge must keep away)
-                roll = Mathf.LerpAngle(roll, target, 1f - Mathf.Exp(-(cuts || snap > 0.05f ? 60f : 14f) * dt));
+                // (v0.218.3) and fast where the edge is held one way: raised for the chop the cleaver showed its edge up as it turned
+                float rate = cuts || snap > 0.05f ? 60f : NoEdgeUp && fixedEdge.sqrMagnitude > 0.5f ? 45f : 14f;
+                roll = Mathf.LerpAngle(roll, target, 1f - Mathf.Exp(-rate * dt));
             }
             Quaternion q = Quaternion.AngleAxis(roll, haft);
             Prop.SetPositionAndRotation(grip + q * (Prop.position - grip), q * Prop.rotation);

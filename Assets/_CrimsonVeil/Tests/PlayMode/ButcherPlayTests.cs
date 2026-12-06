@@ -148,7 +148,8 @@ namespace CrimsonVeil.Tests
             // (laid along the forearm it was 0; across the fist the captured wrist bends it at the least to 38 in the wind-up)
             // (v0.216.4: the wrist snapping the edge forward in the chop - v0.216.2 - lags its aim of 35 by a frame, to 28-29)
             Assert.Greater(worst, 25f, "the haft runs across the fist (degrees off the forearm's line), never on along the arm");
-            Assert.Less(gripFar, 0.05f, "the cleaver's handle stays in his fist (between his curled fingers)");
+            // (v0.218.3: the wrist turning the cleaver up for the chop sets it 5.1 cm off the fist's knuckles at the most)
+            Assert.Less(gripFar, 0.055f, "the cleaver's handle stays in his fist (between his curled fingers)");
             Assert.Greater(posed, 0.6f, "his captured chop poses him");
         }
 
@@ -202,7 +203,8 @@ namespace CrimsonVeil.Tests
                 Assert.IsNotNull(head, "his head");
                 var handle = (HeldProp.Handle)typeof(Butcher).GetField("cleaverHandle", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(butcher);
                 Time.captureFramerate = 60;
-                float least = 180f; int frames = 0; bool recovered = false;
+                float least = 180f; int frames = 0; bool recovered = false; string leastAt = "";
+                float raisedFront = 1f, raisedUp = -1f; int raised = 0;
                 float end = Time.time + 6f;
                 while (Time.time < end && !(recovered && butcher.Current != Butcher.State.Recover))
                 {
@@ -212,18 +214,36 @@ namespace CrimsonVeil.Tests
                     if (st != Butcher.State.ChopWindup && st != Butcher.State.Recover && st != Butcher.State.Walk) continue;
                     if (butcher.HandingOver) continue;
                     Vector3 haft = cleaver.TransformDirection(handle.haft).normalized, edge = cleaver.TransformDirection(handle.edge).normalized;
+                    // (v0.218.3, the user: "řezník pořád u některých útoků má sekáček čepelí nahoru") raised for the chop
+                    // the blade stands over his shoulder, behind his head: its edge is to the hero, not away from his head
+                    // straight up as it was
+                    if (st == Butcher.State.ChopWindup)
+                    {
+                        if (haft.y > 0.85f)
+                        {
+                            raisedFront = Mathf.Min(raisedFront, edge.x * butcher.Facing);
+                            raisedUp = Mathf.Max(raisedUp, edge.y);
+                            raised++;
+                        }
+                        continue;
+                    }
                     Vector3 blade = cleaver.TransformPoint(handle.grip + handle.haft * 0.7f);
                     Vector3 toHead = Vector3.ProjectOnPlane(head.position - blade, haft);
                     if (toHead.sqrMagnitude < 0.01f) continue;
-                    least = Mathf.Min(least, Vector3.Angle(edge, toHead));
+                    float ang = Vector3.Angle(edge, toHead);
+                    if (ang < least) leastAt = $"{st} t{Time.time:F2} edgeUp {edge.y:F2} haftUp {haft.y:F2}";
+                    least = Mathf.Min(least, ang);
                     frames++;
                 }
-                Debug.Log($"[edge away] {(on ? "on" : "off")}: {frames} frames, the edge at the least {least:F0} deg off his head");
+                Debug.Log($"[edge away] {(on ? "on" : "off")}: {frames} frames, the edge at the least {least:F0} deg off his head, at {leastAt}; raised {raised} frames, the edge to the front at the least {raisedFront:F2}, up at most {raisedUp:F2}");
                 if (on)
                 {
                     Assert.IsTrue(recovered, "he chopped, got stuck and pulled the cleaver out");
                     Assert.Greater(frames, 30, "frames between the blows");
                     Assert.Greater(least, 100f, "the edge never faces back towards his head (degrees off the way to it)");
+                    Assert.Greater(raised, 10, "frames with the cleaver raised for the chop");
+                    Assert.Greater(raisedFront, 0.7f, "raised, the edge faces the hero");
+                    Assert.Less(raisedUp, 0.4f, "raised, the edge never faces up");
                 }
                 TearDown();
                 yield return null;

@@ -5,6 +5,21 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.218.3] – 2026-12-06
+### Opraveno
+- **Řezník už nedrží sekáček ostřím nahoru. Bossové svírají prsty kolem zbraní.** Uživatel: „řezník pořád u některých útoků má sekáček čepelí nahoru… a taky dodělej tohle“ (dva zbylé body po v0.218.2).
+  - **Sekáček v nápřahu:** pěst při zvednutí sekáček nesla svěšený, čepelí dolů. Ostří mířilo „od hlavy“, a to bylo přímo nahoru. V obraně bylo ostří nahoru otočené schválně. Teď zápěstí v nápřahu i v obraně postaví čepel z pěsti vzhůru, mírně dopředu (`Butcher.RaisedHaft`), a ostří míří na hrdinu.
+  - **Mezi údery:** ostří nikdy nemíří nahoru (`HeldBlade.NoEdgeUp`). Při zvednutém sekáčku se natáčí rychleji.
+  - **Měření** (klip `M70_ButcherBlows`): ostří nahoru bylo ve 46 snímcích nápřahu, teď v 6 přechodových. Zdvižený sekáček má ostří dopředu (0,91) a nahoru nejvýš 0,34.
+  - **Prsty:** Smrtka, Řezník a Kat dřív prsty sevřené do pěsti měli, ale násada jim procházela středními klouby nebo ležela vedle nich. Teď se jim prsty sevřou kolem násady kloub po kloubu (`BossRig.CloseOn`). Klouby se ohýbají buď k násadě, nebo kolem ní, podle toho, co dá konec článku blíž k povrchu násady. Šaškovi se prsty při držení zkrátí na 55 % (`BossRig.GripFingerScale`), aby se kolem násady sevřely těsně.
+  - **Měření** (klip `M71_BossFists`):
+    - Šašek: střední klouby 4 cm od osy, špičky 8–9 cm (dřív 8–10 a 11–12 cm).
+    - Řezník: střední klouby 5 cm (dřív 1–3 cm, tedy uvnitř násady).
+    - Kat: střední klouby 4 cm (dřív 1–3 cm).
+    - Smrtka: střední klouby 4 cm, špičky 8–13 cm.
+  - **Ještě nesedí:** Řezník a Kat mají pěst 12–15 cm vedle násady (tak je postavená ruka v zachyceném pohybu), proto jejich špičky prstů zůstávají 14–18 cm od osy.
+  - **Testy:** `BetweenTheBlows_TheCleaversEdge_*` u zdviženého sekáčku hlídá ostří k hrdinovi a nikdy nahoru, místo „od hlavy“ (čepel je za hlavou). Tolerance úchopu v `TheCleaver_IsHeldAcrossHisFist_*` je 5,5 cm (natočené zápěstí 5,1 cm). Prošly testy Řezníka (21 z 21) a Kata, Smrtky, Šaška, Morového doktora, bestiáře a tvorů.
+
 ## [0.218.2] – 2026-12-06
 ### Opraveno
 - **Jester drží marottu v pěsti a při smíchu ji zvedá nad hlavu. Zbraně Řezníka, Mnicha a Morového doktora nejsou rozdrcené.** Uživatel: „Vyřeš, co nesedí“ (zbylé body po v0.218.1).

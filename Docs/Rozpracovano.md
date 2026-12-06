@@ -282,6 +282,14 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.218.3 (uživatel: „řezník pořád u některých útoků má sekáček čepelí nahoru… a dodělej tohle“):**
+    - **Sekáček:** v `ChopWindup` a `Guard` dělá `blade.AimHaft(... RaisedHaft(front) ...)` (`WristTurnMax` 120), `Lead` dostane fixedEdge `front`. `HeldBlade.NoEdgeUp` ořízne y > 0 u ostří „od hlavy“ a rychlost natočení je 45.
+      - **Pozor:** pěst je v nápřahu za hlavou. Čepel zakloněná dozadu (`up - front*0,3`) měla ostří k vlastní hlavě (31°). Proto je čepel nakloněná dopředu (`up + front*0,25`).
+    - **Prsty:** `BossRig.CloseOn(hand, prop, handle, radius)` volají Řezník (`ButcherPose.FistRadius` 0,05; sekáček i hák), Kat (0,04) a Smrtka (0,035; druhá ruka při w > 0,5).
+      - `Wrap` zkouší dva pánty: k násadě (`Cross(bone, jOn - joint)`) a podél osy násady, úhly −100..100 po 4°, s penalizací |deg|·1e-4.
+      - Šašek: `GripFingerScale` 0,55 (měřítko kořene prstu, jen v `CloseFingers`).
+    - **Měření:** M71 (`FingersOff`) a M70 (ostří po stavech). Shrnutí je v CHANGELOGu.
+    - **Ještě nesedí:** pěst Řezníka a Kata je 12–15 cm od násady, takže špičky prstů jsou 14–18 cm od ní. Na začátku prvního nápřahu z chůze se ostří asi na 5 snímků mihne nahoru.
   - **v0.218.2 (uživatel: „Vyřeš, co nesedí“ = tři body po v0.218.1):**
     - **Pěst Jestera:** kosti prstů: `Finger.X.i.0` (kloub, 0,33 m od `Hand`), `.1` (článek 13–15 cm), `.2` (9–10 cm), špička nemá kost.
       - **Dřív:** `GripInCurl` bral střed stočení skoro rovných prstů, tedy u konečků, 0,47 m od zápěstí.

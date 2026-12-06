@@ -144,6 +144,8 @@ namespace CrimsonVeil.Combat
             // (v0.218.2) his long fingers (0.35 m) close round what he holds, just past the knuckles: taken by the middle of
             // their modelled (nearly straight) curl, the marotte stood out at his fingertips
             rig.GripAtKnuckles = FistRadius;
+            // (v0.218.3, the user: "dodělej to" - the fingers 8-12 cm off the haft) shorter as they close round it
+            rig.GripFingerScale = GripFingerScale;
         }
 
         // ------------------------------------------------------------------ the fight
@@ -654,6 +656,8 @@ namespace CrimsonVeil.Combat
         public const float WristTurnMax = 120f;
         /// <summary>(v0.218.2) How far off a haft's line his closed fingers lie (the haft's half and a finger's).</summary>
         public const float FistRadius = 0.04f;
+        /// <summary>(v0.218.3) His fingers' length as they hold something, a share of the modelled.</summary>
+        public const float GripFingerScale = 0.55f;
 
         /// <summary>(v0.218.0) How much of a prop's way into the scene's depth is kept, 0-1.</summary>
         public const float PropDepth = 0.25f;

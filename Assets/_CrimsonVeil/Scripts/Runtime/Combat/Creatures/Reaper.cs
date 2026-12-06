@@ -622,7 +622,14 @@ namespace CrimsonVeil.Combat
             KeepWristStraight(hand, fore);
             HeldProp.KeepAbove(scythe, rig.Grip(hand), transform.position.y);
             OtherHandOnSnath(hand, w);
+            // (v0.218.3) the fingers round the snath - his claws stood open beside it
+            rig.CloseOn(hand, scythe, scytheHandle, FistRadius);
+            Transform other = hand == rig.HandR ? rig.HandL : rig.HandR;
+            if (w > 0.5f && other != null && rig.HasFist(other)) rig.CloseOn(other, scythe, scytheHandle, FistRadius);
         }
+
+        /// <summary>(v0.218.3) How far off the snath's line his closed fingers lie.</summary>
+        public const float FistRadius = 0.035f;
 
         /// <summary>(v0.217.1) The blow's snap swings the snath out from the shoulder - into the depth too, and the reap
         /// itself was seen end-on, a stroke: the fist and the scythe in it turned together back toward the screen's plane.</summary>

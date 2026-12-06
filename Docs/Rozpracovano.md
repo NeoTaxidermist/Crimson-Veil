@@ -282,6 +282,16 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.218.6 (uživatel: „Oprav to a pak se pusť do dalšího bosse“):**
+    - **Ruka se sekáčkem:** `Butcher.SmoothArms` běží po `PlaceWeapons`. Omezuje nadloktí a předloktí (`ArmTurnMax` 360°/s, při předávce 900°/s) a zápěstí ve světě (`HandTurnMax` 540°/s). V úderech omezení není. Zbraně se pak znovu položí do pěsti, ve které jsou (`HeldIn`).
+      - **Při předávce:** zbraně se jen posunou s pěstmi (`Moved`).
+      - **Pojistky:** `blade.EdgeNotUp` a `StandHaftOffForearm` (35°).
+      - **Předávka:** `HandOverTime` 0,5, `HandOverPass` 0,3, `HandOverTurnRate` 8.
+    - **Pozor:**
+      - `TurnWrist` s `KeepFistInPlace` řeší IK paže znovu každý snímek. Vyhlazení před `PlaceWeapons` proto nemělo žádný účinek.
+      - Omezení v úderech shodilo testy vedení ostří ve Sweep a násady přes pěst.
+    - **Měření (M70 + `scratchpad/jumps.py`):** mimo údery a předávku je nejvíc 25° za snímek. Při předávce je sekáček do 37°/snímek, předloktí do 44° (skok 57° je jen přepnutí měřené ruky). Ostří je nejvýš 0,2.
+    - **Ještě nesedí:** při předávce je pěst na 3 snímky 21–28 cm od úchopu. Ve hře to uživatel neviděl.
   - **v0.218.5 (uživatel: „ano, udělej to“ = ruce se při předávání potkají):**
     - **`Butcher.MeetHands`:** před `PlaceWeapons`. Váha je `SmoothStep(sin(π·inR))`. Pěsti jdou do středu mezi úchopy, posunutého ke kameře o `HandOverReach`·w, a od sebe jsou `HandOverFistGap` 0,16. Používá `LimbReach.Solve` jako Smrtka v `OtherHandOnSnath`.
     - **`PassAcross`:**

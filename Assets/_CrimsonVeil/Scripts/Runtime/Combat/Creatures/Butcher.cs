@@ -828,7 +828,7 @@ namespace CrimsonVeil.Combat
 
         /// <summary>(v0.216.4) The least time the weapons take to pass from hand to hand, seconds: his turn crosses the
         /// camera in a tenth of a second, and they flew across him in six frames.</summary>
-        public const float HandOverTime = 0.35f;
+        public const float HandOverTime = 0.5f;   // (v0.218.6: 0.35 turned the cleaver 60 deg a frame in the pass)
 
         float handOver = -1f;
 
@@ -956,7 +956,116 @@ namespace CrimsonVeil.Combat
             if (mocap != null && mocap.IsReady)
                 mocap.Apply(ButcherMoves.Choose(Current, Progress(), lastBlow, moving, dt > 0f ? moved / dt : 0f, ch == rig.HandL), dt);
             rig.Hands?.Apply(1f, 1f, dt);
+            MeetHands();
             PlaceWeapons(dt);
+            // (last: the wrist turning the edge moves the arm too - the weapons kept as they lie in the fists)
+            var cleaverIn = HeldIn(cleaver, HandingOver); var hookIn = HeldIn(hook, HookOut || hookReturning || HandingOver);   // (passing: as the pass placed them)
+            Vector3 cp = default, hp = default; Quaternion cr = default, hr = default;
+            // (passing: moved as the two fists move, the nearer more, and not turned with either - the pass turns them)
+            bool passing = HandingOver && rig.HandL != null && rig.HandR != null;
+            Vector3 gL0 = passing ? rig.Grip(rig.HandL) : default, gR0 = passing ? rig.Grip(rig.HandR) : default;
+            if (cleaverIn != null) { cp = cleaverIn.InverseTransformPoint(cleaver.position); cr = Quaternion.Inverse(cleaverIn.rotation) * cleaver.rotation; }
+            if (hookIn != null) { hp = hookIn.InverseTransformPoint(hook.position); hr = Quaternion.Inverse(hookIn.rotation) * hook.rotation; }
+            SmoothArms(dt);
+            if (cleaverIn != null && cleaverHandle.found) StandHaftOffForearm(cleaverIn, cr * cleaverHandle.haft);
+            if (cleaverIn != null) cleaver.SetPositionAndRotation(cleaverIn.TransformPoint(cp), cleaverIn.rotation * cr);
+            if (hookIn != null) hook.SetPositionAndRotation(hookIn.TransformPoint(hp), hookIn.rotation * hr);
+            if (passing)
+            {
+                Vector3 dL = rig.Grip(rig.HandL) - gL0, dR = rig.Grip(rig.HandR) - gR0;
+                if (cleaver != null) cleaver.position += Moved(cleaver.TransformPoint(cleaverHandle.grip), gL0, gR0, dL, dR);
+                if (hook != null && !HookOut && !hookReturning) hook.position += Moved(hook.TransformPoint(hookHandle.grip), gL0, gR0, dL, dR);
+            }
+            // (the slower wrist may lag the turn that kept the edge from facing up: the least turn about the haft in the fist)
+            if (cleaverIn != null && blade != null && cleaverHandle.found && Current != State.Stuck) blade.EdgeNotUp(cleaver.TransformPoint(cleaverHandle.grip));
+        }
+
+        /// <summary>(v0.218.6) The least the haft stands off the forearm's line, degrees, after the arms are slowed.</summary>
+        public const float HaftOffForearmLeast = HeldBlade.HaftOffForearm;
+
+        /// <summary>(v0.218.6) The forearm, slowed, turning after the fist that kept its turn laid the haft along it: the
+        /// fist turned as little as stands it <see cref="HaftOffForearmLeast"/> off again.</summary>
+        void StandHaftOffForearm(Transform hand, Vector3 haftInHand)
+        {
+            Transform fore = hand == rig.HandL ? rig.LowerArmL : rig.LowerArmR;
+            if (fore == null) fore = hand.parent;
+            if (fore == null) return;
+            Vector3 arm = hand.position - fore.position;
+            if (arm.sqrMagnitude < 1e-6f) return;
+            arm.Normalize();
+            Vector3 haft = hand.rotation * haftInHand;
+            if (Vector3.Dot(haft, arm) < 0f) arm = -arm;   // (the line either way)
+            float off = Vector3.Angle(arm, haft);
+            if (off >= HaftOffForearmLeast) return;
+            Vector3 axis = Vector3.Cross(arm, haft);
+            if (axis.sqrMagnitude < 1e-8f) axis = Vector3.Cross(arm, Vector3.forward);
+            hand.rotation = Quaternion.AngleAxis(HaftOffForearmLeast - off, axis.normalized) * hand.rotation;
+            handLast[hand == rig.HandL ? 0 : 1] = hand.rotation;
+        }
+
+        static Vector3 Moved(Vector3 at, Vector3 gL, Vector3 gR, Vector3 dL, Vector3 dR)
+        {
+            float a = Vector3.Distance(at, gL), b = Vector3.Distance(at, gR);
+            return Vector3.Lerp(dL, dR, a + b > 1e-4f ? a / (a + b) : 0.5f);
+        }
+
+        /// <summary>(v0.218.6) The hand a weapon is held in now: the nearer fist (null when it is out on its chain).</summary>
+        Transform HeldIn(Transform prop, bool away)
+        {
+            if (prop == null || away || rig.HandL == null || rig.HandR == null) return null;
+            return (rig.HandL.position - prop.position).sqrMagnitude < (rig.HandR.position - prop.position).sqrMagnitude ? rig.HandL : rig.HandR;
+        }
+
+        /// <summary>(v0.218.6) How fast his arms may turn, degrees a second: between the blows, and in them.</summary>
+        public const float ArmTurnMax = 360f, ArmTurnMaxInBlow = 100000f, ArmTurnMaxPassing = 900f;   // (in the blows: as captured, unlimited)
+        /// <summary>(v0.218.6) How fast his wrists may turn the weapons between the blows, degrees a second.</summary>
+        public const float HandTurnMax = 540f;
+        readonly Quaternion[] handLast = new Quaternion[2];
+
+        readonly Transform[] smoothBones = new Transform[6];
+        readonly Quaternion[] smoothLast = new Quaternion[6];
+        bool smoothReady;
+
+        /// <summary>(v0.218.6, the user: "oprav to" - the hand leapt with the cleaver as a state began) His arms turn no
+        /// faster than <see cref="ArmTurnMax"/>: as one captured move gave way to the next, two poses far apart (the forearm
+        /// before him, then behind him) were blended and the arm flipped 100 deg in a frame.</summary>
+        void SmoothArms(float dt)
+        {
+            if (rig.HandL == null || rig.HandR == null || dt <= 0f) { smoothReady = false; return; }
+            Quaternion keepL = rig.HandL.rotation, keepR = rig.HandR.rotation;
+            // (the rig's own forearm and the bone above it: between the forearm and the hand there may be more)
+            Transform foreL = rig.LowerArmL != null ? rig.LowerArmL : rig.HandL.parent, foreR = rig.LowerArmR != null ? rig.LowerArmR : rig.HandR.parent;
+            smoothBones[0] = foreL != null ? foreL.parent : null;
+            smoothBones[1] = foreL;
+            smoothBones[2] = rig.HandL;
+            smoothBones[3] = foreR != null ? foreR.parent : null;
+            smoothBones[4] = foreR;
+            smoothBones[5] = rig.HandR;
+            float max = (Cuts(Current) || Current == State.Belly ? ArmTurnMaxInBlow : HandingOver ? ArmTurnMaxPassing : ArmTurnMax) * dt;   // (passing: the fists reach to meet, eased already)
+            for (int i = 0; i < smoothBones.Length; i++)
+            {
+                var t = smoothBones[i];
+                if (t == null) continue;
+                // (the upper arm as it lies in the world: his chest twisting in the captured wind-up swung it on its own;
+                // the forearm and the hand on it as they bend from it)
+                bool world = i == 0 || i == 3;
+                Quaternion now = world ? t.rotation : t.localRotation;
+                if (smoothReady) now = Quaternion.RotateTowards(smoothLast[i], now, max);
+                if (world) t.rotation = now; else t.localRotation = now;
+                smoothLast[i] = now;
+            }
+            // (the fists keep the turn the weapons' placing gave them, as they lie in the world: the wrist turned to keep the
+            // cleaver's edge from facing up, and turned back by the forearm's slower turn it faced up again)
+            // (v0.218.6) and no faster than HandTurnMax: as the guard gave way to the walk the wrist flipped the cleaver from
+            // standing up to hanging down in four frames, the arm hardly moving
+            float maxHand = (Cuts(Current) || Current == State.Belly ? ArmTurnMaxInBlow : HandTurnMax) * dt;
+            if (smoothReady)
+            {
+                keepL = Quaternion.RotateTowards(handLast[0], keepL, maxHand);
+                keepR = Quaternion.RotateTowards(handLast[1], keepR, maxHand);
+            }
+            rig.HandL.rotation = handLast[0] = keepL; rig.HandR.rotation = handLast[1] = keepR;
+            smoothReady = true;
         }
 
         /// <summary>(v0.218.3) Where the raised cleaver's blade stands from the fist: up, tipped a little forward (not back over
@@ -1028,7 +1137,7 @@ namespace CrimsonVeil.Combat
 
         /// <summary>(v0.218.5) Over how much of the hand-over either side of its middle the weapons go from fist to fist
         /// (while the fists meet).</summary>
-        public const float HandOverPass = 0.15f;
+        public const float HandOverPass = 0.3f;
         /// <summary>(v0.218.5) How far apart the two fists are as they meet to pass the weapons, metres (grip to grip).</summary>
         public const float HandOverFistGap = 0.16f;
 
@@ -1039,7 +1148,7 @@ namespace CrimsonVeil.Combat
         {
             if (!PassesHands || !HandingOver || rig.HandL == null || rig.HandR == null || !rig.HasFist(rig.HandL) || !rig.HasFist(rig.HandR)) return;
             float inR = CleaverInRight;
-            float w = Mathf.SmoothStep(0f, 1f, Mathf.Sin(inR * Mathf.PI));   // (eased in and out: reached for at once, the weapons leapt half a metre)
+            float w = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Mathf.Sin(inR * Mathf.PI) * 1.6f));   // (v0.218.6: met for the whole, wider pass)   // (eased in and out: reached for at once, the weapons leapt half a metre)
             Vector3 gL = rig.Grip(rig.HandL), gR = rig.Grip(rig.HandR);
             Vector3 mid = Vector3.Lerp(gL, gR, 0.5f);
             var cam = Camera.main;
@@ -1054,7 +1163,7 @@ namespace CrimsonVeil.Combat
         }
 
         /// <summary>(v0.218.5) How fast the weapons turn as they pass from fist to fist, 1/s.</summary>
-        public const float HandOverTurnRate = 20f;
+        public const float HandOverTurnRate = 8f;   // (v0.218.6: 20 turned it 60 deg in the pass's first frame)
 
         void Reach(Transform hand, Vector3 grip, float w)
         {
@@ -1070,7 +1179,6 @@ namespace CrimsonVeil.Combat
         void PlaceWeapons(float dt)
         {
             Vector3 front = new Vector3(Facing, 0f, 0f);
-            MeetHands();
             if (cleaver != null)
             {
                 var hand = CleaverHand(out var fore);

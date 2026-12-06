@@ -5,6 +5,27 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.218.6] – 2026-12-06
+### Opraveno
+- **Řezník: ruka se sekáčkem už neposkočí při začátku nápřahu, stráže a při přechodu ze stráže do chůze.**
+  - **Příčina:** dva zachycené pohyby se při přechodu prolnuly z póz daleko od sebe. Předloktí se tak za jeden snímek otočilo o 50–60° a zápěstí převrátilo sekáček ze vzpřímeného do visícího za 4 snímky.
+  - **Oprava:** nové `Butcher.SmoothArms` běží až po umístění zbraní a omezuje rychlost otáčení:
+    - nadloktí a předloktí mimo údery 360°/s, při předávce 900°/s;
+    - zápěstí 540°/s.
+    - Zbraně v pěsti jdou s pěstí. V samotných úderech je pohyb takový, jak byl nahraný.
+  - **Pojistky:**
+    - Opožděné zápěstí může natočit ostří nahoru, proto se po vyhlazení zbraň pootočí kolem násady (`EdgeNotUp`).
+    - Pomalejší předloktí může položit násadu podél sebe, proto se pěst pootočí na 35° od něj (`StandHaftOffForearm`).
+  - **Předávka sekáčku mezi pěstmi trvá 0,5 s (dřív 0,35 s):**
+    - zbraň přechází přes 60 % předávky (dřív 30 %);
+    - na začátku se natáčí pomaleji (`HandOverTurnRate` 8);
+    - pěsti jsou u sebe po celou dobu přechodu.
+- **Měření (M70, 30 fps, 600 snímků):**
+  - Mimo údery a předávku je nejvíc 25° za snímek (dřív násada 58° a předloktí 59°).
+  - Při předávce se sekáček otočí nejvíc o 37° za snímek (dřív 62°).
+  - Ostří nahoru je nejvýš 0,2. Úchop je ve 595 snímcích 15 cm od kloubů, při předávce nejvýš 28 cm.
+- **Testy:** ButcherPlayTests 21 z 21. Ostatní bossové (Executioner, Reaper, Jester, PlagueDoctor, BestiaryModel, Creature) prošli v téže dávce.
+
 ## [0.218.5] – 2026-12-06
 ### Opraveno
 - **Řezník si zbraně předává z ruky do ruky, pěsti se při tom potkají.** Uživatel: „ano, udělej to“ (ruce se při předávání sekáčku mají potkat).

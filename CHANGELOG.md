@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.218.4] – 2026-12-06
+### Opraveno
+- **Zbraň drží bossové v pěsti napevno a ostří sekáčku se nahoru nemihne ani na snímek.** Uživatel: „já tam žádný krátký záblesk nechci. Však přece násadu zbraně držím v prstech napevno. A pohybuje se jen zápěstí a ruka. Tak jak se ti může u toho otáčet zbraň.“
+  - **Pevně v pěsti:** ostří se dřív natáčelo tak, že se zbraň otočila kolem násady sama, zatímco pěst stála. Teď natočení udělá zápěstí: pootočí se ruka a zbraň v pěsti s ní (`HeldBlade.TurnWrist`). Platí to pro Řezníka, Kata, Smrtku i Šaška, při vedení ostří i při natočení do roviny obrazovky.
+  - **Záblesk:** byl hlavně při předávání sekáčku z pravé ruky do levé na začátku nápřahu. Asi 10 snímků se sekáček mezi rukama překlápěl ostřím nahoru. Teď se při předávání drží ostřím dolů (`HeldBlade.EdgeNotUp`).
+  - **Údery a první snímky:** při rozmachu a otočce ostří na konci švihu sledovalo stoupající hlavu sekáčku a mířilo nahoru. Teď se nahoru nenatočí ani v úderu. Když by ostří mířilo nahoru, zápěstí ho otočí hned, bez prodlevy.
+  - **Měření** (klip `M70_ButcherBlows`, 600 snímků): žádný snímek s ostřím nahoru. Nejvýš 0,2, tedy skoro vodorovně (dřív až 0,86).
+  - **Ještě nesedí:** při předávání je sekáček chvíli mezi rukama, až 90 cm od obou dlaní, protože ruce se při předání nepotkají. Pojistka, která drží zbraň nad podlahou (`KeepAbove`), ji pořád pootočí sama, ale stává se to jen u podlahy.
+  - **Testy:** u zdviženého sekáčku stačí ostří k hrdinovi 0,6 (nejhorší snímek 0,68, ostří se cestou natočí bokem místo nahoru). Prošly testy Řezníka, Kata, Smrtky, Šaška, Morového doktora, bestiáře a tvorů (83 z 83).
+
 ## [0.218.3] – 2026-12-06
 ### Opraveno
 - **Řezník už nedrží sekáček ostřím nahoru. Bossové svírají prsty kolem zbraní.** Uživatel: „řezník pořád u některých útoků má sekáček čepelí nahoru… a taky dodělej tohle“ (dva zbylé body po v0.218.2).

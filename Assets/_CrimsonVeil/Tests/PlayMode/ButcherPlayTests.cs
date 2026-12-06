@@ -242,7 +242,8 @@ namespace CrimsonVeil.Tests
                     Assert.Greater(frames, 30, "frames between the blows");
                     Assert.Greater(least, 100f, "the edge never faces back towards his head (degrees off the way to it)");
                     Assert.Greater(raised, 10, "frames with the cleaver raised for the chop");
-                    Assert.Greater(raisedFront, 0.7f, "raised, the edge faces the hero");
+                    // (v0.218.4: never up even for a frame, it turns aside as it rises - 0.68 at the least)
+                    Assert.Greater(raisedFront, 0.6f, "raised, the edge faces the hero");
                     Assert.Less(raisedUp, 0.4f, "raised, the edge never faces up");
                 }
                 TearDown();

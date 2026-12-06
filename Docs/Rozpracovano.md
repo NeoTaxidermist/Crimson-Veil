@@ -282,6 +282,15 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.218.4 (uživatel: „žádný krátký záblesk nechci… násadu držím v prstech napevno, pohybuje se jen zápěstí a ruka“):**
+    - **Pevný úchop:** `HeldBlade.Lead` a `KeepInPlane` už nerotují zbraň kolem násady. `TurnWrist` otočí ruku o `roll` a zavolá znovu `HoldByHandle`. Ruka se každý snímek nastavuje znovu (`AimHaft`), takže se otočení nesčítá.
+    - **NoEdgeUp:**
+      - ořízne y u `want` i v úderech;
+      - když je `across` malé, použije `want - up`;
+      - když by ostří po zjemnění mířilo výš než `EdgeUpMost` 0,2, nastaví `roll = target` hned.
+    - **Předávání:** v `PassAcross` (HandingOver) volá `blade.EdgeNotUp(between)`. Po `KeepAbove` (mimo Stuck) volá `EdgeNotUp(grip)`.
+    - **Měření:** M70 má 0 snímků s ostřím nahoru nad 0,2.
+    - **Ještě nesedí:** při předávání se ruce nepotkají, takže je sekáček až 90 cm od dlaní. `KeepAbove` pořád rotuje zbraň sama, ale jen u podlahy.
   - **v0.218.3 (uživatel: „řezník pořád u některých útoků má sekáček čepelí nahoru… a dodělej tohle“):**
     - **Sekáček:** v `ChopWindup` a `Guard` dělá `blade.AimHaft(... RaisedHaft(front) ...)` (`WristTurnMax` 120), `Lead` dostane fixedEdge `front`. `HeldBlade.NoEdgeUp` ořízne y > 0 u ostří „od hlavy“ a rychlost natočení je 45.
       - **Pozor:** pěst je v nápřahu za hlavou. Čepel zakloněná dozadu (`up - front*0,3`) měla ostří k vlastní hlavě (31°). Proto je čepel nakloněná dopředu (`up + front*0,25`).

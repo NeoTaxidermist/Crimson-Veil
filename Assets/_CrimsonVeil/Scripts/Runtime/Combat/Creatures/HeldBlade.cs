@@ -131,7 +131,16 @@ namespace CrimsonVeil.Combat
                 float leading = Mathf.Max(cutting, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3f, 8f, HeadVelocity.magnitude)));
                 want = Vector3.Slerp(want, way, leading);
             }
+            // (v0.218.4, the user: "žádný krátký záblesk nechci") in the blows too: as the sweep and the spin ran out the
+            // head rose, and the edge leading it faced up
+            if (NoEdgeUp && want.y > 0f)
+            {
+                want.y = 0f;
+                want = want.sqrMagnitude > 0.04f ? want.normalized : front;
+            }
             Vector3 across = Vector3.ProjectOnPlane(want, haft);
+            // (v0.218.4) where the haft runs near the way wanted, the edge has no say there: turned down, never up
+            if (NoEdgeUp && across.sqrMagnitude <= 0.04f) across = Vector3.ProjectOnPlane(want - Vector3.up, haft);
             if (across.sqrMagnitude > 0.04f)
             {
                 float target = roll + Vector3.SignedAngle(Quaternion.AngleAxis(roll, haft) * edgeW, across, haft);
@@ -139,9 +148,50 @@ namespace CrimsonVeil.Combat
                 // (v0.218.3) and fast where the edge is held one way: raised for the chop the cleaver showed its edge up as it turned
                 float rate = cuts || snap > 0.05f ? 60f : NoEdgeUp && fixedEdge.sqrMagnitude > 0.5f ? 45f : 14f;
                 roll = Mathf.LerpAngle(roll, target, 1f - Mathf.Exp(-rate * dt));
+                // (v0.218.4, the user: "žádný krátký záblesk nechci") eased, the edge still faced up for a few frames as it
+                // turned: where it would, the wrist turns it at once
+                if (NoEdgeUp && (Quaternion.AngleAxis(roll, haft) * edgeW).y > EdgeUpMost) roll = target;
             }
-            Quaternion q = Quaternion.AngleAxis(roll, haft);
-            Prop.SetPositionAndRotation(grip + q * (Prop.position - grip), q * Prop.rotation);
+            TurnWrist(rig, hand, Quaternion.AngleAxis(roll, haft));
+        }
+
+        /// <summary>(v0.218.4) Passed between the fists, no one fist holding it: turned about its haft at
+        /// <paramref name="at"/> as little as keeps its edge from facing up.</summary>
+        public void EdgeNotUp(Vector3 at)
+        {
+            if (!Ready) return;
+            Vector3 haft = HaftNow, edge = EdgeNow;
+            if (edge.y <= EdgeUpMost) return;
+            float best = 0f, bestCost = float.MaxValue;
+            for (float deg = -180f; deg < 180f; deg += 3f)
+            {
+                Vector3 e = Quaternion.AngleAxis(deg, haft) * edge;
+                if (e.y > EdgeUpMost) continue;
+                float cost = Mathf.Abs(deg);
+                if (cost < bestCost) { bestCost = cost; best = deg; }
+            }
+            if (bestCost == float.MaxValue) return;
+            Quaternion q = Quaternion.AngleAxis(best, haft);
+            Prop.SetPositionAndRotation(at + q * (Prop.position - at), q * Prop.rotation);
+        }
+
+        /// <summary>(v0.218.4) The most the edge faces up between the blows, where <see cref="NoEdgeUp"/> is asked.</summary>
+        public const float EdgeUpMost = 0.2f;
+
+        /// <summary>(v0.218.4, the user: "přece násadu zbraně držím v prstech napevno. A pohybuje se jen zápěstí a ruka.
+        /// Tak jak se ti může u toho otáčet zbraň") The blade turned as the fist turns it: the hand turned by
+        /// <paramref name="q"/> and the blade held again, fast in its fist - it was turned about its haft on its own, the
+        /// fist standing still round it.</summary>
+        void TurnWrist(BossRig rig, Transform hand, Quaternion q)
+        {
+            if (hand == null || !rig.HasFist(hand))
+            {
+                Vector3 g = Prop.TransformPoint(Handle.grip);
+                Prop.SetPositionAndRotation(g + q * (Prop.position - g), q * Prop.rotation);
+                return;
+            }
+            hand.rotation = q * hand.rotation;
+            HeldProp.HoldByHandle(Prop, Handle, rig.Grip(hand), rig.Fist(hand), Handle.haft, Handle.edge, EdgeBack);
         }
 
         /// <summary>(v0.216.2) The haft's way in a blow: square to the way it travels, as near to out from the shoulder
@@ -219,8 +269,8 @@ namespace CrimsonVeil.Combat
             Vector3 flat = Vector3.ProjectOnPlane(new Vector3(edge.x, edge.y, edge.z * depthKeep), haft);
             if (flat.sqrMagnitude < 1e-4f) return;
             float roll = Vector3.SignedAngle(Vector3.ProjectOnPlane(edge, haft), flat, haft);
-            Quaternion q = Quaternion.AngleAxis(roll, haft);
-            Prop.SetPositionAndRotation(after + q * (Prop.position - after), q * Prop.rotation);
+            // (v0.218.4) the fist turns it, not the blade in it on its own
+            TurnWrist(rig, hand, Quaternion.AngleAxis(roll, haft));
         }
 
         /// <summary>How fast the forearm pushes a haft it catches up with off its line, degrees a second (v0.216.7).</summary>

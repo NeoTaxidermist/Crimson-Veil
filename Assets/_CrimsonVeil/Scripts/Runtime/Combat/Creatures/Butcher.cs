@@ -1034,6 +1034,8 @@ namespace CrimsonVeil.Combat
                     {
                         // (v0.216.4) passing to the other hand: no wrist snap, no roll, and their measures start afresh
                         blade.Reset();
+                        // (v0.218.4, the user: "žádný krátký záblesk nechci") turned between the two fists' holds it faced up
+                        blade.EdgeNotUp(between);
                         HeldProp.KeepAbove(cleaver, between, transform.position.y, 0.02f);
                     }
                     else
@@ -1050,6 +1052,8 @@ namespace CrimsonVeil.Combat
                             blade.Lead(rig, hand, fore, dt, front, Cuts(Current),
                                 Current == State.Stuck ? Vector3.down : raised ? front : Vector3.zero, HeadPoint, Facing, EdgeAway);
                         HeldProp.KeepAbove(cleaver, rig.Grip(hand), transform.position.y, Current == State.Stuck ? 0.25f : 0.02f);
+                        // (v0.218.4) lifted off the floor it turned up a frame as he raised it: never so
+                        if (Current != State.Stuck) blade.EdgeNotUp(rig.Grip(hand));
                         if (rig.HasFist(hand)) rig.CloseOn(hand, cleaver, cleaverHandle, ButcherPose.FistRadius);
                     }
                 }

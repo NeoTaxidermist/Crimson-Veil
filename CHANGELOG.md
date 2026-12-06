@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.218.2] – 2026-12-06
+### Opraveno
+- **Jester drží marottu v pěsti a při smíchu ji zvedá nad hlavu. Zbraně Řezníka, Mnicha a Morového doktora nejsou rozdrcené.** Uživatel: „Vyřeš, co nesedí“ (zbylé body po v0.218.1).
+  - **Pěst:** Jester má prsty dlouhé 35 cm a vymodelované skoro rovně. Úchop se bral ze středu jejich „stočení“, a ten ležel u konečků, 0,47 m od zápěstí. Marottu i nůž tak držel konečky prstů. Teď je úchop hned za klouby na straně dlaně (`BossRig.GripAtKnuckles`) a prsty se kolem násady sevřou kloub po kloubu (`BossRig.CloseFingers`). Klouby prstů jsou od násady 5 cm. Dál od ní jsou střední klouby (8–10 cm), protože články 13–15 cm dlouhé se kolem 3cm násady těsněji ovinout nedají.
+  - **Smích:** při nápřahu a při smíchu je paže s marottou zvednutá nad hlavu. Hlavička marotty je asi 3 m nad zemí, nad Jesterovou hlavou.
+  - **Zbraně z AI:** sekáček Řezníka, štít, cep a hlavice cepu Mnicha a kadidelnice Morového doktora se při převodu do hry rozdrtily na hranaté střepy stejně jako dřív Jesterův nůž. `ArtSource/ai_weapons.py` teď síť nejdřív přetaví na jednu uzavřenou slupku, pak ji zjednodušuje po krocích (nejvýš 4 : 1 na krok) na 12 000 trojúhelníků a přenese UV z původní sítě. Hlavice cepu má zase ostny, štít oko a okování a sekáček díru a nýty.
+  - **Sekáček v ruce:** úchop sekáčku se měří ze sítě. Na rozdrcené síti ležel v čepeli, teď leží v rukojeti.
+  - **Test:** `HisMarotte_StandsUpFromHisFist_AsHeLaughs` hlídá i to, že je marotta při smíchu nad hlavou.
+
 ## [0.218.1] – 2026-12-06
 ### Opraveno
 - **Jesterův nůž a marotta.** Uživatel: „Oprav to, co ještě nesedí“ (po v0.218.0).

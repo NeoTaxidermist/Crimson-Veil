@@ -80,6 +80,8 @@ namespace CrimsonVeil.Combat
             r.HandL = F("Hand.L"); r.HandR = F("Hand.R"); r.LowerArmL = F("LowerArm.L"); r.LowerArmR = F("LowerArm.R");
             // (the fist's grip: between the first and the last finger's middle joints)
             r.GripL0 = F("Finger.L.0.1"); r.GripL3 = F("Finger.L.3.1"); r.GripR0 = F("Finger.R.0.1"); r.GripR3 = F("Finger.R.3.1");
+            for (int i = 0; i < 4; i++) { r.fingersL[i] = F($"Finger.L.{i}.0"); r.fingersR[i] = F($"Finger.R.{i}.0"); }
+            r.restFingersL = RestOf(r.fingersL); r.restFingersR = RestOf(r.fingersR);
             r.fistL = FistOf(r.HandL, F("Finger.L.0.0"), F("Finger.L.3.0"), F("Finger.L.1.0"));
             r.fistR = FistOf(r.HandR, F("Finger.R.0.0"), F("Finger.R.3.0"), F("Finger.R.1.0"));
             if (r.HandL != null) r.restHandL = r.HandL.localRotation;
@@ -146,6 +148,16 @@ namespace CrimsonVeil.Combat
         {
             Transform f0 = hand == HandL ? GripL0 : GripR0, f3 = hand == HandL ? GripL3 : GripR3;
             if (f0 == null || f3 == null) return hand.position;
+            if (GripAtKnuckles > 0f && f0.parent != null && f3.parent != null)
+            {
+                Vector3 k0 = f0.parent.position, k3 = f3.parent.position, knuckles = Vector3.Lerp(k0, k3, 0.5f);
+                Vector3 along = ((f0.position - k0).normalized + (f3.position - k3).normalized).normalized;
+                // (on the palm's side of the first bones - the side the fingers curl to: along them the haft ran
+                // through the fingers themselves)
+                Vector3 palm = Vector3.ProjectOnPlane(Vector3.Lerp(Curl(f0), Curl(f3), 0.5f) - knuckles, along);
+                palm = palm.sqrMagnitude > 1e-8f ? palm.normalized : Vector3.zero;
+                return knuckles + along * (GripAtKnuckles * 0.75f) + palm * GripAtKnuckles;
+            }
             if (GripInCurl) return Vector3.Lerp(Curl(f0), Curl(f3), 0.5f);
             return Vector3.Lerp(f0.position, f3.position, 0.5f);
         }
@@ -154,6 +166,101 @@ namespace CrimsonVeil.Combat
         /// joints: long claws (the Reaper's, 0.2 m) closed round a snath run through those joints, and their tips stood
         /// 0.1 m off it - the haft lay through the fingers, the claw open beside it.</summary>
         public bool GripInCurl;
+
+        /// <summary>(v0.218.2, the Jester) The grip just past the knuckles, this far out along the fingers' first bones
+        /// (0 = off) - the fingers are then closed round it (<see cref="CloseFingers"/>). His long claws are modelled
+        /// nearly straight: the middle of their "curl" lay out by the fingertips, 0.47 m from the wrist, and he held his
+        /// marotte by them.</summary>
+        public float GripAtKnuckles;
+
+        // ---- the closed fist (v0.218.2, the user: "vyřeš, co nesedí" - the Jester held his marotte by his fingertips) ----
+        // Long modelled claws are curled into a loose loop (the Jester's 0.35 m fingers 8-15 cm round a haft 3 cm thick):
+        // its middle on the haft, the haft still only lay in the open claw. Each finger is closed round it, joint by joint.
+
+        readonly Transform[] fingersL = new Transform[4], fingersR = new Transform[4];
+        Quaternion[][] restFingersL, restFingersR;
+
+        static Quaternion[][] RestOf(Transform[] roots)
+        {
+            var rest = new Quaternion[roots.Length][];
+            for (int i = 0; i < roots.Length; i++)
+            {
+                var chain = new System.Collections.Generic.List<Quaternion>();
+                for (var t = roots[i]; t != null && chain.Count < 3; t = t.childCount > 0 ? t.GetChild(0) : null) chain.Add(t.localRotation);
+                rest[i] = chain.ToArray();
+            }
+            return rest;
+        }
+
+        /// <summary>The hand's fingers back to their modelled curl (before the grip is read from them).</summary>
+        public void OpenFingers(Transform hand)
+        {
+            Transform[] roots = hand == HandL ? fingersL : hand == HandR ? fingersR : null;
+            var rest = hand == HandL ? restFingersL : restFingersR;
+            if (roots == null || rest == null) return;
+            for (int i = 0; i < roots.Length; i++)
+            {
+                int k = 0;
+                for (var t = roots[i]; t != null && k < rest[i].Length; t = t.childCount > 0 ? t.GetChild(0) : null) t.localRotation = rest[i][k++];
+            }
+        }
+
+        /// <summary>
+        /// Closes the hand's fingers round a haft: the line through <paramref name="grip"/> along <paramref name="axis"/>,
+        /// each joint turned so the next one (and the tip) comes to <paramref name="radius"/> off that line - in, where
+        /// the loop stood open round it, and out, where a finger ran through it.
+        /// </summary>
+        public void CloseFingers(Transform hand, Vector3 grip, Vector3 axis, float radius)
+        {
+            Transform[] roots = hand == HandL ? fingersL : hand == HandR ? fingersR : null;
+            if (roots == null || axis.sqrMagnitude < 1e-8f) return;
+            axis.Normalize();
+            for (int i = 0; i < roots.Length; i++)
+            {
+                var j0 = roots[i];
+                if (j0 == null || j0.childCount == 0) continue;
+                var j1 = j0.GetChild(0);
+                var j2 = j1.childCount > 0 ? j1.GetChild(0) : null;
+                if (j2 == null) continue;
+                Transform tipBone = j2.childCount > 0 ? j2.GetChild(0) : null;
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    Wrap(j0, j1.position, grip, axis, radius);
+                    Wrap(j1, j2.position, grip, axis, radius);
+                    Vector3 tip = tipBone != null ? tipBone.position : j2.position + (j2.position - j1.position);
+                    Wrap(j2, tip, grip, axis, radius);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Bends a joint (in the plane of its bone and the haft) so the point it carries comes as near
+        /// <paramref name="radius"/> off the haft's line as it can - never inside it. (Turned straight at a point on the
+        /// haft, a bone longer than the way to it ran through the haft and stood out on the far side.)
+        /// </summary>
+        static void Wrap(Transform joint, Vector3 end, Vector3 grip, Vector3 axis, float radius)
+        {
+            Vector3 bone = end - joint.position;
+            Vector3 jOn = grip + axis * Vector3.Dot(joint.position - grip, axis);
+            Vector3 hinge = Vector3.Cross(bone, jOn - joint.position);
+            if (hinge.sqrMagnitude < 1e-10f || bone.sqrMagnitude < 1e-10f) return;
+            hinge.Normalize();
+            float best = Off(end, grip, axis, radius), bestDeg = 0f;
+            for (float deg = -40f; deg <= 100f; deg += 4f)
+            {
+                Vector3 e = joint.position + Quaternion.AngleAxis(deg, hinge) * bone;
+                float f = Off(e, grip, axis, radius);
+                if (f < best - 1e-6f) { best = f; bestDeg = deg; }
+            }
+            if (bestDeg != 0f) joint.rotation = Quaternion.AngleAxis(bestDeg, hinge) * joint.rotation;
+        }
+
+        /// <summary>How far a point lies from the haft's skin (four times as bad inside it).</summary>
+        static float Off(Vector3 p, Vector3 grip, Vector3 axis, float radius)
+        {
+            float r = Vector3.Cross(p - grip, axis).magnitude - radius;
+            return r < 0f ? -4f * r : r;
+        }
 
         /// <summary>The middle of a curled finger's loop: its root, middle joint, last joint and tip.</summary>
         static Vector3 Curl(Transform mid)

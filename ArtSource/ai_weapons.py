@@ -16,7 +16,7 @@ ROOT = r"C:\Dev\CrimsonVeil"
 args = sys.argv[sys.argv.index("--") + 1:]
 NAME = args[0]
 ITEMS = dict(a.split("=") for a in args[1:])
-TRIS = 8000
+TRIS = 12000
 
 bpy.ops.wm.open_mainfile(filepath=ROOT + "\\ArtSource\\" + NAME + "AI.blend")
 rig = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
@@ -38,6 +38,30 @@ def frame(p):
     tb = (p - c) @ b
     if abs(tb.min()) > abs(tb.max()): b = -b
     return c, a, b, t.min(), t.max()
+
+def remesh_lowpoly(src, tris):
+    """the generated mesh as one closed skin of about <tris> triangles, its UVs (and so its texture) kept"""
+    size = max(Vector(src.dimensions))
+    low = src.copy(); low.data = src.data.copy(); bpy.context.scene.collection.objects.link(low)
+    rm = low.modifiers.new("R", 'REMESH'); rm.mode = 'VOXEL'; rm.voxel_size = size / 250.0
+    with bpy.context.temp_override(object=low, active_object=low):
+        bpy.ops.object.modifier_apply(modifier=rm.name)
+    # (collapsed in steps of at most 4:1 - in one step from 1.6 M triangles to 9 k the flail's spiked head came out a
+    # faceted block without its spikes)
+    for _ in range(12):
+        now = sum(len(f.vertices) - 2 for f in low.data.polygons)
+        if now <= tris * 1.05: break
+        dm = low.modifiers.new("D", 'DECIMATE'); dm.ratio = max(tris / now, 0.25)
+        with bpy.context.temp_override(object=low, active_object=low):
+            bpy.ops.object.modifier_apply(modifier=dm.name)
+    if not low.data.uv_layers: low.data.uv_layers.new(name=src.data.uv_layers.active.name)
+    dt = low.modifiers.new("T", 'DATA_TRANSFER'); dt.object = src
+    dt.use_loop_data = True; dt.data_types_loops = {'UV'}; dt.loop_mapping = 'POLYINTERP_NEAREST'
+    dt.layers_uv_select_src = 'ALL'; dt.layers_uv_select_dst = 'NAME'
+    with bpy.context.temp_override(object=low, active_object=low):
+        bpy.ops.object.modifier_apply(modifier=dt.name)
+    bpy.data.objects.remove(src, do_unlink=True)
+    return low
 
 stats = {}
 for obj_name, item in ITEMS.items():
@@ -63,22 +87,11 @@ for obj_name, item in ITEMS.items():
     src.data.transform(src.matrix_world); src.matrix_world = Matrix.Identity(4); src.parent = None
     for o in imp:
         if o is not src: bpy.data.objects.remove(o, do_unlink=True)
-    bm = bmesh.new(); bm.from_mesh(src.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bm.to_mesh(src.data); bm.free()
-    # (as in ai_parts.py: where the collapse stops short, weld vertices nearer than a growing distance and collapse again)
-    size = max(Vector(src.dimensions))
-    for k_ in range(8):
-        tris = sum(len(p.vertices) - 2 for p in src.data.polygons)
-        if tris <= TRIS * 1.05: break
-        if k_ >= 2:
-            bm = bmesh.new(); bm.from_mesh(src.data)
-            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=size * 0.002 * (k_ - 1))
-            bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=size * 1e-4)
-            bm.to_mesh(src.data); bm.free()
-            tris = sum(len(p.vertices) - 2 for p in src.data.polygons)
-            if tris <= TRIS * 1.05: break
-        dm = src.modifiers.new("Dec", 'DECIMATE'); dm.ratio = min(1.0, TRIS / tris)
-        with bpy.context.temp_override(object=src, active_object=src):
-            bpy.ops.object.modifier_apply(modifier=dm.name)
+    # (v0.218.2) the generated mesh is a soup of loose triangles: collapsed as it was - and welded where the collapse
+    # stopped short - thin blades, a shield's planks and a flail's spikes crumpled into faceted lumps (the Jester's
+    # knife 8 cm thick). Remeshed first into one closed skin (voxels 1/250 of its size), then collapsed, and its UVs
+    # carried over from the generated mesh.
+    src = remesh_lowpoly(src, TRIS)
     nw = np.array([v.co for v in src.data.vertices])
     nc, na, nb, nt0, nt1 = frame(nw)
     if flip:

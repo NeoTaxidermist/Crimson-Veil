@@ -136,9 +136,9 @@ MonoBehaviour:
   contactDamage: 0.5
   killY: -25
   cleaverHandle:
-    grip: {x: 0.0019323459, y: -0.16626227, z: 0.98270714}
-    haft: {x: 0, y: 0, z: -1}
-    edge: {x: 0, y: 1, z: 0}
+    grip: {x: 0.0004395532, y: -0.0562339, z: -0.086237356}
+    haft: {x: 0, y: 0, z: 1}
+    edge: {x: 0, y: -1, z: 0}
     found: 1
   hookHandle:
     grip: {x: 0.00007138265, y: -0.1079111, z: 0.4727692}

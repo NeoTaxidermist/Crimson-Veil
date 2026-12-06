@@ -329,7 +329,7 @@ namespace CrimsonVeil.Tests
             yield return Until(() => jester.Current == Jester.State.LaughWindup, 2f);
             Assert.AreEqual(Jester.State.LaughWindup, jester.Current);
             yield return Wait(0.3f);
-            float worst = 1f, back = 0f;
+            float worst = 1f, back = 0f, high = 0f;
             float end = Time.time + 0.8f;
             var seen = new System.Text.StringBuilder();
             while (Time.time < end)
@@ -337,11 +337,13 @@ namespace CrimsonVeil.Tests
                 Vector3 u = jester.MarotteUpNow;
                 worst = Mathf.Min(worst, u.y);
                 back = Mathf.Max(back, -u.x * jester.Facing);
+                if (jester.Current == Jester.State.Laugh) high = Mathf.Max(high, jester.MarotteHeadNow.y - jester.transform.position.y);
                 seen.Append($" {jester.Current}:{u.x:F2},{u.y:F2}");
                 yield return null;
             }
             Assert.Greater(worst, 0.5f, "its head up, brandished - not pushed down along his raised forearm:" + seen);
             Assert.Less(back, 0.3f, "and not leant back over his shoulder (v0.218.1):" + seen);
+            Assert.Greater(high, Jester.HeadHeight + 0.3f, "raised over his head as he laughs (v0.218.2)");
         }
 
         void Hit() => jester.ReceiveHit(new DamageInfo { amount = 1f, point = jester.transform.position + Vector3.up * 1.2f, source = player, kind = DamageKind.Slash });

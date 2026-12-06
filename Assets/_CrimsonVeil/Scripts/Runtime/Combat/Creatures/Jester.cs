@@ -90,6 +90,8 @@ namespace CrimsonVeil.Combat
         public Vector3 KnifePointNow => knifeBlade != null && knifeBlade.Ready ? knifeBlade.HaftNow : Vector3.zero;
         /// <summary>(v0.218.0) The way the marotte's head stands from his fist (zero without it), for the tests.</summary>
         int marotteHeldDeg = int.MinValue;
+        /// <summary>(v0.218.2) The marotte's little head, where it is now (his feet's height without it), for the tests.</summary>
+        public Vector3 MarotteHeadNow => marotteHeld != null && marotteHeld.Ready ? marotteHeld.HeadNow : transform.position;
         public Vector3 MarotteWantNow { get; private set; }
         public Vector3 MarotteForearmNow { get; private set; }
         public Vector3 MarotteUpNow => marotteHeld != null && marotteHeld.Ready ? marotteHeld.HaftNow : Vector3.zero;
@@ -139,6 +141,9 @@ namespace CrimsonVeil.Combat
         void SetupRig()
         {
             rig = BossRig.Build(visual);
+            // (v0.218.2) his long fingers (0.35 m) close round what he holds, just past the knuckles: taken by the middle of
+            // their modelled (nearly straight) curl, the marotte stood out at his fingertips
+            rig.GripAtKnuckles = FistRadius;
         }
 
         // ------------------------------------------------------------------ the fight
@@ -647,6 +652,9 @@ namespace CrimsonVeil.Combat
 
         /// <summary>(v0.218.0) How far his wrist turns a prop the pose's way, degrees.</summary>
         public const float WristTurnMax = 120f;
+        /// <summary>(v0.218.2) How far off a haft's line his closed fingers lie (the haft's half and a finger's).</summary>
+        public const float FistRadius = 0.04f;
+
         /// <summary>(v0.218.0) How much of a prop's way into the scene's depth is kept, 0-1.</summary>
         public const float PropDepth = 0.25f;
 
@@ -662,6 +670,8 @@ namespace CrimsonVeil.Combat
             if (mHand == null || kHand == null || !rig.HasFist(mHand) || !rig.HasFist(kHand)) return false;
             if (marotteHeld == null || !marotteHeld.Ready || knifeBlade == null || !knifeBlade.Ready) return false;
             Transform mFore = mHand.parent, kFore = kHand.parent;
+            // (the modelled curl first: the grip is read from it, and the fingers are closed round the hafts at the end)
+            rig.OpenFingers(mHand); rig.OpenFingers(kHand);
             float floor = transform.position.y;
             Vector3 head = transform.position + Vector3.up * HeadHeight;
             // the marotte: its little head up by his shoulder, facing out
@@ -687,6 +697,8 @@ namespace CrimsonVeil.Combat
             knifeBlade.Lead(rig, kHand, kFore, dt, front, false, Vector3.down, head, Facing);
             knifeBlade.KeepInPlane(rig, kHand, PropDepth);
             HeldProp.KeepAbove(knife, rig.Grip(kHand), floor);
+            rig.CloseFingers(mHand, marotte.TransformPoint(marotteHandle.grip), marotteHeld.HaftNow, FistRadius);
+            rig.CloseFingers(kHand, knife.TransformPoint(knifeHandle.grip), knifeBlade.HaftNow, FistRadius);
             return true;
         }
     }
@@ -801,13 +813,13 @@ namespace CrimsonVeil.Combat
                 case Jester.State.LaughWindup:
                 {
                     float w = Ease(t * 1.5f), shake = Mathf.Sin(time * 30f) * 6f * w;
-                    // (v0.218.1) raised up and forward - the forearm slanting, the marotte upright over it: raised straight
-                    // up, the stick across the fist could only lie back or flat)
-                    p.spine = Mathf.Lerp(p.spine, -18f, w) + shake; p.head = Mathf.Lerp(0f, -30f, w); p.armL = Mathf.Lerp(p.armL, 85f, w); p.elbowL = Mathf.Lerp(p.elbowL, 25f, w);
+                    // (v0.218.2) the marotte arm raised over his head, the arm straight (the marotte held up high as he
+                    // laughs - before, the fist stayed at his chest)
+                    p.spine = Mathf.Lerp(p.spine, -18f, w) + shake; p.head = Mathf.Lerp(0f, -30f, w); p.armL = Mathf.Lerp(p.armL, 112f, w); p.elbowL = Mathf.Lerp(p.elbowL, 0f, w);
                     break;
                 }
                 case Jester.State.Laugh:
-                    p.spine = 20f + Mathf.Sin(time * 25f) * 8f; p.head = 15f; p.armL = 75f; p.elbowL = 25f; p.armR = -30f;
+                    p.spine = 20f + Mathf.Sin(time * 25f) * 8f; p.head = 15f; p.armL = 105f; p.elbowL = 0f; p.armR = -30f;
                     break;
                 case Jester.State.Split:
                     p.spine = -8f; p.armL = -70f; p.armR = -70f; p.elbowL = p.elbowR = 5f; p.lift = 0.1f * Mathf.Sin(t * Mathf.PI);

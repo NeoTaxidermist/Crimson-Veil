@@ -282,6 +282,22 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.218.2 (uživatel: „Vyřeš, co nesedí“ = tři body po v0.218.1):**
+    - **Pěst Jestera:** kosti prstů: `Finger.X.i.0` (kloub, 0,33 m od `Hand`), `.1` (článek 13–15 cm), `.2` (9–10 cm), špička nemá kost.
+      - **Dřív:** `GripInCurl` bral střed stočení skoro rovných prstů, tedy u konečků, 0,47 m od zápěstí.
+      - **Teď:** `BossRig.GripAtKnuckles` (= `Jester.FistRadius` 0,04) dává úchop za klouby na stranu dlaně. `OpenFingers` vrátí prsty do modelované pózy, než se úchop přečte. `CloseFingers` ohne každý kloub v rovině kosti a násady tak, aby konec článku ležel co nejblíž 4 cm od osy a ne uvnitř.
+      - **Měření** (M69, `FingersOff` v TempReadmeMedia): klouby 5 cm od osy, střední klouby 8–10 cm, špičky 11–12 cm.
+      - **Pozor:** první pokus otáčel článek přímo na bod na násadě a prostrčil ho skrz.
+    - **Smích:** LaughWindup `armL` → 112 a `elbowL` → 0, Laugh 105/0. Hlavička je 2,97 m nad zemí. Test hlídá, že je výš než `HeadHeight` + 0,3.
+    - **Zbraně (`ai_weapons.py`):**
+      - **Postup:** `remesh_lowpoly` dělá voxel remesh (velikost/250), pak decimaci po krocích (poměr aspoň 0,25 na krok, max 12 kroků) na `TRIS` 12000 a přenos UV (`POLYINTERP_NEAREST`). Přepočítané: Butcher Cleaver, ShieldMonk Shield/Flail/FlailHead, PlagueDoctor Censer.
+      - **Pozor na `!`:** skript srovnává nový předmět podle objektu, který už je uložený v `*AI.blend`. Každý další běh s `!` ho tedy otočí znovu. Kadidelnice potřebovala `censer!` dvakrát (první běh bez `!` se srovnal podle obráceného předchozího stavu).
+      - **Pozor na import:** po přepsání FBX je potřeba `AssetDatabase.ImportAsset(..., ForceUpdate)`. Unity jinak držel starou síť.
+      - **Kontrola:** MeatHook, Axe, Marotte, Cane, Scythe a RootSpike byly v pořádku. Srovnání `weapons_before_after.png` uživatel dostal.
+    - **Testy:** PlayMode Jester, Butcher, PlagueDoctor, Reaper, Executioner, BestiaryModel a Creature prošly 83 z 83.
+    - **Ještě nesedí:**
+      - Prsty Jestera nejdou kolem násady těsně, protože jejich články jsou na to moc dlouhé. Pomohl by jen kratší model prstů.
+      - Ostatní bossové (Reaper `GripInCurl`, Řezník, Kat) prsty kolem zbraně nesvírají.
   - **v0.218.1 (uživatel: „Oprav to, co ještě nesedí“ = tři body z v0.218.0):**
     - **Nůž:** kunai `ai/knife_v1.glb` byl v pořádku, ale `ai_weapons.py` ho rozdrtil. Vygenerovaná síť je polévka volných trojúhelníků a COLLAPSE decimace ji zmačká. Na tenké věci z TRELLIS je potřeba nejdřív voxel remesh. `ArtSource/jester_knife.py` dělá remesh 2,5 mm, decimaci na 9k (vyšlo 18k), přenos UV přes Data Transfer, položení do rámce (úchop v počátku, čepel +z, plocha v x, 50 cm) a export Jester.fbx z JesterAI.blend. V buildru Jestera je `BakeHandleAt` (úchop (0,0,0), násada +z).
       - **Pozor:** stejný problém můžou mít i jiné tenké zbraně z `ai_weapons.py`. Nekontroloval jsem je.

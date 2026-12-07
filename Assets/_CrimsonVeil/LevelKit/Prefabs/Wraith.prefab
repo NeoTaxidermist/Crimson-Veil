@@ -142,6 +142,9 @@ MonoBehaviour:
   eyeColor: {r: 1.2, g: 0.03, b: 0.05, a: 1}
   eyeFlare: 4
   sharpness: 14
+  Captured:
+  - {fileID: 11400000, guid: 1462bdd0ed204b04cb1f818b199177aa, type: 2}
+  - {fileID: 11400000, guid: e46dbdba6abaed5409e501f9afee10a0, type: 2}
 --- !u!114 &7236929559255744482
 MonoBehaviour:
   m_ObjectHideFlags: 0

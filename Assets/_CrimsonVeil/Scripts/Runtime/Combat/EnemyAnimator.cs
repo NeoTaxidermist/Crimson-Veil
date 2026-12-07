@@ -66,8 +66,25 @@ namespace CrimsonVeil.Combat
                 // The claws (in the bind pose: their rest is measured here). The torn strips swing on SpringBones.
                 var c = new CrimsonVeil.Player.HeroHands(model, RigJoint.FindDeep(model, "Hips"));
                 claws = c.IsReady ? c : null;
+                if (Captured != null && Captured.Length > 0)
+                    captured = new CapturedMoves(model, Captured, CapturedCues, 0.6f, 0.4f, nameof(EnemyState.Recover));
             }
         }
+
+        /// <summary>(v0.223.0, the user: "pokračuj u ostatních") Its captured moves (Meshy text-to-motion, baked by the
+        /// level kit from Art/Mocap/meshy/wraith): the claws' rake and the flinch - over its own pose.</summary>
+        public BakedMotion[] Captured;
+        CapturedMoves captured;
+        /// <summary>The captured move on it now (its name), and how much of it, 0-1.</summary>
+        public string CapturedNow => captured?.Now;
+        public float CapturedWeight => captured != null ? captured.Weight : 0f;
+
+        static readonly MoveCue[] CapturedCues =
+        {
+            new MoveCue(nameof(EnemyState.Windup), "claw", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(EnemyState.Strike), "claw", Beat.StrikeFrom, Beat.StrikeTo),
+            new MoveCue(nameof(EnemyState.Hurt), "hurt", Beat.LeadIn, Beat.End),
+        };
 
         CrimsonVeil.Player.HeroHands claws;
 
@@ -136,8 +153,10 @@ namespace CrimsonVeil.Combat
             armB = Mathf.Lerp(armB, pose.armR, k); elbowB = Mathf.Lerp(elbowB, pose.elbowR, k);
             liftA = Mathf.Lerp(liftA, pose.lift, k); lungeA = Mathf.Lerp(lungeA, pose.lunge, k);
 
+            captured?.Restore();   // (v0.223.0)
             spine?.Set(spineA); chest?.Set(chestA); head?.Set(headA);
             armL?.Set(armA); elbowL?.Set(elbowA); armR?.Set(armB); elbowR?.Set(elbowB);
+            if (state != EnemyState.Dead) captured?.Play(state.ToString(), StateProgress(enemy.Brain), false, dt);   // (v0.223.0)
             if (claws != null)
             {
                 float g = ClawGrip(state, windup);

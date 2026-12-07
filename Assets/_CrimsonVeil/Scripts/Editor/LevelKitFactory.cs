@@ -296,6 +296,7 @@ namespace CrimsonVeil.EditorTools
             var anim = go.AddComponent<EnemyAnimator>();
             SetRef(anim, "visualRoot", visual);
             if (eyes != null) SetRef(anim, "eyes", eyes);
+            anim.Captured = MotionBaker.BakeCreature("wraith", MotionBaker.Body);   // (v0.223.0) its captured moves
             WraithStrips(go, visual);
             return go;
         }

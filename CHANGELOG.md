@@ -5,6 +5,11 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.223.0] – 2026-12-07
+### Přidáno
+- **Přízrak má nahrané pohyby z Meshy** (uživatel: „pokračuj u ostatních“): nápřah a drápnutí oběma drápy a ucuknutí po zásahu. Dva pohyby za 20 kreditů, přehrávané přes `CapturedMoves` v `EnemyAnimator`.
+  - **Testy:** boj, pocit zásahu, kouzlení a spánek nepřátel prošly 47 ze 47.
+
 ## [0.222.0] – 2026-12-07
 ### Přidáno
 - **Nahrané pohyby z Meshy mají Smrtka, Morový doktor, Šašek, Ent a Mnich se štítem** (uživatel: „pokračuj u ostatních“). Celkem 27 pohybů za 270 kreditů, přehrávaných společným `CapturedMoves`.

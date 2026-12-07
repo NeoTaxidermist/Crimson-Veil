@@ -75,6 +75,38 @@ namespace CrimsonVeil.Combat
         /// is given (stuck down, a guard up), else away from <paramref name="head"/> (or forward and up when
         /// <paramref name="away"/> is off).
         /// </summary>
+        /// <summary>(v0.220.0) How fast the edge turns about the haft between the blows, 1/s: 14 kept pace with posed arms,
+        /// but under a captured move the wrist turns faster and the edge lagged round towards the holder's head.</summary>
+        public float CalmRollRate = 14f;
+
+        /// <summary>(v0.220.0) Between the blows the edge to the ground and the foe, never towards the holder's head.</summary>
+        public bool TowardFoe;
+        /// <summary>(v0.220.0) The least the edge stays off the way to the holder's head between the blows, degrees.</summary>
+        public const float EdgeOffHead = 110f;
+
+        /// <summary>(v0.220.0) Across <paramref name="haft"/>, the way nearest down and to the foe that keeps
+        /// <see cref="EdgeOffHead"/> off the way to <paramref name="head"/> (or the furthest off it where none does).</summary>
+        public Vector3 FoeWay(Vector3 head, Vector3 haft, Vector3 front)
+        {
+            Vector3 goal = (front + Vector3.down).normalized;
+            Vector3 toHead = Vector3.ProjectOnPlane(head - HeadNow, haft);
+            Vector3 start = Vector3.ProjectOnPlane(goal, haft);
+            if (start.sqrMagnitude < 1e-4f) start = Vector3.ProjectOnPlane(Vector3.up, haft);
+            if (start.sqrMagnitude < 1e-4f) start = Vector3.ProjectOnPlane(Vector3.right, haft);
+            start.Normalize();
+            Vector3 best = start, furthest = start; float bestScore = float.MinValue, furthestOff = -1f;
+            for (float deg = 0f; deg < 360f; deg += 5f)
+            {
+                Vector3 e = Quaternion.AngleAxis(deg, haft) * start;
+                float off = toHead.sqrMagnitude > 1e-4f ? Vector3.Angle(e, toHead) : 180f;
+                if (off > furthestOff) { furthestOff = off; furthest = e; }
+                if (off < EdgeOffHead) continue;
+                float score = Vector3.Dot(e, goal);
+                if (score > bestScore) { bestScore = score; best = e; }
+            }
+            return bestScore > float.MinValue ? best : furthest;
+        }
+
         public void Lead(BossRig rig, Transform hand, Transform fore, float dt, Vector3 front, bool cuts, Vector3 fixedEdge, Vector3 head, int facing, bool away = true)
         {
             if (!Ready || hand == null) return;
@@ -128,6 +160,11 @@ namespace CrimsonVeil.Combat
                 want.y = 0f;
                 want = want.sqrMagnitude > 0.04f ? want.normalized : front;
             }
+            // (v0.220.0, the user: "proč si ostřím zase míří k hlavě a ne k zemi (k protivníkovi)?") between the blows the
+            // edge to the ground and the foe as far as it goes - never within EdgeOffHead of his head: away from it and a
+            // little forward turned it back at him wherever a captured move held the axe behind him
+            bool toFoe = TowardFoe && away && !cuts && fixedEdge.sqrMagnitude < 0.5f;
+            if (toFoe) want = FoeWay(head, haft, front);
             if (fixedEdge.sqrMagnitude > 0.5f) want = fixedEdge;
             else if (cuts)
             {
@@ -150,11 +187,17 @@ namespace CrimsonVeil.Combat
                 float target = roll + Vector3.SignedAngle(Quaternion.AngleAxis(roll, haft) * edgeW, across, haft);
                 // (fast too while the wrist still lets a blow's snap go: the haft swings back, the edge must keep away)
                 // (v0.218.3) and fast where the edge is held one way: raised for the chop the cleaver showed its edge up as it turned
-                float rate = cuts || snap > 0.05f ? 60f : NoEdgeUp && fixedEdge.sqrMagnitude > 0.5f ? 45f : 14f;
+                float rate = cuts || snap > 0.05f ? 60f : NoEdgeUp && fixedEdge.sqrMagnitude > 0.5f ? 45f : CalmRollRate;
                 roll = Mathf.LerpAngle(roll, target, 1f - Mathf.Exp(-rate * dt));
                 // (v0.218.4, the user: "žádný krátký záblesk nechci") eased, the edge still faced up for a few frames as it
                 // turned: where it would, the wrist turns it at once
                 if (NoEdgeUp && (Quaternion.AngleAxis(roll, haft) * edgeW).y > EdgeUpMost) roll = target;
+                // and never eased round past his head: where it would face him the wrist turns it at once
+                if (toFoe)
+                {
+                    Vector3 toHead = Vector3.ProjectOnPlane(head - HeadNow, haft);
+                    if (toHead.sqrMagnitude > 1e-4f && Vector3.Angle(Quaternion.AngleAxis(roll, haft) * edgeW, toHead) < EdgeOffHead) roll = target;
+                }
             }
             TurnWrist(rig, hand, Quaternion.AngleAxis(roll, haft));
         }

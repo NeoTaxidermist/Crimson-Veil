@@ -140,6 +140,14 @@ MonoBehaviour:
     haft: {x: 0, y: 0, z: 1}
     edge: {x: 0, y: -1, z: 0}
     found: 1
+  Moves:
+  - {fileID: 11400000, guid: 914adcb8c1fdc2442abbb91e11df02a3, type: 2}
+  - {fileID: 11400000, guid: d51451432d815c546a5dcb0a57d7cf2d, type: 2}
+  - {fileID: 11400000, guid: cd31c1c6e342902478fa0ea03e8e176e, type: 2}
+  - {fileID: 11400000, guid: 8fa2ea3c36c812a4ebf6bb3bcf21e998, type: 2}
+  - {fileID: 11400000, guid: d90344c83a6975f49a0328f54ee49096, type: 2}
+  - {fileID: 11400000, guid: a5c9c694934e1604aa1e86c7b7af717a, type: 2}
+  - {fileID: 11400000, guid: f57d9ba8f25fb4040b4dee9581e1f9a9, type: 2}
 --- !u!1001 &600972598642099476
 PrefabInstance:
   m_ObjectHideFlags: 0

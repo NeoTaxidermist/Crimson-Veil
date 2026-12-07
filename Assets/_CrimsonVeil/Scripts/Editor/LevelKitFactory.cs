@@ -466,6 +466,7 @@ namespace CrimsonVeil.EditorTools
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
             var exec = go.AddComponent<CrimsonVeil.Combat.Executioner>();
             BakeHandle(exec, "axeHandle", "Axe", nearButt: true);   // (v0.216.7: swung by the end of its long haft)
+            exec.Moves = MotionBaker.BakeCreature("executioner", MotionBaker.Body);   // (v0.220.0) his captured moves (Meshy text-to-motion)
             return go;
         }
 

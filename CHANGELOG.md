@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.220.0] – 2026-12-07
+### Přidáno
+- **Kat se hýbe podle nahraných pohybů z Meshy** (uživatel: „tak to použij na pohyby bossů a nepřátel. U všech“). Prvních sedm pohybů je vygenerovaných přes Meshy text-to-motion: rozsudek, švih, ortel, nápor, omráčení, vyčerpání a řev. Stálo to 90 kreditů.
+  - **Převod:** `MotionBaker` převádí pohyby na kostru bosse (`Art/Enemy/Motion/Executioner`). Boky se nepřenášejí, protože dřív Kata převracely. Natočení trupu do hloubky scény se bere z 60 %, dosah rukou do hloubky ze 40 %.
+  - **Přehrávání:** `MotionTrack` pohyby prolíná a umí je zrcadlit, když drží sekeru v levé ruce. Každý stav Kata hraje svůj úsek pohybu podle změřených fází: nápřah, úder a doběh.
+  - **Sekera:** při nahraných pohybech vede ratiště od jedné pěsti ke druhé.
+### Opraveno
+- **Ostří Katovy sekery mezi údery už nemíří k jeho hlavě** (uživatel: „proč si ostřím zase míří k hlavě a ne k zemi (k protivníkovi)?“). Pravidlo „pryč od hlavy a trochu dopředu“ pod nahranými pohyby, které drží sekeru za zády, otočilo ostří zpátky k němu. Teď ostří mezi údery míří co nejvíc k zemi a k protivníkovi a nikdy není blíž než 110° k hlavě. Když by se tam dostalo, srovná se hned v tom snímku (`HeldBlade.TowardFoe`). Test teď dává nejhůř 90°, dřív to bylo 20°.
+- **Švih a ortel jsou vidět** (uživatel: „Tak to oprav“). Nahraný švih máchl sekerou do hloubky scény a pak ji nechal viset za zády. Při švihu a ortelu proto ruce vedou původní pózy (`MotionPose.ArmWeight`), trup, hlava a postoj zůstávají z nahrávky. Ostří ve švihu vede v průměru o 30°, limit je 35°.
+
 ## [0.219.3] – 2026-12-07
 ### Změněno
 - **Morový doktor si při otočce předá hůl a kadidelnici z ruky do ruky** (uživatel: „Ano“ na otázku, jestli dál udělat předávku). Dřív obě věci přeskočily do druhé ruky v jednom snímku, přesně uprostřed otočky.

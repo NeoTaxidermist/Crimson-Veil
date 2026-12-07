@@ -99,7 +99,80 @@ namespace CrimsonVeil.Combat
                     foreach (var m in r.sharedMaterials)
                         if (m != null && CrimsonMaterial == null && m.name.Contains("Crimson")) CrimsonMaterial = m;
             SetupRig();
+            var model = visual != null ? CreatureParts.Find(visual, "Model") : null;
+            moves = new MotionTrack(model, Moves, MoveTwist, MoveSpread);
             lastX = transform.position.x;
+        }
+
+        // ------------------------------------------------------------------ (v0.220.0) captured moves
+
+        /// <summary>(v0.220.0, the user: "tak to použij na pohyby bossů a nepřátel. U všech") His moves as captured (Meshy
+        /// text-to-motion, baked by the level kit from Art/Mocap/meshy/executioner): verdict, sweep, sentence, charge,
+        /// stunned, spent, roar. Without them he is posed by hand as before.</summary>
+        public BakedMotion[] Moves;
+        /// <summary>Whether the captured moves are played (tests and clips compare them off).</summary>
+        public static bool UsesCapturedMoves = true;
+        /// <summary>(v0.220.0) How much of the captured trunk's turn and of the arms' reach into the scene's depth he takes
+        /// (as the Reaper, v0.217.1: seen from the side a blow swung round the body hides the weapon behind it).</summary>
+        public const float MoveTwist = 0.6f, MoveSpread = 0.4f;
+        /// <summary>(v0.220.0) How much of the haft's reach into the scene's depth is kept in a captured move.</summary>
+        public const float AxeDepth = 0.35f;
+        /// <summary>(v0.220.0) How far apart his fists are while both hold the haft in a captured move, metres: wholly
+        /// within x, no longer beyond y.</summary>
+        public static readonly Vector2 TwoHandsApart = new Vector2(0.6f, 0.95f);
+        /// <summary>(v0.220.0) How far on through the move the recovery after a blow runs, s: the clip's follow-through
+        /// whipped the axe's head round at 20 m/s as it let go of him.</summary>
+        public const float RecoverRunOn = 0.25f;
+        MotionTrack moves;
+        string lastMove; float lastMoveT;
+        /// <summary>The captured move on him now (its name), and how much of it, 0-1.</summary>
+        public string MoveNow => moves != null && moves.Current != null && moves.Weight > 0f ? moves.Current.name : null;
+        public float MoveWeight => moves != null ? moves.Weight : 0f;
+        /// <summary>(v0.220.0) How much the captured move has his arms, 0-1.</summary>
+        public float MoveArms => moves != null ? moves.Weight * moves.Arms : 0f;
+        /// <summary>(v0.220.0) The moves played with his own arms (posed by hand, the axe kept in sight).</summary>
+        static bool OwnArms(string move) => move == "sweep" || move == "sentence";
+
+        /// <summary>(v0.220.0) Which captured move each state plays and where in it, by the move's measured beats: the
+        /// wind-up up to the blow, the blow itself, the recovery after it running the move out.</summary>
+        void CapturedMove(float dt)
+        {
+            if (moves == null || moves.Count == 0) return;
+            BakedMotion m = null;
+            float t = 0f, want = 1f, p = Progress();
+            switch (Current)
+            {
+                // (the wind-ups from the clip's start: its first half second, taken for the figure settling, was the verdict's lift)
+                case State.VerdictWindup: if ((m = moves["verdict"]) != null) t = Mathf.Lerp(0f, m.strikeFrom, p); break;
+                case State.Verdict: if ((m = moves["verdict"]) != null) t = Mathf.Lerp(m.strikeFrom, m.strikeTo, p); break;
+                case State.Stuck: if ((m = moves["verdict"]) != null) t = Mathf.Lerp(m.strikeTo, Mathf.Lerp(m.strikeTo, m.moveTo, 0.5f), p); break;
+                case State.SweepWindup: if ((m = moves["sweep"]) != null) t = Mathf.Lerp(0f, m.strikeFrom, p); break;
+                // (to halfway down from the fastest: the slow end trailed the edge, 50 deg off the way the head went)
+                case State.Sweep: if ((m = moves["sweep"]) != null) t = Mathf.Lerp(m.strikeFrom, Mathf.Lerp(m.strikeAt, m.strikeTo, 0.5f), p); break;
+                case State.SentenceWindup: if ((m = moves["sentence"]) != null) t = Mathf.Lerp(m.moveFrom, m.strikeTo, p); break;
+                case State.Sentence: if ((m = moves["sentence"]) != null) t = Mathf.Lerp(m.strikeTo, Mathf.Lerp(m.strikeTo, m.Length, 0.6f), p); break;
+                case State.ChargeWindup: if ((m = moves["charge"]) != null) t = m.leadIn + 0.4f * p; break;
+                case State.Charge: if ((m = moves["charge"]) != null) t = Mathf.Lerp(m.leadIn + 0.4f, Mathf.Min(m.Length, m.leadIn + 0.4f + ChargeTime), p); break;
+                case State.Stunned: if ((m = moves["stunned"]) != null) t = Mathf.Lerp(m.leadIn, m.Length, p); break;
+                case State.Spent: if ((m = moves["spent"]) != null) t = Mathf.Lerp(m.leadIn, m.Length, p); break;
+                case State.Roar: if ((m = moves["roar"]) != null) t = Mathf.Lerp(m.leadIn, m.Length, p); break;
+                case State.Recover:
+                    // the move he was in runs out, and lets go of him
+                    if ((m = moves[lastMove]) != null)
+                    {
+                        t = Mathf.Lerp(lastMoveT, Mathf.Min(m.Length, lastMoveT + RecoverRunOn), p);
+                        want = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 1f, p));
+                    }
+                    break;
+            }
+            if (Current != State.Recover) { lastMove = m != null ? m.name : null; lastMoveT = t; }
+            if (m == null) want = 0f;
+            // (v0.220.0, the user: "tak to oprav") the sweep and the sentence with his own arms: the captured ones swung the
+            // axe into the scene's depth and hung it down behind him, out of sight and its edge trailing (40 deg off the way
+            // its head went) - the trunk, the head and the stance stay the captured move's
+            moves.DriveArms(m != null && OwnArms(m.name) ? 0f : 1f, dt);
+            moves.Drive(UsesCapturedMoves ? m : null, t, want, AxeInRight < 0.5f, dt);
+            moves.Apply();
         }
 
         void SetupRig()
@@ -455,6 +528,7 @@ namespace CrimsonVeil.Combat
             // (v0.216.7) blended as the axe passes from hand to hand: the axe arm's pose passed to the other arm in one frame
             handOver.Step(SideNow(), dt, HoldsByHandle);
             float inR = AxeInRight;
+            moves?.Restore();   // (v0.220.0)
             rig.Spine?.Set(posed.spine); rig.Chest?.Set(posed.chest); rig.Head?.Set(posed.head);
             rig.ArmR?.Set(Mathf.Lerp(posed.armR, posed.armL, inR)); rig.ElbowR?.Set(Mathf.Lerp(posed.elbowR, posed.elbowL, inR));
             rig.ArmL?.Set(Mathf.Lerp(posed.armL, posed.armR, inR)); rig.ElbowL?.Set(Mathf.Lerp(posed.elbowL, posed.elbowR, inR));
@@ -462,6 +536,7 @@ namespace CrimsonVeil.Combat
             // (v0.216.7) the wrists at their rest under the pose: the axe hand is turned below, each frame afresh
             rig.Wrist(rig.HandL, rig.LowerArmL, 0f, 0f);
             rig.Wrist(rig.HandR, rig.LowerArmR, 0f, 0f);
+            CapturedMove(dt);   // (v0.220.0)
             rig.Hands?.Apply(1f, 1f, dt);
             PlaceAxe(dt);
         }
@@ -531,7 +606,36 @@ namespace CrimsonVeil.Combat
                 // forearm like a stick glued on; the wrist turns it the way the pose wants, as far as a wrist goes; in a blow
                 // its edge leads, between the blows it faces away from him, stuck or pointed it faces down
                 bool cuts = Cuts(Current);
-                blade.AimHaft(rig, hand, fore, cuts ? Vector3.zero : dir, WristTurnMax, dt, cuts ? CutAimRelease : 10f);
+                Vector3 aim = cuts ? Vector3.zero : dir;
+                float rate = cuts ? CutAimRelease : 10f;
+                // (v0.220.0) in a captured move the haft runs out from his chest through his fist, as a two-handed swing
+                // levers it (as the Reaper's snath, v0.217.1): laid the pose's fixed way, the captured arms thrust the axe
+                // along its haft and its edge could not lead (112 deg off the way its head went); dragged in the charge
+                float mw = MoveArms;
+                if (mw > 0f && Current != State.Charge && Current != State.ChargeWindup)
+                {
+                    Vector3 chest = rig.Chest != null ? rig.Chest.Transform.position : transform.position + Vector3.up * 2f;
+                    Vector3 lever = rig.Grip(hand) - chest;
+                    // both fists on the haft (the captured moves are two-handed): it runs from the one to the other -
+                    // levered from the chest alone it pointed into the scene's depth over his head (0.87 of it)
+                    var other = hand == rig.HandR ? rig.HandL : rig.HandR;
+                    if (other != null && rig.HasFist(other))
+                    {
+                        Vector3 span = rig.Grip(other) - rig.Grip(hand);
+                        float apart = span.magnitude;
+                        float both = Mathf.InverseLerp(TwoHandsApart.y, TwoHandsApart.x, apart) * Mathf.InverseLerp(0.05f, 0.15f, apart);
+                        if (both > 0f) lever = Vector3.Slerp(lever.normalized, span / Mathf.Max(apart, 1e-4f), both);
+                    }
+                    lever.z *= AxeDepth;
+                    if (lever.sqrMagnitude > 1e-4f)
+                    {
+                        lever.Normalize();
+                        aim = aim.sqrMagnitude > 0f ? Vector3.Slerp(aim, lever, mw) : lever;
+                        rate = cuts ? 30f : 12f;
+                    }
+                }
+                blade.AimHaft(rig, hand, fore, aim, WristTurnMax, dt, rate);
+                blade.TowardFoe = true;
                 HeldProp.HoldByHandle(axe, axeHandle, rig.Grip(hand), rig.Fist(hand), axeAxis, axeEdge);
                 // (pointing it at the condemned the axe is held up by his head: its edge away from him, not down at it)
                 bool down = Current == State.Stuck || Current == State.ChargeWindup || Current == State.Charge;

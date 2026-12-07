@@ -282,6 +282,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.220.0 (uživatel: „tak to použij na pohyby bossů a nepřátel. U všech“, „proč si ostřím zase míří k hlavě…“, „Tak to oprav“):**
+    - **Kat:** hraje sedm pohybů z Meshy (90 kreditů, zůstává asi 923). Postup: `scratchpad/motions.py`, potom `MotionBaker.BakeCreature("executioner", MotionBaker.Body)` a nakonec `MotionTrack` a mapování stavů v `Executioner.CapturedMove`.
+    - **Ostří:** mezi údery míří k zemi a k protivníkovi, nikdy ne k hlavě (`HeldBlade.TowardFoe`).
+    - **Švih a ortel:** ruce vedou vlastní pózy (`OwnArms`), protože nahrané ruce schovaly sekeru za tělo.
+    - **Testy:** ExecutionerPlayTests prošly 15 z 15.
+    - **Zbývá:** stejný postup u Šaška, Morového doktora, Smrtky, Řezníka, Enta, Mnicha se štítem a Přízraka. Do promptů pro Meshy psát „Side view.“, pohyb dopředu a dozadu, nahoru a dolů, ne do stran.
   - **v0.219.3 (uživatel: „Ano“ = morový doktor si předává hůl a kadidelnici z ruky do ruky):**
     - **Kód:** `PlagueDoctor.CaneInRight` a `HandingOver` (podle Řezníka: `StepHandOver`, `MeetHands`, `Reach`). V `HoldByHandles` je větev pro předávku: `PassGrip` a zápěstí přijímající ruky se míří (`AimHaft`). Hůl se v posledních 0,3 předávky dotočí do držení pěstí (`done`). `FollowBoth` s `PassFollowSpeed` 5 m/s a `PassFollowTurn` 720°/s běží během předávky a ještě `SettleTime` 0,4 s po ní.
     - **Póza paží** se přiřazuje podle `CaneInRight`, ne podle natočení těla, takže se mění uprostřed předávky, když jsou pěsti u sebe.

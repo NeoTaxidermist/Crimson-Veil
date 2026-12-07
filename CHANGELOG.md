@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.219.3] – 2026-12-07
+### Změněno
+- **Morový doktor si při otočce předá hůl a kadidelnici z ruky do ruky** (uživatel: „Ano“ na otázku, jestli dál udělat předávku). Dřív obě věci přeskočily do druhé ruky v jednom snímku, přesně uprostřed otočky.
+  - **Jak to vypadá:** při otočce se obě pěsti potkají před tělem, kousek blíž ke kameře, a hůl (za lebku) i kadidelnice (za řetěz) přejdou z jedné pěsti do druhé. Předávka trvá aspoň 0,5 s, stejně jako u Řezníka.
+  - **Zápěstí:** zápěstí přijímající ruky se míří na hůl už během předávky. Bez toho se hůl na konci předávky v jednom snímku otočila o 150°.
+  - **Plynulost:** během předávky a krátce po ní se lebka hole a řetěz kadidelnice posunou nejvýš o 5 m/s a hůl se otočí nejvýš o 720°/s. Ruce dřív při natahování k sobě a při výměně póz skákaly o 20–30 cm za snímek.
+- **Měření** (záznam otočky, čtyři otočky po sobě): během předávky se hůl pohne nejvýš o 14 cm a 16° za snímek a kadidelnice o 11 cm, včetně chůze a otáčení těla. Předtím to bylo 60 cm a 150°.
+- **Testy:** PlagueDoctorPlayTests prošly 12 z 12.
+
 ## [0.219.2] – 2026-12-07
 ### Opraveno
 - **Smrtka už nemá levou paži přerušenou** (uživatel: „smrtka mi přijde, že má přerušené ruce“).

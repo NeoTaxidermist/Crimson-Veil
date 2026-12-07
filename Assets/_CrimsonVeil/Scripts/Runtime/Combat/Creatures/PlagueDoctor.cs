@@ -462,19 +462,98 @@ namespace CrimsonVeil.Combat
 
         // ------------------------------------------------------------------ the body
 
-        /// <summary>The cane is in the arm on the camera's side, the censer in the other.</summary>
+        /// <summary>The cane is in the arm on the camera's side, the censer in the other (v0.219.3: as they pass, not as he turns).</summary>
         Transform CaneHand(out Transform forearm)
         {
-            float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            forearm = side >= 0f ? rig.LowerArmR : rig.LowerArmL;
-            return side >= 0f ? rig.HandR : rig.HandL;
+            bool right = CaneInRight >= 0.5f;
+            forearm = right ? rig.LowerArmR : rig.LowerArmL;
+            return right ? rig.HandR : rig.HandL;
         }
 
         Transform CenserHand(out Transform forearm)
         {
-            float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            forearm = side >= 0f ? rig.LowerArmL : rig.LowerArmR;
-            return side >= 0f ? rig.HandL : rig.HandR;
+            bool right = CaneInRight >= 0.5f;
+            forearm = right ? rig.LowerArmL : rig.LowerArmR;
+            return right ? rig.HandL : rig.HandR;
+        }
+
+        // ------------------------------------------------------------------ (v0.219.3) the hand-over as he turns
+
+        /// <summary>(v0.219.3, the user: "ano" - the cane and the censer leapt from hand to hand in one frame as he turned)
+        /// How far the cane is in his right hand (and the censer in his left), 0-1: the cane is in the hand on the camera's
+        /// side, and as he turns his fists meet before him and pass both across, no faster than <see cref="HandOverTime"/>.</summary>
+        public float CaneInRight => handOver >= 0f ? Mathf.SmoothStep(0f, 1f, handOver) : SideNow() >= 0f ? 1f : 0f;
+        /// <summary>Whether the cane and the censer are passing from hand to hand (v0.219.3).</summary>
+        public bool HandingOver { get { float h = CaneInRight; return h > 0.001f && h < 0.999f; } }
+        /// <summary>(v0.219.3) Off only to show them leaping from hand to hand as before, side by side.</summary>
+        public static bool PassesHands = true;
+        /// <summary>(v0.219.3) Over how much of his turn (the visual's right side, -1..1 along x) they pass: as the Butcher's.</summary>
+        public const float HandOverBand = Butcher.HandOverBand;
+        /// <summary>(v0.219.3) The least time they take from hand to hand, seconds: as the Butcher's.</summary>
+        public const float HandOverTime = Butcher.HandOverTime;
+        /// <summary>(v0.219.3) Over how much of the hand-over either side of its middle they go from fist to fist.</summary>
+        public const float HandOverPass = Butcher.HandOverPass;
+        /// <summary>(v0.219.3) How far before him (towards the camera) the fists meet, metres: the long cane passes before his belly.</summary>
+        public const float HandOverReach = 0.4f;
+        /// <summary>(v0.219.3) How far apart the fists are as they meet, metres (grip to grip).</summary>
+        public const float HandOverFistGap = 0.18f;
+        /// <summary>(v0.219.3) How fast the cane turns as it passes, 1/s.</summary>
+        public const float HandOverTurnRate = Butcher.HandOverTurnRate;
+
+        float handOver = -1f;
+
+        float SideNow() => visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
+
+        void StepHandOver(float dt)
+        {
+            float side = SideNow();
+            float want = PassesHands ? Mathf.InverseLerp(-HandOverBand, HandOverBand, side) : side >= 0f ? 1f : 0f;
+            // (vanished he turns unseen: no pass)
+            bool snapNow = handOver < 0f || !PassesHands || Current == State.Vanish || Current == State.Appear;
+            if (!snapNow && Mathf.Abs(want - handOver) > 1e-4f) handOverTo = want > handOver ? 1f : 0f;
+            if (snapNow) settle = 0f;
+            handOver = snapNow ? (side >= 0f ? 1f : 0f) : Mathf.MoveTowards(handOver, want, dt / HandOverTime);
+        }
+
+        /// <summary>(v0.219.3) Which hand the cane is passing to: 1 the right, 0 the left.</summary>
+        float handOverTo = 1f;
+
+        /// <summary>(v0.219.3) As they pass, both arms reach before him and the fists meet side by side, a little towards the camera.</summary>
+        void MeetHands()
+        {
+            if (!PassesHands || !HandingOver || rig.HandL == null || rig.HandR == null || !rig.HasFist(rig.HandL) || !rig.HasFist(rig.HandR)) return;
+            float w = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Mathf.Sin(CaneInRight * Mathf.PI) * 1.15f));   // (eased over more of the pass than the Butcher's: the fists leapt 20 cm a frame)
+            Vector3 gL = rig.Grip(rig.HandL), gR = rig.Grip(rig.HandR);
+            Vector3 mid = Vector3.Lerp(gL, gR, 0.5f);
+            var cam = Camera.main;
+            Vector3 toCam = cam != null ? cam.transform.position - mid : Vector3.back;
+            toCam.y = 0f;
+            toCam = toCam.sqrMagnitude > 1e-4f ? toCam.normalized : Vector3.back;
+            mid += toCam * HandOverReach * w;
+            Vector3 across = gR - gL; across.y = 0f;
+            across = across.sqrMagnitude > 1e-4f ? across.normalized : Vector3.right;
+            Reach(rig.HandR, mid + across * (HandOverFistGap * 0.5f), w);
+            Reach(rig.HandL, mid - across * (HandOverFistGap * 0.5f), w);
+        }
+
+        void Reach(Transform hand, Vector3 grip, float w)
+        {
+            Transform lower = hand.parent, upper = lower != null ? lower.parent : null;
+            if (upper == null || w <= 0f) return;
+            for (int pass = 0; pass < 3; pass++)
+            {
+                Vector3 wristOff = hand.position - rig.Grip(hand);
+                Player.LimbReach.Solve(upper, lower, hand, grip + wristOff, lower.position + Vector3.down * 0.4f, w);
+            }
+        }
+
+        /// <summary>(v0.219.3) Where a prop's grip is as it passes: in the one fist, then (while the fists meet) across to the
+        /// other; <paramref name="inRight"/> 0 the left fist, 1 the right. Also the fist that holds it now.</summary>
+        Vector3 PassGrip(float inRight, out Transform holder)
+        {
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f - HandOverPass, 0.5f + HandOverPass, inRight));
+            holder = t < 0.5f ? rig.HandL : rig.HandR;
+            return Vector3.Lerp(rig.Grip(rig.HandL), rig.Grip(rig.HandR), t);
         }
 
         float Progress()
@@ -523,14 +602,17 @@ namespace CrimsonVeil.Combat
                 visual.localPosition = new Vector3(posed.lunge * Facing, posed.lift, 0f);
             }
             // armL/elbowL of the pose are the cane arm (on the camera's side), armR/elbowR the censer arm
-            float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
-            var cArm = side >= 0f ? rig.ArmR : rig.ArmL; var cElbow = side >= 0f ? rig.ElbowR : rig.ElbowL;
-            var sArm = side >= 0f ? rig.ArmL : rig.ArmR; var sElbow = side >= 0f ? rig.ElbowL : rig.ElbowR;
+            // (v0.219.3: the arm holding the cane, which changes as the fists meet mid-pass)
+            StepHandOver(dt);
+            bool caneR = CaneInRight >= 0.5f;
+            var cArm = caneR ? rig.ArmR : rig.ArmL; var cElbow = caneR ? rig.ElbowR : rig.ElbowL;
+            var sArm = caneR ? rig.ArmL : rig.ArmR; var sElbow = caneR ? rig.ElbowL : rig.ElbowR;
             rig.Spine?.Set(posed.spine); rig.Chest?.Set(posed.chest); rig.Head?.Set(posed.head);
             cArm?.Set(posed.armL); cElbow?.Set(posed.elbowL);
             sArm?.Set(posed.armR); sElbow?.Set(posed.elbowR);
             rig.ThighL?.Set(legL); rig.ThighR?.Set(legR); rig.KneeL?.Set(-kneeL); rig.KneeR?.Set(-kneeR);
             rig.Hands?.Apply(1f, 1f, dt);
+            MeetHands();
             if (!HoldsByHandle || !HoldByHandles(dt)) PlaceProps();
         }
 
@@ -554,6 +636,44 @@ namespace CrimsonVeil.Combat
             Vector3 shaft = (front * 0.28f + Vector3.down).normalized;
             if (thrust) shaft = (front + Vector3.down * 0.15f).normalized;
             if (Current == State.CaneBounced) shaft = (Vector3.up + front * 0.4f).normalized;
+            // (v0.219.3) where both were last frame (they are not the hands' children)
+            Vector3 caneGrip0 = cane.TransformPoint(caneHandle.grip); Quaternion caneRot0 = cane.rotation;
+            Vector3 censerGrip0 = censer != null && censerHandle.found ? censer.TransformPoint(censerHandle.grip) : Vector3.zero;
+            Quaternion censerRot0 = censer != null ? censer.rotation : Quaternion.identity;
+            if (PassesHands && HandingOver && rig.HandL != null && rig.HandR != null && rig.HasFist(rig.HandL) && rig.HasFist(rig.HandR))
+            {
+                // (v0.219.3) passing from fist to fist as he turns: the skull between the fists as they meet, the cane
+                // turning on smoothly (its roll kept) to stand as it is walked with; the censer hanging from the other fist
+                rig.OpenFingers(rig.HandL); rig.OpenFingers(rig.HandR);
+                Quaternion before = cane.rotation;   // (as last placed: the cane is not the hand's child)
+                // the wrist of the fist it is in (or going to) aimed on as when it holds it, so that the fist's own hold
+                // waits for the cane as the pass ends (unaimed it took the cane back 150 deg in a frame)
+                caneHeld.AimHaft(rig, cHand, cFore, -shaft, WristTurnMax, dt, 10f);
+                HeldProp.HoldByHandle(cane, caneHandle, rig.Grip(cHand), rig.Fist(cHand), caneAxis, caneEdge);
+                caneHeld.KeepInPlane(rig, cHand, PropDepth);
+                Quaternion held = cane.rotation;
+                cane.rotation = before;
+                Vector3 g = PassGrip(CaneInRight, out Transform holder);
+                Vector3 haft = cane.TransformDirection(caneHandle.haft).normalized;
+                Quaternion free = Quaternion.FromToRotation(haft, -shaft) * before;
+                // wholly in the fist's hold again as the pass ends, near the fist it goes to
+                float done = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0f, Mathf.Abs(handOverTo - CaneInRight)));
+                cane.rotation = Quaternion.Slerp(before, Quaternion.Slerp(free, held, done), Mathf.Max(1f - Mathf.Exp(-HandOverTurnRate * dt), done));
+                cane.position = g - (cane.TransformPoint(caneHandle.grip) - cane.position);
+                HeldProp.KeepAbove(cane, g, floor);
+                rig.CloseFingers(holder, cane.TransformPoint(caneHandle.grip), caneHeld.HaftNow, KnobRadius);
+                if (censer != null && !CenserBroken && censerHandle.found)
+                {
+                    Vector3 down = CenserDown();
+                    Vector3 s = PassGrip(1f - CaneInRight, out Transform sHolder);
+                    censer.rotation = Quaternion.FromToRotation(censerHandle.haft, down);
+                    censer.position = s - (censer.TransformPoint(censerHandle.grip) - censer.position);
+                    rig.CloseFingers(sHolder, s, down, ChainRadius);
+                }
+                settle = SettleTime;
+                FollowBoth(dt, caneGrip0, caneRot0, censerGrip0, censerRot0);
+                return true;
+            }
             caneHeld.AimHaft(rig, cHand, cFore, -shaft, WristTurnMax, dt, thrust ? 30f : 10f);
             HeldProp.HoldByHandle(cane, caneHandle, rig.Grip(cHand), rig.Fist(cHand), caneAxis, caneEdge);
             caneHeld.KeepInPlane(rig, cHand, PropDepth);
@@ -572,7 +692,41 @@ namespace CrimsonVeil.Combat
                 }
                 else censer.SetPositionAndRotation(rig.Grip(sHand), Lay(censerAxis, down));
             }
+            // (v0.219.3) just after a pass: caught up with the fists' holds at a hand's pace, not in a frame
+            if (settle > 0f)
+            {
+                settle -= dt;
+                if (FollowBoth(dt, caneGrip0, caneRot0, censerGrip0, censerRot0)) settle = 0f;
+            }
             return true;
+        }
+
+        /// <summary>(v0.219.3) How fast the cane's skull and the censer's chain may move as they pass from fist to fist, m/s:
+        /// as the wrists turned to take them, and as the arms swapped poses mid-pass, they leapt 20-30 cm a frame.</summary>
+        public const float PassFollowSpeed = 5f;
+        /// <summary>(v0.219.3) How fast the cane may turn as it passes, degrees a second (12 a frame).</summary>
+        public const float PassFollowTurn = 720f;
+        /// <summary>(v0.219.3) The longest it takes them to catch up with the fists' holds after a pass, seconds.</summary>
+        public const float SettleTime = 0.4f;
+        float settle;
+
+        /// <summary>(v0.219.3) Both props moved from where they were last frame towards where they are placed now, no faster
+        /// than <see cref="PassFollowSpeed"/> and <see cref="PassFollowTurn"/>. True once both are there.</summary>
+        bool FollowBoth(float dt, Vector3 caneGrip0, Quaternion caneRot0, Vector3 censerGrip0, Quaternion censerRot0)
+        {
+            bool there = Follow(cane, caneHandle.grip, caneGrip0, caneRot0, dt);
+            if (censer != null && !CenserBroken && censerHandle.found) there &= Follow(censer, censerHandle.grip, censerGrip0, censerRot0, dt);
+            return there;
+        }
+
+        static bool Follow(Transform prop, Vector3 gripLocal, Vector3 lastGrip, Quaternion lastRot, float dt)
+        {
+            Vector3 g = prop.TransformPoint(gripLocal); Quaternion r = prop.rotation;
+            Quaternion nr = Quaternion.RotateTowards(lastRot, r, PassFollowTurn * dt);
+            Vector3 ng = Vector3.MoveTowards(lastGrip, g, PassFollowSpeed * dt);
+            prop.rotation = nr;
+            prop.position = ng - (prop.TransformPoint(gripLocal) - prop.position);
+            return Quaternion.Angle(nr, r) < 2f && (ng - g).sqrMagnitude < 1e-4f;
         }
 
         /// <summary>Which way the censer hangs from his fist: swaying, swung round as he lets the miasma out.</summary>

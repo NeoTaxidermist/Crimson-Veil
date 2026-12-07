@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.219.2] – 2026-12-07
+### Opraveno
+- **Smrtka už nemá levou paži přerušenou** (uživatel: „smrtka mi přijde, že má přerušené ruce“).
+  - **Příčina:** levé předloktí a rukáv byly ve vahách modelu navázané na páteř místo na kosti paže. Šlo o 153 vrcholů 57–72 cm od středu těla, na levém předloktí bylo jen 7 vrcholů (na pravém 362). Když zvedl paži, ruka šla s ní a předloktí zůstalo u hrudi.
+    - `reaper_ai_fit.py` hledá holou kost předloktí podle světlé barvy. Na levé straně ji skoro nenašel, protože před ní visí přesýpací hodiny.
+  - **Oprava:** nový `ArtSource/reaper_left_arm.py` (Blender, pracuje s `ReaperAI.blend` a exportuje `Reaper.fbx`) přiřadí vrcholy trupu, které leží na levé paži, předloktí a nadloktí. Hranice je ve výšce jako u pravé paže, 11,5 cm nad loktem, s přechodem 6 cm. Výsledek: 254 vrcholů na předloktí, 52 na nadloktí a 11 v přechodu. Ruky a drápů se změna nedotkla.
+  - **Snímky** (M68): volná ruka teď visí na souvislém předloktí až do rukávu.
+- **Testy:** ReaperPlayTests a BestiaryModel prošly 14 z 14.
+
 ## [0.219.1] – 2026-12-06
 ### Změněno
 - **Morový doktor drží hůl zase za hlavici (lebku), jako před v0.219.0** (uživatel: „hůl skutečně bude držet za tu hlavici (lebku) tak jako předtím“).

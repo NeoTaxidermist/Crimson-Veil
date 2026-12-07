@@ -282,6 +282,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.219.2 (uživatel: „smrtka mi přijde, že má přerušené ruce“):**
+    - **Příčina:** vahy levého předloktí byly na `Spine`. `reaper_ai_fit.py` nenašel světlou kost levého předloktí, protože ji zakrývají hodiny.
+    - **Oprava:** `ArtSource/reaper_left_arm.py`, `DRY=1` jen vypíše. Před zápisem se záloha `ReaperAI.blend` a `Reaper.fbx` uložila do `scratchpad/bak`. Po exportu je potřeba `ImportAsset(ForceUpdate)` a přestavět prefab Reaper.
+    - **Měření v Unity:** LowerArm.L má 612 vrcholů (dřív 14), LowerArm.R 894.
+    - **Pozor (Lenovo, 2026-12-07):** `run_tests` přes MCP si každým spuštěním vynutí refresh s překladem. Domain reload trval ráno přes 2 minuty, spojení se přerušilo a test se nespustil (pětkrát dokola). Testy se dají spustit přes `execute_code` s `TestRunnerApi.Execute(...)`, výsledek se zapíše do `LocalLow/NeoTaxidermist/Crimson Veil/TestResults.xml`.
+    - **Ještě nesedí:** ve hře to uživatel neviděl. Mezi zápěstím a drápy je kostěný kroužek (je to část modelu, ne chyba vah).
   - **v0.219.1 (uživatel: „Ne, morový doktor hůl skutečně bude držet za tu hlavici (lebku) tak jako předtím“):**
     - **Úchop hole:** `caneHandle.grip` = `PlagueDoctor.CaneKnob` (0,0,0, počátek modelu v lebce). Builder ho nastaví po `BakeHandle`, směr násady zůstává změřený (−z k lebce). Prsty se svírají na poloměru `KnobRadius` 0,08.
     - **Snímky** (M72) ukazují pěst na lebce, při chůzi jde hůl šikmo dopředu k zemi.

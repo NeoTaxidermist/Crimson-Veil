@@ -282,6 +282,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.221.0 (uživatel: „pokračuj u ostatních“):**
+    - **Řezník:** 8 nových pohybů z Meshy, zapojené přes nový společný `CapturedMoves` (tabulka `MoveCue`: stav, pohyb, od fáze, do fáze). ButcherPlayTests prošly 22 z 22.
+    - **Vygenerováno dopředu, ještě nezapojeno:** Smrtka 6 (hook, glass, throw, stunned, toll, final), Morový doktor 7 (cane, bounced, miasma, vial, vanish, crows, cough), Šašek 7 (knives, flip, stab, laugh, dodge, box, mock), Ent 5 (roots, sweep, summon, noose, groan), Mnich se štítem 2 (bash, flail).
+    - **Meshy:** celkem 350 kreditů, zůstatek 573.
   - **v0.220.0 (uživatel: „tak to použij na pohyby bossů a nepřátel. U všech“, „proč si ostřím zase míří k hlavě…“, „Tak to oprav“):**
     - **Kat:** hraje sedm pohybů z Meshy (90 kreditů, zůstává asi 923). Postup: `scratchpad/motions.py`, potom `MotionBaker.BakeCreature("executioner", MotionBaker.Body)` a nakonec `MotionTrack` a mapování stavů v `Executioner.CapturedMove`.
     - **Ostří:** mezi údery míří k zemi a k protivníkovi, nikdy ne k hlavě (`HeldBlade.TowardFoe`).

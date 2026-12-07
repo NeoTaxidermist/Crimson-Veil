@@ -195,7 +195,39 @@ namespace CrimsonVeil.Combat
                 mocapHips = rig.Bone("Hips");
                 if (mocapHips != null) mocapHipsRest = mocapHips.localPosition;
             }
+            if (Captured != null && Captured.Length > 0 && rig.Model != null)
+                captured = new CapturedMoves(rig.Model, Captured, CapturedCues, 0.6f, 0.4f, nameof(State.Recover));
         }
+
+        /// <summary>(v0.221.0, the user: "pokračuj u ostatních") His other captured moves (Meshy text-to-motion, baked by
+        /// the level kit from Art/Mocap/meshy/butcher): the hook, the belly, the grab and slam, the meat, the guard, the
+        /// feeding, the roar and the stagger - played as the Executioner's (v0.220.0), the hook arm's moves mirrored with
+        /// the cleaver in his left hand. The chop, the sweep and the walk stay <see cref="ButcherMoves"/>'.</summary>
+        public BakedMotion[] Captured;
+        CapturedMoves captured;
+        /// <summary>The captured move on him now (its name), and how much of it, 0-1.</summary>
+        public string CapturedNow => captured?.Now;
+        public float CapturedWeight => captured != null ? captured.Weight : 0f;
+
+        static readonly MoveCue[] CapturedCues =
+        {
+            new MoveCue(nameof(State.HookWindup), "hook", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.HookFly), "hook", Beat.StrikeFrom, Beat.StrikeTo),
+            new MoveCue(nameof(State.HookPull), "hook", Beat.StrikeTo, Beat.End),
+            new MoveCue(nameof(State.HookStuck), "hook", Beat.StrikeTo, Beat.MoveTo),
+            new MoveCue(nameof(State.BellyWindup), "belly", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Belly), "belly", Beat.StrikeFrom, Beat.StrikeTo),
+            new MoveCue(nameof(State.GrabWindup), "grab", Beat.Start, Beat.MoveFrom),
+            new MoveCue(nameof(State.Grab), "grab", Beat.MoveFrom, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Hold), "grab", Beat.StrikeFrom, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Slam), "grab", Beat.StrikeFrom, Beat.StrikeTo),
+            new MoveCue(nameof(State.MeatWindup), "meat", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.MeatThrow), "meat", Beat.StrikeFrom, Beat.StrikeTo),
+            new MoveCue(nameof(State.Guard), "guard", Beat.LeadIn, Beat.End),
+            new MoveCue(nameof(State.Feed), "feed", Beat.LeadIn, Beat.End),
+            new MoveCue(nameof(State.Roar), "roar", Beat.LeadIn, Beat.End),
+            new MoveCue(nameof(State.Staggered), "staggered", Beat.LeadIn, Beat.End),
+        };
 
         Transform[] mocapBones;
         Quaternion[] mocapRest;
@@ -876,6 +908,7 @@ namespace CrimsonVeil.Combat
                 case State.SweepWindup: return Mathf.Clamp01(stateTime / (SweepWindupTime / Tempo));
                 case State.Sweep: return Mathf.Clamp01(stateTime / SweepTime);
                 case State.HookWindup: return Mathf.Clamp01(stateTime / (HookWindupTime / Tempo));
+                case State.HookFly: return Mathf.Clamp01(stateTime / (HookRange / HookSpeed));   // (v0.221.0) the throw's follow-through
                 case State.HookPull: return Mathf.Clamp01(stateTime / 0.7f);
                 case State.HookStuck: return Mathf.Clamp01(stateTime / HookStuckTime);
                 case State.BellyWindup: return Mathf.Clamp01(stateTime / (BellyWindupTime / Tempo));
@@ -944,6 +977,7 @@ namespace CrimsonVeil.Combat
             // (v0.216.4) blended as the weapons pass from hand to hand: the cleaver arm's pose passed to the other arm in one frame
             StepHandOver(dt);
             float inR = CleaverInRight;
+            captured?.Restore();   // (v0.221.0)
             rig.Spine?.Set(posed.spine); rig.Chest?.Set(posed.chest); rig.Head?.Set(posed.head);
             rig.ArmR?.Set(Mathf.Lerp(posed.armR, posed.armL, inR)); rig.ElbowR?.Set(Mathf.Lerp(posed.elbowR, posed.elbowL, inR));
             rig.ArmL?.Set(Mathf.Lerp(posed.armL, posed.armR, inR)); rig.ElbowL?.Set(Mathf.Lerp(posed.elbowL, posed.elbowR, inR));
@@ -955,6 +989,7 @@ namespace CrimsonVeil.Combat
             // (v0.216.0) the captured move over all that (the cleaver in his left hand: the mirrored clip)
             if (mocap != null && mocap.IsReady)
                 mocap.Apply(ButcherMoves.Choose(Current, Progress(), lastBlow, moving, dt > 0f ? moved / dt : 0f, ch == rig.HandL), dt);
+            captured?.Play(Current.ToString(), Progress(), CleaverInRight < 0.5f, dt);   // (v0.221.0) his other captured moves
             rig.Hands?.Apply(1f, 1f, dt);
             MeetHands();
             PlaceWeapons(dt);

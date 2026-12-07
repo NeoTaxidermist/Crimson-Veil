@@ -145,6 +145,19 @@ MonoBehaviour:
     haft: {x: 0, y: 0, z: -1}
     edge: {x: 0, y: 1, z: 0}
     found: 1
+  Captured:
+  - {fileID: 11400000, guid: 5ead4b2b81402794181f1088c8b822e3, type: 2}
+  - {fileID: 11400000, guid: a394d8eda4a1c2448b92ec8adec83ba2, type: 2}
+  - {fileID: 11400000, guid: 32f159394c725db48af39bea1bad3081, type: 2}
+  - {fileID: 11400000, guid: beddc25642f01c54d8ee4d44fc23673c, type: 2}
+  - {fileID: 11400000, guid: a1dce80db0a58cc449ba863678442bae, type: 2}
+  - {fileID: 11400000, guid: c0ecf35278c393b40bfb60b39768fe09, type: 2}
+  - {fileID: 11400000, guid: 1244502280d26c144bd822c937256fe9, type: 2}
+  - {fileID: 11400000, guid: dea1a065e3af94b41a3a4c94a254e26b, type: 2}
+  - {fileID: 11400000, guid: c24a341705bce6047b2f676023b52cbc, type: 2}
+  - {fileID: 11400000, guid: a181c8212c8543b43b158b1f234edf8f, type: 2}
+  - {fileID: 11400000, guid: 2355f5d6d54c7c34f9a0541e307d3af9, type: 2}
+  - {fileID: 11400000, guid: 828e012d83a1eba4fa86500a7ea44d0a, type: 2}
   moves: {fileID: 11400000, guid: 6c9f813f90f3b544d8415e79fe19e9f0, type: 2}
 --- !u!1001 &7386592471242294545
 PrefabInstance:

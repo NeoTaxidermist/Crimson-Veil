@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.221.0] – 2026-12-07
+### Přidáno
+- **Řezník dostal nahrané pohyby i pro ostatní útoky** (uživatel: „pokračuj u ostatních“). V Meshy jich vzniklo osm: hod hákem a přitažení, úder břichem, chycení, hod masem, kryt, krmení, řev a vrávorání po zásahu. Stálo to 80 kreditů. Sek shora, švih a chůze zůstávají z dřívějška (`ButcherMoves`).
+  - **`CapturedMoves`:** společný přehrávač pro všechny tvory. Každý stav má v tabulce svůj pohyb a úsek mezi dvěma změřenými fázemi pohybu. Zotavení nechá poslední pohyb doběhnout a pak ho pustí. Ruce se dají nechat na vlastních pózách tvora.
+  - **Zrcadlení:** když má sekáček v levé ruce, pohyby ruky s hákem se zrcadlí.
+  - **Testy:** ButcherPlayTests prošly 22 z 22.
+
 ## [0.220.0] – 2026-12-07
 ### Přidáno
 - **Kat se hýbe podle nahraných pohybů z Meshy** (uživatel: „tak to použij na pohyby bossů a nepřátel. U všech“). Prvních sedm pohybů je vygenerovaných přes Meshy text-to-motion: rozsudek, švih, ortel, nápor, omráčení, vyčerpání a řev. Stálo to 90 kreditů.

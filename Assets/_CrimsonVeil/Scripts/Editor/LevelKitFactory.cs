@@ -529,6 +529,7 @@ namespace CrimsonVeil.EditorTools
                 so.FindProperty("moves").objectReferenceValue = moves;
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
+            butcher.Captured = MotionBaker.BakeCreature("butcher", MotionBaker.Body);   // (v0.221.0) his other captured moves
             // (v0.216.2) the handles measured here, where the model's mesh can be read - in the game it cannot
             BakeHandle(butcher, "cleaverHandle", "Cleaver");
             BakeHandle(butcher, "hookHandle", "MeatHook");

@@ -145,6 +145,14 @@ MonoBehaviour:
     haft: {x: 0, y: 0, z: 1}
     edge: {x: 1, y: 0, z: 0}
     found: 1
+  Captured:
+  - {fileID: 11400000, guid: 58efde8e43ae9fe479b883f5f3bc25a5, type: 2}
+  - {fileID: 11400000, guid: d06e8c41d3114df46944f8f04c7b0f51, type: 2}
+  - {fileID: 11400000, guid: 58d577a93ce77094b999d6e1f16ec812, type: 2}
+  - {fileID: 11400000, guid: 201c0d3d1eb85604fa643cc2222eac8d, type: 2}
+  - {fileID: 11400000, guid: 3e68f4cdad326434188a576024f38ef0, type: 2}
+  - {fileID: 11400000, guid: 6b1915ce5e4339c488361230e91189fa, type: 2}
+  - {fileID: 11400000, guid: fa6083157a6358c4dba159d89911075f, type: 2}
 --- !u!1001 &7037908357870368358
 PrefabInstance:
   m_ObjectHideFlags: 0

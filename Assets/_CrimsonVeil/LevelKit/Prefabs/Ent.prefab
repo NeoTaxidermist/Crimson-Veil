@@ -136,6 +136,12 @@ MonoBehaviour:
   contactDamage: 0.5
   killY: -25
   HangedPrefab: {fileID: 6036604587003412533, guid: 2678692617b5477479c3326b8b0c3aa2, type: 3}
+  Captured:
+  - {fileID: 11400000, guid: 61aab6af47d94854b993c789f8772aa3, type: 2}
+  - {fileID: 11400000, guid: 2dccc6f512a06524ca4da3dbe8032e74, type: 2}
+  - {fileID: 11400000, guid: 4baf640ae4bcd6449ae3da0a43437fa6, type: 2}
+  - {fileID: 11400000, guid: 0b1e2ec4d797f754385f389ab97aba23, type: 2}
+  - {fileID: 11400000, guid: 84e38082106a27247ba37209ad7c69b1, type: 2}
 --- !u!1001 &5510567711351631139
 PrefabInstance:
   m_ObjectHideFlags: 0

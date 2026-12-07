@@ -146,7 +146,34 @@ namespace CrimsonVeil.Combat
             rig.GripAtKnuckles = FistRadius;
             // (v0.218.3, the user: "dodělej to" - the fingers 8-12 cm off the haft) shorter as they close round it
             rig.GripFingerScale = GripFingerScale;
+            if (Captured != null && Captured.Length > 0 && rig.Model != null)
+                captured = new CapturedMoves(rig.Model, Captured, CapturedCues, 0.6f, 0.4f, nameof(State.Recover));
         }
+
+        /// <summary>(v0.222.0, the user: "pokračuj u ostatních") His captured moves (Meshy text-to-motion, baked by the
+        /// level kit from Art/Mocap/meshy/jester): the knives, the flip, the stab, the laugh, the dodge, the box and the
+        /// mocking - over his own pose (the somersaults still turn him whole), mirrored with the knife in his left hand.</summary>
+        public BakedMotion[] Captured;
+        CapturedMoves captured;
+        /// <summary>The captured move on him now (its name), and how much of it, 0-1.</summary>
+        public string CapturedNow => captured?.Now;
+        public float CapturedWeight => captured != null ? captured.Weight : 0f;
+
+        static readonly MoveCue[] CapturedCues =
+        {
+            new MoveCue(nameof(State.KnivesWindup), "knives", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Knives), "knives", Beat.StrikeFrom, Beat.End),
+            new MoveCue(nameof(State.FlipWindup), "flip", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Flip), "flip", Beat.StrikeFrom, Beat.End),
+            new MoveCue(nameof(State.StabWindup), "stab", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Stab), "stab", Beat.StrikeFrom, Beat.StrikeTo),
+            // (not the laugh: its hands held its belly and pushed the marotte down along his forearm, and even with his own
+            // arms its bow tipped the marotte over, 0.18 up - he laughs his own way, the marotte brandished overhead)
+            new MoveCue(nameof(State.Dodge), "dodge", Beat.LeadIn, Beat.End),
+            new MoveCue(nameof(State.BoxWindup), "box", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Box), "box", Beat.StrikeFrom, Beat.End),
+            new MoveCue(nameof(State.Mock), "mock", Beat.LeadIn, Beat.End),
+        };
 
         // ------------------------------------------------------------------ the fight
 
@@ -567,10 +594,12 @@ namespace CrimsonVeil.Combat
             float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
             var mArm = side >= 0f ? rig.ArmR : rig.ArmL; var mElbow = side >= 0f ? rig.ElbowR : rig.ElbowL;
             var kArm = side >= 0f ? rig.ArmL : rig.ArmR; var kElbow = side >= 0f ? rig.ElbowL : rig.ElbowR;
+            captured?.Restore();   // (v0.222.0)
             rig.Spine?.Set(posed.spine); rig.Chest?.Set(posed.chest); rig.Head?.Set(posed.head);
             mArm?.Set(posed.armL); mElbow?.Set(posed.elbowL);
             kArm?.Set(posed.armR); kElbow?.Set(posed.elbowR);
             rig.ThighL?.Set(legL); rig.ThighR?.Set(legR); rig.KneeL?.Set(-kneeL); rig.KneeR?.Set(-kneeR);
+            if (!IsDecoy) captured?.Play(Current.ToString(), Progress(), side >= 0f, dt);   // (v0.222.0) his captured moves
             rig.Hands?.Apply(1f, 1f, dt);
             PlaceProps(dt);
         }

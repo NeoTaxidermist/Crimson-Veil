@@ -5,6 +5,19 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.222.0] – 2026-12-07
+### Přidáno
+- **Nahrané pohyby z Meshy mají Smrtka, Morový doktor, Šašek, Ent a Mnich se štítem** (uživatel: „pokračuj u ostatních“). Celkem 27 pohybů za 270 kreditů, přehrávaných společným `CapturedMoves`.
+  - **Smrtka:** hák kosou, přesýpací hodiny, hod, omráčení, zvonění umíráčku a poslední sek. Její původní sek kosou zůstává.
+  - **Morový doktor:** úder holí a její odražení, miasma z kadidelnice, hod lahvičkou, zmizení a návrat, vrány a kašel.
+  - **Šašek:** nože, salto, bodnutí, úskok, krabička a posměch. Smích zůstává jeho vlastní, protože předklon z Meshy shodil žezlo dolů (test `HisMarotte_StandsUpFromHisFist_AsHeLaughs`).
+  - **Ent:** kořeny, máchnutí paží, vyvolání, smyčka a sténání.
+  - **Mnich se štítem:** úder štítem a úder řemdihem.
+### Opraveno
+- **Zrcadlený pohyb se při otočce prolne**, místo aby se přepnul v jednom snímku (`MotionTrack.Drive`).
+- **Sek kosou Smrtky zůstává převedený původně** (v0.217). Při stavbě prefabu se znovu převáděl převodníkem z v0.220.0, ten bere pryč natočení boků. Ruka pak skočila o 0,32 m za snímek (`MotionBaker.ReaperReap`).
+- **Testy:** testy Kata, Řezníka, Smrtky, Doktora, Šaška, Enta a bestiáře prošly (60 a 25 testů).
+
 ## [0.221.0] – 2026-12-07
 ### Přidáno
 - **Řezník dostal nahrané pohyby i pro ostatní útoky** (uživatel: „pokračuj u ostatních“). V Meshy jich vzniklo osm: hod hákem a přitažení, úder břichem, chycení, hod masem, kryt, krmení, řev a vrávorání po zásahu. Stálo to 80 kreditů. Sek shora, švih a chůze zůstávají z dřívějška (`ButcherMoves`).

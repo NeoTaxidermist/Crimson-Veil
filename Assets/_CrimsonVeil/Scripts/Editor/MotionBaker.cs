@@ -44,7 +44,10 @@ namespace CrimsonVeil.EditorTools
         public static readonly Map[] Body = System.Array.FindAll(Upper, m => m.bone != "Hips");
 
         /// <summary>The Reaper's reap (Meshy text-to-motion task 01a247d9-0d47-7344-9329-50dd80ee6b4c, 10 credits).</summary>
-        public static BakedMotion ReaperReap() => Bake(Folder + "ReaperReapMotion.fbx", Folder + "ReaperReap.asset", Upper);
+        /// <remarks>(v0.222.0) Kept as baked (v0.217): rebaked since v0.220.0 its hips' yaw is taken off and the reap's hand
+        /// leapt 0.32 m a frame - its own tests were tuned on the first bake.</remarks>
+        public static BakedMotion ReaperReap() => AssetDatabase.LoadAssetAtPath<BakedMotion>(Folder + "ReaperReap.asset")
+                                                  ?? Bake(Folder + "ReaperReapMotion.fbx", Folder + "ReaperReap.asset", Upper);
 
         public static BakedMotion Bake(string fbx, string asset, Map[] maps)
         {

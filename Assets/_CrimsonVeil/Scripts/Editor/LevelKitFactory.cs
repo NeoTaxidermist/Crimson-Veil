@@ -426,6 +426,7 @@ namespace CrimsonVeil.EditorTools
             if (RiggedCreature(go, "PlagueDoctor", 14f, 6f, 5f, boss: true) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
             var doc = go.AddComponent<CrimsonVeil.Combat.PlagueDoctor>();
+            doc.Captured = MotionBaker.BakeCreature("plaguedoctor", MotionBaker.Body);   // (v0.222.0) his captured moves
             // (v0.219.0) held by their handles: the cane by its skull (v0.219.1), the censer by the top of its chain
             BakeHandle(doc, "caneHandle", "Cane", nearButt: true, gripShare: CrimsonVeil.Combat.PlagueDoctor.CaneGrip);
             {   // (v0.219.1) the shaft's way as measured, the fist on the skull knob
@@ -449,6 +450,7 @@ namespace CrimsonVeil.EditorTools
             if (RiggedCreature(go, "Jester", 6f, 2f, 5f, boss: true) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
             var jester = go.AddComponent<CrimsonVeil.Combat.Jester>();
+            jester.Captured = MotionBaker.BakeCreature("jester", MotionBaker.Body);   // (v0.222.0) his captured moves
             BakeHandle(jester, "marotteHandle", "Marotte");   // (v0.218.0: held by their handles)
             // (v0.218.1) the kunai laid by ArtSource/jester_knife.py: the grip's middle at its origin, the blade along +z, its
             // flat across x - measured, the narrow point of the blade was taken for the handle
@@ -479,6 +481,7 @@ namespace CrimsonVeil.EditorTools
             if (RiggedCreature(go, "Ent", 8f, 3f, 4f, boss: true) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
             var ent = go.AddComponent<CrimsonVeil.Combat.Ent>();
+            ent.Captured = MotionBaker.BakeCreature("ent", MotionBaker.Body);   // (v0.222.0) its captured moves
             var hanged = LevelKitCatalog.Entries.Find(e => e.id == "HangedMan");
             if (hanged != null) ent.HangedPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(hanged.PrefabPath);
             return go;
@@ -497,6 +500,7 @@ namespace CrimsonVeil.EditorTools
             if (wraith != null) reaper.SoulPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(wraith.PrefabPath);
             // (v0.217.0) his reap, captured (Meshy text-to-motion) and baked for his bones
             reaper.ReapMotion = MotionBaker.ReaperReap();
+            reaper.Captured = MotionBaker.BakeCreature("reaper", MotionBaker.Body);   // (v0.222.0) his other captured moves
             BakeHandle(reaper, "scytheHandle", "Scythe", nearButt: true, gripShare: CrimsonVeil.Combat.Reaper.SnathGrip);
             return go;
         }
@@ -508,7 +512,8 @@ namespace CrimsonVeil.EditorTools
             // (the model's shield sits inside the nested model prefab: the monk's script moves it under the Visual at runtime)
             if (RiggedCreature(go, "ShieldMonk", 7f, 2f, 4f) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);
-            go.AddComponent<CrimsonVeil.Combat.ShieldMonk>();
+            var monk = go.AddComponent<CrimsonVeil.Combat.ShieldMonk>();
+            monk.Captured = MotionBaker.BakeCreature("shieldmonk", MotionBaker.Body);   // (v0.222.0) his captured moves
             return go;
         }
 

@@ -110,6 +110,13 @@ MonoBehaviour:
     haft: {x: -0.00879674, y: -0.17413314, z: 0.98468274}
     edge: {x: 0, y: -1, z: 0}
     found: 1
+  Captured:
+  - {fileID: 11400000, guid: ca3cacd19a0189f489e0d1b69e3c0de0, type: 2}
+  - {fileID: 11400000, guid: 8f0893cade82a2c4a92b01b499e1675d, type: 2}
+  - {fileID: 11400000, guid: 29a7ca0715897e34bb9fe17e29da2bb3, type: 2}
+  - {fileID: 11400000, guid: fa22f3790467c1b4f9c949a07852ef6d, type: 2}
+  - {fileID: 11400000, guid: cbeb85a261de5e345870405a029852b8, type: 2}
+  - {fileID: 11400000, guid: 562dbce581c677d4794e97966449c2ff, type: 2}
 --- !u!1 &5424775781054848432
 GameObject:
   m_ObjectHideFlags: 0

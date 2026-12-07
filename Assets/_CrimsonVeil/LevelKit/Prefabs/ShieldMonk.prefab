@@ -113,6 +113,9 @@ MonoBehaviour:
   flailRange: 2.8
   flailDamage: 1
   flailCooldown: 2.4
+  Captured:
+  - {fileID: 11400000, guid: 7eec49a57b59047468d7a3552a20cc3b, type: 2}
+  - {fileID: 11400000, guid: e04a5f59587d6f940979fd53c91952b8, type: 2}
 --- !u!1 &3733095977915233017
 GameObject:
   m_ObjectHideFlags: 0

@@ -140,7 +140,31 @@ namespace CrimsonVeil.Combat
             var model = visual != null ? CreatureParts.Find(visual, "Model") : null;
             if (ReapMotion != null && model != null) reapPose = new MotionPose(ReapMotion, model) { Twist = ReapTwist, Spread = ReapSpread };
             if (scythe != null && scytheHandle.found) blade = new HeldBlade(scythe, scytheHandle, false, 0.9f);
+            if (Captured != null && Captured.Length > 0 && model != null)
+                captured = new CapturedMoves(model, Captured, CapturedCues, ReapTwist, ReapSpread, nameof(State.Recover));
         }
+
+        /// <summary>(v0.222.0, the user: "pokračuj u ostatních") His other captured moves (Meshy text-to-motion, baked by
+        /// the level kit from Art/Mocap/meshy/reaper): the hook, the hourglass, the throw, the stun, the toll and the
+        /// final reap - played as his reap is, mirrored with the scythe in his left hand.</summary>
+        public BakedMotion[] Captured;
+        CapturedMoves captured;
+        /// <summary>The captured move on him now (its name), and how much of it, 0-1.</summary>
+        public string CapturedNow => captured?.Now;
+        public float CapturedWeight => captured != null ? captured.Weight : 0f;
+
+        static readonly MoveCue[] CapturedCues =
+        {
+            new MoveCue(nameof(State.HookWindup), "hook", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Hook), "hook", Beat.StrikeFrom, Beat.End),
+            new MoveCue(nameof(State.GlassWindup), "glass", Beat.LeadIn, Beat.End),
+            new MoveCue(nameof(State.ThrowWindup), "throw", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Throw), "throw", Beat.StrikeFrom, Beat.End),
+            new MoveCue(nameof(State.Stunned), "stunned", Beat.LeadIn, Beat.End),
+            new MoveCue(nameof(State.Toll), "toll", Beat.LeadIn, Beat.End),
+            new MoveCue(nameof(State.FinalWindup), "final", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Final), "final", Beat.StrikeFrom, Beat.StrikeTo),
+        };
 
         /// <summary>(v0.217.0) Where in the captured reap he is and how much of it is on him: the wind-up, the reap and the
         /// recovery after it run through the clip; anything else lets it go.</summary>
@@ -519,6 +543,7 @@ namespace CrimsonVeil.Combat
                 case State.Fade: return Mathf.Clamp01(stateTime / FadeTime);
                 case State.SoulsWindup: return Mathf.Clamp01(stateTime / (SoulsWindupTime / Tempo));
                 case State.ThrowWindup: return Mathf.Clamp01(stateTime / (ThrowWindupTime / Tempo));
+                case State.Throw: return Mathf.Clamp01(stateTime / 0.6f);   // (v0.222.0) the throw's follow-through
                 case State.Stunned: return Mathf.Clamp01(stateTime / StunTime);
                 case State.Recover: return Mathf.Clamp01(stateTime / RecoverTime);
                 case State.Toll: return Mathf.Clamp01(stateTime / TollTime);
@@ -551,9 +576,13 @@ namespace CrimsonVeil.Combat
             var aArm = side >= 0f ? rig.ArmR : rig.ArmL; var aElbow = side >= 0f ? rig.ElbowR : rig.ElbowL;
             var oArm = side >= 0f ? rig.ArmL : rig.ArmR; var oElbow = side >= 0f ? rig.ElbowL : rig.ElbowR;
             reapPose?.Restore();
+            captured?.Restore();   // (v0.222.0)
             rig.Spine?.Set(posed.spine); rig.Chest?.Set(posed.chest); rig.Head?.Set(posed.head);
             aArm?.Set(posed.armL); aElbow?.Set(posed.elbowL);
             oArm?.Set(posed.armR); oElbow?.Set(posed.elbowR);
+            // (v0.222.0) his other captured moves under the reap: laid over it, one fading out as the reap came in threw his
+            // hand 0.32 m in a frame
+            captured?.Play(Current.ToString(), Progress(), ScytheHand(out _) == rig.HandL, dt);
             ReapClip(dt);
             if (ReapMotionWeight > 0f) reapPose.Apply(ReapMotionTime, ReapMotionWeight);
             // (v0.217.1: the claws now close - reaper_fingers.py - the scythe hand round the snath, the other only while it

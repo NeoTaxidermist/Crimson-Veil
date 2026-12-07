@@ -244,7 +244,8 @@ namespace CrimsonVeil.Combat
         /// <paramref name="want"/> (0-1), <paramref name="mirror"/>ed or not: eased there from how it was.</summary>
         public void Drive(BakedMotion m, float t, float want, bool mirror, float dt)
         {
-            if (m != cur)
+            // (v0.222.0) turned round, the move mirrored: crossfaded as a new one - swapped in a frame the hand leapt 0.32 m
+            if (m != cur || (m != null && mirror != curMirror && Weight > 0f))
             {
                 if (cur != null && Weight > prevWeight) { prev = cur; prevT = curT; prevMirror = curMirror; prevWeight = Weight; prevArms = Arms; }
                 cur = m; Weight = 0f;

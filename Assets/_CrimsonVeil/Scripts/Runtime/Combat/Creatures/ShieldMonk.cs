@@ -164,7 +164,26 @@ namespace CrimsonVeil.Combat
                 var hh = new CrimsonVeil.Player.HeroHands(model, hips);
                 if (hh.IsReady) hands = hh;   // (fists: one round the shield's grip, one round the flail's haft)
             }
+            if (Captured != null && Captured.Length > 0)
+                captured = new CapturedMoves(model, Captured, CapturedCues, 0.6f, 0.4f, nameof(State.Recover));
         }
+
+        /// <summary>(v0.222.0, the user: "pokračuj u ostatních") His captured moves (Meshy text-to-motion, baked by the
+        /// level kit from Art/Mocap/meshy/shieldmonk): the shield bash and the flail's blow - over his own pose, mirrored
+        /// with the shield on his right arm.</summary>
+        public BakedMotion[] Captured;
+        CapturedMoves captured;
+        /// <summary>The captured move on him now (its name), and how much of it, 0-1.</summary>
+        public string CapturedNow => captured?.Now;
+        public float CapturedWeight => captured != null ? captured.Weight : 0f;
+
+        static readonly MoveCue[] CapturedCues =
+        {
+            new MoveCue(nameof(State.Windup), "bash", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Bash), "bash", Beat.StrikeFrom, Beat.StrikeTo),
+            new MoveCue(nameof(State.FlailWindup), "flail", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.FlailSwing), "flail", Beat.StrikeFrom, Beat.StrikeTo),
+        };
 
         /// <summary>0..1 through the current wind-up / bash / recovery.</summary>
         float StateProgress()
@@ -355,9 +374,11 @@ namespace CrimsonVeil.Combat
             var shieldElbow = side >= 0f ? elbowRJ : elbowLJ;
             var freeArm = side >= 0f ? armLJ : armRJ;
             var freeElbow = side >= 0f ? elbowLJ : elbowRJ;
+            captured?.Restore();   // (v0.222.0)
             spineJ?.Set(posed.spine); chestJ?.Set(posed.chest); headJ?.Set(posed.head);
             shieldArm?.Set(posed.armL); shieldElbow?.Set(posed.elbowL);
             freeArm?.Set(posed.armR); freeElbow?.Set(posed.elbowR);
+            captured?.Play(Current.ToString(), StateProgress(), side >= 0f, dt);   // (v0.222.0) his captured moves
             hands?.Apply(1f, 1f, dt);
             AnimateFlail(dt);
             if (shield == null) return;

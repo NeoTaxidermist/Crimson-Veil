@@ -282,6 +282,11 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.222.0 (uživatel: „pokračuj u ostatních“):**
+    - **Zapojeno:** pohyby z Meshy mají Smrtka (6), Morový doktor (7), Šašek (6, smích ne), Ent (5) a Mnich se štítem (2), vždy přes tabulku `CapturedCues` ve třídě tvora a `BakeCreature` v LevelKitFactory.
+    - **Smrtka:** `MotionBaker.ReaperReap` už sek kosou nepřepéká.
+    - **Testy:** boss testy prošly.
+    - **Zbývá:** Přízrak (procedurální `EnemyAnimator`, kostra se zatím neověřovala), ostatní nepřátelé bez kostry a Oběšenec (jiná kostra, 35 kostí). Snímky Enta a Mnicha jsem nedělal.
   - **v0.221.0 (uživatel: „pokračuj u ostatních“):**
     - **Řezník:** 8 nových pohybů z Meshy, zapojené přes nový společný `CapturedMoves` (tabulka `MoveCue`: stav, pohyb, od fáze, do fáze). ButcherPlayTests prošly 22 z 22.
     - **Vygenerováno dopředu, ještě nezapojeno:** Smrtka 6 (hook, glass, throw, stunned, toll, final), Morový doktor 7 (cane, bounced, miasma, vial, vanish, crows, cough), Šašek 7 (knives, flip, stab, laugh, dodge, box, mock), Ent 5 (roots, sweep, summon, noose, groan), Mnich se štítem 2 (bash, flail).

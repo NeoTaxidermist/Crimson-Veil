@@ -117,7 +117,31 @@ namespace CrimsonVeil.Combat
         void SetupRig()
         {
             rig = BossRig.Build(visual, chestTo: "Neck", headOnNeck: true);
+            if (Captured != null && Captured.Length > 0 && rig.Model != null)
+                captured = new CapturedMoves(rig.Model, Captured, CapturedCues, 0.6f, 0.4f, nameof(State.Recover));
         }
+
+        /// <summary>(v0.222.0, the user: "pokračuj u ostatních") Its captured moves (Meshy text-to-motion, baked by the
+        /// level kit from Art/Mocap/meshy/ent): the roots, the sweep, the summoning, the noose and the groan - over its own
+        /// pose, mirrored with its front arm the left.</summary>
+        public BakedMotion[] Captured;
+        CapturedMoves captured;
+        /// <summary>The captured move on it now (its name), and how much of it, 0-1.</summary>
+        public string CapturedNow => captured?.Now;
+        public float CapturedWeight => captured != null ? captured.Weight : 0f;
+
+        static readonly MoveCue[] CapturedCues =
+        {
+            new MoveCue(nameof(State.RootsWindup), "roots", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Roots), "roots", Beat.StrikeFrom, Beat.MoveTo),
+            new MoveCue(nameof(State.SweepWindup), "sweep", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Sweep), "sweep", Beat.StrikeFrom, Beat.StrikeTo),
+            new MoveCue(nameof(State.SummonWindup), "summon", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Summon), "summon", Beat.StrikeFrom, Beat.End),
+            new MoveCue(nameof(State.NooseWindup), "noose", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Noose), "noose", Beat.StrikeFrom, Beat.End),
+            new MoveCue(nameof(State.Groan), "groan", Beat.LeadIn, Beat.End),
+        };
 
         protected override void OnEnable() { base.OnEnable(); Active = this; CrimsonVeil.CameraSystem.CameraFraming.Join(this); }
         protected override void OnDisable() { base.OnDisable(); if (Active == this) Active = null; CrimsonVeil.CameraSystem.CameraFraming.Leave(this); }
@@ -381,10 +405,12 @@ namespace CrimsonVeil.Combat
             float side = visual != null ? visual.TransformDirection(Vector3.right).x : Facing;
             var fArm = side >= 0f ? rig.ArmR : rig.ArmL; var fElbow = side >= 0f ? rig.ElbowR : rig.ElbowL;
             var bArm = side >= 0f ? rig.ArmL : rig.ArmR; var bElbow = side >= 0f ? rig.ElbowL : rig.ElbowR;
+            captured?.Restore();   // (v0.222.0)
             rig.Spine?.Set(posed.spine); rig.Chest?.Set(posed.chest); rig.Head?.Set(posed.head);
             fArm?.Set(posed.armL); fElbow?.Set(posed.elbowL);
             bArm?.Set(posed.armR); bElbow?.Set(posed.elbowR);
             rig.ThighL?.Set(legL); rig.ThighR?.Set(legR); rig.KneeL?.Set(-kneeL); rig.KneeR?.Set(-kneeR);
+            captured?.Play(Current.ToString(), Progress(), side < 0f, dt);   // (v0.222.0) its captured moves
         }
     }
 

@@ -149,7 +149,34 @@ namespace CrimsonVeil.Combat
         void SetupRig()
         {
             rig = BossRig.Build(visual);
+            if (Captured != null && Captured.Length > 0 && rig.Model != null)
+                captured = new CapturedMoves(rig.Model, Captured, CapturedCues, 0.6f, 0.4f, nameof(State.Recover));
         }
+
+        /// <summary>(v0.222.0, the user: "pokračuj u ostatních") His captured moves (Meshy text-to-motion, baked by the
+        /// level kit from Art/Mocap/meshy/plaguedoctor): the cane, its bounce, the censer's miasma, the vial, the vanishing,
+        /// the crows and the cough - over his own pose, mirrored with the cane in his left hand.</summary>
+        public BakedMotion[] Captured;
+        CapturedMoves captured;
+        /// <summary>The captured move on him now (its name), and how much of it, 0-1.</summary>
+        public string CapturedNow => captured?.Now;
+        public float CapturedWeight => captured != null ? captured.Weight : 0f;
+
+        static readonly MoveCue[] CapturedCues =
+        {
+            new MoveCue(nameof(State.CaneWindup), "cane", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Cane), "cane", Beat.StrikeFrom, Beat.StrikeTo),
+            new MoveCue(nameof(State.CaneBounced), "bounced", Beat.LeadIn, Beat.End),
+            new MoveCue(nameof(State.MiasmaWindup), "miasma", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Miasma), "miasma", Beat.StrikeFrom, Beat.StrikeTo),
+            new MoveCue(nameof(State.VialWindup), "vial", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.VialThrow), "vial", Beat.StrikeFrom, Beat.StrikeTo),
+            new MoveCue(nameof(State.Vanish), "vanish", Beat.LeadIn, Beat.MoveTo),
+            new MoveCue(nameof(State.Appear), "vanish", Beat.MoveTo, Beat.End),
+            new MoveCue(nameof(State.CrowWindup), "crows", Beat.Start, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Crows), "crows", Beat.StrikeFrom, Beat.End),
+            new MoveCue(nameof(State.Cough), "cough", Beat.LeadIn, Beat.End),
+        };
 
         // ------------------------------------------------------------------ the fight
 
@@ -607,10 +634,12 @@ namespace CrimsonVeil.Combat
             bool caneR = CaneInRight >= 0.5f;
             var cArm = caneR ? rig.ArmR : rig.ArmL; var cElbow = caneR ? rig.ElbowR : rig.ElbowL;
             var sArm = caneR ? rig.ArmL : rig.ArmR; var sElbow = caneR ? rig.ElbowL : rig.ElbowR;
+            captured?.Restore();   // (v0.222.0)
             rig.Spine?.Set(posed.spine); rig.Chest?.Set(posed.chest); rig.Head?.Set(posed.head);
             cArm?.Set(posed.armL); cElbow?.Set(posed.elbowL);
             sArm?.Set(posed.armR); sElbow?.Set(posed.elbowR);
             rig.ThighL?.Set(legL); rig.ThighR?.Set(legR); rig.KneeL?.Set(-kneeL); rig.KneeR?.Set(-kneeR);
+            captured?.Play(Current.ToString(), Progress(), !caneR, dt);   // (v0.222.0) his captured moves
             rig.Hands?.Apply(1f, 1f, dt);
             MeetHands();
             if (!HoldsByHandle || !HoldByHandles(dt)) PlaceProps();

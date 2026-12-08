@@ -282,6 +282,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.227.3 (uživatel: „je na tom prvním obrázku zase sekera ostřím nahoru?“):**
+    - **Hotovo:** ano, byla. Kat teď má pravidlo Řezníka „mezi údery nikdy ostřím nahoru“ (`NoEdgeUp`), platí i při předávání sekery z ruky do ruky. Testy Kata 14 z 14.
+    - **Ještě nesedí:** konec nápřahu k rozsudku a klečení ve vyčerpání jsou spíš ostřím ke kameře.
+    - **Další krok (čeká na uživatele):** převázat další bossy přes Meshy (5 kreditů na bosse).
   - **v0.227.2 (uživatel: „dodělej, co nesedí, a tu Katovu sekeru“):**
     - **Hotovo:** sukně visí z boků a z `Tatter` místo stehen, sekera na konci řevu je před ním a ostří dává přednost ploše čepele ke kameře. Testy Kata prošly 14 z 14.
     - **Ještě nesedí:** sekera je ostřím ke kameře těsně před úderem rozsudku. Uvolnit to brání pravidla „ostří nikdy k hlavě“ a „nikdy dozadu“, protože topor tam míří dopředu dolů.

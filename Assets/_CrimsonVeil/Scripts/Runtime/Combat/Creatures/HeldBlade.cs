@@ -98,6 +98,7 @@ namespace CrimsonVeil.Combat
         {
             Vector3 goal = (front + Vector3.down).normalized;
             Vector3 toHead = head - HeadNow;
+            bool hanging = HeadNow.y < head.y - 1f;   // (v0.227.3) the axe's head well below his own: hanging, not raised
             Vector3 start = Vector3.ProjectOnPlane(goal, haft);
             if (start.sqrMagnitude < 1e-4f) start = Vector3.ProjectOnPlane(Vector3.up, haft);
             if (start.sqrMagnitude < 1e-4f) start = Vector3.ProjectOnPlane(Vector3.right, haft);
@@ -111,7 +112,8 @@ namespace CrimsonVeil.Combat
                 if (off < HeadCone) continue;
                 // (v0.227.2) where asked, a way across the picture beats one into its depth (the face shows, not the edge
                 // as a bare stick) - yet never one turned back from the foe
-                float backOff = FaceView > 0f && Vector3.Dot(e, front) < -0.2f ? 2f : 0f;
+                if (NoEdgeUp && FaceView > 0f && e.y > EdgeUpMost) continue;   // (v0.227.3) nor up, where that is asked
+                float backOff = FaceView > 0f && Vector3.Dot(e, front) < -0.2f && (e.y > -0.5f || !hanging) ? 2f : 0f;   // (down to the ground and a little back is how a hanging axe hangs)
                 float score = Vector3.Dot(e, goal) - FaceView * Mathf.Abs(e.z) - backOff;
                 if (score > bestScore) { bestScore = score; best = e; }
             }

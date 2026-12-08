@@ -99,7 +99,9 @@ namespace CrimsonVeil.Combat
                 axeHandle = HeldProp.HandleOf(axe);
                 axeHandle.edge = -axeHandle.edge;
             }
-            blade = new HeldBlade(axe, axeHandle, false, AxeHeadAt(axe, axeHandle)) { FaceView = 0.6f };
+            // (v0.227.3, the user: "proč je na tom prvním obrázku zase sekera ostřím nahoru?") between the blows never
+            // the edge up, as the Butcher's cleaver (v0.218.3)
+            blade = new HeldBlade(axe, axeHandle, false, AxeHeadAt(axe, axeHandle)) { FaceView = 0.6f, NoEdgeUp = true };
             if (visual != null)
                 foreach (var r in visual.GetComponentsInChildren<Renderer>(true))
                     foreach (var m in r.sharedMaterials)
@@ -614,6 +616,9 @@ namespace CrimsonVeil.Combat
                 if (passing && HandOver.PassAcross(rig, axe, axeHandle, AxeInRight, false, out Vector3 between))
                 {
                     blade.Reset();
+                    // (v0.227.3) passed from fist to fist as he raises it for the verdict: its edge faced up (the Butcher's
+                    // cleaver turns down here too)
+                    if (Current != State.Stuck) blade.EdgeNotUp(between);
                     HeldProp.KeepAbove(axe, between, transform.position.y, above);
                     EaseAxe(dt);
                     return;

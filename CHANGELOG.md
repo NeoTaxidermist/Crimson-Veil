@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.227.3] – 2026-12-08
+### Opraveno
+- **Katova sekera ostřím nahoru** (uživatel: „je na tom prvním obrázku zase sekera ostřím nahoru?“):
+  - **Příčina:** Kat neměl pravidlo „mezi údery nikdy ostřím nahoru“, které má Řezník (`HeldBlade.NoEdgeUp`). První snímek nápřahu je navíc předávání sekery z ruky do ruky, kde se otočení ostří vůbec nepočítalo. Moje v0.227.2 k tomu přidala ostří nahoru na konci řevu, při omráčení a vyčerpání.
+  - **Oprava:** Kat má `NoEdgeUp`, výběr ostří (`FoeWay`) polohy ostřím nahoru přeskočí a při předávání se ostří otočí dolů (`EdgeNotUp`). Visící sekera smí mít ostří dolů a trochu dozadu, jak přirozeně visí.
+  - **Testy:** testy Kata a klip pohybů prošly 14 z 14. Mezi údery už žádný snímek ostřím nahoru.
+### Ještě nesedí
+- Poslední zlomek vteřiny nápřahu k rozsudku a klečení ve vyčerpání ukazují sekeru víc ostřím ke kameře než plochou.
+
 ## [0.227.2] – 2026-12-08
 ### Opraveno
 - **Katova sekera a sukně** (uživatel: „dodělej, co nesedí, a tu Katovu sekeru“):

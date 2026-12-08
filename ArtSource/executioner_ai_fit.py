@@ -5,6 +5,9 @@ CFG = {
     "keep": ["Axe"],
     # skin weights from Meshy's auto-rig (5 credits), mapped onto our bones
     "weights_glb": r"meshy_exec\rigged_character.glb",
+    # the skirt off the thighs: kept on a thigh within 0.17 m of its bone, none past 0.30; hung from the hips, below 1.15 m
+    # wholly from the Tatter chains (spring bones)
+    "skirt": {"core": 0.17, "out": 0.30, "top": 1.40, "full": 1.15},
     "bone_map": {"Hips": "Hips", "Spine02": "Spine", "Spine01": "Chest", "Spine": "Chest", "neck": "Neck",
                  "Head": "Head", "head_end": "Head", "headfront": "Head",
                  "LeftShoulder": "Shoulder.L", "LeftArm": "UpperArm.L", "LeftForeArm": "LowerArm.L", "LeftHand": "Hand.L",

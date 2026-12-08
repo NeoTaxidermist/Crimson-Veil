@@ -88,6 +88,9 @@ namespace CrimsonVeil.Combat
         /// head between the blows, degrees - measured in the world, not about the haft: about the haft, held up behind or over
         /// his head, the edge to the foe counted as "at his head" and it turned back, away from the foe.</summary>
         public const float HeadCone = 55f;
+        /// <summary>(v0.227.2) How much <see cref="FoeWay"/> prefers an edge across the picture to one into its depth
+        /// (0: not at all; the Executioner's axe raised overhead showed the camera its edge, a bare stick).</summary>
+        public float FaceView;
 
         /// <summary>(v0.220.0) Across <paramref name="haft"/>, the way nearest down and to the foe that keeps
         /// <see cref="HeadCone"/> off the way to <paramref name="head"/> (or the furthest off it where none does).</summary>
@@ -106,7 +109,10 @@ namespace CrimsonVeil.Combat
                 float off = toHead.sqrMagnitude > 1e-4f ? Vector3.Angle(e, toHead) : 180f;
                 if (off > furthestOff) { furthestOff = off; furthest = e; }
                 if (off < HeadCone) continue;
-                float score = Vector3.Dot(e, goal);
+                // (v0.227.2) where asked, a way across the picture beats one into its depth (the face shows, not the edge
+                // as a bare stick) - yet never one turned back from the foe
+                float backOff = FaceView > 0f && Vector3.Dot(e, front) < -0.2f ? 2f : 0f;
+                float score = Vector3.Dot(e, goal) - FaceView * Mathf.Abs(e.z) - backOff;
                 if (score > bestScore) { bestScore = score; best = e; }
             }
             return bestScore > float.MinValue ? best : furthest;

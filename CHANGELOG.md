@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.227.2] – 2026-12-08
+### Opraveno
+- **Katova sekera a sukně** (uživatel: „dodělej, co nesedí, a tu Katovu sekeru“):
+  - **Sukně:** už se při kroku nedělí mezi nohy jako kalhoty. Stehno drží jen kůži do 0,17 m od své kosti, od 0,30 m nic. Zbytek visí z boků a níž z houpajících se kostí `Tatter` (`ai_fit.py`, nastavení `skirt`).
+  - **Řev:** na konci řevu visela sekera rovně dolů za nohou, protože zápěstí ji nemůže postavit nahoru. Teď ji Kat drží šikmo dopředu dolů před sebou a je celá vidět.
+  - **Ostří:** mezi údery dává přednost poloze, kdy je vidět plocha čepele, ne ostří (`HeldBlade.FaceView`). Nikdy ale ostřím k hlavě ani dozadu.
+  - **Testy:** testy Kata prošly 14 z 14.
+### Ještě nesedí
+- Poslední zlomek vteřiny nápřahu k rozsudku, těsně před úderem, je sekera ostřím ke kameře. Na vrcholu nápřahu je vidět celá.
+
 ## [0.227.1] – 2026-12-08
 ### Opraveno
 - **Katovy paže už nejsou průhledné ani gumové** (uživatel: „zase je skrz ty ruce vidět, a taky jsou divně gumově ohnuté“):

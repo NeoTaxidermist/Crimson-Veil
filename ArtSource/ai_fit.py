@@ -591,6 +591,67 @@ stats["bridges"] = len(cut)
 bmesh.ops.delete(bm, geom=cut, context='FACES_ONLY')
 bm.to_mesh(new.data); bm.free()
 
+# ---- 3e. (v0.227.2, the user: "dodělej, co nesedí") a skirt over the thighs: Meshy bound all of it to the thighs, so it
+# split between the legs like trousers at every step. CFG "skirt": {"core", "out", "top", "full"} (m, rig space): of a
+# thigh's weight a vertex keeps all within "core" of the thigh bone, none beyond "out" (smoothly between); what it lets go
+# hangs from the hips at the top and, from "top" down to "full", from the nearest of the rig's Tatter chains (spring bones
+# that swing), shared between the two chains nearest round the hips and between the two links nearest in height.
+if MESHY and C.get("skirt"):
+    sk = C["skirt"]
+    def sstep(e0, e1, x):
+        t_ = max(0.0, min(1.0, (x - e0) / (e1 - e0))); return t_ * t_ * (3 - 2 * t_)
+    hipc = segs[C.get("hips", "Hips")][0]
+    chains = {}
+    for pbn in segs:
+        if pbn.startswith("Tatter.") and pbn.count(".") == 2:
+            n_, k_ = pbn.split(".")[1:]; chains.setdefault(int(n_), {})[int(k_)] = pbn
+    for n_ in chains:
+        if C.get("hips", "Hips") not in new.vertex_groups: new.vertex_groups.new(name=C.get("hips", "Hips"))
+        for pbn in chains[n_].values():
+            if pbn not in new.vertex_groups: new.vertex_groups.new(name=pbn)
+    cang = {n_: math.atan2(segs[c[0]][0].y - hipc.y, segs[c[0]][0].x - hipc.x) for n_, c in chains.items()}
+    moved_ = 0
+    gi = {g.name: g.index for g in new.vertex_groups}
+    for v in new.data.vertices:
+        p = vco[v.index]
+        let = 0.0
+        for sd in ("L", "R"):
+            ln = f"{LEG[0]}.{sd}"
+            if ln not in gi: continue
+            w = next((ge.weight for ge in v.groups if ge.group == gi[ln]), 0.0)
+            if w <= 0.0: continue
+            d = seg_dist(p, *segs[ln])
+            keep = w * (1.0 - sstep(sk["core"], sk["out"], d))
+            if keep < w:
+                let += w - keep
+                if keep > 1e-4: new.vertex_groups[ln].add([v.index], keep, 'REPLACE')
+                else: new.vertex_groups[ln].remove([v.index])
+        if let <= 1e-4: continue
+        moved_ += 1
+        hang = sstep(sk["top"], sk["full"], p.z) if chains else 0.0   # (top > full: 0 at the top, 1 below "full")
+        targets = {C.get("hips", "Hips"): let * (1.0 - hang)}
+        if hang > 0.0:
+            a_ = math.atan2(p.y - hipc.y, p.x - hipc.x)
+            near_ = sorted(chains, key=lambda n_: abs((a_ - cang[n_] + math.pi) % (2 * math.pi) - math.pi))[:2]
+            da = [abs((a_ - cang[n_] + math.pi) % (2 * math.pi) - math.pi) for n_ in near_]
+            share = [1.0, 0.0] if len(near_) < 2 or da[0] + da[1] < 1e-6 else [da[1] / (da[0] + da[1]), da[0] / (da[0] + da[1])]
+            for n_, sh in zip(near_, share):
+                links = sorted(chains[n_].items())
+                zs = [segs[b_][0].z for _, b_ in links]
+                # the link the height falls in, shared with the next one down towards its end
+                for i_ in range(len(links)):
+                    lo = zs[i_ + 1] if i_ + 1 < len(links) else segs[links[i_][1]][1].z
+                    if p.z >= lo or i_ == len(links) - 1:
+                        f_ = 0.0 if i_ + 1 >= len(links) else max(0.0, min(1.0, (zs[i_] - p.z) / max(zs[i_] - lo, 1e-6)))
+                        targets[links[i_][1]] = targets.get(links[i_][1], 0.0) + let * hang * sh * (1.0 - 0.5 * f_)
+                        if i_ + 1 < len(links): targets[links[i_ + 1][1]] = targets.get(links[i_ + 1][1], 0.0) + let * hang * sh * 0.5 * f_
+                        break
+        for tn, tw in targets.items():
+            if tw <= 1e-5: continue
+            old_ = next((ge.weight for ge in v.groups if ge.group == gi[tn]), 0.0)
+            new.vertex_groups[tn].add([v.index], old_ + tw, 'REPLACE')
+    stats["skirt"] = moved_
+
 # ---- 4. inverse skinning
 skin = {n: rig.pose.bones[n].matrix @ rig.pose.bones[n].bone.matrix_local.inverted() for n in names if n in rig.pose.bones}
 rw = rig.matrix_world

@@ -282,6 +282,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.227.2 (uživatel: „dodělej, co nesedí, a tu Katovu sekeru“):**
+    - **Hotovo:** sukně visí z boků a z `Tatter` místo stehen, sekera na konci řevu je před ním a ostří dává přednost ploše čepele ke kameře. Testy Kata prošly 14 z 14.
+    - **Ještě nesedí:** sekera je ostřím ke kameře těsně před úderem rozsudku. Uvolnit to brání pravidla „ostří nikdy k hlavě“ a „nikdy dozadu“, protože topor tam míří dopředu dolů.
+    - **Další krok (čeká na uživatele):** převázat další bossy stejně (5 kreditů na bosse).
   - **v0.227.1 (uživatel: „zase je skrz ty ruce vidět, a taky jsou divně gumově ohnuté… už mě sere tvoje neschopnost“):**
     - **Příčina:** naše klouby byly 18–23 cm mimo klouby rigu Meshy, ze kterého jsou váhy. `ai_fit.py` je teď bere z Meshy.
     - **Ověřeno:** detailní záběry paží (`TempReadmeMedia.M83_ArmShots`). Sekera se drží v rovině obrazu (`Executioner.KeepAxeInPlane`, ne při chůzi a rozsudku). Testy Kata prošly 16 z 16.

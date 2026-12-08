@@ -99,7 +99,7 @@ namespace CrimsonVeil.Combat
                 axeHandle = HeldProp.HandleOf(axe);
                 axeHandle.edge = -axeHandle.edge;
             }
-            blade = new HeldBlade(axe, axeHandle, false, AxeHeadAt(axe, axeHandle));
+            blade = new HeldBlade(axe, axeHandle, false, AxeHeadAt(axe, axeHandle)) { FaceView = 0.6f };
             if (visual != null)
                 foreach (var r in visual.GetComponentsInChildren<Renderer>(true))
                     foreach (var m in r.sharedMaterials)
@@ -596,7 +596,15 @@ namespace CrimsonVeil.Combat
                     dir = (-front * 0.9f + Vector3.down * 0.5f).normalized; edge = Vector3.down; break;   // (dragged behind him)
                 default:
                     // at rest, upright before him, its blade up by his shoulder
-                    dir = (Vector3.up + front * 0.15f).normalized; edge = front; break;
+                    dir = (Vector3.up + front * 0.15f).normalized; edge = front;
+                    // (v0.227.2) where the arm hangs, up is beyond the wrist's turn: turned as far as it goes the axe hung
+                    // straight down behind his leg (the roar's end) - forward and down instead, before him in the picture
+                    if (Vector3.Angle(along, dir) > WristTurnMax + 10f)
+                    {
+                        Vector3 reach = front * 0.8f + along * 0.6f; reach.z = 0f;
+                        if (reach.sqrMagnitude > 1e-4f) dir = reach.normalized;
+                    }
+                    break;
             }
             float above = Current == State.Stuck ? 0.25f : 0.02f;
             if (HoldsByHandle && axeHandle.found && rig.HasFist(hand))
@@ -634,6 +642,9 @@ namespace CrimsonVeil.Combat
                         float both = Mathf.InverseLerp(TwoHandsApart.y, TwoHandsApart.x, apart) * Mathf.InverseLerp(0.05f, 0.15f, apart);
                         if (both > 0f) lever = Vector3.Slerp(lever.normalized, span / Mathf.Max(apart, 1e-4f), both);
                     }
+                    // (v0.227.2) with the arm hanging between the blows the lever ran straight down and the axe hung behind his
+                    // leg (the roar's end): forward and down, before him in the picture
+                    if (!cuts && lever.sqrMagnitude > 1e-4f && lever.normalized.y < -0.6f) lever += front * (0.9f * lever.magnitude);
                     lever.z = -Mathf.Abs(lever.z) * AxeDepth;   // (v0.227.1) and before him, on the camera's side: with his refitted arms it ran behind his body, out of sight
                     if (lever.sqrMagnitude > 1e-4f)
                     {

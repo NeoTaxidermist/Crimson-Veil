@@ -282,6 +282,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.226.0 (uživatel: „dočasně vypni ve hře to obarvení na černo“, „jak je možné, že z takhle krásného modelu je ve hře takový paskvil“):**
+    - **Barvy:** postavy jsou dočasně ve vlastních barvách (`TrueColours.On`). Před vydáním vrátit!
+    - **Paskvil:** váhy paží z `ai_fit.py` jsou špatně. Přes polovinu kůže paží je přivázaná k trupu, takže při pohybu paže mizí. Platí pro všechny modely z `ai_fit.py`.
+    - **Navržená oprava (čeká na uživatele):** převázat kůži znovu, buď automatickými vahami Blenderu, nebo rigem z Meshy.
   - **v0.225.0 (uživatel: „Zkontroluj jestli jsou všechny modely správně pospolité … a že všem fungují správně ruce“, „to nejsou ruce ale pahýly“):**
     - **Příčina pahýlů:** kosti prstů Kata, Řezníka, Šaška a Morového doktora ležely 11–28 cm za prsty. `ArtSource/boss_fingers.py` je posadil do prstů, FBX i prefaby jsou přestavěné.
     - **Prsty a zápěstí:**

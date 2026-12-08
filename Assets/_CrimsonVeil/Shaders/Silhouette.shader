@@ -66,6 +66,10 @@ Shader "CrimsonVeil/Silhouette"
         #define CV_CRACK_PERIOD 64.0
         #define CV_CRACK_RANGE 0.5
 
+        // (v0.226.0, TEMPORARY - the user: "dočasně vypni ve hře to obarvení na černo") 1: the characters drawn in their
+        // own texture, plainly lit, not ink - to judge their models and moves. Set by CrimsonVeil.TrueColours.
+        float _CV_TrueColour;
+
         CBUFFER_START(UnityPerMaterial)
             half4 _BaseColor;
             float _AlbedoMix;
@@ -188,6 +192,20 @@ Shader "CrimsonVeil/Silhouette"
                     half3 inked = col * lerp(0.45, 1.8, saturate(lum * 1.6));
                     col = lerp(col, lerp(painted, inked, _AlbedoInk), _AlbedoMix);
                 #endif
+                // (v0.226.0, temporary) the characters as they are, in their own colours, plainly lit
+                if (_CV_TrueColour > 0.5 && (_FormShade > 0.001 || _FormLift > 0.0001))
+                {
+                    half3 own = half3(0.55, 0.55, 0.57);
+                    #if defined(_ALBEDO_ON)
+                        own = SAMPLE_TEXTURE2D(_AlbedoMap, sampler_AlbedoMap, i.uv).rgb;
+                    #endif
+                    float3 nn = normalize(i.normalWS);
+                    float3 sun = normalize(float3(0.35, 0.85, -0.6));
+                    half lit = 0.35 + 0.75 * saturate(dot(nn, sun)) + 0.15 * saturate(-nn.z);
+                    half3 c2 = own * lit * 1.5;
+                    c2 = lerp(c2, _FlashColor.rgb, saturate(_HitFlash));
+                    return half4(c2, 1);
+                }
                 // Per-vertex tone (masonry): each dressed stone its own shade, the mortar behind them darker.
                 // Meshes without vertex colours read as white here, i.e. unchanged.
                 col *= lerp(1.0, i.tint.rgb, _VertexTint);

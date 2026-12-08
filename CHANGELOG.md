@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.226.0] – 2026-12-08
+### Změněno
+- **Dočasně: postavy ve hře ve vlastních barvách, ne černé** (uživatel: „dočasně vypni ve hře to obarvení na černo, ať se líp rozpoznávají pohyby a to, jak model vypadá“). Postavy se kreslí svou texturou z TRELLIS s jednoduchým osvětlením a prostředí zůstává. Inkoust se vrátí přepnutím `CrimsonVeil.TrueColours.On = false` (globální `_CV_TrueColour` v `Silhouette.shader`).
+### Zjištěno
+- **Proč jsou modely bossů ve hře jako cáry:**
+  - `ai_fit.py` přivázal k pažím jen tenké jádro kůže kolem změřené kosti. Zbytek paže dostala nejbližší kost trupu: u Kata 2 315 ze 4 385 vrcholů v oblasti paží.
+  - Při zvednuté paži se tak hýbe jen jádro a zbytek kůže zůstane u těla. Paže mizí a ruka visí ve vzduchu.
+  - Síť je navíc zredukovaná z 300 tisíc na 97 tisíc ploch.
+  - Zatím neopraveno.
+
 ## [0.225.0] – 2026-12-08
 ### Opraveno
 - **Bossové mají v pěsti ruce, ne pahýly** (uživatel: „to nejsou ruce ale pahýly“). Hlavní příčina: u Kata, Řezníka, Šaška a Morového doktora ležely kosti prstů 11–28 cm za konečky prstů. `ai_fit.py` přiřadil kůži prstům podle polohy na ruce, ale kosti nechal na místě ze staré kostry. Každé ohnutí prstu pak točilo kůži kolem bodu mimo ruku a pěst se roztrhala na střepy. Nový `ArtSource/boss_fingers.py` najde klouby každého prstu v jeho kůži a posadí na ně kosti, váhy zůstávají. Kost je teď od kůže svého prstu průměrně 2–3,5 cm (dřív 13–30 cm). Smrtka to měla opravené zvlášť už dřív (`reaper_fingers.py`).

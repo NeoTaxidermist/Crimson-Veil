@@ -282,6 +282,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.227.0 (uživatel: „Tak za kredity“):**
+    - **Kat:** váhy kůže jsou z rigu Meshy (`executioner_ai_fit.py`: `weights_glb`, `bone_map`). V oblasti paží je k trupu přivázaných 38 vrcholů místo 2 857 a paže drží. Testy Kata prošly (19 z 19).
+    - **Postup pro dalšího bosse:** `meshy rig` na glb z TRELLIS (5 kreditů), pak `<name>_ai_fit.py` s `weights_glb` + `bone_map`, `ai_weapons.py`, `boss_fingers.py`, přestavět prefab. Surové soubory z Meshy (`ArtSource/ai/meshy_*`) se necommitují.
+    - **Ještě nesedí:** sukně jde se stehny, cáry nemají kůži. Ostatní bossové mají staré váhy. Kredity: zbývá 548.
   - **v0.226.0 (uživatel: „dočasně vypni ve hře to obarvení na černo“, „jak je možné, že z takhle krásného modelu je ve hře takový paskvil“):**
     - **Barvy:** postavy jsou dočasně ve vlastních barvách (`TrueColours.On`). Před vydáním vrátit!
     - **Paskvil:** váhy paží z `ai_fit.py` jsou špatně. Přes polovinu kůže paží je přivázaná k trupu, takže při pohybu paže mizí. Platí pro všechny modely z `ai_fit.py`.

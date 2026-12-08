@@ -136,7 +136,7 @@ MonoBehaviour:
   contactDamage: 0.5
   killY: -25
   axeHandle:
-    grip: {x: 0.0001206455, y: -0.15721744, z: -0.281217}
+    grip: {x: -0.00004845518, y: -0.1759466, z: -0.28280514}
     haft: {x: 0, y: 0, z: 1}
     edge: {x: -0, y: 1, z: -0}
     found: 1

@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.227.0] – 2026-12-08
+### Opraveno
+- **Kat má celé paže** (uživatel: „Tak za kredity“):
+  - Kůže Kata je přivázaná ke kostře vahami z automatického rigu Meshy (stejný model z TRELLIS), ne vahami přenesenými ze starého těla.
+  - V oblasti paží je k trupu přivázaných 38 vrcholů místo 2 857. Paže se při zvednuté sekeře už neodtrhávají a ruka drží topor.
+  - `ai_fit.py` umí nové nastavení `weights_glb` + `bone_map`: kosti z Meshy se mapují na naše a pak se váhy přenesou na zredukovanou síť. Prsty dál rozdělí `ai_fit.py` a `boss_fingers.py`, sekeru dosadí `ai_weapons.py`.
+  - Cena: 5 kreditů Meshy (zbývá 548).
+### Ještě nesedí
+- Sukně je podle Meshy přivázaná ke stehnům, takže se při kroku dělí mezi nohy. Cáry (`Tatter`) teď nedostávají žádnou kůži.
+- Ostatní bossové mají pořád staré váhy.
+
 ## [0.226.0] – 2026-12-08
 ### Změněno
 - **Dočasně: postavy ve hře ve vlastních barvách, ne černé** (uživatel: „dočasně vypni ve hře to obarvení na černo, ať se líp rozpoznávají pohyby a to, jak model vypadá“). Postavy se kreslí svou texturou z TRELLIS s jednoduchým osvětlením a prostředí zůstává. Inkoust se vrátí přepnutím `CrimsonVeil.TrueColours.On = false` (globální `_CV_TrueColour` v `Silhouette.shader`).

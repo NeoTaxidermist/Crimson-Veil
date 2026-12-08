@@ -279,6 +279,44 @@ if len(groups) > 1:
     with bpy.context.temp_override(active_object=groups[0], selected_editable_objects=groups, selected_objects=groups, object=groups[0]):
         bpy.ops.object.join()
 src = groups[0]
+# (v0.227.0, the user: "jak je možné, že z takhle krásného modelu je ve hře takový paskvil") The weights from the
+# generated mesh's own rig (Meshy's automatic rigging of the same mesh) instead of the old body's: the old body was
+# shaped otherwise (thin arms, no skirt), and what it handed over - the arms' skin to the trunk, the skirt to the hips -
+# tore the arms off as they rose. CFG "weights_glb": the rigged GLB (ArtSource/ai/...), "bone_map": its bone -> ours.
+MESHY = bool(C.get("weights_glb")) and not MEASURE
+if MESHY:
+    bpy.data.objects.remove(src, do_unlink=True)
+    before_ = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=ROOT + "\\ArtSource\\ai\\" + C["weights_glb"])
+    got_ = [o for o in bpy.data.objects if o not in before_]
+    mrig = next(o for o in got_ if o.type == 'ARMATURE')
+    msh = max((o for o in got_ if o.type == 'MESH'), key=lambda o: len(o.data.vertices))
+    for pb in mrig.pose.bones: pb.matrix_basis = Matrix.Identity(4)
+    bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(msh.evaluated_get(bpy.context.evaluated_depsgraph_get())); me.transform(msh.matrix_world)
+    src = bpy.data.objects.new("tmp", me); bpy.context.scene.collection.objects.link(src)
+    src.vertex_groups.clear()  # (the copy keeps Meshy's own group names; only ours may travel on)
+    bmap = C["bone_map"]
+    for g in msh.vertex_groups:
+        to = bmap.get(g.name)
+        if to and to not in src.vertex_groups: src.vertex_groups.new(name=to)
+    for b_ in rig.data.bones:
+        if b_.use_deform and b_.name not in src.vertex_groups: src.vertex_groups.new(name=b_.name)
+    unmapped = set()
+    for v in msh.data.vertices:
+        acc = {}
+        for ge in v.groups:
+            gn = msh.vertex_groups[ge.group].name; to = bmap.get(gn)
+            if to is None: unmapped.add(gn); continue
+            acc[to] = acc.get(to, 0.0) + ge.weight
+        for to, w in acc.items(): src.vertex_groups[to].add([v.index], w, 'REPLACE')
+    # onto the fitted mesh: the same generated surface, scaled and set where step 1 put it (by their bounds)
+    sco = np.array([tuple(v.co) for v in src.data.vertices]); nco = np.array([tuple(v.co) for v in new.data.vertices])
+    k_ = (nco[:, 2].max() - nco[:, 2].min()) / (sco[:, 2].max() - sco[:, 2].min())
+    sc_ = (sco.max(axis=0) + sco.min(axis=0)) / 2; nc_ = (nco.max(axis=0) + nco.min(axis=0)) / 2
+    src.data.transform(Matrix.Translation(Vector(tuple(nc_))) @ Matrix.Scale(k_, 4) @ Matrix.Translation(-Vector(tuple(sc_))))
+    for o in got_: bpy.data.objects.remove(o, do_unlink=True)
+    print("MESHY", json.dumps({"unmapped": sorted(unmapped), "scale": round(float(k_), 4)}))
 for g in src.vertex_groups: new.vertex_groups.new(name=g.name)
 dt = new.modifiers.new("WT", 'DATA_TRANSFER')
 dt.object = src; dt.use_vert_data = True; dt.data_types_verts = {'VGROUP_WEIGHTS'}
@@ -363,7 +401,15 @@ for sd in ("L", "R"):
         def arm_d(p, j=j, sh_z=sh_z):
             du = seg_dist(p, j["shoulder"], j["elbow"]) if p.z < sh_z - 0.05 * HEIGHT / 3 else 9.0
             return du, seg_dist(p, j["elbow"], j["wrist"]), seg_dist(p, j["wrist"], j["tip"]) * 0.85
-        near = grow(arm_d, R_ARM * C.get("arm_seed", 0.8), R_ARM * C.get("arm_grow", 1.4))
+        near = grow(arm_d, R_ARM * C.get("arm_seed", 0.8), R_ARM * C.get("arm_grow", 1.4)) if not MESHY else {}
+        if MESHY:
+            # (the rig's weights stand; the hand's vertices are those mostly its, for the fingers below)
+            for i, v in enumerate(new.data.vertices):
+                top = max(v.groups, key=lambda ge: ge.weight, default=None)
+                if top is None: continue
+                tn = names[top.group]
+                if tn == f"{ARM[2]}.{sd}": hand_v.append(i)
+                if tn in (f"{ARM[0]}.{sd}", f"{ARM[1]}.{sd}", f"{ARM[2]}.{sd}"): limb[i] = 1
         blend_w = 0.05 * HEIGHT / 3
         for i, (du, dl, dh) in near.items():
             p = vco[i]
@@ -425,7 +471,7 @@ for sd in ("L", "R"):
             stats["fingers_" + sd] = curled
             stats["finger_along_" + sd] = [round(f_along[k][0] / Lh, 2) for k in fingers] + [round(len(hand_v) * 1.0, 0)]
         hand_v.clear()
-    if "knee" in j and LEG:
+    if "knee" in j and LEG and not MESHY:
         def leg_d(p, j=j):
             return seg_dist(p, j["hip"], j["knee"]), seg_dist(p, j["knee"], j["ankle"])
         near = grow(leg_d, R_LEG * 0.8, R_LEG * 1.3)
@@ -445,6 +491,7 @@ TRUNK = [n for n in C.get("trunk", ("Hips", "Spine", "Chest", "Neck")) if n in s
 ARM_PREFIX = (ARM[1], ARM[2], "Finger", "Thumb")
 freed = 0
 for i, v in enumerate(new.data.vertices):
+    if MESHY: break
     if limb[i] == 1: continue
     p = vco[i]; lost = 0.0
     for ge in list(v.groups):
@@ -502,7 +549,7 @@ if C.get("stick_pieces", 0) and not MEASURE:
 low_z = min(J[sd]["shoulder"].z for sd in ("L", "R") if "shoulder" in J[sd]) - 0.1 * HEIGHT / 3 if any("elbow" in J[s_] for s_ in J) else -9
 bm = bmesh.new(); bm.from_mesh(new.data); bm.faces.ensure_lookup_table()
 cut = []
-for f in bm.faces:
+for f in (bm.faces if not MESHY else []):
     ls = {int(limb[v.index]) for v in f.verts}
     if 1 in ls and len(ls) > 1 and min(vco[v.index].z for v in f.verts) < low_z: cut.append(f)
 stats["bridges"] = len(cut)

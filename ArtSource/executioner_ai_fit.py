@@ -3,6 +3,14 @@
 CFG = {
     "name": "Executioner", "blend": "Executioner.blend", "rig": "ExecutionerRig", "old": ["Executioner"], "glb": "executioner_v1.glb",
     "keep": ["Axe"],
+    # skin weights from Meshy's auto-rig (5 credits), mapped onto our bones
+    "weights_glb": r"meshy_exec\rigged_character.glb",
+    "bone_map": {"Hips": "Hips", "Spine02": "Spine", "Spine01": "Chest", "Spine": "Chest", "neck": "Neck",
+                 "Head": "Head", "head_end": "Head", "headfront": "Head",
+                 "LeftShoulder": "Shoulder.L", "LeftArm": "UpperArm.L", "LeftForeArm": "LowerArm.L", "LeftHand": "Hand.L",
+                 "RightShoulder": "Shoulder.R", "RightArm": "UpperArm.R", "RightForeArm": "LowerArm.R", "RightHand": "Hand.R",
+                 "LeftUpLeg": "UpperLeg.L", "LeftLeg": "LowerLeg.L", "LeftFoot": "Foot.L", "LeftToeBase": "Foot.L",
+                 "RightUpLeg": "UpperLeg.R", "RightLeg": "LowerLeg.R", "RightFoot": "Foot.R", "RightToeBase": "Foot.R"},
     # joints of the new mesh (rig space: x his left, z up), measured on the measure renders
     "joints": {
         "L": {"elbow": (0.62, -0.03, 1.75), "wrist": (0.645, -0.06, 1.43), "tip": (0.645, -0.08, 1.14),

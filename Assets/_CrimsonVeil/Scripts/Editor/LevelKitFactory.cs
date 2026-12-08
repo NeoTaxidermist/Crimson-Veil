@@ -468,7 +468,7 @@ namespace CrimsonVeil.EditorTools
             if (RiggedCreature(go, "Executioner", 10f, 4f, 6f, boss: true) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
             var exec = go.AddComponent<CrimsonVeil.Combat.Executioner>();
-            BakeHandle(exec, "axeHandle", "Axe", nearButt: true);   // (v0.216.7: swung by the end of its long haft)
+            BakeHandle(exec, "axeHandle", "Axe", nearButt: true, flipEdge: true);   // (v0.216.7: swung by the end of its long haft)
             exec.Moves = MotionBaker.BakeCreature("executioner", MotionBaker.Body);   // (v0.220.0) his captured moves (Meshy text-to-motion)
             return go;
         }
@@ -554,7 +554,10 @@ namespace CrimsonVeil.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static void BakeHandle(Component owner, string field, string prop, bool nearButt = false, float gripShare = 0f)
+        /// <param name="flipEdge">(v0.224.0, the user: "proc ma zase sekeru obracene") the edge is the other side: the
+        /// Executioner's haft leans in the mesh, so measured from its line the spike behind the head reached further than the
+        /// crescent - the spike was taken for the edge, and turned to the foe it held the crescent back.</param>
+        static void BakeHandle(Component owner, string field, string prop, bool nearButt = false, float gripShare = 0f, bool flipEdge = false)
         {
             Transform t = null;
             foreach (var c in owner.GetComponentsInChildren<Transform>(true)) if (c.name == prop) { t = c; break; }
@@ -564,7 +567,7 @@ namespace CrimsonVeil.EditorTools
             var p = so.FindProperty(field);
             p.FindPropertyRelative("grip").vector3Value = h.grip;
             p.FindPropertyRelative("haft").vector3Value = h.haft;
-            p.FindPropertyRelative("edge").vector3Value = h.edge;
+            p.FindPropertyRelative("edge").vector3Value = flipEdge ? -h.edge : h.edge;
             p.FindPropertyRelative("found").boolValue = true;
             so.ApplyModifiedPropertiesWithoutUndo();
         }

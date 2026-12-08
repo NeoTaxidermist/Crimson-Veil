@@ -158,6 +158,7 @@ namespace CrimsonVeil.Tests
             var head = Part("Head");
             Time.captureFramerate = 60;
             float least = 180f; int frames = 0; bool recovered = false;
+            int overhead = 0, back = 0; string backAt = "";
             float end = Time.time + 9f;
             while (Time.time < end)
             {
@@ -166,16 +167,28 @@ namespace CrimsonVeil.Tests
                 if (st == Executioner.State.Recover) recovered = true;
                 if (exec.HandingOver || Executioner.Cuts(st)) continue;
                 if (st == Executioner.State.Charge || st == Executioner.State.ChargeWindup) continue;   // (dragged behind him, edge down)
-                Vector3 toHead = Vector3.ProjectOnPlane(head.position - exec.AxeHeadNow, exec.AxeHaftNow);
+                // (v0.224.0) measured in the world: about the haft, held up behind his head, the edge to the foe
+                // counted as "at his head" and it was turned back, away from the foe
+                Vector3 toHead = head.position - exec.AxeHeadNow;
                 if (toHead.sqrMagnitude < 0.01f) continue;
                 least = Mathf.Min(least, Vector3.Angle(exec.AxeEdgeNow, toHead));
                 frames++;
+                // (v0.224.0, the user: "proc ma zase sekeru obracene") raised over his head the edge is to the foe
+                if (exec.AxeHeadNow.y > head.position.y)
+                {
+                    overhead++;
+                    if (exec.AxeEdgeNow.x * exec.Facing < -0.3f) { back++; backAt += $" {st} t{Time.time:F2} x{exec.AxeEdgeNow.x * exec.Facing:F2} haft{exec.AxeHaftNow};"; }
+                }
             }
             Time.captureFramerate = 0;
-            Debug.Log($"[axe away] {frames} frames, the edge at the least {least:F0} deg off his head");
+            Debug.Log($"[axe away] {frames} frames, the edge at the least {least:F0} deg off his head; raised {overhead} frames, edge back {back}:{backAt}");
             Assert.IsTrue(recovered, "he struck, got stuck and pulled the axe out");
             Assert.Greater(frames, 100, "frames between the blows");
-            Assert.Greater(least, 90f, "the edge never faces back towards his head (degrees off the way to it)");
+            Assert.Greater(least, 50f, "the edge never faces his head (degrees off the way to it)");
+            Assert.Greater(overhead, 20, "frames with the axe raised over his head");
+            // (as the haft swings up over his head into the verdict's wind-up the wrist turns the edge round with it: a frame or
+            // three, 0.05 s, it passes through - turned faster, the axe leapt from hand to hand as he turned)
+            Assert.LessOrEqual(back, overhead / 100, "raised over his head, the edge faces the foe, not back (frames)");
         }
 
         /// <summary>(v0.216.8, the user: "tak to dodělej, když to nesedí") In the sweep the axe's edge leads the way its

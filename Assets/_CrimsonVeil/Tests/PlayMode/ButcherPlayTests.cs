@@ -207,15 +207,23 @@ namespace CrimsonVeil.Tests
                 Time.captureFramerate = 60;
                 float least = 180f; int frames = 0; bool recovered = false; string leastAt = "";
                 float raisedFront = 1f, raisedUp = -1f; int raised = 0;
+                int overhead = 0, back = 0;
                 float end = Time.time + 6f;
                 while (Time.time < end && !(recovered && butcher.Current != Butcher.State.Recover))
                 {
                     yield return null;
                     var st = butcher.Current;
                     if (st == Butcher.State.Recover) recovered = true;
-                    if (st != Butcher.State.ChopWindup && st != Butcher.State.Recover && st != Butcher.State.Walk) continue;
                     if (butcher.HandingOver) continue;
                     Vector3 haft = cleaver.TransformDirection(handle.haft).normalized, edge = cleaver.TransformDirection(handle.edge).normalized;
+                    // (v0.224.0, the user: "a tady je taky nekdy sekacek obracene") raised over his head, in any move but
+                    // the blows themselves, the edge is to the foe, never back
+                    if (!Butcher.Cuts(st) && st != Butcher.State.Stuck && cleaver.TransformPoint(handle.grip + handle.haft * 0.7f).y > head.position.y)
+                    {
+                        overhead++;
+                        if (edge.x * butcher.Facing < -0.3f) back++;
+                    }
+                    if (st != Butcher.State.ChopWindup && st != Butcher.State.Recover && st != Butcher.State.Walk) continue;
                     // (v0.218.3, the user: "řezník pořád u některých útoků má sekáček čepelí nahoru") raised for the chop
                     // the blade stands over his shoulder, behind his head: its edge is to the hero, not away from his head
                     // straight up as it was
@@ -230,19 +238,20 @@ namespace CrimsonVeil.Tests
                         continue;
                     }
                     Vector3 blade = cleaver.TransformPoint(handle.grip + handle.haft * 0.7f);
-                    Vector3 toHead = Vector3.ProjectOnPlane(head.position - blade, haft);
+                    Vector3 toHead = head.position - blade;   // (v0.224.0) in the world, not about the haft
                     if (toHead.sqrMagnitude < 0.01f) continue;
                     float ang = Vector3.Angle(edge, toHead);
                     if (ang < least) leastAt = $"{st} t{Time.time:F2} edgeUp {edge.y:F2} haftUp {haft.y:F2}";
                     least = Mathf.Min(least, ang);
                     frames++;
                 }
-                Debug.Log($"[edge away] {(on ? "on" : "off")}: {frames} frames, the edge at the least {least:F0} deg off his head, at {leastAt}; raised {raised} frames, the edge to the front at the least {raisedFront:F2}, up at most {raisedUp:F2}");
+                Debug.Log($"[edge away] {(on ? "on" : "off")}: {frames} frames, the edge at the least {least:F0} deg off his head, at {leastAt}; raised {raised} frames, the edge to the front at the least {raisedFront:F2}, up at most {raisedUp:F2}; over his head {overhead} frames, edge back {back}");
                 if (on)
                 {
                     Assert.IsTrue(recovered, "he chopped, got stuck and pulled the cleaver out");
                     Assert.Greater(frames, 30, "frames between the blows");
-                    Assert.Greater(least, 100f, "the edge never faces back towards his head (degrees off the way to it)");
+                    Assert.Greater(least, 50f, "the edge never faces his head (degrees off the way to it)");
+                    Assert.AreEqual(0, back, "over his head, the edge never faces back, away from the foe");
                     Assert.Greater(raised, 10, "frames with the cleaver raised for the chop");
                     // (v0.218.4: never up even for a frame, it turns aside as it rises - 0.68 at the least)
                     Assert.Greater(raisedFront, 0.6f, "raised, the edge faces the hero");

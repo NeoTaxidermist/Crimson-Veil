@@ -282,6 +282,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.224.0 (uživatel: „proč má zase sekeru obráceně“, „a tady je taky někdy sekáček obráceně“):**
+    - **Kat:** za ostří se bral bodec, ne půlměsíc, protože násada leží v modelu šikmo. Opraveno při stavbě prefabu (`BakeHandle flipEdge`), prefab Kata je přestavěný.
+    - **Ostří od hlavy:** měří se ve světě (`HeldBlade.HeadCone` 55°), ne kolem násady. Řezník má `TowardFoe`.
+    - **Ještě nesedí:** na začátku nápřahu k rozsudku míří ostří 2–3 snímky dozadu, protože se zápěstí dotáčí. Rychlejší otočení způsobilo skok sekery mezi rukama při otočce.
   - **v0.223.0 (uživatel: „pokračuj u ostatních“):**
     - **Přízrak:** drápnutí a ucuknutí z Meshy (`EnemyAnimator.Captured`).
     - **Meshy:** za všechny tvory celkem 460 kreditů (Kat 90, ostatní 370).

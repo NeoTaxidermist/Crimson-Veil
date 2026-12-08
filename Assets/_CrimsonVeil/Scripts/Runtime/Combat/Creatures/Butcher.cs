@@ -153,6 +153,7 @@ namespace CrimsonVeil.Combat
             if (!cleaverHandle.found) cleaverHandle = HeldProp.HandleOf(cleaver);   // (v0.216.1)
             blade = new HeldBlade(cleaver, cleaverHandle, ButcherPose.CleaverEdgeBack);
             blade.NoEdgeUp = true;   // (v0.218.3) between the blows never the edge up
+            blade.TowardFoe = true;  // (v0.224.0, the user: "a tady je taky nekdy sekacek obracene") between the blows to the foe and the ground
             blade.KeepFistInPlace = true;   // (v0.218.5)
             if (!hookHandle.found) hookHandle = HeldProp.HandleOf(hook);
             CarcassTemplate = visual != null ? CreatureParts.Find(visual, "Carcass") : null;

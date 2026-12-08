@@ -92,7 +92,13 @@ namespace CrimsonVeil.Combat
             visual = CreatureParts.Find(transform, "Visual");
             axe = visual != null ? CreatureParts.Find(visual, "Axe") : null;
             if (axe != null) { axe.SetParent(visual, true); axeAxis = HeldProp.LongAxis(axe, signed: false); axeEdge = HeldProp.BladeAxis(axe, axeAxis); }
-            if (axe != null && !axeHandle.found) axeHandle = HeldProp.HandleOf(axe);
+            if (axe != null && !axeHandle.found)
+            {
+                // (v0.224.0) measured, the spike behind the head reads as the edge (the haft leans in the mesh): the crescent is
+                // the other side (the level kit bakes it so)
+                axeHandle = HeldProp.HandleOf(axe);
+                axeHandle.edge = -axeHandle.edge;
+            }
             blade = new HeldBlade(axe, axeHandle, false, AxeHeadAt(axe, axeHandle));
             if (visual != null)
                 foreach (var r in visual.GetComponentsInChildren<Renderer>(true))

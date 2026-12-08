@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.224.0] – 2026-12-08
+### Opraveno
+- **Kat drží sekeru půlměsícem k nepříteli** (uživatel: „proč má zase sekeru obráceně“). Za ostří se od začátku brál bodec na druhé straně hlavice: násada leží v modelu šikmo a měření dosahu od její osy vybralo bodec. Pravidlo „ostří k nepříteli“ pak k hrdinovi otáčelo bodec a půlměsíc mířil dozadu. Ostří se teď při stavbě prefabu otočí (`LevelKitFactory.BakeHandle(flipEdge)`).
+- **Ostří se od hlavy držitele měří skutečným směrem v prostoru**, ne úhlem kolem násady (`HeldBlade.HeadCone` 55°). Kolem násady se ostří k nepříteli u sekery držené nad hlavou nebo za ní počítalo jako „k hlavě“ a otočilo se dozadu.
+- **Řezník drží sekáček mezi útoky ostřím k nepříteli a k zemi** (uživatel: „a tady je taky někdy sekáček obráceně“, `HeldBlade.TowardFoe`).
+- **Testy:** Kat, Řezník a menu prošli 34 a 24 z 24, logika Kata 5 z 5. Nad hlavou míří ostří dozadu u Řezníka 0 ze 40 snímků a u Kata 2 až 3 z 339. Jde o přetočení zápěstí na začátku nápřahu k rozsudku, 0,05 s.
+
 ## [0.223.0] – 2026-12-07
 ### Přidáno
 - **Přízrak má nahrané pohyby z Meshy** (uživatel: „pokračuj u ostatních“): nápřah a drápnutí oběma drápy a ucuknutí po zásahu. Dva pohyby za 20 kreditů, přehrávané přes `CapturedMoves` v `EnemyAnimator`.

@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.227.1] – 2026-12-08
+### Opraveno
+- **Katovy paže už nejsou průhledné ani gumové** (uživatel: „zase je skrz ty ruce vidět, a taky jsou divně gumově ohnuté“):
+  - Příčina: v0.227.0 převzala váhy kůže z rigu Meshy, ale naše kosti se ohýbaly jinde než ty jeho. Rameno bylo o 19 cm vedle, loket o 18–20 cm, koleno o 23 cm. Kůže se proto ohýbala vedle kloubu a natahovala se.
+  - `ai_fit.py` teď s `weights_glb` bere klouby končetin (rameno, loket, zápěstí, kyčel, koleno, kotník) přímo z rigu Meshy, s odchylkou 0 cm.
+  - Detailní záběry paží ze dvou úhlů v pěti pózách: paže jsou plné, ohýbají se v loktech a nikde jimi není vidět skrz.
+- **Sekera v Katově ruce zůstává vidět:** s novými pažemi ji švih a další pózy nesly za tělo. Teď ji drží blízko roviny obrazu (`HeldBlade.KeepInPlane`), kromě chůze a rozsudku, a je na straně kamery. Testy Kata prošly 16 z 16.
+### Ještě nesedí
+- Na vrcholu nápřahu k rozsudku míří sekera ostřím ke kameře, takže je vidět jako tyč. Při řevu je částečně za tělem.
+- Sukně jde se stehny, cáry nemají kůži. Ostatní bossové mají staré váhy.
+
 ## [0.227.0] – 2026-12-08
 ### Opraveno
 - **Kat má celé paže** (uživatel: „Tak za kredity“):

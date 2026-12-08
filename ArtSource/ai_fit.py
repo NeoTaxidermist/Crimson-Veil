@@ -173,6 +173,31 @@ def face_rgb(f):
 
 # ---- 2. pose the rig into the mesh's pose
 J = {sd: {k: Vector(v) for k, v in C["joints"][sd].items()} for sd in ("L", "R")}
+# (v0.227.1, the user: "zase je skrz ty ruce vidět, a jsou divně gumově ohnuté") With Meshy's weights the limbs must
+# bend where Meshy's rig bends: its weights change from upper arm to forearm at ITS elbow. The hand-measured joints lay
+# 18-23 cm away (shoulder, elbow, knee), so the skin bent beside the joint and stretched like rubber. The limbs' joints
+# (shoulder, elbow, wrist; hip, knee, ankle) are therefore taken from Meshy's rig, set on the fitted mesh by bounds.
+if C.get("weights_glb") and not MEASURE:
+    before_ = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=ROOT + "\\ArtSource\\ai\\" + C["weights_glb"])
+    got_ = [o for o in bpy.data.objects if o not in before_]
+    mrig_ = next(o for o in got_ if o.type == 'ARMATURE')
+    msh_ = max((o for o in got_ if o.type == 'MESH'), key=lambda o: len(o.data.vertices))
+    sco_ = np.array([tuple(msh_.matrix_world @ v.co) for v in msh_.data.vertices])
+    nco_ = np.array([tuple(v.co) for v in new.data.vertices])
+    kk_ = (nco_[:, 2].max() - nco_[:, 2].min()) / (sco_[:, 2].max() - sco_[:, 2].min())
+    sc0_ = Vector(tuple((sco_.max(axis=0) + sco_.min(axis=0)) / 2)); nc0_ = Vector(tuple((nco_.max(axis=0) + nco_.min(axis=0)) / 2))
+    def mj(b): return rwi @ (nc0_ + ((mrig_.matrix_world @ mrig_.data.bones[b].head_local) - sc0_) * kk_)
+    for sd, pre in (("L", "Left"), ("R", "Right")):
+        j = J[sd]
+        if "elbow" in j and pre + "Hand" in mrig_.data.bones:
+            hand_off = j["tip"] - j["wrist"]
+            j["shoulder"] = mj(pre + "Arm"); j["elbow"] = mj(pre + "ForeArm"); j["wrist"] = mj(pre + "Hand")
+            j["tip"] = j["wrist"] + hand_off
+        if "knee" in j and pre + "Leg" in mrig_.data.bones:
+            j["hip"] = mj(pre + "UpLeg"); j["knee"] = mj(pre + "Leg"); j["ankle"] = mj(pre + "Foot")
+    print("MESHY_JOINTS", json.dumps({sd: {k: [round(x, 3) for x in v] for k, v in J[sd].items()} for sd in ("L", "R")}))
+    for o in got_: bpy.data.objects.remove(o, do_unlink=True)
 ARM = C.get("arm", ("UpperArm", "LowerArm", "Hand"))
 LEG = C.get("leg", ("UpperLeg", "LowerLeg"))
 
@@ -315,6 +340,16 @@ if MESHY:
     k_ = (nco[:, 2].max() - nco[:, 2].min()) / (sco[:, 2].max() - sco[:, 2].min())
     sc_ = (sco.max(axis=0) + sco.min(axis=0)) / 2; nc_ = (nco.max(axis=0) + nco.min(axis=0)) / 2
     src.data.transform(Matrix.Translation(Vector(tuple(nc_))) @ Matrix.Scale(k_, 4) @ Matrix.Translation(-Vector(tuple(sc_))))
+    MJ = {}
+    for b_ in mrig.data.bones:
+        h_ = mrig.matrix_world @ b_.head_local
+        MJ[b_.name] = Vector(tuple(nc_)) + (h_ - Vector(tuple(sc_))) * k_
+    cmp_ = {}
+    for mb, ob in bmap.items():
+        if mb in MJ and ob in rig.pose.bones and mb not in cmp_:
+            ph = rig.matrix_world @ rig.pose.bones[ob].head
+            cmp_[mb + ">" + ob] = round((ph - MJ[mb]).length, 3)
+    print("JOINTS", json.dumps(cmp_))
     for o in got_: bpy.data.objects.remove(o, do_unlink=True)
     print("MESHY", json.dumps({"unmapped": sorted(unmapped), "scale": round(float(k_), 4)}))
 for g in src.vertex_groups: new.vertex_groups.new(name=g.name)

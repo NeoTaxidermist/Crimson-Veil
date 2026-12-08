@@ -282,6 +282,11 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.227.1 (uživatel: „zase je skrz ty ruce vidět, a taky jsou divně gumově ohnuté… už mě sere tvoje neschopnost“):**
+    - **Příčina:** naše klouby byly 18–23 cm mimo klouby rigu Meshy, ze kterého jsou váhy. `ai_fit.py` je teď bere z Meshy.
+    - **Ověřeno:** detailní záběry paží (`TempReadmeMedia.M83_ArmShots`). Sekera se drží v rovině obrazu (`Executioner.KeepAxeInPlane`, ne při chůzi a rozsudku). Testy Kata prošly 16 z 16.
+    - **Ještě nesedí:** na vrcholu nápřahu k rozsudku je sekera ostřím ke kameře, při řevu je zčásti za tělem.
+    - **Postup pro další bossy:** stejný jako u v0.227.0. Klouby se z Meshy berou samy.
   - **v0.227.0 (uživatel: „Tak za kredity“):**
     - **Kat:** váhy kůže jsou z rigu Meshy (`executioner_ai_fit.py`: `weights_glb`, `bone_map`). V oblasti paží je k trupu přivázaných 38 vrcholů místo 2 857 a paže drží. Testy Kata prošly (19 z 19).
     - **Postup pro dalšího bosse:** `meshy rig` na glb z TRELLIS (5 kreditů), pak `<name>_ai_fit.py` s `weights_glb` + `bone_map`, `ai_weapons.py`, `boss_fingers.py`, přestavět prefab. Surové soubory z Meshy (`ArtSource/ai/meshy_*`) se necommitují.

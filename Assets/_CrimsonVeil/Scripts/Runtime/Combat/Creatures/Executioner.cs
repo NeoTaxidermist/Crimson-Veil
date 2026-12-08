@@ -123,6 +123,8 @@ namespace CrimsonVeil.Combat
         public const float MoveTwist = 0.6f, MoveSpread = 0.4f;
         /// <summary>(v0.220.0) How much of the haft's reach into the scene's depth is kept in a captured move.</summary>
         public const float AxeDepth = 0.35f;
+        /// <summary>(v0.227.1) The axe laid near the picture's plane before its edge is turned (off: as the captured move holds it).</summary>
+        public static bool KeepAxeInPlane = true;
         /// <summary>(v0.220.0) How far apart his fists are while both hold the haft in a captured move, metres: wholly
         /// within x, no longer beyond y.</summary>
         public static readonly Vector2 TwoHandsApart = new Vector2(0.6f, 0.95f);
@@ -632,7 +634,7 @@ namespace CrimsonVeil.Combat
                         float both = Mathf.InverseLerp(TwoHandsApart.y, TwoHandsApart.x, apart) * Mathf.InverseLerp(0.05f, 0.15f, apart);
                         if (both > 0f) lever = Vector3.Slerp(lever.normalized, span / Mathf.Max(apart, 1e-4f), both);
                     }
-                    lever.z *= AxeDepth;
+                    lever.z = -Mathf.Abs(lever.z) * AxeDepth;   // (v0.227.1) and before him, on the camera's side: with his refitted arms it ran behind his body, out of sight
                     if (lever.sqrMagnitude > 1e-4f)
                     {
                         lever.Normalize();
@@ -645,6 +647,18 @@ namespace CrimsonVeil.Combat
                 HeldProp.HoldByHandle(axe, axeHandle, rig.Grip(hand), rig.Fist(hand), axeAxis, axeEdge);
                 // (pointing it at the condemned the axe is held up by his head: its edge away from him, not down at it)
                 bool down = Current == State.Stuck || Current == State.ChargeWindup || Current == State.Charge;
+                // (v0.227.1) first near the picture's plane, as the jester's and the doctor's props: with his refitted arms the
+                // sweep and the roar held the axe out into the depth, behind his body
+                // (before the edge is turned: after it, it turned the edge back into the depth)
+                // (never so far that the haft lies along his forearm: a fist holds it across)
+                {
+                    Vector3 h0 = blade.HaftNow, flat = new Vector3(h0.x, h0.y, h0.z * AxeDepth);
+                    Vector3 foreLine = fore != null ? (hand.position - fore.position).normalized : Vector3.zero;
+                    float offLine = foreLine.sqrMagnitude > 0.5f && flat.sqrMagnitude > 1e-6f ? Vector3.Angle(flat.normalized, foreLine) : 90f;
+                    // (not walking nor in the verdict: there the captured move holds it in sight, and laid flat the haft ran along his forearm)
+                    bool planeHere = Current != State.Walk && Current != State.VerdictWindup && Current != State.Verdict;
+                    if (KeepAxeInPlane && planeHere && Mathf.Min(offLine, 180f - offLine) > 35f) blade.KeepInPlane(rig, hand, AxeDepth);
+                }
                 blade.Lead(rig, hand, fore, dt, front, cuts, down ? Vector3.down : Vector3.zero, HeadPoint, Facing);
                 HeldProp.KeepAbove(axe, rig.Grip(hand), transform.position.y, above);
                 rig.CloseOn(hand, axe, axeHandle, FistRadius);   // (v0.218.3) the fingers round the haft

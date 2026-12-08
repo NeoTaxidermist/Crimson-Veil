@@ -566,7 +566,7 @@ namespace CrimsonVeil.Combat
         }
 
         /// <summary>How far the wrist turns the axe the way the pose wants it, degrees (v0.216.7).</summary>
-        public const float WristTurnMax = 180f;
+        public const float WristTurnMax = 90f;   // (v0.225.0) 180 bent the hanging hand 133 deg to stand the axe up: a crumpled stump
         /// <summary>(v0.218.3) How far off the haft's line his closed fingers lie.</summary>
         public const float FistRadius = 0.04f;
         /// <summary>(v0.216.8) How fast, in a blow, the wrist lets the wind-up's turn go, 1/s: let go at 30 the head

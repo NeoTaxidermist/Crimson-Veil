@@ -5,6 +5,21 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.225.0] – 2026-12-08
+### Opraveno
+- **Bossové mají v pěsti ruce, ne pahýly** (uživatel: „to nejsou ruce ale pahýly“). Hlavní příčina: u Kata, Řezníka, Šaška a Morového doktora ležely kosti prstů 11–28 cm za konečky prstů. `ai_fit.py` přiřadil kůži prstům podle polohy na ruce, ale kosti nechal na místě ze staré kostry. Každé ohnutí prstu pak točilo kůži kolem bodu mimo ruku a pěst se roztrhala na střepy. Nový `ArtSource/boss_fingers.py` najde klouby každého prstu v jeho kůži a posadí na ně kosti, váhy zůstávají. Kost je teď od kůže svého prstu průměrně 2–3,5 cm (dřív 13–30 cm). Smrtka to měla opravené zvlášť už dřív (`reaper_fingers.py`).
+- **Prsty kolem násady se ohnou nanejvýš o 35° přes sevření pěsti** (`BossRig.WrapMost`). Dřív se ohýbaly až o 170° a zalomily se zpátky do dlaně.
+- **Zápěstí se nekroutí do spirály:**
+  - Otočení zápěstí kolem předloktí si z 60 % bere předloktí (`BossRig.SpreadTwist`).
+  - Ostří se natáčí v pěsti (`HeldBlade.RollInFist`), ne otáčením celé ruky.
+  - Volné ruce v nahraných pohybech se nekroutí (`BakedMotion.NoTwist`).
+  - Kroucení držící ruky kleslo ze 100–127° na nejvýš kolem 50°.
+- **Kat neohýbá visící ruku o 133°**, aby postavil sekeru. Zápěstí ji natočí nanejvýš o 90° (`Executioner.WristTurnMax`). Ohyb při chůzi klesl na 109°, v útocích je nejvýš kolem 70°.
+- **Testy:**
+  - Kat, Řezník, Šašek, Morový doktor a Smrtka: 69 ze 71, pak Řezník samostatně 21 z 21.
+  - Test zvednutého sekáčku Řezníka: ostří k hrdinovi nejméně 0,35 a pod 0,6 nanejvýš 6 snímků. Se správnou pěstí se zápěstí při zvedání dotáčí 4 snímky a ostří přitom míří do hloubky scény, ne nahoru ani dozadu.
+  - Test padajících háků Řezníka v celé sadě občas selže a samostatně projde. S rukama nesouvisí.
+
 ## [0.224.0] – 2026-12-08
 ### Opraveno
 - **Kat drží sekeru půlměsícem k nepříteli** (uživatel: „proč má zase sekeru obráceně“). Za ostří se od začátku brál bodec na druhé straně hlavice: násada leží v modelu šikmo a měření dosahu od její osy vybralo bodec. Pravidlo „ostří k nepříteli“ pak k hrdinovi otáčelo bodec a půlměsíc mířil dozadu. Ostří se teď při stavbě prefabu otočí (`LevelKitFactory.BakeHandle(flipEdge)`).

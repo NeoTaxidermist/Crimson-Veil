@@ -79,6 +79,9 @@ namespace CrimsonVeil.Combat
         /// but under a captured move the wrist turns faster and the edge lagged round towards the holder's head.</summary>
         public float CalmRollRate = 14f;
 
+        /// <summary>(v0.225.0) The edge is turned by the haft rolling in the closed fist, not by the hand.</summary>
+        public static bool RollInFist = true;
+
         /// <summary>(v0.220.0) Between the blows the edge to the ground and the foe, never towards the holder's head.</summary>
         public bool TowardFoe;
         /// <summary>(v0.224.0, the user: "proc ma zase sekeru obracene") The least the edge stays off the way to the holder's
@@ -232,8 +235,11 @@ namespace CrimsonVeil.Combat
         /// fist standing still round it.</summary>
         void TurnWrist(BossRig rig, Transform hand, Quaternion q)
         {
-            if (hand == null || !rig.HasFist(hand))
+            // (v0.225.0, the user: "to nejsou ruce ale pahýly") in a fist the haft turns in the closed hand - the hand stays:
+            // turned with the edge, the wrist twisted half round on the forearm and the skin wrung into a spiral
+            if (hand == null || !rig.HasFist(hand) || RollInFist)
             {
+                if (hand != null && rig.HasFist(hand)) HeldProp.HoldByHandle(Prop, Handle, rig.Grip(hand), rig.Fist(hand), Handle.haft, Handle.edge, EdgeBack);
                 Vector3 g = Prop.TransformPoint(Handle.grip);
                 Prop.SetPositionAndRotation(g + q * (Prop.position - g), q * Prop.rotation);
                 return;

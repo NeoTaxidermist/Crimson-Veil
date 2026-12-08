@@ -282,6 +282,22 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.225.0 (uživatel: „Zkontroluj jestli jsou všechny modely správně pospolité … a že všem fungují správně ruce“, „to nejsou ruce ale pahýly“):**
+    - **Příčina pahýlů:** kosti prstů Kata, Řezníka, Šaška a Morového doktora ležely 11–28 cm za prsty. `ArtSource/boss_fingers.py` je posadil do prstů, FBX i prefaby jsou přestavěné.
+    - **Prsty a zápěstí:**
+      - Prsty kolem násady se ohnou nanejvýš o 35° (`BossRig.WrapMost`).
+      - Kroucení zápěstí si bere předloktí (`SpreadTwist`).
+      - Ostří se natáčí v pěsti (`RollInFist`) a nahrané pohyby nekroutí volné ruce (`NoTwist`).
+      - Kat ohne zápěstí nejvýš o 90°.
+    - **Plovoucí kusy (změřeno, zatím neopraveno):**
+      - Ent má 50 oddělených ostrůvků sítě (8073 vrcholů), mnohé daleko od těla.
+      - Smrtka má kus o 1986 vrcholech 9 cm od těla a drobné kousky, kosa má 2 drobné kusy.
+      - Drobnosti mají Šašek, Můra, Lucernička a Kořenoš.
+      - Seznam je v `islands.txt` ve scratchpadu.
+    - **Ještě nesedí:**
+      - Kat při chůzi ohýbá zápěstí o 109°.
+      - Ruce Mnicha, Přízraka, Oběšence a běžných nepřátel nejsou zkontrolované.
+      - Test padajících háků Řezníka je nestabilní.
   - **v0.224.0 (uživatel: „proč má zase sekeru obráceně“, „a tady je taky někdy sekáček obráceně“):**
     - **Kat:** za ostří se bral bodec, ne půlměsíc, protože násada leží v modelu šikmo. Opraveno při stavbě prefabu (`BakeHandle flipEdge`), prefab Kata je přestavěný.
     - **Ostří od hlavy:** měří se ve světě (`HeldBlade.HeadCone` 55°), ne kolem násady. Řezník má `TowardFoe`.

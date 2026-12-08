@@ -214,6 +214,9 @@ namespace CrimsonVeil.Combat
         /// each joint turned so the next one (and the tip) comes to <paramref name="radius"/> off that line - in, where
         /// the loop stood open round it, and out, where a finger ran through it.
         /// </summary>
+        /// <summary>(v0.225.0) The most a finger joint is turned, degrees, past the fist's own curl to close on a haft.</summary>
+        public const float WrapMost = 35f;
+
         public void CloseFingers(Transform hand, Vector3 grip, Vector3 axis, float radius)
         {
             Transform[] roots = hand == HandL ? fingersL : hand == HandR ? fingersR : null;
@@ -229,6 +232,7 @@ namespace CrimsonVeil.Combat
                 var j2 = j1.childCount > 0 ? j1.GetChild(0) : null;
                 if (j2 == null) continue;
                 Transform tipBone = j2.childCount > 0 ? j2.GetChild(0) : null;
+                Quaternion s0 = j0.localRotation, s1 = j1.localRotation, s2 = j2.localRotation;
                 for (int pass = 0; pass < 2; pass++)
                 {
                     Wrap(j0, j1.position, grip, axis, radius);
@@ -236,6 +240,11 @@ namespace CrimsonVeil.Combat
                     Vector3 tip = tipBone != null ? tipBone.position : j2.position + (j2.position - j1.position);
                     Wrap(j2, tip, grip, axis, radius);
                 }
+                // (v0.225.0, the user: "to nejsou ruce ale pahýly") a joint goes only so far past the fist's curl - wrapped
+                // freely round the haft the fingers bent 170 deg, folded back through the hand into a stump
+                j0.localRotation = Quaternion.RotateTowards(s0, j0.localRotation, WrapMost);
+                j1.localRotation = Quaternion.RotateTowards(s1, j1.localRotation, WrapMost);
+                j2.localRotation = Quaternion.RotateTowards(s2, j2.localRotation, WrapMost);
             }
         }
 
@@ -244,7 +253,34 @@ namespace CrimsonVeil.Combat
         public void CloseOn(Transform hand, Transform prop, in HeldProp.Handle handle, float radius)
         {
             if (hand == null || prop == null || !handle.found) return;
+            SpreadTwist(hand);
             CloseFingers(hand, prop.TransformPoint(handle.grip), prop.TransformDirection(handle.haft), radius);
+        }
+
+        /// <summary>(v0.225.0) How much of a hand's turn on the forearm the forearm takes (as the forearm's two bones turn
+        /// over each other), the wrist the rest.</summary>
+        public const float ForearmTwistShare = 0.6f;
+
+        /// <summary>(v0.225.0, the user: "to nejsou ruce ale pahýly") The hand's turn about the forearm, against its rest,
+        /// shared with the forearm - the hand stays where it is, its weapon with it. Turned the whole way at the wrist (a
+        /// haft aimed by the fist, 100-130 deg) the skin there was wrung into a spiral.</summary>
+        public void SpreadTwist(Transform hand)
+        {
+            if (hand == null || hand.parent == null) return;
+            Transform lower = hand.parent;
+            Quaternion restLocal = hand == HandL ? restHandL : hand == HandR ? restHandR : hand.localRotation;
+            Vector3 along = hand.localPosition;
+            if (along.sqrMagnitude < 1e-10f) return;
+            Quaternion delta = Quaternion.Inverse(restLocal) * hand.localRotation;
+            Vector3 axis = (Quaternion.Inverse(restLocal) * along).normalized;
+            float dot = delta.x * axis.x + delta.y * axis.y + delta.z * axis.z;
+            float angle = 2f * Mathf.Atan2(dot, delta.w) * Mathf.Rad2Deg;
+            if (angle > 180f) angle -= 360f; else if (angle < -180f) angle += 360f;
+            if (Mathf.Abs(angle) < 1f) return;
+            Quaternion world = hand.rotation;
+            Vector3 axisWorld = (hand.position - lower.position).normalized;
+            lower.rotation = Quaternion.AngleAxis(angle * ForearmTwistShare, axisWorld) * lower.rotation;
+            hand.rotation = world;
         }
 
         /// <summary>

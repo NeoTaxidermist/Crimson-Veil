@@ -206,7 +206,7 @@ namespace CrimsonVeil.Tests
                 var handle = (HeldProp.Handle)typeof(Butcher).GetField("cleaverHandle", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(butcher);
                 Time.captureFramerate = 60;
                 float least = 180f; int frames = 0; bool recovered = false; string leastAt = "";
-                float raisedFront = 1f, raisedUp = -1f; int raised = 0;
+                float raisedFront = 1f, raisedUp = -1f; int raised = 0, raisedLow = 0; string raisedAt = "";
                 int overhead = 0, back = 0;
                 float end = Time.time + 6f;
                 while (Time.time < end && !(recovered && butcher.Current != Butcher.State.Recover))
@@ -231,8 +231,10 @@ namespace CrimsonVeil.Tests
                     {
                         if (haft.y > 0.85f)
                         {
+                            if (edge.x * butcher.Facing < raisedFront) raisedAt = $"n{raised} haft {haft:F2} edge {edge:F2} t{Time.time:F2}";
                             raisedFront = Mathf.Min(raisedFront, edge.x * butcher.Facing);
                             raisedUp = Mathf.Max(raisedUp, edge.y);
+                            if (edge.x * butcher.Facing < 0.6f) raisedLow++;
                             raised++;
                         }
                         continue;
@@ -245,7 +247,7 @@ namespace CrimsonVeil.Tests
                     least = Mathf.Min(least, ang);
                     frames++;
                 }
-                Debug.Log($"[edge away] {(on ? "on" : "off")}: {frames} frames, the edge at the least {least:F0} deg off his head, at {leastAt}; raised {raised} frames, the edge to the front at the least {raisedFront:F2}, up at most {raisedUp:F2}; over his head {overhead} frames, edge back {back}");
+                Debug.Log($"[edge away] {(on ? "on" : "off")}: {frames} frames, the edge at the least {least:F0} deg off his head, at {leastAt}; raised {raised} frames, the edge to the front at the least {raisedFront:F2}, up at most {raisedUp:F2} ({raisedAt}), under 0.6 {raisedLow} frames; over his head {overhead} frames, edge back {back}");
                 if (on)
                 {
                     Assert.IsTrue(recovered, "he chopped, got stuck and pulled the cleaver out");
@@ -254,7 +256,10 @@ namespace CrimsonVeil.Tests
                     Assert.AreEqual(0, back, "over his head, the edge never faces back, away from the foe");
                     Assert.Greater(raised, 10, "frames with the cleaver raised for the chop");
                     // (v0.218.4: never up even for a frame, it turns aside as it rises - 0.68 at the least)
-                    Assert.Greater(raisedFront, 0.6f, "raised, the edge faces the hero");
+                    // (v0.225.0: with the finger bones in the fingers the fist meets the raise turned further, and the wrist
+                    // turns no faster than SmoothArms lets it - for a few frames the edge faces into the scene, never up or back)
+                    Assert.Greater(raisedFront, 0.35f, "raised, the edge faces the hero");
+                    Assert.LessOrEqual(raisedLow, 6, "raised, the edge turns to the hero within a tenth of a second");
                     Assert.Less(raisedUp, 0.4f, "raised, the edge never faces up");
                 }
                 TearDown();
@@ -565,7 +570,7 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(2, butcher.Phase, "and rages");
             yield return Until(() => Object.FindFirstObjectByType<FallingHook>() != null, 5f);
             var hook = Object.FindFirstObjectByType<FallingHook>();
-            Assert.IsNotNull(hook, "a hook let fall from above");
+            Assert.IsNotNull(hook, $"a hook let fall from above (he is {butcher.Current}, phase {butcher.Phase}, engaged {butcher.EngagedWithHero}, hero {player.transform.position - butcher.transform.position:F1})");
             Assert.Less(Mathf.Abs(hook.transform.position.x - player.transform.position.x), 2f, "over the hero");
         }
 

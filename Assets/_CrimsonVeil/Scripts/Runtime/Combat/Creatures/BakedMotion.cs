@@ -166,6 +166,22 @@ namespace CrimsonVeil.Combat
         }
 
         /// <summary>The move at <paramref name="t"/> s laid over the bones' pose by <paramref name="weight"/> (0-1).</summary>
+        /// <summary>(v0.225.0) <paramref name="want"/> (world) without its turn about the forearm, against the bone's rest on
+        /// its parent: only the bend is left.</summary>
+        public static Quaternion NoTwist(Quaternion want, Transform bone, Quaternion restLocal)
+        {
+            Quaternion parent = bone.parent.rotation;
+            Quaternion delta = Quaternion.Inverse(restLocal) * (Quaternion.Inverse(parent) * want);
+            Vector3 along = bone.localPosition;
+            if (along.sqrMagnitude < 1e-10f) return want;
+            Vector3 axis = (Quaternion.Inverse(restLocal) * along).normalized;
+            Vector3 v = new Vector3(delta.x, delta.y, delta.z), p = Vector3.Dot(v, axis) * axis;
+            float m = Mathf.Sqrt(p.sqrMagnitude + delta.w * delta.w);
+            if (m < 1e-6f) return want;
+            var twist = new Quaternion(p.x / m, p.y / m, p.z / m, delta.w / m);
+            return parent * restLocal * (delta * Quaternion.Inverse(twist));
+        }
+
         public void Apply(float t, float weight)
         {
             if (!Ready || weight <= 0f) return;
@@ -187,6 +203,10 @@ namespace CrimsonVeil.Combat
                     Vector3 now = want * toChild[i];
                     want = Quaternion.FromToRotation(now, root.rotation * d) * want;
                 }
+                // (v0.225.0, the user: "to nejsou ruce ale pahýly") a hand takes the move's bend, not its turn on the forearm:
+                // the source's skin spreads that turn along the forearm, ours wrings it at the wrist - turned 70-150 deg
+                // there the hands were twisted into spirals
+                if (arm[i] && motion.bones[i].StartsWith("Hand.") && bone[i].parent != null) want = NoTwist(want, bone[i], restLocal[i]);
                 bone[i].rotation = Toward(i, bone[i].rotation, want, w);
             }
         }

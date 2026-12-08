@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.227.4] – 2026-12-08
+### Dokumentace
+- **Postup převázání kůže přes Meshy pro ostatní bosse a nepřátele** (uživatel: „zatím si sem jenom sepiš instrukce, co všechno bude potřeba udělat u ostatních bossů a nepřátel, to budeme dělat zítra“): `Docs/claude/meshy-reskin-recipe.md`. Obsahuje pořadí postav, kroky v Meshy, Blenderu a Unity, povinné kontroly vzhledu a poučení z Kata. Odhad 30–35 kreditů.
+
 ## [0.227.3] – 2026-12-08
 ### Opraveno
 - **Katova sekera ostřím nahoru** (uživatel: „je na tom prvním obrázku zase sekera ostřím nahoru?“):

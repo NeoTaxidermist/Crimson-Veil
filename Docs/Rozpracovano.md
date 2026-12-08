@@ -282,6 +282,9 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.227.4 (uživatel: „zatím si sem jenom sepiš instrukce, co všechno bude potřeba udělat u ostatních bossů a nepřátel, to budeme dělat zítra“):**
+    - **Hotovo:** postup je v `Docs/claude/meshy-reskin-recipe.md`. Ve stejném kroku vznikl release build pro Android (`Builds/Android/CrimsonVeil.apk`).
+    - **Další krok (zítra s uživatelem):** převázat podle postupu, začít Řezníkem.
   - **v0.227.3 (uživatel: „je na tom prvním obrázku zase sekera ostřím nahoru?“):**
     - **Hotovo:** ano, byla. Kat teď má pravidlo Řezníka „mezi údery nikdy ostřím nahoru“ (`NoEdgeUp`), platí i při předávání sekery z ruky do ruky. Testy Kata 14 z 14.
     - **Ještě nesedí:** konec nápřahu k rozsudku a klečení ve vyčerpání jsou spíš ostřím ke kameře.

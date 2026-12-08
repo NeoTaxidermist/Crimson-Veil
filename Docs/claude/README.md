@@ -28,6 +28,7 @@ Poznámky, které si Claude vedl během vývoje: pravidla od uživatele, rozhodn
 - [Clipping measure + ledge hold](crimson-veil-clipping-measure.md) – vertex-in-stone method, BakeMesh(mesh, true) pitfall, v0.81.0 ledge state and my open decisions
 - [Enemy rebuild](crimson-veil-enemy-rebuild.md) – rebuild each enemy to hero level, one per version, show each; wraith done v0.96; method + pitfalls
 - [Performance](crimson-veil-performance.md) – target ~250 fps; measure builds with Benchmark -cvbench; v0.98 breakdown; levers IL2CPP + Burst
+- [Meshy re-skin recipe](meshy-reskin-recipe.md) – postup převázání kůže bossů a nepřátel přes rig Meshy (po Katovi v0.227), pořadí postav, kontroly, poučení
 - [Phone build](phone-build.md) – Android build menu/AndroidBuild.cs, Tools/phone/serve.ps1 serves the APK on the Wi-Fi (Mi Prohlížeč, not Chrome) and collects the dev build's log in Builds/Android/phone.log; phone measurements
 - [Health and crimson](health-and-crimson.md) – v0.110: no autoheal, mend knot from hits (R), drops -> altar upgrades (F at checkpoints), heart shards, crimson left at death
 - [Combat feel](combat-feel.md) – v0.109 rules: startup 0.05, follow window 0.3 + held press, pin during the cut, sweep, recoil/reel, whiff, deflect, telegraph

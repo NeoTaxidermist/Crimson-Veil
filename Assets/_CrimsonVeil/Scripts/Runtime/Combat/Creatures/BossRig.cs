@@ -86,6 +86,8 @@ namespace CrimsonVeil.Combat
             r.fistR = FistOf(r.HandR, F("Finger.R.0.0"), F("Finger.R.3.0"), F("Finger.R.1.0"));
             if (r.HandL != null) r.restHandL = r.HandL.localRotation;
             if (r.HandR != null) r.restHandR = r.HandR.localRotation;
+            if (r.LowerArmL != null) { r.restLowerL = r.LowerArmL.localRotation; if (r.LowerArmL.parent != null) r.restUpperL = r.LowerArmL.parent.localRotation; }
+            if (r.LowerArmR != null) { r.restLowerR = r.LowerArmR.localRotation; if (r.LowerArmR.parent != null) r.restUpperR = r.LowerArmR.parent.localRotation; }
             var hips = F("Hips");
             if (hips != null)
             {
@@ -102,6 +104,7 @@ namespace CrimsonVeil.Combat
 
         Quaternion? fistL, fistR;
         Quaternion restHandL = Quaternion.identity, restHandR = Quaternion.identity;
+        Quaternion restLowerL = Quaternion.identity, restLowerR = Quaternion.identity, restUpperL = Quaternion.identity, restUpperR = Quaternion.identity;
 
         /// <summary>The fist's frame in the hand's own axes: up the haft (little finger to index, out past the thumb),
         /// forward where the knuckles face (wrist to the middle finger's root). Null without the finger bones.</summary>
@@ -281,6 +284,88 @@ namespace CrimsonVeil.Combat
             Vector3 axisWorld = (hand.position - lower.position).normalized;
             lower.rotation = Quaternion.AngleAxis(angle * ForearmTwistShare, axisWorld) * lower.rotation;
             hand.rotation = world;
+            BalanceArmTwist(hand);
+        }
+
+        /// <summary>(v0.228.0) The most a forearm turns about itself against the upper arm, degrees (its two bones turn
+        /// over each other only so far).</summary>
+        public const float ForearmTwistMost = 70f;
+        /// <summary>(v0.228.0) The most the upper arm turns about itself in the shoulder, and the hand about the forearm at
+        /// the wrist, when they take what the forearm may not, degrees.</summary>
+        public const float UpperArmTwistMost = 80f, WristTwistMost = 60f;
+        /// <summary>(v0.228.0) Off only to show the arms as they were turned before, side by side.</summary>
+        public static bool BalanceTwist = true;
+
+        /// <summary>The turn of a bone about its own length (towards <paramref name="childLocal"/>, its child's place in it)
+        /// against its rest, degrees.</summary>
+        public static float TwistOf(Quaternion local, Quaternion rest, Vector3 childLocal)
+        {
+            if (childLocal.sqrMagnitude < 1e-10f) return 0f;
+            Quaternion d = Quaternion.Inverse(rest) * local;
+            Vector3 a = childLocal.normalized;
+            float t = 2f * Mathf.Atan2(d.x * a.x + d.y * a.y + d.z * a.z, d.w) * Mathf.Rad2Deg;
+            if (t > 180f) t -= 360f; else if (t < -180f) t += 360f;
+            return t;
+        }
+
+        /// <summary>The forearm's turn about itself, against its rest (for tests).</summary>
+        public float ForearmTwist(Transform hand)
+        {
+            if (hand == null || hand.parent == null || (hand != HandL && hand != HandR)) return 0f;
+            return TwistOf(hand.parent.localRotation, hand == HandL ? restLowerL : restLowerR, hand.localPosition);
+        }
+
+        /// <summary>(v0.228.0, the user: "zase je skrz ty ruce vidět... divně gumově ohnuté") What the forearm turns about
+        /// itself past <see cref="ForearmTwistMost"/> is taken by the upper arm in the shoulder, then by the wrist - the
+        /// elbow, the forearm's line and the fist (and what it holds) stay where they are in the world. The Butcher's
+        /// raised cleaver turned his forearm 161 deg on the upper arm, and with no bone between, the skin round the elbow was
+        /// wrung into a thin twisted strip.</summary>
+        public void BalanceArmTwist(Transform hand)
+        {
+            if (!BalanceTwist || hand == null || (hand != HandL && hand != HandR)) return;
+            Transform lower = hand.parent, upper = lower != null ? lower.parent : null;
+            if (lower == null || upper == null) return;
+            bool left = hand == HandL;
+            Quaternion rLower = left ? restLowerL : restLowerR, rUpper = left ? restUpperL : restUpperR, rHand = left ? restHandL : restHandR;
+            Quaternion handW = hand.rotation;
+            // 1. the shoulder: the upper arm turned about itself, the forearm kept as it lies (a straight arm's forearm then
+            //    turns the less on it; bent, partly - so twice)
+            for (int k = 0; k < 2; k++)
+            {
+                float tf = TwistOf(lower.localRotation, rLower, hand.localPosition);
+                float excess = tf - Mathf.Clamp(tf, -ForearmTwistMost, ForearmTwistMost);
+                if (Mathf.Abs(excess) < 0.5f) break;
+                float tu = TwistOf(upper.localRotation, rUpper, lower.localPosition);
+                float give = Mathf.Clamp(tu + excess, -UpperArmTwistMost, UpperArmTwistMost) - tu;
+                if (Mathf.Abs(give) < 0.5f) break;
+                Quaternion lowerW = lower.rotation;
+                Vector3 ua = lower.position - upper.position;
+                if (ua.sqrMagnitude < 1e-8f) break;
+                upper.rotation = Quaternion.AngleAxis(give, ua.normalized) * upper.rotation;
+                lower.rotation = lowerW;
+                hand.rotation = handW;
+            }
+            // 2. the wrist: the forearm turned back about itself, the fist kept
+            {
+                float tf = TwistOf(lower.localRotation, rLower, hand.localPosition);
+                float excess = tf - Mathf.Clamp(tf, -ForearmTwistMost, ForearmTwistMost);
+                if (Mathf.Abs(excess) >= 0.5f)
+                {
+                    Vector3 fa = hand.position - lower.position;
+                    if (fa.sqrMagnitude > 1e-8f)
+                    {
+                        // the hand's turn about the forearm rises by what the forearm gives: no further than WristTwistMost
+                        float th = TwistOf(hand.localRotation, rHand, Quaternion.Inverse(rHand) * hand.localPosition);
+                        float give = Mathf.Clamp(th + excess, -WristTwistMost, WristTwistMost) - th;
+                        if (Mathf.Sign(give) != Mathf.Sign(excess)) give = 0f;
+                        if (Mathf.Abs(give) >= 0.5f)
+                        {
+                            lower.rotation = Quaternion.AngleAxis(-give, fa.normalized) * lower.rotation;
+                            hand.rotation = handW;
+                        }
+                    }
+                }
+            }
         }
 
         /// <summary>

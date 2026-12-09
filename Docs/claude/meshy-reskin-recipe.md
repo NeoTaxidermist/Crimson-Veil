@@ -10,12 +10,13 @@ za paží) a ohýbají se gumově vedle kloubů. Meshy udělá automatický rig 
 Naše kostra, IK, SpringBones a testy zůstávají (Docs/claude/ai-models.md, bod 4).
 
 ## Pořadí (návrh)
-1. **Řezník** (`butcher_ai_fit.py`, sekáček, hák, maso). Nejpodobnější Katovi, má i zástěru jako sukni.
+1. **Řezník**: hotovo ve v0.228.0 (zůstatek 543). Poučení z něj je dole v části „Poučení z Řezníka“.
 2. **Morový doktor** (`plague_ai_fit.py`, hůl, kadidelnice). Dlouhý plášť = nastavení `skirt`.
 3. **Šašek** (`jester_ai_fit.py`, nůž, žezlo).
 4. **Smrtka** (`reaper_ai_fit.py`, vlastní skript, ne `ai_fit.py`; kosa). Kutna bez nohou, viz rizika.
 5. **Mnich se štítem** (`monk_ai_fit.py`, `leg: ()`, štít, cep s článkami).
-6. Nepřátelé **Oběšenec** (`hanged_ai_fit.py`, `leg: ()`) a **Přízrak** (`wraith_ai_fit.py`, `leg: ()`).
+6. Nepřítel **Přízrak** (`wraith_ai_fit.py`, `leg: ()`). **Oběšenec vypadl**: jeho kostra má jen Hips, Spine, Chest
+   a Tatter, žádné kosti paží ani nohou, takže z rigu Meshy nemá co převzít.
 7. **Ent** (`ent_ai_fit.py`, strom): automatický rig humanoida na něm nejspíš selže. Zkusit až nakonec, nebo vynechat.
 Hrdina se nepřevazuje (má vlastní cestu, `hero_ai_fit.py` + mocap).
 
@@ -60,5 +61,26 @@ Hrdina se nepřevazuje (má vlastní cestu, `hero_ai_fit.py` + mocap).
 - Ent: strom, ne humanoid. Nejdřív se zeptat uživatele, jestli ho vůbec převazovat.
 - Nikdy netvrdit „opraveno“ bez detailních záběrů paží (uživatel se zlobil u v0.227.0).
 
+## Poučení z Řezníka (v0.228.0)
+- **Klouby z Meshy zkontrolovat po stranách.** Rig Meshy nemusí být symetrický. Řezník měl levý loket 15 cm uvnitř
+  paže a pravé koleno 37 cm za nohou. Kontrola: vykreslit klouby Meshy přes model (zepředu i z boku) a řezy sítí
+  v jejich výšce. Špatný kloub se vezme zrcadlený z dobré strany: `"meshy_mirror": {"elbow": "R", "knee": "L"}`
+  (klíč je kloub, hodnota je **dobrá** strana).
+- **Váhy paží na trupu spočítat po stranách.** U Řezníka levá paže táhla 2700 vrcholů trupu a pravá 200. Pod
+  podpažím pak byla blána kůže a při zvednutí paže střepy. Ve výpisu porovnat počet vrcholů s vahou paže, které jsou
+  blíž trupu než paži. Když jedna strana výrazně vyčnívá, zrcadlit váhy paže z dobré strany:
+  `"meshy_mirror_weights": "R"` (dobrá strana). Kloub paže zrcadlený z téže strany pak bere i výšku z ní (jinak
+  se ohýbá jinde než jeho váhy).
+- **Kroucení předloktí** nad 70° teď samo převezme rameno (do 80°) a zápěstí (do 60°) přes `BossRig.BalanceArmTwist`.
+  Platí pro všechny bosse, nic se nenastavuje.
+- **Zástěra** (visí jen vepředu): `skirt` s klíčem `front` (osa y v rigu, vpředu je −y, Řezník −0.30). Bez něj by se
+  od stehen odvázaly i kalhoty.
+- **Zapečené mocap klipy.** `MotionBaker.BakeCreature` (ukládá do `Art/Enemy/Motion/<boss>`) se peče při každé
+  přestavbě prefabu. Klipy z `BossMocapBaker` ale ne: u Řezníka to jsou sek, švih a chůze. Po novém FBX je
+  přepéct: `CrimsonVeil.EditorTools.BossMocapBaker.BakeButcher()`, pak prefab znovu.
+- **Delší nebo kratší paže změní dráhu zbraně.** Po převázání pustit test ostří (`TheCleaversEdge_*` u Řezníka,
+  obdobné testy u ostatních). Kde ostří nevedlo, pomohlo nastavit, jak zbraň v nápřahu visí (`AimHaft`).
+- **Před/po snímky** udělat dřív, než se přepíše FBX. Jinak `git checkout --` FBX, nafotit a teprve pak fit.
+
 ## Odhad ceny
-7 postav × 5 kreditů = 35 kreditů (bez Enta 30). Zbývá 548.
+Zbývá 6 postav × 5 kreditů = 30 kreditů (bez Enta 25). Zůstatek 543.

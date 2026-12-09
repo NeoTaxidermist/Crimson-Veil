@@ -196,6 +196,18 @@ if C.get("weights_glb") and not MEASURE:
             j["tip"] = j["wrist"] + hand_off
         if "knee" in j and pre + "Leg" in mrig_.data.bones:
             j["hip"] = mj(pre + "UpLeg"); j["knee"] = mj(pre + "Leg"); j["ankle"] = mj(pre + "Foot")
+    # (v0.228.0) Meshy's auto-rig is not always right on both sides: the Butcher's left elbow lay 15 cm inside his arm and
+    # his right knee 37 cm behind his leg (cross-sections of the mesh at those heights). CFG "meshy_mirror":
+    # {joint: the side to trust}; the other side's joint becomes its mirror across and in depth (rig space: x his left),
+    # keeping its own height, where Meshy's weights of that side change from bone to bone.
+    for jn_, sd_ in C.get("meshy_mirror", {}).items():
+        od_ = "R" if sd_ == "L" else "L"
+        if jn_ in J[sd_] and jn_ in J[od_]:
+            v_ = J[sd_][jn_].copy(); v_.x = -v_.x
+            # (an arm whose weights are mirrored too bends where the good one does: its height as well)
+            if not (jn_ in ("shoulder", "elbow", "wrist", "tip") and C.get("meshy_mirror_weights") == sd_): v_.z = J[od_][jn_].z
+            print("MESHY_MIRROR", jn_, "from", sd_, "moved", round((J[od_][jn_] - v_).length, 3))
+            J[od_][jn_] = v_
     print("MESHY_JOINTS", json.dumps({sd: {k: [round(x, 3) for x in v] for k, v in J[sd].items()} for sd in ("L", "R")}))
     for o in got_: bpy.data.objects.remove(o, do_unlink=True)
 ARM = C.get("arm", ("UpperArm", "LowerArm", "Hand"))
@@ -335,6 +347,37 @@ if MESHY:
             if to is None: unmapped.add(gn); continue
             acc[to] = acc.get(to, 0.0) + ge.weight
         for to, w in acc.items(): src.vertex_groups[to].add([v.index], w, 'REPLACE')
+    # (v0.228.0) CFG "meshy_mirror_weights": the side whose arm Meshy weighted well ("L" or "R"). The other arm, and the
+    # trunk round it, take its weights mirrored (L and R swapped). Rigged round an elbow inside the arm, the Butcher's left
+    # arm reached 0.1-0.2 of its weight into 2700 vertices of his trunk (the right one into 200): raised, it drew his side
+    # up after it like a sheet.
+    if C.get("meshy_mirror_weights"):
+        from mathutils import kdtree
+        good_ = C["meshy_mirror_weights"]; sg_ = 1.0 if good_ == "L" else -1.0   # (x: his left)
+        xc_ = (mrig.matrix_world @ mrig.data.bones["Hips"].head_local).x
+        armset_ = ("Shoulder", "UpperArm", "LowerArm", "Hand", "Finger", "Thumb")
+        def swap_(n_):
+            p_ = n_.split(".")
+            return ".".join("R" if q == "L" else "L" if q == "R" else q for q in p_)
+        gname_ = {g.index: g.name for g in src.vertex_groups}
+        W_ = [{gname_[ge.group]: ge.weight for ge in v.groups if ge.weight > 1e-5} for v in src.data.vertices]
+        goodv_ = [v.index for v in src.data.vertices if sg_ * (v.co.x - xc_) > 0.0]
+        kd_ = kdtree.KDTree(len(goodv_))
+        for i_ in goodv_: kd_.insert(src.data.vertices[i_].co, i_)
+        kd_.balance()
+        mirrored_ = 0
+        for v in src.data.vertices:
+            if sg_ * (v.co.x - xc_) >= 0.0: continue
+            _, j_, _ = kd_.find(Vector((2 * xc_ - v.co.x, v.co.y, v.co.z)))
+            mine_ = any(k.split(".")[0] in armset_ for k in W_[v.index]); theirs_ = any(k.split(".")[0] in armset_ for k in W_[j_])
+            if not (mine_ or theirs_): continue
+            for k in W_[v.index]: src.vertex_groups[k].remove([v.index])
+            for k, w in W_[j_].items():
+                k2 = swap_(k)
+                if k2 not in src.vertex_groups: src.vertex_groups.new(name=k2)
+                src.vertex_groups[k2].add([v.index], w, 'REPLACE')
+            mirrored_ += 1
+        print("MESHY_MIRROR_WEIGHTS", good_, mirrored_)
     # onto the fitted mesh: the same generated surface, scaled and set where step 1 put it (by their bounds)
     sco = np.array([tuple(v.co) for v in src.data.vertices]); nco = np.array([tuple(v.co) for v in new.data.vertices])
     k_ = (nco[:, 2].max() - nco[:, 2].min()) / (sco[:, 2].max() - sco[:, 2].min())
@@ -612,8 +655,11 @@ if MESHY and C.get("skirt"):
     cang = {n_: math.atan2(segs[c[0]][0].y - hipc.y, segs[c[0]][0].x - hipc.x) for n_, c in chains.items()}
     moved_ = 0
     gi = {g.name: g.index for g in new.vertex_groups}
+    yr_ = []
     for v in new.data.vertices:
         p = vco[v.index]
+        # (v0.228.0) "front": only what hangs in front of this (rig y, his front -y) - the Butcher's apron, not his trousers
+        if sk.get("front") is not None and p.y > sk["front"]: continue
         let = 0.0
         for sd in ("L", "R"):
             ln = f"{LEG[0]}.{sd}"
@@ -627,7 +673,7 @@ if MESHY and C.get("skirt"):
                 if keep > 1e-4: new.vertex_groups[ln].add([v.index], keep, 'REPLACE')
                 else: new.vertex_groups[ln].remove([v.index])
         if let <= 1e-4: continue
-        moved_ += 1
+        moved_ += 1; yr_.append((p.y, p.z))
         hang = sstep(sk["top"], sk["full"], p.z) if chains else 0.0   # (top > full: 0 at the top, 1 below "full")
         targets = {C.get("hips", "Hips"): let * (1.0 - hang)}
         if hang > 0.0:
@@ -651,6 +697,8 @@ if MESHY and C.get("skirt"):
             old_ = next((ge.weight for ge in v.groups if ge.group == gi[tn]), 0.0)
             new.vertex_groups[tn].add([v.index], old_ + tw, 'REPLACE')
     stats["skirt"] = moved_
+    if yr_: print("SKIRT", moved_, "y", round(min(a for a, _ in yr_), 2), round(max(a for a, _ in yr_), 2), "z", round(min(b for _, b in yr_), 2), round(max(b for _, b in yr_), 2),
+                  "chains", {n_: [round(segs[c[0]][0].x, 2), round(segs[c[0]][0].y, 2), round(segs[c[0]][0].z, 2)] for n_, c in chains.items()})
 
 # ---- 4. inverse skinning
 skin = {n: rig.pose.bones[n].matrix @ rig.pose.bones[n].bone.matrix_local.inverted() for n in names if n in rig.pose.bones}

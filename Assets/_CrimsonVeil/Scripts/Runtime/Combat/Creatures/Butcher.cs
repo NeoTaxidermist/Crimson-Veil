@@ -1242,8 +1242,12 @@ namespace CrimsonVeil.Combat
                         // fist held the cleaver hanging, blade down past it, and its edge - away from his head - faced up; in the
                         // guard it was turned up on purpose. Raised now, the blade stands up from the fist, the edge at the hero.
                         bool raised = Current == State.ChopWindup || Current == State.Guard;
+                        // (v0.228.0) drawn back for the sweep it hangs from the fist straight down, so the swing starts square
+                        // to its haft and the edge leads it: on his re-skinned arm (its forearm 0.43 m, was 0.29) the haft ran
+                        // down and 30 degrees into the depth there, and the sweep's first frames pushed the cleaver along it
+                        Vector3 aim = raised ? RaisedHaft(front) : Current == State.SweepWindup ? Vector3.down : Vector3.zero;
                         if (cleaverHandle.found && rig.HasFist(hand))
-                            blade.AimHaft(rig, hand, fore, raised ? RaisedHaft(front) : Vector3.zero, ButcherPose.WristTurnMax, dt, Cuts(Current) ? 25f : 10f);
+                            blade.AimHaft(rig, hand, fore, aim, ButcherPose.WristTurnMax, dt, Cuts(Current) ? 25f : 10f);
                         if (rig.HasFist(hand)) HeldProp.HoldByHandle(cleaver, cleaverHandle, rig.Grip(hand), rig.Fist(hand), cleaverAxis, cleaverEdge, ButcherPose.CleaverEdgeBack);
                         else cleaver.SetPositionAndRotation(rig.Grip(hand), HeldProp.Lay(cleaverAxis, along, cleaverEdge, edge));
                         if (cleaverHandle.found && EdgeLeads)

@@ -282,6 +282,19 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.228.0 (uživatel: „Pokračujem“ = převázání bossů přes Meshy podle receptu, první Řezník):**
+    - **Hotovo:** Řezník má váhy kůže a klouby končetin z rigu Meshy (5 kreditů, zůstatek 543).
+      - Meshy mu dal levý loket 15 cm dovnitř paže a pravé koleno 37 cm za nohu. Oba klouby jsou zrcadlené z dobré strany (`meshy_mirror`).
+      - Levou paži Meshy přivázal ke 2700 vrcholům trupu. Váhy levé paže jsou proto zrcadlené z pravé (`meshy_mirror_weights`).
+      - Kroucení předloktí bylo až 161°, teď je rozložené do ramene a zápěstí (`BossRig.BalanceArmTwist`, platí pro všechny bosse).
+      - Zástěra visí z pasu a z řetězů `Tatter`, ne ze stehen (`skirt.front`).
+      - Sek, švih a chůze (`BossMocapBaker.BakeButcher`) jsou přepečené na novou kostru.
+      - Ostří v seku a švihu: `HeldBlade.CutLagMost` a `HaftNearWay`, v nápřahu švihu visí sekáček svisle.
+      - Testy Řezníka, Kata, Smrtky, Šaška a Doktora prošly 71 z 71.
+    - **Ještě nesedí:**
+      - Tmavý pruh po vnitřní straně zvednuté paže (seam textury z TRELLIS).
+      - Švih je v testu ostří těsně pod limitem: průměr 32° z 35°, stejně jako se starou paží.
+    - **Další krok:** Morový doktor podle receptu (`plague_ai_fit.py`), pak Šašek, Smrtka, Mnich, Přízrak. Oběšenec vypadl, nemá kosti paží ani nohou. Ent jen po dotazu.
   - **v0.227.4 (uživatel: „zatím si sem jenom sepiš instrukce, co všechno bude potřeba udělat u ostatních bossů a nepřátel, to budeme dělat zítra“):**
     - **Hotovo:** postup je v `Docs/claude/meshy-reskin-recipe.md`. Ve stejném kroku vznikl release build pro Android (`Builds/Android/CrimsonVeil.apk`).
     - **Další krok (zítra s uživatelem):** převázat podle postupu, začít Řezníkem.

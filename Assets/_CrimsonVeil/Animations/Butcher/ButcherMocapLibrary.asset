@@ -41,11 +41,11 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: e31b3d2113329c448a8aeec265b49ff8, type: 2}
     loop: 1
     impact: 0
-    stride: 2.2127242
+    stride: 2.4355416
     sync: 0.22471909
   - key: HeavyWalk_L
     clip: {fileID: 7400000, guid: 2de64686a04f54d4d8ddf4b9e43cc950, type: 2}
     loop: 1
     impact: 0
-    stride: 2.107526
-    sync: 0.011235954
+    stride: 2.322218
+    sync: 0

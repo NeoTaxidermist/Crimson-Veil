@@ -19,6 +19,10 @@ namespace CrimsonVeil.Combat
         public const float AwayForward = 0.4f;
         /// <summary>How fast the wrist lets the snap go after a blow, 1/s (v0.216.8; it snaps in at 25).</summary>
         public const float SnapRelease = 5f;
+        /// <summary>How far, degrees about the haft, the edge may trail the way it should face in a blow (v0.228.0).</summary>
+        public const float CutLagMost = 50f;
+        /// <summary>Within this of the way it travels, degrees, the haft is snapped square to it faster (v0.228.0).</summary>
+        public const float HaftNearWay = 35f;
 
         public readonly Transform Prop;
         public readonly HeldProp.Handle Handle;
@@ -145,7 +149,11 @@ namespace CrimsonVeil.Combat
                 Vector3 outward = BlowHaft(grip - shoulder.position, way, (hand.position - fore.position).normalized, haft);
                 // (eased: as the swing turns, or the arm reaches along it, the way square to it swings fast - it flicked)
                 if (snapAim.sqrMagnitude < 0.5f) snapAim = haft;
-                if (outward.sqrMagnitude > 1e-4f) snapAim = Vector3.Slerp(snapAim, outward, 1f - Mathf.Exp(-28f * dt)).normalized;
+                // (v0.228.0) faster where the haft lies near the way it travels - there no roll of the edge leads it: the
+                // Butcher's re-skinned arm drew the cleaver along its haft for a frame as the sweep curled round and down
+                // (by the wrist's way, as the snap is aimed: by the head's, a frame late, the cleaver still led with its flat)
+                float along = Vector3.Angle(haft, way), aimRate = along < HaftNearWay || along > 180f - HaftNearWay ? 70f : 28f;
+                if (outward.sqrMagnitude > 1e-4f) snapAim = Vector3.Slerp(snapAim, outward, 1f - Mathf.Exp(-aimRate * dt)).normalized;
                 if (snapAim.sqrMagnitude > 0.5f)
                 {
                     Quaternion turn = Quaternion.FromToRotation(haft, snapAim);
@@ -178,11 +186,12 @@ namespace CrimsonVeil.Combat
             // little forward turned it back at him wherever a captured move held the axe behind him
             bool toFoe = TowardFoe && away && !cuts && fixedEdge.sqrMagnitude < 0.5f;
             if (toFoe) want = FoeWay(head, haft, front);
+            float leading = 0f;
             if (fixedEdge.sqrMagnitude > 0.5f) want = fixedEdge;
             else if (cuts)
             {
                 // (as the wrist slows at the blow's end the head still travels on: the edge leads it while it does)
-                float leading = Mathf.Max(cutting, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3f, 8f, HeadVelocity.magnitude)));
+                leading = Mathf.Max(cutting, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3f, 8f, HeadVelocity.magnitude)));
                 want = Vector3.Slerp(want, way, leading);
             }
             // (v0.218.4, the user: "žádný krátký záblesk nechci") in the blows too: as the sweep and the spin ran out the
@@ -201,6 +210,14 @@ namespace CrimsonVeil.Combat
                 // (fast too while the wrist still lets a blow's snap go: the haft swings back, the edge must keep away)
                 // (v0.218.3) and fast where the edge is held one way: raised for the chop the cleaver showed its edge up as it turned
                 float rate = cuts || snap > 0.05f ? 60f : NoEdgeUp && fixedEdge.sqrMagnitude > 0.5f ? 45f : CalmRollRate;                roll = Mathf.LerpAngle(roll, target, 1f - Mathf.Exp(-rate * dt));
+                // (v0.228.0) in a blow never the flat first: where the head's path turns faster than the eased wrist follows
+                // (the Butcher's re-skinned arm swept the cleaver round and down within a frame, the edge 88 degrees off its
+                // way) it trails the way it should face by CutLagMost at the most
+                if (cuts && leading > 0.5f)
+                {
+                    float lag = Mathf.DeltaAngle(target, roll);
+                    if (Mathf.Abs(lag) > CutLagMost) roll = target + Mathf.Sign(lag) * CutLagMost;
+                }
                 // (v0.218.4, the user: "žádný krátký záblesk nechci") eased, the edge still faced up for a few frames as it
                 // turned: where it would, the wrist turns it at once
                 if (NoEdgeUp && (Quaternion.AngleAxis(roll, haft) * edgeW).y > EdgeUpMost) roll = target;

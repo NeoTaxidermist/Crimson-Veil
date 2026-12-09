@@ -5,6 +5,26 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.228.0] – 2026-12-09
+### Změněno
+- **Řezník převázaný přes rig Meshy** (uživatel: „Pokračujem“, podle postupu z v0.227.4):
+  - **Rig:** váhy kůže a klouby končetin jsou z automatického rigu Meshy (5 kreditů, zůstatek 543). Ruce už nejsou průhledné ani natrhané na střepy. Předloktí je teď 0,43 m místo 0,29 m, takže paže má lidské proporce.
+  - **Chybné klouby z Meshy:** levý loket byl 15 cm uvnitř paže a pravé koleno 37 cm za nohou. Oba jsou zrcadlené z dobré strany (`ai_fit.py`, nastavení `meshy_mirror`).
+  - **Chybné váhy z Meshy:** levou paži přivázal ke 2700 vrcholům trupu, pravou jen ke 200, a pod podpažím se táhla blána kůže. Váhy levé paže jsou zrcadlené z pravé (`meshy_mirror_weights`). Teď je to 2346 proti 2291.
+  - **Kroucení předloktí:** při nápřahu se předloktí kroutilo až o 161°, takže se kůže stáčela jako bonbon. Kroucení nad 70° teď přebírá rameno (do 80°) a zápěstí (do 60°). Loket, pěst a zbraň zůstanou, kde byly (`BossRig.BalanceArmTwist`, platí pro všechny bosse).
+  - **Zástěra:** Meshy ji přivázal ke stehnům, takže se v kleku zvedala s nohou. Teď visí z pasu a z houpajících se řetězů (`skirt` s novým `front`: jen to, co visí před kalhotami).
+  - **Pohyby:** sek, švih a chůze jsou přepečené na novou kostru (`BossMocapBaker.BakeButcher`), ostatní pohyby se pečou při přestavbě prefabu samy.
+### Opraveno
+- **Ostří sekáčku ve švihu s novou paží:** s delší paží šel začátek švihu chvíli po délce topůrka a jeden snímek vedla plocha (88°).
+  - V nápřahu švihu teď sekáček visí z pěsti svisle.
+  - Ostří smí v seku zaostat za dráhou nejvýš o 50° (`HeldBlade.CutLagMost`).
+  - Kde topůrko míří skoro podél pohybu, zápěstí ho dotočí napříč rychleji (`HeldBlade.HaftNearWay`).
+  - Švih má průměr 32° a nejhůř 72°, sek 22° a nejhůř 54° (limity jsou 35° a 80°).
+  - Testy Řezníka, Kata, Smrtky, Šaška a Morového doktora prošly 71 z 71.
+### Ještě nesedí
+- Po vnitřní straně zvednuté paže je tmavý pruh, je to šev textury z TRELLIS.
+- Průměr ostří ve švihu je těsně pod limitem (32° z 35°), stejně jako se starou paží.
+
 ## [0.227.4] – 2026-12-08
 ### Dokumentace
 - **Postup převázání kůže přes Meshy pro ostatní bosse a nepřátele** (uživatel: „zatím si sem jenom sepiš instrukce, co všechno bude potřeba udělat u ostatních bossů a nepřátel, to budeme dělat zítra“): `Docs/claude/meshy-reskin-recipe.md`. Obsahuje pořadí postav, kroky v Meshy, Blenderu a Unity, povinné kontroly vzhledu a poučení z Kata. Odhad 30–35 kreditů.

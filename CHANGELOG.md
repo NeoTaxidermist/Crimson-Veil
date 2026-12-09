@@ -5,6 +5,23 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.233.0] – 2026-12-09
+### Změněno
+- **Ent převázaný přes rig Meshy** (uživatel: „Zkus enta. Však když si správně řekneš, tak bude vědět, jak ho udělat, ne?“):
+  - **Jak se Meshy „řeklo“:** automatický rig Meshy nebere popis, jen model a výšku. Dostal proto jen postavu Enta bez koruny: nohy, trup, paže s drápy a obličej do 7,36 m, listí a třísky pryč (nový `ArtSource/ent_meshy_input.py`). Rig pak vyšel čistě a souměrně, klouby loktů i zápěstí leží uvnitř paží (5 kreditů, zůstatek 513).
+  - **Co se převzalo:** z Meshy jen váhy a klouby paží (`UpperArm`, `LowerArm`, `Hand`). Kmenové nohy jsou u Enta trup a jeho kosti nohou jsou kořeny u země, takže nohy z Meshy by se ohýbaly jinde. Koruna, kterou Meshy neviděl, má staré váhy.
+  - **Nové volby `ai_fit.py`:** `meshy_box` (meze výřezu, aby rig Meshy seděl na místě), `meshy_only` (které kosti brát z Meshy, ostatní mají staré váhy), `meshy_far` (co Meshy neviděl, přechází na staré váhy) a `meshy_tip` (konce drápů změřené na síti, 2,1–2,4 m od zápěstí).
+  - **Výsledek:** drápy jsou při nápřahu a máchnutí ostřejší a jasněji oddělené. Ve zkušební póze v Blenderu (paže, hlava, hruď) má síť 538 hran natažených víc než dvakrát, dřív 930. Trhliny mezi paží a hrudí a mezi paží a hlavou skoro zmizely. Při kroku je natažených hran 831, dřív 900.
+  - **Opravená první verze:** zbytek váhy, kde měl starý model jen paži, šel na hruď. Kořeny u země a nohy pak visely na hrudi a u boku trčela plochá deska. Teď takový vrchol zůstane na paži z Meshy, má-li ho tam Meshy aspoň z poloviny, jinak dostane váhy okolního povrchu.
+  - **Kořenový bodec** je znovu z TRELLIS (`ai_weapons.py -- Ent RootSpike=rootspike!`). Pohyby Enta se při přestavbě prefabu přepekly.
+  - **Kontrola trhlin:** nový `ArtSource/weight_stretch.py` spočítá v Blenderu hrany, které zkušební póza (nebo krok, `legs`) natáhne víc než dvakrát, po místech a dvojicích kostí.
+  - **Recept** (`Docs/claude/meshy-reskin-recipe.md`): Ent hotový, celkem 7 × 5 = 35 kreditů.
+  - **Testy:** EditMode bestiář a tvorové 36 z 36. PlayMode Ent, bestiář, tvorové a boj 30 z 30.
+### Ještě nesedí
+- Uprostřed koruny nad obličejem je stará trhlina mezi kostmi hlavy a hrudi (asi 400 natažených hran ve zkušební póze, stejně před převázáním i po něm). Když Ent pohne hlavou (nápřah kořeny, přivolání, sténání), objeví se vlevo nahoře v koruně ploché tmavé trámy.
+- Pod obličejem vpravo visí svislý světlý pruh, dřív tam byly rozházené světlé střepy. Jestli je pruh natažená síť, jsem neověřil.
+- Snímky celého Enta šly dřív do prázdna: pomocník snímků vynechal vše vyšší než 7 m a Ent měří 7,7 m. Klipy M105 a M107 mají vyšší mez, chůze (M108) ještě ne.
+
 ## [0.232.0] – 2026-12-09
 ### Změněno
 - **Přízrak převázaný přes rig Meshy** (pokračování „Pokračujem“, poslední podle receptu kromě Enta):

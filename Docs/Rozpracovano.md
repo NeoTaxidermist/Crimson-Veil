@@ -282,6 +282,11 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.233.0 (uživatel: „Zkus enta. Však když si správně řekneš, tak bude vědět, jak ho udělat, ne?“):**
+    - **Hotovo:** Ent má váhy a klouby paží z Meshy (5 kreditů, zůstatek 513). Meshy dostal jen postavu bez koruny (`ent_meshy_input.py`), rig sedí. Převzaté jsou jen paže (`meshy_only`), trup, kořeny a koruna mají staré váhy. Drápy jsou ostřejší. Ve zkušební póze ubylo natažených hran z 930 na 538, při kroku z 900 na 831 (`ArtSource/weight_stretch.py`). Testy Enta, bestiáře, tvorů a boje prošly.
+    - **Ještě nesedí:** stará trhlina `Head`/`Chest` uprostřed koruny (ploché tmavé trámy vlevo nahoře, když Ent pohne hlavou). Pod obličejem visí svislý světlý pruh (dřív střepy). Klip chůze M108 pořád fotí do prázdna (mez 5 m).
+    - **Recept Meshy je hotový**, zbývá jen Smrtka jinou cestou.
+    - **Další krok:** nabídnout uživateli opravu trhliny `Head`/`Chest` v koruně (plynulý přechod vah).
   - **v0.232.0 (pokračování „Pokračujem“, Přízrak podle receptu):**
     - **Hotovo:** Přízrak má váhy a klouby paží z Meshy (5 kreditů, zůstatek 518). Ruka už neodlétá od paže, střepy a dráty zmizely, kostnaté paže s drápy jsou celé. Testy modelu, bestiáře, tvorů a boje prošly.
     - **Ještě nesedí:** první snímek po objevení má u spodku tmavý obdélník z natažených cárů (dřív dráty). Na snímcích zůstal přes 4 s ve stavu úderu, i před převázáním.

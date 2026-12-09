@@ -185,6 +185,9 @@ if C.get("weights_glb") and not MEASURE:
     msh_ = max((o for o in got_ if o.type == 'MESH'), key=lambda o: len(o.data.vertices))
     sco_ = np.array([tuple(msh_.matrix_world @ v.co) for v in msh_.data.vertices])
     nco_ = np.array([tuple(v.co) for v in new.data.vertices])
+    # (v0.233.0) CFG "meshy_box": Meshy was shown only a part of the mesh (the Ent without its crown,
+    # ent_meshy_input.py): the bounds of that part in rig space stand for the mesh's own
+    if C.get("meshy_box"): nco_ = np.array(C["meshy_box"], dtype=float)
     kk_ = (nco_[:, 2].max() - nco_[:, 2].min()) / (sco_[:, 2].max() - sco_[:, 2].min())
     sc0_ = Vector(tuple((sco_.max(axis=0) + sco_.min(axis=0)) / 2)); nc0_ = Vector(tuple((nco_.max(axis=0) + nco_.min(axis=0)) / 2))
     def mj(b): return rwi @ (nc0_ + ((mrig_.matrix_world @ mrig_.data.bones[b].head_local) - sc0_) * kk_)
@@ -194,6 +197,9 @@ if C.get("weights_glb") and not MEASURE:
             hand_off = j["tip"] - j["wrist"]
             j["shoulder"] = mj(pre + "Arm"); j["elbow"] = mj(pre + "ForeArm"); j["wrist"] = mj(pre + "Hand")
             j["tip"] = j["wrist"] + hand_off
+            # (v0.233.0) CFG "meshy_tip": the fingertips measured on the mesh, where the hand's length from Meshy's wrist
+            # is not the measured one (the Ent's claws, 2.1-2.4 m)
+            if sd in C.get("meshy_tip", {}): j["tip"] = Vector(C["meshy_tip"][sd])
         if "knee" in j and pre + "Leg" in mrig_.data.bones:
             j["hip"] = mj(pre + "UpLeg"); j["knee"] = mj(pre + "Leg"); j["ankle"] = mj(pre + "Foot")
     # (v0.228.0) Meshy's auto-rig is not always right on both sides: the Butcher's left elbow lay 15 cm inside his arm and
@@ -325,11 +331,17 @@ MESHY = bool(C.get("weights_glb")) and not MEASURE
 # tail, Tatter chains the level kit swings on spring bones). Those keep the old body's weights; Meshy's weights of the
 # vertex share what they leave. Without it the cap hung stiff from the head.
 OLDB = tuple(C.get("old_bones", ())) if MESHY else ()
+# (v0.233.0) CFG "meshy_only": name prefixes of our bones taken from Meshy (the Ent's arms); everything else keeps the old
+# body's weights, sharing what Meshy's arms leave. The Ent's rig is no humanoid's below the arms: its root legs are its
+# trunk (hips and spine), its "legs" the roots it strides on at the ground - Meshy's thighs and shins have no bones there.
+ONLY = tuple(C.get("meshy_only", ())) if MESHY else ()
 if MESHY and OLDB:
     old_src = src; old_src.name = "old_tmp"
     for g in list(old_src.vertex_groups):
         if not g.name.startswith(OLDB): old_src.vertex_groups.remove(g)
     oldg_ = [g.name for g in old_src.vertex_groups]
+elif MESHY and ONLY:
+    old_full = src; old_full.name = "old_full"
 elif MESHY:
     bpy.data.objects.remove(src, do_unlink=True)
 if MESHY:
@@ -390,6 +402,7 @@ if MESHY:
         print("MESHY_MIRROR_WEIGHTS", good_, mirrored_)
     # onto the fitted mesh: the same generated surface, scaled and set where step 1 put it (by their bounds)
     sco = np.array([tuple(v.co) for v in src.data.vertices]); nco = np.array([tuple(v.co) for v in new.data.vertices])
+    if C.get("meshy_box"): nco = np.array(C["meshy_box"], dtype=float)
     k_ = (nco[:, 2].max() - nco[:, 2].min()) / (sco[:, 2].max() - sco[:, 2].min())
     sc_ = (sco.max(axis=0) + sco.min(axis=0)) / 2; nc_ = (nco.max(axis=0) + nco.min(axis=0)) / 2
     src.data.transform(Matrix.Translation(Vector(tuple(nc_))) @ Matrix.Scale(k_, 4) @ Matrix.Translation(-Vector(tuple(sc_))))
@@ -405,13 +418,110 @@ if MESHY:
     print("JOINTS", json.dumps(cmp_))
     for o in got_: bpy.data.objects.remove(o, do_unlink=True)
     print("MESHY", json.dumps({"unmapped": sorted(unmapped), "scale": round(float(k_), 4)}))
-for g in src.vertex_groups: new.vertex_groups.new(name=g.name)
+if ONLY:
+    # the old body's weights first, kept aside; Meshy's come on top of them below
+    for g in old_full.vertex_groups:
+        if g.name not in new.vertex_groups: new.vertex_groups.new(name=g.name)
+    dt = new.modifiers.new("WTO", 'DATA_TRANSFER')
+    dt.object = old_full; dt.use_vert_data = True; dt.data_types_verts = {'VGROUP_WEIGHTS'}
+    dt.vert_mapping = 'POLYINTERP_NEAREST'; dt.layers_vgroup_select_src = 'ALL'; dt.layers_vgroup_select_dst = 'NAME'
+    with bpy.context.temp_override(object=new, active_object=new):
+        bpy.ops.object.modifier_apply(modifier=dt.name)
+    gn_ = {g.index: g.name for g in new.vertex_groups}
+    W_OLD = [{gn_[ge.group]: ge.weight for ge in v.groups if ge.weight > 1e-5} for v in new.data.vertices]
+    allv_ = list(range(len(new.data.vertices)))
+    for g in new.vertex_groups: g.remove(allv_)
+    bpy.data.objects.remove(old_full, do_unlink=True)
+for g in src.vertex_groups:
+    if g.name not in new.vertex_groups: new.vertex_groups.new(name=g.name)
 dt = new.modifiers.new("WT", 'DATA_TRANSFER')
 dt.object = src; dt.use_vert_data = True; dt.data_types_verts = {'VGROUP_WEIGHTS'}
 dt.vert_mapping = 'POLYINTERP_NEAREST'; dt.layers_vgroup_select_src = 'ALL'; dt.layers_vgroup_select_dst = 'NAME'
 with bpy.context.temp_override(object=new, active_object=new):
     bpy.ops.object.modifier_apply(modifier=dt.name)
+# (v0.233.0) CFG "meshy_far": [d0, d1, bone] - what Meshy was not shown (the Ent's crown) took the weights of the nearest
+# surface it saw, a shoulder's or an arm's for a bough beside them; past d0 metres from that surface the weights go over
+# to the bone (the head, as the crown was weighted before), wholly past d1 (with "meshy_only": Meshy's arm weights there
+# give way to the old body's)
+TFAR = None
+if MESHY and C.get("meshy_far"):
+    from mathutils.bvhtree import BVHTree
+    d0_, d1_, fb_ = C["meshy_far"]
+    tree_ = BVHTree.FromPolygons([tuple(v.co) for v in src.data.vertices], [tuple(p.vertices) for p in src.data.polygons])
+    if fb_ not in new.vertex_groups: new.vertex_groups.new(name=fb_)
+    gfb_ = new.vertex_groups[fb_].index
+    far_n, part_n = 0, 0
+    TFAR = [0.0] * len(new.data.vertices)
+    for v in new.data.vertices:
+        hit_ = tree_.find_nearest(v.co)
+        d_ = (hit_[0] - v.co).length if hit_[0] is not None else 99.0
+        if d_ <= d0_: continue
+        t_ = min(1.0, (d_ - d0_) / max(d1_ - d0_, 1e-6))
+        TFAR[v.index] = t_
+        if not ONLY:
+            keep_ = {ge.group: ge.weight * (1.0 - t_) for ge in v.groups}
+            keep_[gfb_] = keep_.get(gfb_, 0.0) + t_
+            for gi_, w_ in keep_.items(): new.vertex_groups[gi_].add([v.index], w_, 'REPLACE')
+        if t_ >= 1.0: far_n += 1
+        else: part_n += 1
+    print("MESHY_FAR", json.dumps({"to": "old body" if ONLY else fb_, "whole": far_n, "partly": part_n}))
 bpy.data.objects.remove(src, do_unlink=True)
+if ONLY:
+    # Meshy's weights on the bones it is trusted with, the old body's on the rest in the share left
+    gn_ = {g.index: g.name for g in new.vertex_groups}
+    rest_b = C.get("meshy_only_rest", "Chest")
+    arms_, rests_, fill_ = [], [], set()
+    for v in new.data.vertices:
+        t_ = TFAR[v.index] if TFAR else 0.0
+        arm_ = {gn_[ge.group]: ge.weight * (1.0 - t_) for ge in v.groups if ge.weight > 1e-5 and gn_[ge.group].startswith(ONLY)}
+        a_ = sum(arm_.values())
+        if a_ > 1.0: arm_ = {k: w / a_ for k, w in arm_.items()}; a_ = 1.0
+        rest_ = {k: w for k, w in W_OLD[v.index].items() if not k.startswith(ONLY)}
+        s_ = sum(rest_.values())
+        if s_ < 1e-6:
+            # the old body had it wholly on an arm: wholly on Meshy's arm where Meshy has it half on one or more (a claw
+            # tip Meshy shares with the shin it touches must not keep the share on the chest), the rest from the
+            # surrounding surface's own weights (the Ent's root legs where the old arms had lain); a whole arm weight
+            # for Meshy's small share at the armpit tore the seam to the chest
+            k_ = min(1.0, a_ * 2.0)
+            if a_ > 1e-6: arm_ = {k: w / a_ * k_ for k, w in arm_.items()}
+            a_ = k_; rest_ = {}
+            if a_ < 1.0: fill_.add(v.index)
+        else: rest_ = {k: w / s_ for k, w in rest_.items()}
+        arms_.append((arm_, a_)); rests_.append(rest_)
+    filled_, left_ = len(fill_), set(fill_)
+    if left_:
+        nb_ = [[] for _ in new.data.vertices]
+        for e in new.data.edges:
+            a, b = e.vertices; nb_[a].append(b); nb_[b].append(a)
+        while left_:
+            wave_ = {}
+            for i in left_:
+                got = [rests_[k] for k in nb_[i] if k not in left_ and rests_[k]]
+                if not got: continue
+                acc = {}
+                for r in got:
+                    for k, w in r.items(): acc[k] = acc.get(k, 0.0) + w / len(got)
+                wave_[i] = acc
+            if not wave_: break
+            for i, r in wave_.items(): rests_[i] = r
+            left_ -= set(wave_)
+        for i in left_: rests_[i] = {rest_b: 1.0}
+    finals_, took_ = [], 0
+    for i, (arm_, a_) in enumerate(arms_):
+        fin_ = dict(arm_)
+        for k, w in rests_[i].items(): fin_[k] = fin_.get(k, 0.0) + w * (1.0 - a_)
+        finals_.append(fin_)
+        if a_ > 0.01: took_ += 1
+    print("MESHY_ONLY_FILL", json.dumps({"filled": filled_, "to_" + rest_b: len(left_)}))
+    allv_ = list(range(len(new.data.vertices)))
+    for g in new.vertex_groups: g.remove(allv_)
+    for i, fin_ in enumerate(finals_):
+        for k, w in fin_.items():
+            if w <= 1e-4: continue
+            if k not in new.vertex_groups: new.vertex_groups.new(name=k)
+            new.vertex_groups[k].add([i], w, 'REPLACE')
+    print("MESHY_ONLY", json.dumps({"bones": list(ONLY), "vertices": took_}))
 if OLDB:
     dt = new.modifiers.new("WT0", 'DATA_TRANSFER')
     dt.object = old_src; dt.use_vert_data = True; dt.data_types_verts = {'VGROUP_WEIGHTS'}

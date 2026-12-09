@@ -27,7 +27,19 @@ Naše kostra, IK, SpringBones a testy zůstávají (Docs/claude/ai-models.md, bo
 6. Nepřítel **Přízrak**: `wraith_ai_fit.py`, `boss_fingers.py -- Wraith` (zbraně nemá). Nohy z Meshy na `Hips`.
    **Oběšenec vypadl**: jeho kostra má jen Hips, Spine, Chest a Tatter, žádné kosti paží ani nohou, takže z rigu Meshy
    nemá co převzít.
-7. **Ent** (`ent_ai_fit.py`, strom): automatický rig humanoida na něm nejspíš selže. Zkusit až nakonec, nebo vynechat.
+7. **Ent** (v0.233.0, uživatel: „zkus Enta, když si správně řekneš, bude vědět, jak ho udělat“). Rig Meshy nebere
+   popis, jen model a výšku, takže se mu „říká“ modelem. `ent_meshy_input.py` vyřízne z Enta postavu bez koruny
+   (nohy, trup, paže s drápy, obličej do 7,36 m; listí a třísky pryč) do `ai/ent_meshy_in.glb`, výška 7,685 m. Rig
+   pak vyšel čistě (paže, lokty i zápěstí uvnitř paží). Ve fitu: `meshy_box` (meze výřezu, aby rig seděl na místě),
+   `meshy_only` (z Meshy jen `UpperArm`, `LowerArm`, `Hand`: kmenové nohy jsou u nás trup a „nohy“ rigu jsou kořeny
+   u země), `meshy_far` (co Meshy neviděl, tedy koruna, má staré váhy), `meshy_tip` (konce drápů, 2,1–2,4 m od
+   zápěstí). Kde měl starý model vrchol celý na paži, zůstane celý na paži z Meshy, pokud ho tam Meshy má aspoň
+   z poloviny. Zbytek dostane váhy okolního povrchu (rozlitím po hranách sítě). První verze dávala zbytek hrudi,
+   takže nohy a kořeny u země visely na hrudi a trhaly se. Řetěz: `ent_ai_fit.py`,
+   `ai_weapons.py -- Ent RootSpike=rootspike!` (asi 20 minut). Prsty nemá.
+   **Kontrola trhlin:** `ArtSource/weight_stretch.py -- <rig> <síť>` nastaví v Blenderu zkušební pózu (paže,
+   hlava a hruď natočené) a spočítá hrany natažené víc než dvakrát, po místech a dvojicích kostí. Před převázáním 930, po něm 538. Asi 400 z nich je stará trhlina `Head`/`Chest` uprostřed koruny
+   nad obličejem, ta se převázáním nezměnila.
 Hrdina se nepřevazuje (má vlastní cestu, `hero_ai_fit.py` + mocap).
 
 ## Postup pro jednu postavu (`<jmeno>` = butcher, plague, …)
@@ -111,5 +123,5 @@ Hrdina se nepřevazuje (má vlastní cestu, `hero_ai_fit.py` + mocap).
   ve vyprázdněné Řezníkově místnosti); Přízrak má vlastní `M103_WraithStills` (stavy řídí jeho mozek).
 
 ## Odhad ceny
-Hotovo: Řezník, Doktor, Šašek, Mnich, Přízrak a nevydařená Smrtka, 6 × 5 = 30 kreditů. Zůstatek 518. Zbývá jen Ent
-(5 kreditů, nejdřív se zeptat).
+Hotovo: Řezník, Doktor, Šašek, Mnich, Přízrak, Ent a nevydařená Smrtka, 7 × 5 = 35 kreditů. Zůstatek 513.
+Zbývá jen Smrtka jinou cestou (bez Meshy).

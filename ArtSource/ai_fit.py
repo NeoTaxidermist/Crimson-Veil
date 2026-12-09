@@ -1025,6 +1025,51 @@ for jb_ in (C.get("joint_blend") or []) if not MEASURE else []:
             elif Wj_[i][k_] > 0.0: new.vertex_groups[b_].remove([i])
     stats.setdefault("joint_blend", []).append(changed_)
 
+# ---- 3i. (v0.237.0, the user: "Proč mi píšeš furt co ještě nesedí místo toho aby sedělo všechno") CFG "smooth_all":
+# {"rounds": n}: every vertex's weights averaged with its mesh neighbours' n times over, the whole body. Measured in the
+# game through every state of the Ent (TempReadmeMedia.M111_EntStretch) the seams left after the joints' blends lay
+# all over - the arms' tops against the crown, the armpits, the spine against the chest twisting, the chest against the
+# neck under the face, the crown's branches - each where weights from different sources met one edge wide; along the
+# surface every one of them widens at once (only along the mesh: what merely touches does not blend). More is not
+# better: the game skins linearly, and a blend of two bones turned far apart (the Ent's arms swing 100-140 degrees off
+# the shoulder) folds in on itself - the wider the blend, the more of it folds (the Ent: 12 rounds 84 torn edges in the
+# game, 20 rounds 86, 40 rounds 139). Neither did averaging only where the game's own poses tore, nor a bone turning
+# halfway between trunk and arm (tried, v0.237.0: both tore more).
+if C.get("smooth_all") and not MEASURE:
+    sa_ = C["smooth_all"]
+    bn_ = [g.name for g in new.vertex_groups if g.name in rig.data.bones]
+    gidx_ = {new.vertex_groups[b_].index: k_ for k_, b_ in enumerate(bn_)}
+    vgs_ = [new.vertex_groups[b_] for b_ in bn_]
+    nv_ = len(new.data.vertices)
+    W_ = np.zeros((nv_, len(bn_)))
+    for v in new.data.vertices:
+        for ge in v.groups:
+            k_ = gidx_.get(ge.group)
+            if k_ is not None: W_[v.index, k_] = ge.weight
+    tot_ = W_.sum(axis=1); has_ = tot_ > 1e-6
+    F_ = np.where(has_[:, None], W_ / np.maximum(tot_, 1e-9)[:, None], 0.0)
+    E_ = np.asarray(ed).reshape(-1, 2)
+    E_ = E_[has_[E_[:, 0]] & has_[E_[:, 1]]]
+    deg_ = 1.0 + np.bincount(E_[:, 0], minlength=nv_) + np.bincount(E_[:, 1], minlength=nv_)
+    for _ in range(int(sa_["rounds"])):
+        S_ = F_.copy()
+        np.add.at(S_, E_[:, 0], F_[E_[:, 1]]); np.add.at(S_, E_[:, 1], F_[E_[:, 0]])
+        F_ = S_ / deg_[:, None]
+    # the 4 strongest kept (the game skins with 4 bones a vertex): what is left out is shared among them here, not cut off there
+    Wn_ = F_.copy()
+    if Wn_.shape[1] > 4:
+        cut_ = np.argsort(-Wn_, axis=1)[:, 4:]
+        np.put_along_axis(Wn_, cut_, 0.0, axis=1)
+    Wn_ = np.where(has_[:, None], Wn_ / np.maximum(Wn_.sum(axis=1), 1e-9)[:, None] * tot_[:, None], 0.0)
+    changed_ = 0
+    for i in np.nonzero(has_)[0]:
+        i = int(i); row_ = Wn_[i]; old_ = W_[i]
+        if np.abs(row_ - old_).max() > 0.02: changed_ += 1
+        for k_ in np.nonzero((row_ > 1e-4) | (old_ > 0.0))[0]:
+            if row_[k_] > 1e-4: vgs_[k_].add([i], float(row_[k_]), 'REPLACE')
+            else: vgs_[k_].remove([i])
+    stats["smooth_all"] = changed_
+
 # ---- 4. inverse skinning
 skin = {n: rig.pose.bones[n].matrix @ rig.pose.bones[n].bone.matrix_local.inverted() for n in names if n in rig.pose.bones}
 rw = rig.matrix_world

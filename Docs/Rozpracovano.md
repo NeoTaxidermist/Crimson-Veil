@@ -282,6 +282,13 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.237.0 (uživatel: „Proč mi píšeš furt co ještě nesedí místo toho aby sedělo všechno“):**
+    - **Měření a oprava:**
+      - Měření ve hře (`M111_EntStretch`) prochází všechny stavy Enta.
+      - Vyhlazení vah celého těla (`smooth_all`, 12 kol) dalo 84 natržených hran místo 1 274, nejvíc o 0,25 m místo 1,22 m.
+      - Snímky ramen zblízka (`M113_EntShoulders`) jsou bez rozmazaných ploch.
+    - **Telefon:** úroveň Mobile kreslila kůži jen se 2 kostmi na bod (1 116 natržených hran), teď má 4 kosti na bod.
+    - **Nepomohlo:** víc kol vyhlazení, vyhlazování podle póz ze hry, pomocná poloviční kost.
   - **v0.236.0 (uživatel: „Ještě ho dolaď“):**
     - **Hotovo:** světlý pruh pod obličejem byl šev ramene, který se při útocích roztahoval do plochých ploch.
       - **Oprava:** kloub ramene jde do středu průřezu paže (`bone_head`). Váhy se plynule prolnou kolem ramen a krku (`joint_blend` v `ai_fit.py`).

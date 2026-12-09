@@ -5,6 +5,25 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.237.0] – 2026-12-09
+### Opraveno
+- **Kůže Enta se v útocích netrhá ani u ramen, krku a koruny** (uživatel: „Proč mi píšeš furt co ještě nesedí místo toho aby sedělo všechno“):
+  - **Měření ve hře** (`TempReadmeMedia.M111_EntStretch`) teď prochází všechny stavy. Drží každý útok (kořeny, švih, přivolání, oprátku) i zotavení a zasténání tak, jak je hra hraje, a pak nechá Enta 8 s bojovat. Dřívější měření vidělo jen útoky, které Ent zrovna zvolil.
+  - **Stav ve v0.236.0:** natrhlo se 1 274 hran kůže (víc než dvakrát delší a aspoň o 15 cm), nejhorší o 1,22 m. Nejvíc při oprátce (598), nápřahu švihu (529) a švihu (424).
+  - **Oprava:** po prolnutí kloubů projdou váhy celého těla ještě 12 kol vyhlazení po síti (`ai_fit.py` `smooth_all`). Tím se rozšíří najednou všechny švy, kde se potkávaly váhy z různých zdrojů na šířku jedné hrany: okraj paže u koruny, podpaží, páteř proti hrudi, hruď proti krku pod obličejem a větve koruny.
+  - **Výsledek ve hře:** natržených hran je 84 místo 1 274 (v nejhorším stavu 35), nejvíc o 0,25 m místo 1,22 m. Při chůzi žádná.
+  - **Snímky zblízka** (ramena, krk a koruna v sedmi útocích, nový klip `TempReadmeMedia.M113_EntShoulders`): ploché rozmazané světlé plochy u obličeje a ramen zmizely. Kde zůstalo světlé dřevo, je na něm kresba kůry.
+  - **Co se zkoušelo a nepomohlo** (zapsáno v `ai_fit.py`):
+    - Víc kol vyhlazení: při 20 kolech 86 hran, při 40 kolech 139.
+    - Vyhlazování jen tam, kde se kůže trhá v pózách ze hry.
+    - Pomocná kost natočená napůl mezi trupem a paží.
+    - **Proč nepomohly:** obě poslední zkoušky trhaly víc (153 místo 59 hran v pózách ze hry). Hra kreslí kůži lineárně, takže směs dvou kostí otočených o víc než 90° se zalomí. Paže Enta se proti rameni otáčí o 100–140°.
+- **Telefon kreslil kůži všech postav jen se 2 kostmi na bod:**
+  - **Příčina:** úroveň kvality „Mobile“ (`ProjectSettings/QualitySettings.asset`), jediná na Androidu, měla od začátku projektu `skinWeights: 2` z šablony Unity.
+  - **Dopad:** vyhlazené váhy se tam ořízly zpátky do švů. Měřeno se skinningem telefonu se Ent natrhl v 1 116 hranách.
+  - **Proč ne jen u Enta:** přepnutí na 4 kosti jen pro Enta (`SkinnedMeshRenderer.quality`) nepomohlo, globální limit ho přebije.
+  - **Oprava:** úroveň Mobile má 4 kosti na bod jako ostatní úrovně. Na telefonu je tedy Ent stejný jako na počítači a hladší je i kůže hrdiny a ostatních bossů. Výkon na telefonu jsem neměřil.
+
 ## [0.236.0] – 2026-12-09
 ### Opraveno
 - **Světlý pruh pod obličejem Enta** (uživatel: „Ještě ho dolaď“ na to, co ve v0.235.0 ještě nesedělo):

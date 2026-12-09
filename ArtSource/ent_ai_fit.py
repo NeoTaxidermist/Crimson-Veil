@@ -59,5 +59,10 @@ CFG = {
     "joint_blend": [{"at": "UpperArm.L", "R": 1.3, "r": 0.45, "smooth": 10, "mid": [0.4, 0.75]},
                     {"at": "UpperArm.R", "R": 1.3, "r": 0.45, "smooth": 10, "mid": [0.4, 0.75]},
                     {"at": "Neck", "R": 1.1, "r": 0.5, "smooth": 15}],
+    # (v0.237.0, the user: "Proč mi píšeš furt co ještě nesedí místo toho aby sedělo všechno") then the whole body's
+    # weights 12 rounds smoother along the mesh. Measured in the game through every state and a fight
+    # (TempReadmeMedia.M111_EntStretch: edges past twice their length and 15 cm longer): 1274 edges tore before (the
+    # noose 598, the sweep's windup 529, the sweep 424 ..., the worst 1.22 m), 84 after (the worst state 35, 0.25 m).
+    "smooth_all": {"rounds": 12},
 }
 exec(open(r"C:\Dev\CrimsonVeil\ArtSource\ai_fit.py", encoding="utf-8").read())

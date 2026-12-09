@@ -52,6 +52,12 @@ Naše kostra, IK, SpringBones a testy zůstávají (Docs/claude/ai-models.md, bo
    - **Zkušební pózy:** musí mít velikost jako ve hře: `weight_stretch.py pose=UpperArm.L:160,...` (švihy Enta −70° až 170°). Póza 26° šev neodhalila.
    - **Měření ve hře:** `TempReadmeMedia.M111_EntStretch` měří kůži přímo ve hře po stavech útoku. Před ním je třeba zapnout `isReadable` na FBX a potom ho zase vypnout.
    - **Pro další bosse:** zkontrolovat, kde má Meshy kloub ramene vůči průřezu paže.
+   **Celé tělo (v0.237.0):**
+   - **Měřit všechny stavy:** `TempReadmeMedia.M111_EntStretch` drží každý stav bosse tak, jak ho hra hraje, a pak 8 s boje. Vypíše natržené hrany po stavech a místech v klidové póze. Každý 6. snímek vypíše i pózy kostí (`poses.txt`), takže se dají přepočítat v Blenderu (scratchpad `ent_pose_diag.py`).
+   - **Vyhlazení vah:** `smooth_all` (12 kol po síti přes celé tělo) srazil švy Enta z 1 274 na 84 hran.
+   - **Víc vyhlazení škodí:** hra kreslí kůži lineárně a široká směs dvou kostí otočených o víc než 90° se zalomí. Při 40 kolech bylo 139 hran.
+   - **Snímky ramen zblízka:** klip `M113_EntShoulders`.
+   - **Telefon:** úroveň Mobile musí mít `skinWeights: 4`. Se 2 kostmi na bod se každé prolnutí vah ořízne zpátky do švu. `SkinnedMeshRenderer.quality` globální limit nepřebije.
 Hrdina se nepřevazuje (má vlastní cestu, `hero_ai_fit.py` + mocap).
 
 ## Postup pro jednu postavu (`<jmeno>` = butcher, plague, …)

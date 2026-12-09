@@ -10,7 +10,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 - Nepracuj, pokud tu stojí, že druhý počítač má rozdělanou necommitnutou práci. Zeptej se uživatele.
 
 ## Teď pracuje
-**Lenovo** (session „Crimson Veil – Lenovo“) od 2026-12-01, převzalo po v0.172.0 (uživatel: „převezmi práci“). DELL je volný. **Pracuje se na větvi `newCombat`** (uživatel: „teď potřebujeme novou branch newCombat“), založené z `main` na v0.194.4 a pushnuté na GitHub. 2026-12-03 uživatel: „jdeme všechno zamergovat do mainu, obě branche, a pak už je nebudeme potřebovat“. `main` je posunutý na v0.194.3 (fast-forward, `newVeil` obsahovala i celou `newFeatures`). Větve `newVeil` a `newFeatures` uživatel smaže sám později (mně smazání zamítla kontrola oprávnění).
+**Lenovo** (session „Crimson Veil – Lenovo“) od 2026-12-01, převzalo po v0.172.0 (uživatel: „převezmi práci“). DELL je volný. **Od 2026-12-09 se pracuje na větvi `newBosses`** (uživatel: „pak založ novou branch a v ní se pusť do těchhle úprav“), založené z `main` na v0.237.1 (milník `alpha_13`, `main` posunutý z `newCombat`). Předtím větev `newCombat` (uživatel: „teď potřebujeme novou branch newCombat“), založená z `main` na v0.194.4. 2026-12-03 uživatel: „jdeme všechno zamergovat do mainu, obě branche, a pak už je nebudeme potřebovat“. `main` je posunutý na v0.194.3 (fast-forward, `newVeil` obsahovala i celou `newFeatures`). Větve `newVeil` a `newFeatures` uživatel smaže sám později (mně smazání zamítla kontrola oprávnění).
 
 ## Poslední session
 
@@ -282,6 +282,11 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.237.1 (uživatel: „Nejdřív otaguj tohle jako další alphu a zamerguj celou branch do mainu. Pak mi spusť build pro telefon. A pak založ novou branch a v ní se pusť do těchhle úprav“):**
+    - Milník `alpha_13`. `main` je posunutý na v0.237.1 (fast-forward z `newCombat`).
+    - Build pro telefon (release `Builds/Android/CrimsonVeil.apk`) z této verze.
+    - Práce pokračuje na nové větvi `newBosses`: vlny z podlahy a ze stropu, které nutí hrdinu do pohybu. Návrh je v `Docs/Backlog.md`.
+    - Postavy jsou pořád ve vlastních barvách (`TrueColours.On`), tuš je potřeba vrátit před vydáním.
   - **v0.237.0 (uživatel: „Proč mi píšeš furt co ještě nesedí místo toho aby sedělo všechno“):**
     - **Měření a oprava:**
       - Měření ve hře (`M111_EntStretch`) prochází všechny stavy Enta.

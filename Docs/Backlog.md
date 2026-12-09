@@ -29,6 +29,28 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ---
 
+### 2. Bossové nutí do pohybu: vlny z podlahy a ze stropu  [rozhodnuto 2026-12-09, větev `newBosses`] · L (každý boss M)
+- **Zadání uživatele (2026-12-09):** „Potřebuju, aby bossové měli lepší nezávislé mechaniky. Nebo jako má Ent ty kořeny. To maso u řezníka je k čemu? A musí to mít hezky vygenerované modely.“ Pak: „Jde o to, že ty mechaniky musí vynucovat pohyb po aréně. Skrčování, uskakování, skrčený dash. Dash atd. Teď víceméně můžu útočit na nepřátele lukem nebo bičem a nic moc se mi nestane.“ A: „Chápeš, že můžou vyrážet i věci z podlahy nebo naopak padat ve vlnách ze stropu.“ Pak: „založ novou branch a v ní se pusť do těchhle úprav“.
+- **Proč teď jde stát a střílet:** skoro všechny útoky jdou nízko (přeskočit) nebo shora na místo (ustoupit), nic ve výšce hlavy, takže skrčení a podklouznutí nejsou potřeba. Dash nemá nezranitelnost (rychlý krok asi 3 m). Z dálky má každý boss nejvýš jeden pomalý útok s dlouhým čekáním.
+- **Hala:** všichni bossové bojují ve stejné hale 40 m (zdi na koncích, trám ve 8,8 m, u Enta otevřená nahoru). Plošiny v ní nejsou (uživatel je nechal odstranit, bossové se o ně zasekávali).
+- **Společný systém vln:**
+  - **Varování asi 0,7 s předem:** podlaha praskne a rozsvítí se karmínově; před pádem ze stropu se sype prach a na zemi je stín. Je to i slyšet.
+  - **Vzory:** běžící vlna rychlejší než běh (přeskočit nebo projet dashem); hřeben s mezerou (celá řada kromě jedné či dvou mezer); střídání dvou sad v rytmu; kombinace (shora visí věc ve výšce hlavy, pod ní podklouznout, zespodu vyrazí podlaha, přeskočit).
+  - Vlny přicházejí mezi útoky bosse, ve 2. a 3. fázi častěji a v kombinacích. Dojdou až ke zdem.
+  - Během velké vlny je boss otevřený: kdo se vyhne, může ho trefit.
+- **Společná pravidla:** každý útok má jednu odpověď z pohybů hrdiny (nízký: skok; ve výšce hlavy: skrčení nebo podklouznutí; rychlý přes celou šíři: dash, s krátkou nezranitelností asi 0,1 s; chycení: kotoul). Žádná bezpečná vzdálenost. Šípy zepředu boss kryje nebo na ně odpoví.
+- **Kontrola testem u každého bosse:** hrdina, který stojí na 8 m a jen střílí, do minuty padne; každá vlna má bezpečnou odpověď pohybem.
+- **Bossové (modely z Meshy, cenu hlásit):**
+  - **Řezník:** ze stropu padají háky s půlkami masa v řadě s mezerou a zůstanou viset ve výšce hlavy (podklouznout); z odtokových mříží v podlaze stříká vařící krev v běžící vlně.
+  - **Morový doktor:** z děr v podlaze vyběhnou krysy ve vlně; miasma zaplaví podlahu; ze stropu se v řadě snášejí vrány.
+  - **Šašek:** z propadel v jevišti vyskakují krabičky s pérem a nožem (střídání); ze stropu sjíždějí pytle s pískem a loutky na provázcích.
+  - **Kat:** ze stropu padají ostří gilotin v hřebenu s mezerou; z podlahy vyrážejí kůly ve vlně od místa úderu sekerou.
+  - **Ent:** kořeny jako běžící vlna a hřeben místo jednotlivých bodců; z koruny padají větve.
+  - **Smrtka:** z podlahy vyrážejí kostlivé ruce a chytí stojícího hrdinu (vyprostit kotoulem); ze stropu padá v pruzích písek z prasklých hodin (zpomalí); padají náhrobky.
+- **Pořadí:** společný systém vln a Řezník, pak ostatní.
+
+---
+
 ### Řezník – souboj s bossem · S  [rozhodnuto: hotový, ve zkušební místnosti a ve vlastní hale; čeká hraní]
 - **2026-11-29:** uživatel chce, aby zůstal jen ve zkušební místnosti („líbí se mi, že má jen testovací místnost“). Ve v0.145.0 dostal i vlastní halu a kartu „Řezník“ (uživatel: „kde je testovací místnost pro řezníka“). Ve v0.146.0 se do hry vrátilo maso na hácích, které tam kvůli chybě nebylo. Zbývá jen vyvážení po hraní.
 - **Co:** model je z v0.116.0, ve v0.118.0 je vylepšený a větší (3,31 m). První verze souboje je z v0.117.0. **Ve v0.118.0 je hotový celý návrh:**

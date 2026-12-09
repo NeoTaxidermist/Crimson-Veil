@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.237.1] – 2026-12-09
+### Změněno
+- Milník `alpha_13` (uživatel: „Nejdřív otaguj tohle jako další alphu a zamerguj celou branch do mainu“).
+  - Nový boj: meč, kopí, bič a štít se stopou zásahu, komba opakováním, hluboké dokončovací postoje, sražení nepřátel.
+  - Bossové s modely z AI (TRELLIS, Meshy), kůže převázaná a změřená ve hře, Ent bez trhlin v kůži.
+  - Hra pro telefon (Android).
+  - `main` je posunutý na tuto verzi (fast-forward z `newCombat`). Práce pokračuje na nové větvi `newBosses`.
+  - Postavy jsou pořád dočasně ve vlastních barvách místo tuše (`TrueColours.On`, od v0.226.0).
+
 ## [0.237.0] – 2026-12-09
 ### Opraveno
 - **Kůže Enta se v útocích netrhá ani u ramen, krku a koruny** (uživatel: „Proč mi píšeš furt co ještě nesedí místo toho aby sedělo všechno“):

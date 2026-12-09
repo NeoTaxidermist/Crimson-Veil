@@ -5,6 +5,18 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.230.0] – 2026-12-09
+### Změněno
+- **Šašek převázaný přes rig Meshy** (pokračování „Pokračujem“, třetí podle receptu):
+  - **Paže:** váhy kůže a klouby končetin jsou z automatického rigu Meshy (5 kreditů, zůstatek 533). Obě paže se dřív kroutily do tenkého provazu a kolem těla po nich zůstávaly létající střepy. Teď jsou to plné rukávy.
+  - **Kontrola Meshy:** klouby jsou souměrné (lokty se liší o 3 cm, kolena o 1 cm, zápěstí o 6 cm v hloubce) a váhy paží na trupu jsou po stranách vyrovnané (5980 proti 5779 vrcholům). Zrcadlit nebylo potřeba.
+  - **Cípy čepice a ocas:** rig Meshy kosti řetězů `Tatter` nemá, takže by cípy visely ztuha z hlavy. Nová volba fitu `old_bones` nechá kostem, které Meshy nemá, váhy ze starého těla. Platí ale jen tak daleko, jak Meshy váže vrchol na kost, ze které řetěz vyrůstá. Ocas totiž ze starého těla chytil i zadek a stehna a při kroku z nich táhl dlouhý červený bodec.
+  - **Zbraně:** marota je znovu z TRELLIS (přetavená přes voxely, 12 000 trojúhelníků), nůž kunai přes `jester_knife.py`.
+  - **Pohyby:** zachycené pohyby se při přestavbě prefabu přepekly na novou kostru samy.
+  - **Testy:** testy Šaška prošly 15 z 15.
+### Ještě nesedí
+- Při nápřahu s krabičkou drží marotu níž a skloněnou asi o 45° dopředu. Dřív ji měl vzpřímenou před sebou, ale to jen proto, že se mu stará paže natáhla jako guma.
+
 ## [0.229.0] – 2026-12-09
 ### Změněno
 - **Morový doktor převázaný přes rig Meshy** (pokračování „Pokračujem“, druhý podle receptu):

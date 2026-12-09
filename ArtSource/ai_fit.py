@@ -321,8 +321,18 @@ src = groups[0]
 # shaped otherwise (thin arms, no skirt), and what it handed over - the arms' skin to the trunk, the skirt to the hips -
 # tore the arms off as they rose. CFG "weights_glb": the rigged GLB (ArtSource/ai/...), "bone_map": its bone -> ours.
 MESHY = bool(C.get("weights_glb")) and not MEASURE
-if MESHY:
+# (v0.230.0) CFG "old_bones": name prefixes of our bones Meshy's rig has nothing for (the Jester's cap points and his
+# tail, Tatter chains the level kit swings on spring bones). Those keep the old body's weights; Meshy's weights of the
+# vertex share what they leave. Without it the cap hung stiff from the head.
+OLDB = tuple(C.get("old_bones", ())) if MESHY else ()
+if MESHY and OLDB:
+    old_src = src; old_src.name = "old_tmp"
+    for g in list(old_src.vertex_groups):
+        if not g.name.startswith(OLDB): old_src.vertex_groups.remove(g)
+    oldg_ = [g.name for g in old_src.vertex_groups]
+elif MESHY:
     bpy.data.objects.remove(src, do_unlink=True)
+if MESHY:
     before_ = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=ROOT + "\\ArtSource\\ai\\" + C["weights_glb"])
     got_ = [o for o in bpy.data.objects if o not in before_]
@@ -402,6 +412,39 @@ dt.vert_mapping = 'POLYINTERP_NEAREST'; dt.layers_vgroup_select_src = 'ALL'; dt.
 with bpy.context.temp_override(object=new, active_object=new):
     bpy.ops.object.modifier_apply(modifier=dt.name)
 bpy.data.objects.remove(src, do_unlink=True)
+if OLDB:
+    dt = new.modifiers.new("WT0", 'DATA_TRANSFER')
+    dt.object = old_src; dt.use_vert_data = True; dt.data_types_verts = {'VGROUP_WEIGHTS'}
+    dt.vert_mapping = 'POLYINTERP_NEAREST'; dt.layers_vgroup_select_src = 'ALL'; dt.layers_vgroup_select_dst = 'NAME'
+    with bpy.context.temp_override(object=new, active_object=new):
+        bpy.ops.object.modifier_apply(modifier=dt.name)
+    bpy.data.objects.remove(old_src, do_unlink=True)
+    # an old weight counts only as far as Meshy hangs the vertex on the bone the chain grows from (the head for the
+    # cap's points, the hips for the tail): the old tail had caught the new mesh's seat and thighs, and as a thigh
+    # stepped forward the tail held their skin back in a long red spike
+    gi_ = {new.vertex_groups[n].index: n for n in oldg_ if n in new.vertex_groups}
+    pi_ = {}
+    for n in gi_.values():
+        b_ = rig.data.bones.get(n)
+        while b_ is not None and b_.name.startswith(OLDB): b_ = b_.parent
+        if b_ is not None and b_.name in new.vertex_groups: pi_[n] = new.vertex_groups[b_.name].index
+    took_, was_, kept_ = 0, 0.0, 0.0
+    for v in new.data.vertices:
+        mine_ = [g for g in v.groups if g.group in gi_ and g.weight > 1e-5]
+        if not mine_: continue
+        rest_ = {g.group: g.weight for g in v.groups if g.group not in gi_}
+        tot_ = sum(rest_.values())
+        for g in mine_:
+            was_ += g.weight
+            p_ = pi_.get(gi_[g.group])
+            g.weight *= (rest_.get(p_, 0.0) / tot_) if tot_ > 1e-6 and p_ is not None else 0.0
+            kept_ += g.weight
+        t_ = min(1.0, sum(g.weight for g in mine_))
+        if t_ <= 1e-4: continue
+        took_ += 1
+        for g in v.groups:
+            if g.group not in gi_: g.weight *= (1.0 - t_)
+    print("OLD_BONES", json.dumps({"groups": len(oldg_), "vertices": took_, "weight_was": round(was_), "kept": round(kept_)}))
 
 names = [g.name for g in new.vertex_groups]
 segs = {pb.name: (pb.head.copy(), pb.tail.copy()) for pb in rig.pose.bones}

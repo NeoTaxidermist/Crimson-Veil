@@ -282,6 +282,11 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.230.0 (pokračování „Pokračujem“, třetí boss podle receptu):**
+    - **Hotovo:** Šašek má váhy a klouby z Meshy (5 kreditů, zůstatek 533). Paže už nejsou provaz. Cípy čepice a ocas (řetězy `Tatter`) si drží staré váhy přes novou volbu `old_bones` v `ai_fit.py`, oříznuté podílem kosti, ze které řetěz vyrůstá. Bez oříznutí ocas táhl ze stehna bodec. Testy Šaška 15 z 15.
+    - **Ještě nesedí:** při nápřahu s krabičkou drží marotu níž a skloněnou.
+    - **Unity:** po importu FBX trvalo každé přenačtení skriptů asi 3 minuty a `run_tests` přes MCP se pokaždé ztratil. Testy šly spustit přímo přes `TestRunnerApi` v `execute_code` (výsledek v `TestResults.xml`).
+    - **Další krok:** Smrtka (`reaper_ai_fit.py`, vlastní skript, blok `weights_glb` přenést z `ai_fit.py`).
   - **v0.229.0 (pokračování „Pokračujem“, druhý boss podle receptu):**
     - **Hotovo:** Morový doktor má váhy a klouby z Meshy (5 kreditů, zůstatek 538). Klouby i váhy paží byly souměrné, nic se nezrcadlilo. Dlouhý plášť visí z boků a ze čtyř řetězů `Tatter` (`skirt` 0.13/0.24/1.30/1.05), při chůzi se nedělí mezi nohy. Testy Doktora 12 z 12.
     - **Ještě nesedí:** spodek pláště pod koleny zůstal na holeních (sukně odvazuje jen stehna). Při chůzi to vidět není, při skoku nebo výpadu možná ano.

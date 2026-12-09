@@ -14,7 +14,8 @@ Naše kostra, IK, SpringBones a testy zůstávají (Docs/claude/ai-models.md, bo
 2. **Morový doktor**: hotovo ve v0.229.0 (zůstatek 538). Zbraně `PlagueDoctor Cane=cane Censer=censer`. Pozor,
    `ai_weapons.py` u něj běží asi 20 minut, protože se předělává síť přes voxely. Chodí jen na 7 až 13 m od hrdiny:
    na snímky chůze dát hrdinu asi 11 m daleko.
-3. **Šašek** (`jester_ai_fit.py`, nůž, žezlo).
+3. **Šašek**: hotovo ve v0.230.0 (zůstatek 533). Řetěz: `jester_ai_fit.py`, `ai_weapons.py -- Jester Marotte=marotte`,
+   `jester_knife.py` (nůž má vlastní skript), `boss_fingers.py -- Jester`.
 4. **Smrtka** (`reaper_ai_fit.py`, vlastní skript, ne `ai_fit.py`; kosa). Kutna bez nohou, viz rizika.
 5. **Mnich se štítem** (`monk_ai_fit.py`, `leg: ()`, štít, cep s článkami).
 6. Nepřítel **Přízrak** (`wraith_ai_fit.py`, `leg: ()`). **Oběšenec vypadl**: jeho kostra má jen Hips, Spine, Chest
@@ -84,5 +85,13 @@ Hrdina se nepřevazuje (má vlastní cestu, `hero_ai_fit.py` + mocap).
   obdobné testy u ostatních). Kde ostří nevedlo, pomohlo nastavit, jak zbraň v nápřahu visí (`AimHaft`).
 - **Před/po snímky** udělat dřív, než se přepíše FBX. Jinak `git checkout --` FBX, nafotit a teprve pak fit.
 
+## Poučení ze Šaška (v0.230.0)
+- **Řetězy `Tatter`, které Meshy nemá** (cípy čepice, ocas, provazy): s vahami z Meshy by visely ztuha z rodičovské kosti.
+  V CFG `"old_bones": ["Tatter."]` jim nechá váhy starého těla, ale jen v podílu, jakým Meshy váže vrchol na kost, ze
+  které řetěz vyrůstá. Plášť přes nohy dál řeší `skirt` (Doktor).
+- **Před commitem projít chůzi** (klip `WalkStills`): bodec ze stehna byl vidět jen při kroku, ne na snímcích paží.
+- **Pomalé Unity:** když přenačtení skriptů trvá minuty a `run_tests` se odpojuje, spustit testy přes
+  `TestRunnerApi.Execute` v `execute_code` (reflexí, `Filter.groupNames`) a čekat na změnu `TestResults.xml`.
+
 ## Odhad ceny
-Zbývá 5 postav × 5 kreditů = 25 kreditů (bez Enta 20). Zůstatek 538.
+Zbývá 4 postavy × 5 kreditů = 20 kreditů (bez Enta 15). Zůstatek 533.

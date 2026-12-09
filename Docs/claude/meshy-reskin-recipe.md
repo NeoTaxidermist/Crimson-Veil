@@ -16,10 +16,17 @@ Naše kostra, IK, SpringBones a testy zůstávají (Docs/claude/ai-models.md, bo
    na snímky chůze dát hrdinu asi 11 m daleko.
 3. **Šašek**: hotovo ve v0.230.0 (zůstatek 533). Řetěz: `jester_ai_fit.py`, `ai_weapons.py -- Jester Marotte=marotte`,
    `jester_knife.py` (nůž má vlastní skript), `boss_fingers.py -- Jester`.
-4. **Smrtka** (`reaper_ai_fit.py`, vlastní skript, ne `ai_fit.py`; kosa). Kutna bez nohou, viz rizika.
-5. **Mnich se štítem** (`monk_ai_fit.py`, `leg: ()`, štít, cep s článkami).
-6. Nepřítel **Přízrak** (`wraith_ai_fit.py`, `leg: ()`). **Oběšenec vypadl**: jeho kostra má jen Hips, Spine, Chest
-   a Tatter, žádné kosti paží ani nohou, takže z rigu Meshy nemá co převzít.
+4. **Smrtka: rig Meshy nevyšel** (5 kreditů, 2026-12-09), zůstává na vlastním `reaper_ai_fit.py`. Meshy dal do
+   široké kutny nohy, kosti `Hips` přidělil polovinu sítě až po hruď (125 000 z 250 000 vrcholů), `LeftArm` sahal
+   přes střed těla na druhou stranu a `RightHand` až k rameni. Po fitu přes `ai_fit.py` (pokus `reaper_meshy_fit.py`,
+   smazaný) visela na levé paži třináctkrát víc vrcholů než dřív. Vráceno, Smrtka zůstala jak byla. Na bledé střepy
+   u jejích kostěných paží je potřeba jiná cesta (třeba vlastní váhy paží podle bledé barvy kosti, jako dnes, ale
+   s plynulým přechodem do rukávu).
+5. **Mnich se štítem**: `monk_ai_fit.py`, `ai_weapons.py -- ShieldMonk Shield=shield Flail=flailhandle
+   FlailHead=flailhead` (asi 20 minut), `boss_fingers.py -- ShieldMonk`. Nohy z Meshy na `Hips`.
+6. Nepřítel **Přízrak**: `wraith_ai_fit.py`, `boss_fingers.py -- Wraith` (zbraně nemá). Nohy z Meshy na `Hips`.
+   **Oběšenec vypadl**: jeho kostra má jen Hips, Spine, Chest a Tatter, žádné kosti paží ani nohou, takže z rigu Meshy
+   nemá co převzít.
 7. **Ent** (`ent_ai_fit.py`, strom): automatický rig humanoida na něm nejspíš selže. Zkusit až nakonec, nebo vynechat.
 Hrdina se nepřevazuje (má vlastní cestu, `hero_ai_fit.py` + mocap).
 
@@ -93,5 +100,16 @@ Hrdina se nepřevazuje (má vlastní cestu, `hero_ai_fit.py` + mocap).
 - **Pomalé Unity:** když přenačtení skriptů trvá minuty a `run_tests` se odpojuje, spustit testy přes
   `TestRunnerApi.Execute` v `execute_code` (reflexí, `Filter.groupNames`) a čekat na změnu `TestResults.xml`.
 
+## Poučení ze Smrtky, Mnicha a Přízraka (v0.231.0, v0.232.0)
+- **Než se rig Meshy použije, spočítat jeho skupiny vah** (nejsilnější kost u každého vrcholu, rozsah x a z), skript
+  `ArtSource/meshy_groups.py`: u Smrtky bylo hned vidět, že kost boků drží půl kutny a paže sahají přes tělo.
+- **Postavy bez kostí nohou** (Mnich, Přízrak): v `bone_map` dát nohy z Meshy na `Hips`, plášť a cáry dál houpou
+  řetězy `Tatter` přes `old_bones`.
+- **Zápěstí Meshy bývá u manžety**, ne u dlaně: konec ruky (`tip` v CFG) změřit na síti (vrcholy s nejsilnější vahou
+  na ruce nebo prstech, 99. percentil podél ruky), jinak se prsty ohýbají v půlce dlaně.
+- **Nepřítel, ne boss:** snímky přes `Arena("spawn:<prefab>")` v `TempReadmeMedia` (nepřítel 4 m před hrdinou
+  ve vyprázdněné Řezníkově místnosti); Přízrak má vlastní `M103_WraithStills` (stavy řídí jeho mozek).
+
 ## Odhad ceny
-Zbývá 4 postavy × 5 kreditů = 20 kreditů (bez Enta 15). Zůstatek 533.
+Hotovo: Řezník, Doktor, Šašek, Mnich, Přízrak a nevydařená Smrtka, 6 × 5 = 30 kreditů. Zůstatek 518. Zbývá jen Ent
+(5 kreditů, nejdřív se zeptat).

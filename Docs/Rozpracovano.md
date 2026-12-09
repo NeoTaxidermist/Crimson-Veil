@@ -282,6 +282,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.231.0 (pokračování „Pokračujem“, Smrtka a Mnich podle receptu):**
+    - **Smrtka nevyšla:** rig Meshy (5 kreditů) dal kosti boků půl kutny až po hruď a levou paži přes celé tělo. Fit přes `ai_fit.py` byl horší než dnešní stav, vráceno bez commitu. Recept popisuje proč a navrhuje jinou cestu.
+    - **Hotovo:** Mnich se štítem má váhy a klouby paží z Meshy (5 kreditů). Rukávy a ruka s cepem už nejsou střepy a vějíře cárů. Nohy z Meshy jsou na bocích, kutna se dál houpe na řetězech `Tatter` (`old_bones`). Zbraně z TRELLIS i prsty znovu. Testy bestiáře, tvorů, cepu a boje prošly.
+    - **Ještě nesedí:** v klidu míří násada cepu vodorovně dozadu za rameno (dřív svisle nad pěstí). Kutna se skoro nehoupe, jako dřív.
+    - **Snímky nepřátel:** `TempReadmeMedia.Arena("spawn:<prefab>")` postaví nepřítele 4 m před hrdinu, klipy M99 až M104.
+    - **Další krok:** Přízrak (v0.232.0), pak se zeptat na Enta.
   - **v0.230.0 (pokračování „Pokračujem“, třetí boss podle receptu):**
     - **Hotovo:** Šašek má váhy a klouby z Meshy (5 kreditů, zůstatek 533). Paže už nejsou provaz. Cípy čepice a ocas (řetězy `Tatter`) si drží staré váhy přes novou volbu `old_bones` v `ai_fit.py`, oříznuté podílem kosti, ze které řetěz vyrůstá. Bez oříznutí ocas táhl ze stehna bodec. Testy Šaška 15 z 15.
     - **Ještě nesedí:** při nápřahu s krabičkou drží marotu níž a skloněnou.

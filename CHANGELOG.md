@@ -5,6 +5,23 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.231.0] – 2026-12-09
+### Změněno
+- **Mnich se štítem převázaný přes rig Meshy** (pokračování „Pokračujem“, podle receptu):
+  - **Paže:** váhy kůže a klouby paží jsou z automatického rigu Meshy (5 kreditů). Rukávy se dřív při nápřahu cepem trhaly na létající střepy a pravá ruka s cepem byla vějíř cárů. Teď jsou rukávy i rukavice celé a pěst drží násadu cepu.
+  - **Kontrola Meshy:** klouby jsou souměrné (lokty se liší o 1 cm na výšku, zápěstí o 2 cm). Zrcadlit nebylo potřeba.
+  - **Bez nohou:** naše kostra Mnicha nohy nemá, chodí v kutně. Nohy, které mu Meshy dal, jsou svázané s boky. Lem kutny, kápě a provaz se dál houpou na řetězech `Tatter` se starými vahami (`old_bones`).
+  - **Prsty:** zápěstí má Meshy u manžety rukavice, 35 cm nad konečky prstů. Ruka je proto v nastavení tak dlouhá a klouby prstů leží v rukavici, ne v půlce dlaně.
+  - **Zbraně:** štít, násada a hlavice cepu jsou znovu z TRELLIS (`ai_weapons.py -- ShieldMonk Shield=shield Flail=flailhandle FlailHead=flailhead`), prsty položené znovu (`boss_fingers.py`).
+  - **Pohyby:** úder štítem a úder cepem se při přestavbě prefabu přepekly na novou kostru samy.
+- **Smrtka zůstává, jak byla.** Rig Meshy (5 kreditů) se na ni nehodil: kosti boků dal polovinu kutny až po hruď, levá paže sahala přes celé tělo a pravá ruka až k rameni. Po zkušebním fitu měla levá paže třináctkrát víc vrcholů než dřív. Vráceno bez commitu.
+- **Recept** (`Docs/claude/meshy-reskin-recipe.md`): proč Smrtka nevyšla, nohy z Meshy u postav bez nohou, měření konce ruky, snímky nepřátel. Nový `ArtSource/meshy_groups.py` vypíše, kolik vrcholů a kde drží každá kost rigu Meshy, ještě před fitem.
+- **Kredity Meshy:** Smrtka, Mnich a Přízrak po 5, zůstatek 518.
+- **Testy:** EditMode bestiář, tvorové, cep Mnicha a model přízraka 47 ze 47. PlayMode bestiář, tvorové a boj 34 ze 34.
+### Ještě nesedí
+- V klidu drží cep u ramene jinak než dřív: násada dřív stála svisle nad pěstí, teď míří vodorovně dozadu za rameno, takže z boku je vidět hlavně pěst. Testy držení cepu prošly, při nápřahu a úderu je cep v pěsti vidět celý.
+- Kutna se při chůzi skoro nehoupe, stejně jako dřív: houpou se jen cípy lemu.
+
 ## [0.230.0] – 2026-12-09
 ### Změněno
 - **Šašek převázaný přes rig Meshy** (pokračování „Pokračujem“, třetí podle receptu):

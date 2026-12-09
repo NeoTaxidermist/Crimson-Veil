@@ -282,6 +282,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.229.0 (pokračování „Pokračujem“, druhý boss podle receptu):**
+    - **Hotovo:** Morový doktor má váhy a klouby z Meshy (5 kreditů, zůstatek 538). Klouby i váhy paží byly souměrné, nic se nezrcadlilo. Dlouhý plášť visí z boků a ze čtyř řetězů `Tatter` (`skirt` 0.13/0.24/1.30/1.05), při chůzi se nedělí mezi nohy. Testy Doktora 12 z 12.
+    - **Ještě nesedí:** spodek pláště pod koleny zůstal na holeních (sukně odvazuje jen stehna). Při chůzi to vidět není, při skoku nebo výpadu možná ano.
+    - **Další krok:** Šašek (`jester_ai_fit.py`, výška 2,56 m).
   - **v0.228.0 (uživatel: „Pokračujem“ = převázání bossů přes Meshy podle receptu, první Řezník):**
     - **Hotovo:** Řezník má váhy kůže a klouby končetin z rigu Meshy (5 kreditů, zůstatek 543).
       - Meshy mu dal levý loket 15 cm dovnitř paže a pravé koleno 37 cm za nohu. Oba klouby jsou zrcadlené z dobré strany (`meshy_mirror`).

@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.229.0] – 2026-12-09
+### Změněno
+- **Morový doktor převázaný přes rig Meshy** (pokračování „Pokračujem“, druhý podle receptu):
+  - **Rig:** váhy kůže a klouby končetin jsou z automatického rigu Meshy (5 kreditů, zůstatek 538). Rukáv se při nápřahu holí už netrhá do pruhu.
+  - **Kontrola Meshy:** klouby jsou souměrné (lokty se liší o 3 cm, kolena o 2 cm) a váhy paží na trupu jsou po stranách vyrovnané (2363 proti 2222 vrcholům). Zrcadlit nebylo potřeba.
+  - **Dlouhý plášť:** visí z boků a ze čtyř houpajících se řetězů, ne ze stehen (`skirt`: 0,13/0,24 m od stehna, řetězy od 1,30 m, celý na nich pod 1,05 m). Při chůzi zůstává celý a nedělí se mezi nohy.
+  - **Pohyby:** jeho zachycené pohyby se při přestavbě prefabu přepekly na novou kostru samy.
+  - **Testy:** testy Morového doktora prošly 12 z 12.
+### Ještě nesedí
+- Spodek pláště pod koleny zůstal vázaný na holeně, protože `skirt` odvazuje jen stehna. Na snímcích chůze to vidět není, ale při delším kroku (skok, výpad) se může lem hýbat s nohou.
+
 ## [0.228.0] – 2026-12-09
 ### Změněno
 - **Řezník převázaný přes rig Meshy** (uživatel: „Pokračujem“, podle postupu z v0.227.4):

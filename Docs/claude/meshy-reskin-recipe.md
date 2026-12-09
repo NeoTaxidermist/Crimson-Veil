@@ -11,7 +11,9 @@ Naše kostra, IK, SpringBones a testy zůstávají (Docs/claude/ai-models.md, bo
 
 ## Pořadí (návrh)
 1. **Řezník**: hotovo ve v0.228.0 (zůstatek 543). Poučení z něj je dole v části „Poučení z Řezníka“.
-2. **Morový doktor** (`plague_ai_fit.py`, hůl, kadidelnice). Dlouhý plášť = nastavení `skirt`.
+2. **Morový doktor**: hotovo ve v0.229.0 (zůstatek 538). Zbraně `PlagueDoctor Cane=cane Censer=censer`. Pozor,
+   `ai_weapons.py` u něj běží asi 20 minut, protože se předělává síť přes voxely. Chodí jen na 7 až 13 m od hrdiny:
+   na snímky chůze dát hrdinu asi 11 m daleko.
 3. **Šašek** (`jester_ai_fit.py`, nůž, žezlo).
 4. **Smrtka** (`reaper_ai_fit.py`, vlastní skript, ne `ai_fit.py`; kosa). Kutna bez nohou, viz rizika.
 5. **Mnich se štítem** (`monk_ai_fit.py`, `leg: ()`, štít, cep s článkami).
@@ -83,4 +85,4 @@ Hrdina se nepřevazuje (má vlastní cestu, `hero_ai_fit.py` + mocap).
 - **Před/po snímky** udělat dřív, než se přepíše FBX. Jinak `git checkout --` FBX, nafotit a teprve pak fit.
 
 ## Odhad ceny
-Zbývá 6 postav × 5 kreditů = 30 kreditů (bez Enta 25). Zůstatek 543.
+Zbývá 5 postav × 5 kreditů = 25 kreditů (bez Enta 20). Zůstatek 538.

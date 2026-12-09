@@ -5,6 +5,26 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.236.0] – 2026-12-09
+### Opraveno
+- **Světlý pruh pod obličejem Enta** (uživatel: „Ještě ho dolaď“ na to, co ve v0.235.0 ještě nesedělo):
+  - **Co to bylo:** zblízka ve hře se při útocích (švih, přivolání, kořeny) vedle obličeje roztahovaly velké ploché světlé plochy s rozmazanou texturou. Byl to šev ramene, ne tvar modelu. Nové měření kůže přímo ve hře (`TempReadmeMedia.M111_EntStretch`) našlo v jednom útoku 1 400–1 550 hran natažených víc než dvakrát, skoro všechny mezi přední paží a hrudí, krkem nebo hlavou.
+  - **Proč:** Meshy dal kloub ramene na horní okraj paže (5,7 m, vedle obličeje), kdežto paže k trupu přirůstá ve výšce 4,4–5,7 m. Navíc se váhy paže z Meshy potkávaly se starým tělem ve švu širokém jednu hranu. Podíl paže skákal na 5–20 cm z 0,2 na 0,7, a švihy ve hře (−70° až 170°) ten šev roztrhly.
+  - **Oprava v `ai_fit.py`:**
+    - Volba `bone_head` posune kloub do středu průřezu paže u trupu (5,05 m). Loket zůstane na místě. Pohyby zachycené z Meshy se ukládají jako směry kostí, takže fungují dál.
+    - Volba `joint_blend` plynule prolne váhy v kouli 1,3 m kolem ramene a ke středu těla doznívá, aby se obličej s paží nehýbal.
+    - Totéž prolnutí kolem krku (1,1 m) vyhladí starou mozaiku hrudi a krku přes spodní část obličeje.
+  - **Ve hře** je natažených hran při švihu 424 místo 1 419, při přivolání 307 místo 1 555 a při kořenech 303 místo 1 558. Při chůzi není žádná.
+  - **V Blenderu** (`weight_stretch.py pose=…`, nový režim pro libovolnou pózu): švih paže o 100° / −70° / 160° 143 / 62 / 208 místo 597 / 449 / 674. Kývnutí hlavou o ±20° 104 / 135 místo 246 / 242. Obličej sám se při švihu paže nehýbe: 95 % jeho bodů méně než o 1 mm.
+- **Konce kořenů:** k vyhlazení podílu nohy přibylo 10 kol průměrování po hranách sítě (`root_blend` `smooth`). V obou polovinách kroku ze hry (`weight_stretch.py walk` a nové `walkb`) není žádná natažená hrana. Dřív 89 a 83. Při jemnějším měřítku zbylo 23 a 20 hran místo 462 a 442.
+- **Snímky:**
+  - **Obličej zblízka** ze čtyř stran (`M110_EntFace`): ploché plochy zmizely, místo nich je vidět paže s drápy.
+  - **Výřez ramen z útoků:** při nápřahu a švihu pruhy zmizely, při přivolání a nápřahu kořenů jsou slabší.
+- **Testy:** EditMode bestiář a tvorové 36 z 36. PlayMode Ent, bestiář, tvorové a boj 30 z 30.
+### Ještě nesedí
+- **Švy, které při útocích zůstaly:** horní okraj kořene paže u koruny, podpaží a šev páteře a hrudi ve výšce 3,6 m. Ten dělá spíš otočení trupu v zachyceném švihu než ohyb. Natahují se o 0,3–0,6 m. Na snímcích ramen jsou při přivolání a nápřahu kořenů vidět jako slabší tmavé pruhy.
+- **Paže se otáčí kolem nového kloubu,** takže v útocích stojí o kousek jinde než dřív. Testy úderů prošly.
+
 ## [0.235.0] – 2026-12-09
 ### Opraveno
 - **Švy kořenů Enta při chůzi** (uživatel: „Ano oprav to“ na opravu starých švů kořenů):

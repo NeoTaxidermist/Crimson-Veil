@@ -282,6 +282,13 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.236.0 (uživatel: „Ještě ho dolaď“):**
+    - **Hotovo:** světlý pruh pod obličejem byl šev ramene, který se při útocích roztahoval do plochých ploch.
+      - **Oprava:** kloub ramene jde do středu průřezu paže (`bone_head`). Váhy se plynule prolnou kolem ramen a krku (`joint_blend` v `ai_fit.py`).
+      - **Měřeno ve hře** (`TempReadmeMedia.M111_EntStretch`; model musí mít dočasně zapnuté čtení sítě): švih 424 místo 1 419, přivolání 307 místo 1 555, kořeny 303 místo 1 558 natažených hran.
+      - **Kořeny:** vyhlazení po síti, v obou polovinách kroku 0 hran.
+      - **Testy** prošly.
+    - **Ještě nesedí:** slabší švy při útocích (okraj paže u koruny, podpaží, otočení trupu ve 3,6 m). Paže se otáčí kolem nového kloubu, takže v útocích stojí o kousek jinde.
   - **v0.235.0 (uživatel: „Ano oprav to“ na opravu švů kořenů Enta):**
     - **Hotovo:** podíl nohy na kořenech je plynulý průměr okolí do 0,9 m (`root_blend` v `ai_fit.py`), dřív mozaika celých vrcholů. V kroku ze hry (`weight_stretch.py ... walk`) zbylo 89 natažených hran místo 692. Klip `TempReadmeMedia.M109_EntStride` (Ent opravdu kráčí) ukazuje, že lomené kořeny a plochý trojúhelník zmizely. Testy prošly.
     - **Ještě nesedí:** slabé švy u konců pravých kořenů (40 hran, do 34 cm, na snímcích nevidět). Světlý pruh pod obličejem neověřený.

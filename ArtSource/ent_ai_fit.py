@@ -45,7 +45,19 @@ CFG = {
     "height_blend": {"to": "Head", "from": ["Chest", "Neck"], "z": [5.0, 6.3]},
     # (v0.235.0) the root legs' share made smooth: the average within 0.9 m, none under 15 %, whole over 60 % (the old
     # body left a patchwork of whole-leg and whole-hips vertices, and the roots tore along it at every step). In the
-    # game's own stride (weight_stretch.py walk) 692 edges tore before, 186 with 0.6 m, 89 with 0.9 m.
-    "root_blend": {"r": 0.9, "zmax": 2.2, "contrast": [0.15, 0.6]},
+    # game's own stride (weight_stretch.py walk) 692 edges tore before, 186 with 0.6 m, 89 with 0.9 m. (v0.236.0) Then 10
+    # rounds of averaging along the mesh: none in either half-step (walk 89 -> 0, walkb 83 -> 0), the legs' sum the same.
+    "root_blend": {"r": 0.9, "zmax": 2.2, "contrast": [0.15, 0.6], "smooth": 10},
+    # (v0.236.0) the shoulders where the arms meet the trunk (the middle of their cross-section 0.8-1.0 m out; Meshy had
+    # them at the arms' top edge, 5.7 m), and the arm's share smooth round them: in the game's swings the seam under the
+    # face tore into pale flat sheets. Torn edges in the swings (weight_stretch.py pose=UpperArm.L:100 / -70 / 160):
+    # 597 / 449 / 674 before, the joint moved 502 / 308 / 608, with the blend within 1 m 286 / 189 / 337, within 1.3 m
+    # 143 / 62 / 208; the face itself (|x| < 0.4) still keeps still, fading out from 0.75 m to 0.4 m off the middle.
+    "bone_head": {"UpperArm.L": [0.92, -0.15, 5.05], "UpperArm.R": [-0.94, -0.15, 5.08]},
+    # And the neck's: the chest and the neck from the old body met in a patchwork across the lower face (5.4 m) and a
+    # nod of 20 degrees stretched 246 / 242 edges there (pose=Neck:20 / -20); within 1.1 m 104 / 135.
+    "joint_blend": [{"at": "UpperArm.L", "R": 1.3, "r": 0.45, "smooth": 10, "mid": [0.4, 0.75]},
+                    {"at": "UpperArm.R", "R": 1.3, "r": 0.45, "smooth": 10, "mid": [0.4, 0.75]},
+                    {"at": "Neck", "R": 1.1, "r": 0.5, "smooth": 15}],
 }
 exec(open(r"C:\Dev\CrimsonVeil\ArtSource\ai_fit.py", encoding="utf-8").read())

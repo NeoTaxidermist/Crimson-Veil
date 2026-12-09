@@ -1,7 +1,7 @@
 # Where a character's skin tears: the edges a test pose stretches to more than twice their length (and by more than
 # 15 cm), grouped by place and by the bones the two ends hang on. For comparing a fit before and after (v0.233.0,
 # the Ent: 930 such edges before Meshy's arms, 538 after).
-#   blender -b <path.blend> --python ArtSource/weight_stretch.py -- <rig> <mesh> [legs|walk]
+#   blender -b <path.blend> --python ArtSource/weight_stretch.py -- <rig> <mesh> [legs|walk|walkb|pose=Bone:deg,...]
 # "legs": a stride instead (hips, spine and the leg bones; the Ent's root legs are its trunk), each bone about its own X;
 # "walk": the Ent's stride as the game turns it (about the body's lateral axis, the game's angles)
 import bpy, json, sys, numpy as np
@@ -21,17 +21,31 @@ pose = {"UpperArm.L": (0.45, 0, 0.3), "LowerArm.L": (0.5, 0, 0), "Hand.L": (0.4,
 if "legs" in args:
     pose = {"Hips": (0.1, 0, 0.1), "Spine": (0.1, 0.05, 0), "UpperLeg.L": (0.45, 0, 0), "LowerLeg.L": (0.5, 0, 0),
             "Foot.L": (0.3, 0, 0), "UpperLeg.R": (-0.35, 0, 0), "LowerLeg.R": (0.4, 0, 0), "Foot.R": (-0.2, 0, 0)}
-if "walk" in args:
+if "walk" in args or "walkb" in args:
     # (v0.235.0) the game's own stride at its fullest (Ent.cs EntPose: thighs +-18 degrees, the knee behind 20, the
-    # spine 3), each about the body's lateral axis as RigJoint turns them
+    # spine 3), each about the body's lateral axis as RigJoint turns them; "walkb" (v0.236.0) the other half-step
     import math
     from mathutils import Quaternion, Vector
     pose = {}
-    for n, deg in (("UpperLeg.L", 18.0), ("UpperLeg.R", -18.0), ("LowerLeg.R", -20.0), ("Spine", 3.0)):
+    st = -1.0 if "walkb" in args else 1.0
+    for n, deg in (("UpperLeg.L", 18.0 * st), ("UpperLeg.R", -18.0 * st), ("LowerLeg.R" if st > 0 else "LowerLeg.L", -20.0),
+                   ("Spine", 3.0)):
         if n not in rig.pose.bones: continue
         pb = rig.pose.bones[n]; pb.rotation_mode = 'QUATERNION'
         ax = (pb.bone.matrix_local.to_3x3().inverted() @ Vector((1.0, 0.0, 0.0))).normalized()
         pb.rotation_quaternion = Quaternion(ax, math.radians(deg))
+if any(a.startswith("pose=") for a in args):
+    # (v0.236.0) any pose: "pose=Bone:degrees,..." each about the body's lateral axis (the game's arm swings: the Ent's
+    # front arm -70 to 170 degrees)
+    import math
+    from mathutils import Quaternion, Vector
+    pose = {}
+    for p in next(a for a in args if a.startswith("pose="))[5:].split(","):
+        n, deg = p.split(":")
+        if n not in rig.pose.bones: continue
+        pb = rig.pose.bones[n]; pb.rotation_mode = 'QUATERNION'
+        ax = (pb.bone.matrix_local.to_3x3().inverted() @ Vector((1.0, 0.0, 0.0))).normalized()
+        pb.rotation_quaternion = Quaternion(ax, math.radians(float(deg)))
 for n, r in pose.items():
     if n in rig.pose.bones: rig.pose.bones[n].rotation_euler = r
 posed = coords()

@@ -273,6 +273,18 @@ if C.get("fit_lengths", True):
     # the old body was skinned to the old lengths: only its weights are used (transferred in the same pose), its rest
     # shape no longer matching the bones does not matter
     print("LENGTHS", json.dumps(changed))
+# (v0.236.0, the user: "Ještě ho dolaď" on the Ent) CFG "bone_head": {bone: [x, y, z]} (rig space) moves a bone's head,
+# its tail staying. Meshy put the Ent's shoulders at the top edge of its arms (5.7 m, beside the face), where they meet
+# the trunk 4.5-5.7 m: every swing of an arm swung the seam round a metre-long lever and tore it into pale flat sheets.
+# Its own joint is the middle of the arm's cross-section by the trunk.
+if C.get("bone_head"):
+    with bpy.context.temp_override(active_object=rig, object=rig, selected_objects=[rig]):
+        bpy.context.view_layer.objects.active = rig
+        bpy.ops.object.mode_set(mode='EDIT')
+        for bn_, h_ in C["bone_head"].items():
+            eb_ = rig.data.edit_bones[bn_]; eb_.use_connect = False; eb_.head = Vector(h_)
+        bpy.ops.object.mode_set(mode='OBJECT')
+    print("BONE_HEAD", json.dumps({b_: [round(x, 2) for x in rig.data.bones[b_].head_local] for b_ in C["bone_head"]}))
 
 if C.get("bones_at"):
     with bpy.context.temp_override(active_object=rig, object=rig, selected_objects=[rig]):
@@ -934,6 +946,24 @@ if C.get("root_blend") and not MEASURE:
         tr_ = own_t_ if own_t_.sum() > 1e-6 else (fa_[:nt_] if fa_[:nt_].sum() > 1e-6 else np.eye(nt_)[0])
         w_[:nt_] = (1.0 - s2_) * tr_ / tr_.sum()
         out_[i] = w_ * tot_[i]
+    # (v0.236.0, the user: "Ještě ho dolaď") "smooth": n rounds of averaging each vertex with its mesh neighbours. The
+    # contrast above made the average steep again in places - a leg share jumping 0.5-0.7 over one 15-30 cm edge - and
+    # the stride still stretched those edges; along the surface the jumps spread into slopes. The vertices above zmax
+    # hold still and lead the slope into the rest.
+    ns_ = int(rb_.get("smooth", 0))
+    if ns_ > 0 and out_:
+        ids_ = list(out_.keys()); pos_ = {i: k for k, i in enumerate(ids_)}
+        F_ = np.array([out_[i] / max(tot_[i], 1e-9) for i in ids_])
+        nb_ = [[(pos_.get(j), j) for j in adj[i] if j in pos_ or tot_[j] > 1e-5] for i in ids_]
+        for _ in range(ns_):
+            G_ = F_.copy()
+            for k, i in enumerate(ids_):
+                if not nb_[k]: continue
+                acc_ = F_[k].copy()
+                for q_, j in nb_[k]: acc_ += F_[q_] if q_ is not None else fr_[j]
+                G_[k] = acc_ / (1 + len(nb_[k]))
+            F_ = G_
+        for k, i in enumerate(ids_): out_[i] = F_[k] * tot_[i]
     changed_ = 0
     for i, w_ in out_.items():
         if np.abs(w_ - Wb_[i]).max() > 0.02: changed_ += 1
@@ -941,6 +971,59 @@ if C.get("root_blend") and not MEASURE:
             if w_[k_] > 1e-4: new.vertex_groups[b_].add([i], float(w_[k_]), 'REPLACE')
             elif Wb_[i, k_] > 0.0: new.vertex_groups[b_].remove([i])
     stats["root_blend"] = changed_
+
+# ---- 3h. (v0.236.0, the user: "Ještě ho dolaď") CFG "joint_blend": [{"bones": [limb bones], "at": bone, "R", "r",
+# "smooth"}]: the weights round a joint made smooth - within R of the bone's head each vertex takes the gaussian average
+# of its surroundings within r, then "smooth" rounds along the mesh, fading back to its own weights from 0.6 R to R.
+# The Ent's shoulders: Meshy's arm weights met the old body's chest, shoulder and neck in a seam one edge wide (an arm
+# share jumping 0.2 -> 0.7 over 5-20 cm), and the game's swings (-70 to 170 degrees) stretched it into flat sheets.
+for jb_ in (C.get("joint_blend") or []) if not MEASURE else []:
+    from mathutils.kdtree import KDTree
+    c_ = rig.data.bones[jb_["at"]].head_local.copy(); R_ = jb_["R"]; r_ = jb_["r"]
+    bn_ = [g.name for g in new.vertex_groups if g.name in rig.data.bones]
+    col_ = {new.vertex_groups[b_].index: k_ for k_, b_ in enumerate(bn_)}
+    nv_ = len(vco)
+    dist_ = np.array([(vco[i] - c_).length for i in range(nv_)])
+    srcs_ = np.nonzero(dist_ < R_ + r_)[0]
+    Wj_ = {}
+    for i in srcs_:
+        w_ = np.zeros(len(bn_))
+        for ge in new.data.vertices[i].groups:
+            if ge.group in col_: w_[col_[ge.group]] = ge.weight
+        if w_.sum() > 1e-5: Wj_[int(i)] = w_
+    src_ = list(Wj_.keys())
+    tot_ = {i: Wj_[i].sum() for i in src_}
+    fr_ = {i: Wj_[i] / tot_[i] for i in src_}
+    kd_ = KDTree(len(src_))
+    for k_, i in enumerate(src_): kd_.insert(vco[i], k_)
+    kd_.balance()
+    reg_ = [i for i in src_ if dist_[i] < R_]
+    F_ = {}
+    for i in reg_:
+        hits_ = kd_.find_range(vco[i], r_)
+        g_ = np.array([np.exp(-(h[2] / (r_ * 0.5)) ** 2) for h in hits_])
+        F_[i] = sum(fr_[src_[h[1]]] * g for h, g in zip(hits_, g_)) / g_.sum()
+    nb_ = {i: [j for j in adj[i] if j in fr_] for i in reg_}
+    for _ in range(int(jb_.get("smooth", 0))):
+        G_ = {}
+        for i in reg_:
+            if not nb_[i]: G_[i] = F_[i]; continue
+            acc_ = F_[i].copy()
+            for j in nb_[i]: acc_ = acc_ + (F_[j] if j in F_ else fr_[j])
+            G_[i] = acc_ / (1 + len(nb_[i]))
+        F_ = G_
+    changed_ = 0
+    mid_ = jb_.get("mid")   # [a, b]: fading out towards the body's middle too, none within |x| a, whole from b (the face)
+    for i in reg_:
+        t_ = min(1.0, max(0.0, (dist_[i] - 0.6 * R_) / (0.4 * R_))); f_ = 1.0 - t_ * t_ * (3.0 - 2.0 * t_)
+        if mid_:
+            t_ = min(1.0, max(0.0, (abs(vco[i].x) - mid_[0]) / (mid_[1] - mid_[0]))); f_ *= t_ * t_ * (3.0 - 2.0 * t_)
+        w_ = (f_ * F_[i] + (1.0 - f_) * fr_[i]) * tot_[i]
+        if np.abs(w_ - Wj_[i]).max() > 0.02: changed_ += 1
+        for k_, b_ in enumerate(bn_):
+            if w_[k_] > 1e-4: new.vertex_groups[b_].add([i], float(w_[k_]), 'REPLACE')
+            elif Wj_[i][k_] > 0.0: new.vertex_groups[b_].remove([i])
+    stats.setdefault("joint_blend", []).append(changed_)
 
 # ---- 4. inverse skinning
 skin = {n: rig.pose.bones[n].matrix @ rig.pose.bones[n].bone.matrix_local.inverted() for n in names if n in rig.pose.bones}

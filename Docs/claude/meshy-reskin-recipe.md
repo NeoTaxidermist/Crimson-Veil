@@ -46,6 +46,12 @@ Naše kostra, IK, SpringBones a testy zůstávají (Docs/claude/ai-models.md, bo
    chůzi se lámaly na jejích hranicích. Volba `root_blend` (r 0,9 m, pod 2,2 m, kontrast 15–60 %) dá každému vrcholu
    podíl nohy jako průměr okolí. Měří se `weight_stretch.py -- EntRig Ent walk` (krok přesně jako ve hře, `EntPose`):
    692 → 89 natažených hran. Snímky chůze dělá klip `TempReadmeMedia.M109_EntStride` (útoky odložené, Ent ujde 5,4 m).
+   **Ramena a krk (v0.236.0):**
+   - **Kloub ramene:** Meshy dal kloub ramene na horní okraj paže. Volba `bone_head` ho posune do středu průřezu paže u trupu a loket nechá.
+   - **Šev vah:** `joint_blend` (koule R kolem kloubu, průměr do r, `smooth` kol po síti, `mid` doznění ke středu těla) vyhladí šev mezi vahami paže z Meshy a starým tělem.
+   - **Zkušební pózy:** musí mít velikost jako ve hře: `weight_stretch.py pose=UpperArm.L:160,...` (švihy Enta −70° až 170°). Póza 26° šev neodhalila.
+   - **Měření ve hře:** `TempReadmeMedia.M111_EntStretch` měří kůži přímo ve hře po stavech útoku. Před ním je třeba zapnout `isReadable` na FBX a potom ho zase vypnout.
+   - **Pro další bosse:** zkontrolovat, kde má Meshy kloub ramene vůči průřezu paže.
 Hrdina se nepřevazuje (má vlastní cestu, `hero_ai_fit.py` + mocap).
 
 ## Postup pro jednu postavu (`<jmeno>` = butcher, plague, …)

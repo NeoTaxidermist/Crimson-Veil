@@ -5,6 +5,18 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.234.0] – 2026-12-09
+### Opraveno
+- **Trhlina v koruně Enta** (uživatel: „Ano, rozhodně“ na opravu staré trhliny mezi hlavou a hrudí):
+  - **Příčina:** koruna dostala váhy ze starého těla podle nejbližšího povrchu. Mezi větvemi na hlavě tak zůstaly ostrůvky na hrudi (1 122 vrcholů v otočených kopiích větví, které míří dopředu, 6,5–9 m). Spodek obličeje (332 vrcholů) visel na hrudi vedle očí na hlavě. Když Ent pohnul hlavou, kůže se mezi nimi trhala na ploché tmavé trámy.
+  - **Oprava:** nová volba `ai_fit.py` `height_blend`. Podíl hlavy jde jen podle výšky: do 5 m nic (trup zůstává, jak byl), od 6,3 m všechno (oči jsou v 6,45 m), plynule mezi tím. Zbytek si drží starý poměr hrudi a krku.
+  - **Výsledek:** ve zkušební póze v Blenderu (paže, hlava, hruď) je natažených hran 125, dřív 538 (před převázáním paží 930). Celková délka natažení klesla z 271 m na 36 m. Trhlina hlavy a hrudi zmizela úplně, zbyly malé švy u ramen. Na snímcích při nápřahu kořeny, přivolání a sténání nejsou v koruně ploché desky, z boku zmizely vodorovné desky vlevo.
+  - **Kořenový bodec** je znovu z TRELLIS (`ai_weapons.py -- Ent RootSpike=rootspike!`).
+  - **Testy:** EditMode bestiář a tvorové 36 z 36. PlayMode Ent, bestiář, tvorové a boj 30 z 30.
+### Ještě nesedí
+- Pod obličejem vpravo visí svislý světlý pruh. Ve zkušební póze tam žádná natažená hrana není, takže je to spíš tvar sítě než trhlina, ale ve hře jsem ho zblízka neověřil.
+- Kořeny u země mají staré švy mezi kostmi boků a nohou (ve zkušební póze kroku 831 natažených hran, nejdelší 1,75 m). Jak moc jsou vidět při chůzi, jsem neověřil: klip chůze Enta zachytí jen jeden snímek, protože Ent v něm skoro nechodí.
+
 ## [0.233.0] – 2026-12-09
 ### Změněno
 - **Ent převázaný přes rig Meshy** (uživatel: „Zkus enta. Však když si správně řekneš, tak bude vědět, jak ho udělat, ne?“):

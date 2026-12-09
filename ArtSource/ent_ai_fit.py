@@ -39,5 +39,9 @@ CFG = {
     "arm_r": 0.8,         # (its bough arms are thick: some 1.1 m across, the claws long)
     "shoulder_blend": 0.35, "shoulder_bone": "Chest",
     "stick_pieces": 400,   # (pieces under 400 vertices go with the surface they lie by)
+    # (v0.234.0) the crown and face on the head by height, from the trunk's chest at 5 m to all head at 6.3 m (the eyes
+    # at 6.45): the old body had left islands of chest among the head's boughs and the lower face on the chest, and they
+    # tore into flat dark beams as the head nodded
+    "height_blend": {"to": "Head", "from": ["Chest", "Neck"], "z": [5.0, 6.3]},
 }
 exec(open(r"C:\Dev\CrimsonVeil\ArtSource\ai_fit.py", encoding="utf-8").read())

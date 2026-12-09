@@ -282,6 +282,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.234.0 (uživatel: „Ano, rozhodně“ na opravu trhliny v koruně Enta):**
+    - **Hotovo:** koruna a obličej jsou na hlavě podle výšky (`height_blend` v `ai_fit.py`, 5,0 → 6,3 m). Ostrůvky hrudi v korunních větvích a spodek obličeje na hrudi zmizely. Ve zkušební póze 125 natažených hran (dřív 538). Na snímcích nejsou v koruně ploché desky. Testy prošly.
+    - **Ještě nesedí:** svislý světlý pruh pod obličejem (asi tvar sítě, neověřeno). Staré švy kořenů mezi boky a nohami (zkušební krok 831 hran), ve hře neověřeno, protože klip chůze M108 zachytí jen jeden snímek.
+    - **Další krok:** zeptat se uživatele, jestli chce opravit i švy kořenů, nebo pokračovat jinde (Smrtka bez Meshy).
   - **v0.233.0 (uživatel: „Zkus enta. Však když si správně řekneš, tak bude vědět, jak ho udělat, ne?“):**
     - **Hotovo:** Ent má váhy a klouby paží z Meshy (5 kreditů, zůstatek 513). Meshy dostal jen postavu bez koruny (`ent_meshy_input.py`), rig sedí. Převzaté jsou jen paže (`meshy_only`), trup, kořeny a koruna mají staré váhy. Drápy jsou ostřejší. Ve zkušební póze ubylo natažených hran z 930 na 538, při kroku z 900 na 831 (`ArtSource/weight_stretch.py`). Testy Enta, bestiáře, tvorů a boje prošly.
     - **Ještě nesedí:** stará trhlina `Head`/`Chest` uprostřed koruny (ploché tmavé trámy vlevo nahoře, když Ent pohne hlavou). Pod obličejem visí svislý světlý pruh (dřív střepy). Klip chůze M108 pořád fotí do prázdna (mez 5 m).

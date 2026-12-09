@@ -853,6 +853,35 @@ if MESHY and C.get("skirt"):
     if yr_: print("SKIRT", moved_, "y", round(min(a for a, _ in yr_), 2), round(max(a for a, _ in yr_), 2), "z", round(min(b for _, b in yr_), 2), round(max(b for _, b in yr_), 2),
                   "chains", {n_: [round(segs[c[0]][0].x, 2), round(segs[c[0]][0].y, 2), round(segs[c[0]][0].z, 2)] for n_, c in chains.items()})
 
+# ---- 3f. (v0.234.0, the user: "Ano, rozhodně" to mending the Ent's crown) CFG "height_blend": {"to", "from", "z": [z0, z1]}:
+# of what a vertex hangs on these bones together, the share of "to" goes by height alone - none at z0 (the old split kept
+# below it), all at z1 and above, smoothly between; the rest keeps its old ratio among "from" (the first of them where it
+# had none). The Ent's crown had these weights from the old body by the nearest surface: islands on the chest among the
+# head's boughs (the copies turned to reach forward, v0.169.2) and the lower face on the chest beside the head's eyes. As
+# the head nodded the skin tore between them into flat dark beams in the crown.
+if C.get("height_blend") and not MEASURE:
+    hb_ = C["height_blend"]; to_ = hb_["to"]; fr_ = list(hb_["from"]); z0_, z1_ = hb_["z"]
+    for b_ in [to_] + fr_:
+        if b_ not in new.vertex_groups: new.vertex_groups.new(name=b_)
+    hgi_ = {new.vertex_groups[b_].index: b_ for b_ in [to_] + fr_}
+    blended_ = 0
+    for v in new.data.vertices:
+        z_ = vco[v.index].z
+        if z_ <= z0_: continue
+        mine_ = {hgi_[ge.group]: ge.weight for ge in v.groups if ge.group in hgi_}
+        tot_ = sum(mine_.values())
+        if tot_ <= 1e-5: continue
+        t_ = min(1.0, (z_ - z0_) / (z1_ - z0_)); t_ = t_ * t_ * (3.0 - 2.0 * t_)
+        rest_ = {b_: mine_.get(b_, 0.0) for b_ in fr_}; rs_ = sum(rest_.values())
+        if rs_ <= 1e-6: rest_, rs_ = {fr_[0]: 1.0}, 1.0
+        want_ = {to_: tot_ * t_}
+        for b_ in fr_: want_[b_] = tot_ * (1.0 - t_) * rest_.get(b_, 0.0) / rs_
+        if max(abs(w_ - mine_.get(b_, 0.0)) for b_, w_ in want_.items()) > 0.02: blended_ += 1
+        for b_, w_ in want_.items():
+            if w_ > 1e-4: new.vertex_groups[b_].add([v.index], w_, 'REPLACE')
+            elif b_ in mine_: new.vertex_groups[b_].remove([v.index])
+    stats["height_blend"] = blended_
+
 # ---- 4. inverse skinning
 skin = {n: rig.pose.bones[n].matrix @ rig.pose.bones[n].bone.matrix_local.inverted() for n in names if n in rig.pose.bones}
 rw = rig.matrix_world

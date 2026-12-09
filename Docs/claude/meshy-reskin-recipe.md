@@ -38,8 +38,10 @@ Naše kostra, IK, SpringBones a testy zůstávají (Docs/claude/ai-models.md, bo
    takže nohy a kořeny u země visely na hrudi a trhaly se. Řetěz: `ent_ai_fit.py`,
    `ai_weapons.py -- Ent RootSpike=rootspike!` (asi 20 minut). Prsty nemá.
    **Kontrola trhlin:** `ArtSource/weight_stretch.py -- <rig> <síť>` nastaví v Blenderu zkušební pózu (paže,
-   hlava a hruď natočené) a spočítá hrany natažené víc než dvakrát, po místech a dvojicích kostí. Před převázáním 930, po něm 538. Asi 400 z nich je stará trhlina `Head`/`Chest` uprostřed koruny
-   nad obličejem, ta se převázáním nezměnila.
+   hlava a hruď natočené) a spočítá hrany natažené víc než dvakrát, po místech a dvojicích kostí. Před převázáním 930, po něm 538.
+   Asi 400 z nich byla stará trhlina `Head`/`Chest` uprostřed koruny nad obličejem: ostrůvky hrudi mezi větvemi
+   hlavy, přenesené ze starého těla. Ve v0.234.0 ji opravila volba `height_blend` (podíl hlavy jen podle výšky,
+   5,0 → 6,3 m) a zbylo 125 natažených hran.
 Hrdina se nepřevazuje (má vlastní cestu, `hero_ai_fit.py` + mocap).
 
 ## Postup pro jednu postavu (`<jmeno>` = butcher, plague, …)

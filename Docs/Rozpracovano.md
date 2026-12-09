@@ -282,6 +282,15 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.238.0, větev `newBosses` (uživatel: „ty mechaniky musí vynucovat pohyb po aréně … můžou vyrážet i věci z podlahy nebo naopak padat ve vlnách ze stropu“; večer: „už brzdi, zbytek doděláme zítra“):**
+    - **Hotovo:** společný systém vln `ArenaWaves`, Řezníkův řev (`Bellow`) s řadou masa ze stropu (`HangingCarcass`) a krví z podlahy (`BloodGeyser`), nezranitelný začátek dashe (`PlayerHealth.DashDodgeShare` 0,75). Podrobnosti jsou v CHANGELOGu.
+    - **Změřeno:** stát a střílet z 14 m: původní Řezník minuta bez pádu, nový hrdinu složí za 19,5 s.
+    - **Snímky** (klip `TempReadmeMedia.M115_ButcherWaves`, necommitovat): `scratchpad/readme/butcherwaves/` (řada masa s mezerou, skrčený hrdina pod masem, fontány krve). Uživatel je ještě neviděl.
+    - **Zítra dodělat:**
+      - Spustit `HeroMoveSetPlayTests.StrikingUp_HeLooksAlongTheBlow*` s pevnými 60 snímky (upraveno, nespuštěno).
+      - Poslat uživateli snímky a zeptat se na vzhled krve a masa.
+      - Modely: maso na háku a odtoková mříž (koncept → schválení → Meshy nebo TRELLIS, cenu hlásit).
+      - Pak vlny dalších bossů v pořadí podle `Docs/Backlog.md` (Morový doktor, Šašek, Kat, Ent, Smrtka), každý s testem stát a střílet.
   - **v0.237.1 (uživatel: „Nejdřív otaguj tohle jako další alphu a zamerguj celou branch do mainu. Pak mi spusť build pro telefon. A pak založ novou branch a v ní se pusť do těchhle úprav“):**
     - Milník `alpha_13`. `main` je posunutý na v0.237.1 (fast-forward z `newCombat`).
     - Build pro telefon (release `Builds/Android/CrimsonVeil.apk`) z této verze.

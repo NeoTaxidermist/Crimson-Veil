@@ -91,6 +91,7 @@ namespace CrimsonVeil.Tests
         public void TearDown()
         {
             Time.timeScale = 1f;
+            Time.captureFramerate = 0;
             foreach (var a in Object.FindObjectsByType<VeilArrow>(FindObjectsSortMode.None)) Object.Destroy(a.gameObject);
             Object.Destroy(player);
             Object.Destroy(root);
@@ -1079,6 +1080,9 @@ namespace CrimsonVeil.Tests
             // back to look along the blow and the trunk goes back into it - and the weapon goes where it went.
             var anim = player.GetComponent<HeroAnimator>();
             yield return StartAt(new Vector3(-12f, 0.05f, 0f));
+            // (frames of a fixed length: the whip's blow is a tenth of a second at the top - a stall in a long run of
+            // tests left it two frames there, or none)
+            Time.captureFramerate = 60;
             yield return Wait(0.5f);
             float restLook = anim.LookPitch, restLean = anim.TrunkLean;
             Assert.That(restLook, Is.InRange(-25f, 10f), "standing he looks ahead");

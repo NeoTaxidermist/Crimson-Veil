@@ -55,6 +55,8 @@ namespace CrimsonVeil.Combat
             Walk, ChopWindup, Chop, Stuck, SweepWindup, Sweep, HookWindup, HookFly, HookPull, HookStuck, BellyWindup, Belly, Recover, Staggered,
             // v0.118
             GrabWindup, Grab, Hold, Slam, MeatWindup, MeatThrow, Guard, FeedWalk, Feed, Roar, SpinWindup, Spin, Dizzy,
+            // v0.238
+            Bellow,
         }
 
         // ---- the numbers of the fight, in one place
@@ -71,6 +73,13 @@ namespace CrimsonVeil.Combat
         public const float GuardTime = 1.4f, GuardCooldown = 3.5f, GuardWalk = 1.3f;
         public const float FeedBelow = 0.6f, FeedCooldown = 12f, FeedRate = 1.6f, FeedTime = 3.5f, FeedReach = 1.3f, FeedSeek = 14f;
         public const float RoarTime = 1.3f, RageAt = 0.5f, FrenzyAt = 0.2f, RageTempo = 1.25f, RainEvery = 3.2f, FrenzyRainEvery = 2.4f;
+        // (v0.238.0) the shambles' waves: his bellow lets down a row of meat from the rail (a gap away from the hero) or sends
+        // boiling blood out along the floor from his feet - by turns; raging, the blood follows the meat; in a frenzy the
+        // blood that comes alone bursts every other cell in a beat
+        public const float WaveFirst = 4f, WaveEvery = 8.5f, RageWaveEvery = 6.5f, FrenzyWaveEvery = 5f, BellowTime = 1.2f, BellowCall = 0.35f;
+        public const float BloodSpeed = 11f, BloodSpacing = 0.9f, FrenzySpacing = 1.6f, FrenzyBeat = 0.9f, BloodAfterMeat = 1.5f, BloodClear = 0.9f;
+        // (the meat a curtain: side by side closer than the hero is broad, so nowhere under the row but the gap stands clear)
+        public const float MeatSpacing = 1.05f, MeatGapHalf = 1.6f, MeatGapReach = 3.4f, MeatClear = 1.4f;
         public const float SpinWindupTime = 0.55f, SpinTime = 2.2f, SpinReach = 2.9f, SpinDamage = 1f, SpinSpeed = 2.2f, DizzyTime = 1.6f, SpinCooldown = 6f;
         public const float RecoverTime = 0.65f, StaggerTime = 2.2f, PoiseMax = 7f;
         public const float FrontShare = 0.5f, BackShare = 1.25f, HeadShare = 2f, StaggeredShare = 1.25f;
@@ -110,6 +119,9 @@ namespace CrimsonVeil.Combat
         public override int CrimsonWorth => 30;
 
         float stateTime, turnTimer, fall, hookTimer, lastX, moving, phase, stuckFor;
+        float waveTimer = WaveFirst;
+        int waveTurn;
+        bool waveCalled, fightOn;
         int nextHeavy;   // alternates chop / sweep at close range
         float grabTimer, meatTimer, guardTimer, feedTimer, spinTimer, rainTimer, arrowScan, spinAngle, spinSide;
         bool pendingRoar;
@@ -227,6 +239,7 @@ namespace CrimsonVeil.Combat
             new MoveCue(nameof(State.Guard), "guard", Beat.LeadIn, Beat.End),
             new MoveCue(nameof(State.Feed), "feed", Beat.LeadIn, Beat.End),
             new MoveCue(nameof(State.Roar), "roar", Beat.LeadIn, Beat.End),
+            new MoveCue(nameof(State.Bellow), "roar", Beat.LeadIn, Beat.End),
             new MoveCue(nameof(State.Staggered), "staggered", Beat.LeadIn, Beat.End),
         };
 
@@ -271,7 +284,10 @@ namespace CrimsonVeil.Combat
             CheckPhase();   // (his life can fall by any way, not only a blow: looked at every frame)
             var pos = transform.position;
             float dx = HasTarget ? target.Position.x - pos.x : 0f;
-            bool sees = HasTarget && Mathf.Abs(dx) < SightRange && Mathf.Abs(target.Position.y - pos.y) < 4f;
+            // (v0.238.0, the user: "teď víceméně můžu útočit na nepřátele lukem nebo bičem a nic moc se mi nestane": struck
+            // from beyond his sight he stood and took it) once the fight is on he knows the hero anywhere in his hall
+            bool sees = HasTarget && (Mathf.Abs(dx) < SightRange || (fightOn && Mathf.Abs(dx) < ArenaWaves.FarthestWall * 2f))
+                        && Mathf.Abs(target.Position.y - pos.y) < 4f;
 
             // he turns slowly, and only while walking: the opening to get behind him
             int want = sees ? (dx >= 0f ? 1 : -1) : Facing;
@@ -288,6 +304,7 @@ namespace CrimsonVeil.Combat
                 case State.Walk:
                 {
                     if (pendingRoar) { pendingRoar = false; Enter(State.Roar); break; }
+                    if (fightOn && waveTimer <= 0f && HasTarget) { Enter(State.Bellow); break; }
                     bool behind = sees && want != Facing;
                     // low on life, he goes to feed (unless the hero is pressed against him)
                     if (!(sees && Mathf.Abs(dx) < BellyNear) && WantsToFeed(out var meat)) { feedOn = meat; Enter(State.FeedWalk); break; }
@@ -457,6 +474,11 @@ namespace CrimsonVeil.Combat
                     Health.Heal(got);
                     break;
                 }
+                case State.Bellow:
+                    // he bellows at the rail and the floor: the shambles answer him
+                    if (!waveCalled && stateTime >= BellowCall) { waveCalled = true; CallWave(); }
+                    if (stateTime >= BellowTime) Enter(State.Walk);
+                    break;
                 case State.Roar:
                     if (!chainRipped && Phase >= 2 && stateTime >= RipAt) RipChain();
                     if (!shoved && stateTime >= 0.3f)
@@ -482,6 +504,8 @@ namespace CrimsonVeil.Combat
                     if (stateTime >= DizzyTime) Enter(State.Walk);
                     break;
             }
+            if (EngagedWithHero) fightOn = true;
+            if (fightOn && Current != State.Bellow && Current != State.Roar) waveTimer -= dt;
             if (Phase >= 2 && EngagedWithHero && Current != State.Roar && Current != State.Staggered)
             {
                 rainTimer -= dt;
@@ -528,6 +552,12 @@ namespace CrimsonVeil.Combat
             if (s == State.SpinWindup) spinTimer = SpinCooldown;
             if (s == State.Hold) holdHits = 0;
             if (s == State.Roar) GameSound.Play(Cue.BossRoar);
+            if (s == State.Bellow)
+            {
+                waveCalled = false;
+                waveTimer = Phase >= 3 ? FrenzyWaveEvery : Phase >= 2 ? RageWaveEvery : WaveEvery;
+                GameSound.Play(Cue.BossRoar, 0.7f);
+            }
             if (s == State.Chop) lastBlow = ButcherMoves.Chop;
             else if (s == State.Sweep) lastBlow = ButcherMoves.Sweep;
             else if (s != State.Stuck && s != State.Recover) lastBlow = null;
@@ -681,6 +711,46 @@ namespace CrimsonVeil.Combat
             GameSound.Play(Cue.SwingShield);
         }
 
+        /// <summary>
+        /// (v0.238.0, the user: "ty mechaniky musí vynucovat pohyb po aréně ... můžou vyrážet i věci z podlahy nebo naopak
+        /// padat ve vlnách ze stropu") His bellow sets the shambles going, by turns: a row of meat let down from the rail
+        /// over the whole hall but for a gap some way from the hero (<see cref="HangingCarcass"/>: run to the gap, or crouch
+        /// under; then it hangs at head height - slide under it), or boiling blood bursting out along the floor from his feet
+        /// to both walls, quicker than a run (<see cref="BloodGeyser"/>: jump it, dash through it). Raging, the blood follows
+        /// the meat; in a frenzy the blood that comes alone bursts every other cell in a beat.
+        /// </summary>
+        void CallWave()
+        {
+            if (!HasTarget) return;
+            var pos = transform.position;
+            ArenaWaves.Hall(pos, out float left, out float right);
+            float floor = GroundBelow(pos + Vector3.up * 0.5f, 6f);
+            if (float.IsNaN(floor)) floor = pos.y;
+            bool meat = waveTurn % 2 == 0, blood = !meat || Phase >= 2;
+            waveTurn++;
+            float bloodAt = 0f;
+            if (meat)
+            {
+                float gap = ArenaWaves.GapFor(target.Position.x, left, right, MeatGapHalf, MeatGapReach, pos.x);
+                foreach (var c in ArenaWaves.Comb(left, right, MeatSpacing, gap, MeatGapHalf))
+                {
+                    if (Mathf.Abs(c.x - pos.x) < MeatClear) continue;   // (not down on his own head)
+                    float y = ArenaWaves.FloorAt(c.x, floor + 1f, floor);
+                    float ceiling = Mathf.Min(ArenaWaves.CeilingAt(c.x, y + 1f, y + 9f), y + 9f) - 0.1f;
+                    HangingCarcass.Drop(c.x, ceiling, y, c.delay, CarcassTemplate, InkMaterial, gameObject);
+                }
+                bloodAt = HangingCarcass.Warning + BloodAfterMeat;
+            }
+            if (!blood) return;
+            var cells = Phase >= 3 && !meat ? ArenaWaves.Alternate(left, right, FrenzySpacing, FrenzyBeat, 4)
+                                            : ArenaWaves.Run(left, right, pos.x, BloodSpacing, BloodSpeed, bloodAt);
+            foreach (var c in cells)
+            {
+                if (Mathf.Abs(c.x - pos.x) < BloodClear) continue;   // (out from under his boots, not up through him)
+                BloodGeyser.Raise(c.x, ArenaWaves.FloorAt(c.x, floor + 1f, floor), c.delay, gameObject, CrimsonMaterial);
+            }
+        }
+
         /// <summary>Raging, he lets a hook fall from the rail above where the hero stands.</summary>
         void RainHook()
         {
@@ -771,6 +841,7 @@ namespace CrimsonVeil.Combat
 
         protected override void OnHurt(in DamageInfo info)
         {
+            fightOn = true;   // (struck from afar, the shambles stir all the same: there is no standing off)
             if (CheckPhase()) return;   // (the blow that broke him into rage: he roars, it does not stagger him)
             if (Current == State.Hold) { holdHits++; return; }
             // a blow to his head tears him from his meat
@@ -925,6 +996,7 @@ namespace CrimsonVeil.Combat
                 case State.Guard: return Mathf.Clamp01(stateTime / GuardTime);
                 case State.Feed: return Mathf.Clamp01(stateTime / FeedTime);
                 case State.Roar: return Mathf.Clamp01(stateTime / RoarTime);
+                case State.Bellow: return Mathf.Clamp01(stateTime / BellowTime);
                 case State.SpinWindup: return Mathf.Clamp01(stateTime / SpinWindupTime);
                 case State.Spin: return Mathf.Clamp01(stateTime / SpinTime);
                 case State.Dizzy: return Mathf.Clamp01(stateTime / DizzyTime);
@@ -1582,6 +1654,7 @@ namespace CrimsonVeil.Combat
                     break;
                 }
                 case Butcher.State.Roar:
+                case Butcher.State.Bellow:
                 {
                     float w = Ease(t * 3f), tremble = Mathf.Sin(time * 38f) * 3f * w;
                     p.spine = Mathf.Lerp(p.spine, -26f, w) + tremble; p.chest = Mathf.Lerp(2f, -20f, w); p.head = Mathf.Lerp(-3f, -30f, w);   // (thrown back, the head up)

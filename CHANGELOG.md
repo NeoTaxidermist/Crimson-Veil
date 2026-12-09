@@ -5,6 +5,19 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.238.0] – 2026-12-09
+### Přidáno
+- **Řezník nutí hrdinu do pohybu: vlny ze stropu a z podlahy** (uživatel: „ty mechaniky musí vynucovat pohyb po aréně. Skrčování, uskakování, skrčený dash. Dash atd. Teď víceméně můžu útočit na nepřátele lukem nebo bičem a nic moc se mi nestane“; „můžou vyrážet i věci z podlahy nebo naopak padat ve vlnách ze stropu“):
+  - **Společný systém vln** (`ArenaWaves`): buňky s vlastním zpožděním a varováním 0,7 s. Vzory: běžící vlna ke zdem (rychlejší než běh), hřeben s mezerou dál od hrdiny i od bosse, střídání dvou sad v rytmu. Rozměry haly se zjišťují paprsky ke zdem.
+  - **Řezníkův řev** (`Butcher.State.Bellow`): po prvním zásahu nebo setkání vidí přes celou halu a každých 8,5 s (zuřivost 6,5 s, šílenství 5 s) zařve a pustí vlnu. Střídá maso a krev, od 2. fáze jde krev hned po mase, ve 3. fázi krev v rytmu.
+  - **Maso ze stropu** (`HangingCarcass`): celá řada půlek masa na hácích (rozestup 1,05 m, mezi kusy se nedá stát) kromě mezery 3,4 m od hrdiny. Varování: chrastí na kolejnici, sype se prach a na podlaze houstne měkký stín. Spadne na stojícího hrdinu, skrčeného mine. Pak visí 3,6 s se spodkem v 1,4 m: stojícího odhodí, pod ním se dá podklouznout. Řezník maso odstrkuje, neprochází jím.
+  - **Krev z podlahy** (`BloodGeyser`): karmínová prasklina, pak fontána krve do výšky 1,5 m, běžící od Řezníkových nohou k oběma zdem rychlostí 11 m/s. Přeskočit, nebo projet dashem.
+  - **Dash je na začátku nezranitelný:** prvních 75 % dashe (0,12 s) hrdinu nic nezraní (kromě okamžité smrti). Počítá se `PlayerHealth.DashDodges`.
+  - **Změřeno:** hrdina, který stojí 14 m od Řezníka a jen střílí z luku, s původním Řezníkem vydržel celou minutu (2 zásahy, Řezník ztratil 21,5 z 30). S novým padne za 19,5 s (8 zásahů, Řezník ztratil 6,5).
+### Testy
+- Nové `ArenaWavesTests` (EditMode) a `ButcherWavesPlayTests`. V `ButcherPlayTests` přibyl test hrdiny, který stojí a střílí. EditMode ArenaWaves + ButcherLogic 14/14. PlayMode Butcher, ButcherWaves, Combat, HitFeel, Creature a HeroMoveSet 82/84.
+- Dva pády nemají s touto změnou souvislost: známý tunelový štít (od v0.178.0) a úder bičem nahoru, který sám prošel. Ten teď běží s pevnými 60 snímky za sekundu, po opravě ještě není spuštěný.
+
 ## [0.237.1] – 2026-12-09
 ### Změněno
 - Milník `alpha_13` (uživatel: „Nejdřív otaguj tohle jako další alphu a zamerguj celou branch do mainu“).

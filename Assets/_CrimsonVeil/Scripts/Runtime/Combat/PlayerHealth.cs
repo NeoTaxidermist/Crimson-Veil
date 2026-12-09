@@ -153,6 +153,11 @@ namespace CrimsonVeil.Combat
         /// <summary>True while the veil is smothered.</summary>
         public bool IsDimmed => dimTimer > 0f;
 
+        /// <summary>(v0.238.0) The share of a dash (from its start) that no blow lands in: 0.12 s of its 0.16.</summary>
+        public const float DashDodgeShare = 0.75f;
+        /// <summary>Blows slipped by a dash.</summary>
+        public int DashDodges { get; private set; }
+
         public bool ReceiveHit(in DamageInfo info)
         {
             if (!IsAlive) return false;
@@ -162,6 +167,13 @@ namespace CrimsonVeil.Combat
             if (!Model.IsInvulnerable) Hostiles.NoteHitFrom(info.source);
             int facing = player.Motor != null ? player.Motor.Facing : 1;
             if (Model.IsInvulnerable) return false;
+            // (v0.238.0, the user: "uskakování ... dash") the first part of a dash slips through any blow - through a wave
+            // bursting from the floor, under a falling thing, past a swing - but the Reaper's last reap
+            if (info.kind != DamageKind.Doom && player.Motor != null && player.Motor.IsDashing && player.Motor.DashProgress < DashDodgeShare)
+            {
+                DashDodges++;
+                return false;
+            }
 
             // (a crushing blow - the Butcher's chop - goes through any shield: it must be dodged)
             bool shieldable = info.kind != DamageKind.Crush && info.kind != DamageKind.Poison && info.kind != DamageKind.Doom;

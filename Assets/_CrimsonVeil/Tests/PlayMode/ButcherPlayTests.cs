@@ -90,6 +90,8 @@ namespace CrimsonVeil.Tests
             foreach (var g in Object.FindObjectsByType<FallingHook>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
             foreach (var g in Object.FindObjectsByType<ButcherMeat>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
             foreach (var g in Object.FindObjectsByType<FlungChain>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
+            foreach (var g in Object.FindObjectsByType<BloodGeyser>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
+            foreach (var g in Object.FindObjectsByType<HangingCarcass>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
         }
 
         static IEnumerator Until(Func<bool> done, float seconds)
@@ -101,6 +103,37 @@ namespace CrimsonVeil.Tests
         static IEnumerator Wait(float s) { float end = Time.time + s; while (Time.time < end) yield return null; }
 
         void HoldShield() { input.cast = VeilForm.Shield; input.held = VeilForm.Shield; }
+
+        /// <summary>
+        /// (v0.238.0, the user: "Teď víceméně můžu útočit na nepřátele lukem nebo bičem a nic moc se mi nestane") A hero
+        /// standing far off in the Butcher's hall, beyond his sight, and only shooting at him - never stepping, jumping,
+        /// dashing or crouching - falls within a minute of the game.
+        /// </summary>
+        [UnityTest, Timeout(150000)]
+        public IEnumerator AHeroStandingOffAndShooting_FallsWithinAMinute()
+        {
+            yield return Arena(14f, () => Box("wall left", new Vector3(-20.5f, 6f, 0f), new Vector3(1f, 12f, 4f)));
+            int hits = 0; float taken = 0f; string kinds = "";
+            health.Model.Damaged += d => { hits++; taken += d.amount; kinds += d.kind + " "; };
+            health.Absorbed += () => { hits++; kinds += "(scarf) "; };
+            // turned to face him, then still
+            input.moveX = -1f;
+            yield return null; yield return null;
+            input.moveX = 0f;
+            Time.timeScale = 2f;
+            float start = Time.time, nextShot = 0f;
+            float hisLife = butcher.Health.Current;
+            while (health.IsAlive && Time.time - start < 60f)
+            {
+                if (Time.time - start >= nextShot) { input.cast = VeilForm.Bow; nextShot += 0.9f; }
+                yield return null;
+            }
+            Time.timeScale = 1f;
+            float lasted = Time.time - start;
+            Debug.Log($"[standoff] hero {(health.IsAlive ? "stood" : "fell")} after {lasted:0.0} s, {hits} hits ({taken:0.00} of life: {kinds}), "
+                      + $"the Butcher lost {hisLife - butcher.Health.Current:0.0} of {butcher.Health.Max:0}");
+            Assert.IsFalse(health.IsAlive, $"standing off and shooting he lasted the minute: {hits} hits, {taken:0.00} of life");
+        }
 
         /// <summary>(v0.216.0, the user: "řezník drží ten sekáček prapodivně") Through the wind-up and the chop the cleaver
         /// stays in his fist - its haft across the fist, not on along the forearm like a stick glued on - and his captured

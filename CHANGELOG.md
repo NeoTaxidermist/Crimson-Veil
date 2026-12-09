@@ -5,6 +5,20 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.232.0] – 2026-12-09
+### Změněno
+- **Přízrak převázaný přes rig Meshy** (pokračování „Pokračujem“, poslední podle receptu kromě Enta):
+  - **Paže:** váhy kůže a klouby paží jsou z automatického rigu Meshy (5 kreditů, zůstatek 518). Ruka mu dřív při honičce odlétala od paže a kolem těla visely střepy a rovné dráty. Teď jsou kostnaté paže celé od ramene po drápy, při nápřahu i úderu.
+  - **Kontrola Meshy:** klouby sedí na kostech paží. Levá a pravá strana se liší jen tak, jak se liší sám model (levá paže je víc od těla).
+  - **Bez nohou:** nohy z Meshy jsou svázané s boky. Cáry dál houpou řetězy `Tatter` se starými vahami (`old_bones`).
+  - **Drápy:** ruka s drápy sahá 28 cm za zápěstí, v nastavení je tak dlouhá a klouby prstů leží v ní (`boss_fingers.py`).
+  - **Pohyby:** zachycené pohyby (drápnutí, zásah) se při přestavbě prefabu přepekly na novou kostru samy.
+  - **Snímky:** nový klip `TempReadmeMedia.M103_WraithStills` fotí přízraka, jak ho vede jeho mozek (honička, nápřah, úder, zotavení), celého i obě paže.
+  - **Testy:** model přízraka 5 z 5, EditMode bestiář a tvorové 47 ze 47, PlayMode bestiář, tvorové a boj 34 ze 34.
+### Ještě nesedí
+- V první chvíli po objevení (asi 1 snímek) je u spodku těla tmavý obdélník z natažených cárů, než se řetězy usadí. Dřív tam ve stejné chvíli byly rovné dráty.
+- Na snímcích zůstal přízrak po druhém útoku přes 4 s ve stavu úderu, před převázáním stejně. Proč, jsem nezkoumal (může to být i tím, že test hrdinovi každý snímek doplňuje zdraví).
+
 ## [0.231.0] – 2026-12-09
 ### Změněno
 - **Mnich se štítem převázaný přes rig Meshy** (pokračování „Pokračujem“, podle receptu):

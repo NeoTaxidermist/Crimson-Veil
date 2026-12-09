@@ -42,6 +42,10 @@ Naše kostra, IK, SpringBones a testy zůstávají (Docs/claude/ai-models.md, bo
    Asi 400 z nich byla stará trhlina `Head`/`Chest` uprostřed koruny nad obličejem: ostrůvky hrudi mezi větvemi
    hlavy, přenesené ze starého těla. Ve v0.234.0 ji opravila volba `height_blend` (podíl hlavy jen podle výšky,
    5,0 → 6,3 m) a zbylo 125 natažených hran.
+   **Kořeny (v0.235.0):** nohy kořenů měly váhy ze starého těla jako mozaiku celých vrcholů (noha, nebo boky) a při
+   chůzi se lámaly na jejích hranicích. Volba `root_blend` (r 0,9 m, pod 2,2 m, kontrast 15–60 %) dá každému vrcholu
+   podíl nohy jako průměr okolí. Měří se `weight_stretch.py -- EntRig Ent walk` (krok přesně jako ve hře, `EntPose`):
+   692 → 89 natažených hran. Snímky chůze dělá klip `TempReadmeMedia.M109_EntStride` (útoky odložené, Ent ujde 5,4 m).
 Hrdina se nepřevazuje (má vlastní cestu, `hero_ai_fit.py` + mocap).
 
 ## Postup pro jednu postavu (`<jmeno>` = butcher, plague, …)

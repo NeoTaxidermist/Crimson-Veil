@@ -5,6 +5,19 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.235.0] – 2026-12-09
+### Opraveno
+- **Švy kořenů Enta při chůzi** (uživatel: „Ano oprav to“ na opravu starých švů kořenů):
+  - **Příčina:** kořeny dostaly váhy ze starého těla podle nejbližšího povrchu jako mozaiku. Každý vrchol patřil buď celý noze, nebo celý bokům: částečných bylo jen 144 a 70 z 12 685. I hned u kosti nohy patřilo noze jen asi 40 % vrcholů. Při každém kroku se kořeny na hranicích mozaiky lámaly do ostrých úhlů a natahovaly do plochých trojúhelníků.
+  - **Oprava:** nová volba `ai_fit.py` `root_blend`. Pod 2,2 m dostane každý vrchol podíl nohy jako vážený průměr okolí do 0,9 m. Pod 15 % je podíl nulový, nad 60 % celý. Které kořeny patří noze, zůstává jako dřív, jen hranice mezi nimi jsou plynulé. Váhy drápů, které visí u kořenů, se nemění.
+  - **Krok ze hry v Blenderu:** `weight_stretch.py` umí nový režim `walk`, který otáčí stehna o ±18° a koleno o 20° kolem příčné osy jako hra (`EntPose`). Natažených hran je 89, dřív 692. Natažení kleslo z 213 m na 22 m. Noze patří o něco víc váhy než dřív (levá 1 546, dřív 1 464; pravá 1 760, dřív 1 509), takže kořeny kráčejí aspoň stejně.
+  - **Snímky chůze:** nový klip `TempReadmeMedia.M109_EntStride` odkládá Entovi útoky, takže opravdu ujde 5,4 m. Fotí ho celého i kořeny zblízka. Uprostřed kroku zmizel ostře lomený kořen vpředu a plochý natažený trojúhelník vpravo. Mezera mezi oběma kmenovými „nohama“ zůstala stejná.
+  - **Kořenový bodec** je znovu z TRELLIS.
+  - **Testy:** EditMode bestiář a tvorové 36 z 36. PlayMode Ent, bestiář, tvorové a boj 30 z 30.
+### Ještě nesedí
+- Na pravé straně u konců kořenů (3,6 m od středu) zůstává ve zkušebním kroku 40 slabě natažených hran (nejdelší o 34 cm). Na snímcích je nevidím.
+- Svislý světlý pruh pod obličejem (z v0.234.0) jsem ve hře zblízka pořád neověřil.
+
 ## [0.234.0] – 2026-12-09
 ### Opraveno
 - **Trhlina v koruně Enta** (uživatel: „Ano, rozhodně“ na opravu staré trhliny mezi hlavou a hrudí):

@@ -282,6 +282,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.235.0 (uživatel: „Ano oprav to“ na opravu švů kořenů Enta):**
+    - **Hotovo:** podíl nohy na kořenech je plynulý průměr okolí do 0,9 m (`root_blend` v `ai_fit.py`), dřív mozaika celých vrcholů. V kroku ze hry (`weight_stretch.py ... walk`) zbylo 89 natažených hran místo 692. Klip `TempReadmeMedia.M109_EntStride` (Ent opravdu kráčí) ukazuje, že lomené kořeny a plochý trojúhelník zmizely. Testy prošly.
+    - **Ještě nesedí:** slabé švy u konců pravých kořenů (40 hran, do 34 cm, na snímcích nevidět). Světlý pruh pod obličejem neověřený.
+    - **Ent je tím hotový:** paže z Meshy, koruna i kořeny bez trhlin. Zbývá Smrtka jinou cestou (bez Meshy).
   - **v0.234.0 (uživatel: „Ano, rozhodně“ na opravu trhliny v koruně Enta):**
     - **Hotovo:** koruna a obličej jsou na hlavě podle výšky (`height_blend` v `ai_fit.py`, 5,0 → 6,3 m). Ostrůvky hrudi v korunních větvích a spodek obličeje na hrudi zmizely. Ve zkušební póze 125 natažených hran (dřív 538). Na snímcích nejsou v koruně ploché desky. Testy prošly.
     - **Ještě nesedí:** svislý světlý pruh pod obličejem (asi tvar sítě, neověřeno). Staré švy kořenů mezi boky a nohami (zkušební krok 831 hran), ve hře neověřeno, protože klip chůze M108 zachytí jen jeden snímek.

@@ -43,5 +43,9 @@ CFG = {
     # at 6.45): the old body had left islands of chest among the head's boughs and the lower face on the chest, and they
     # tore into flat dark beams as the head nodded
     "height_blend": {"to": "Head", "from": ["Chest", "Neck"], "z": [5.0, 6.3]},
+    # (v0.235.0) the root legs' share made smooth: the average within 0.9 m, none under 15 %, whole over 60 % (the old
+    # body left a patchwork of whole-leg and whole-hips vertices, and the roots tore along it at every step). In the
+    # game's own stride (weight_stretch.py walk) 692 edges tore before, 186 with 0.6 m, 89 with 0.9 m.
+    "root_blend": {"r": 0.9, "zmax": 2.2, "contrast": [0.15, 0.6]},
 }
 exec(open(r"C:\Dev\CrimsonVeil\ArtSource\ai_fit.py", encoding="utf-8").read())

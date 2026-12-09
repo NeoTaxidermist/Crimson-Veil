@@ -882,6 +882,66 @@ if C.get("height_blend") and not MEASURE:
             elif b_ in mine_: new.vertex_groups[b_].remove([v.index])
     stats["height_blend"] = blended_
 
+# ---- 3g. (v0.235.0, the user: "Ano oprav to" to mending the Ent's roots) CFG "root_blend": {"r", "zmax", "contrast",
+# "trunk", "bones"}: the legs' share over the trunk's, below zmax, made smooth in space. The Ent's root legs had it from
+# the old body by the nearest surface as a patchwork - each vertex wholly on a leg or wholly on the hips, beside the leg
+# bones only some 40 % on the leg - and at every step the roots tore along its seams. Now each vertex takes the average of
+# its surroundings within r (gaussian), sharpened by "contrast" [lo, hi] (a share under lo none, over hi whole): which
+# roots belong to a leg stays as it was, only the seams between become gradients. A vertex's weight on the other bones
+# (the claws hanging by the roots) stays its own; the trunk's part keeps its own hips/spine ratio.
+if C.get("root_blend") and not MEASURE:
+    from mathutils.kdtree import KDTree
+    rb_ = C["root_blend"]; rr_ = rb_["r"]; zmax_ = rb_["zmax"]; clo_, chi_ = rb_["contrast"]
+    trunk_ = list(rb_.get("trunk", ("Hips", "Spine")))
+    legb_ = {sd: [f"{b_}.{sd}" for b_ in rb_.get("bones", ("UpperLeg", "LowerLeg", "Foot"))] for sd in ("L", "R")}
+    allb_ = trunk_ + legb_["L"] + legb_["R"]
+    for b_ in allb_:
+        if b_ not in new.vertex_groups: new.vertex_groups.new(name=b_)
+    col_ = {new.vertex_groups[b_].index: k_ for k_, b_ in enumerate(allb_)}
+    nv_ = len(vco)
+    Wb_ = np.zeros((nv_, len(allb_)))
+    near_ = [i for i in range(nv_) if vco[i].z < zmax_ + rr_]
+    for i in near_:
+        for ge in new.data.vertices[i].groups:
+            if ge.group in col_: Wb_[i, col_[ge.group]] = ge.weight
+    tot_ = Wb_.sum(axis=1)
+    fr_ = np.where(tot_[:, None] > 1e-6, Wb_ / np.maximum(tot_, 1e-6)[:, None], 0.0)
+    src_ = [i for i in near_ if tot_[i] > 1e-5]
+    kd_ = KDTree(len(src_))
+    for k_, i in enumerate(src_): kd_.insert(vco[i], k_)
+    kd_.balance()
+    srca_ = np.array(src_)
+    nt_ = len(trunk_); nl_ = len(legb_["L"])
+    sl_ = {"L": slice(nt_, nt_ + nl_), "R": slice(nt_ + nl_, nt_ + 2 * nl_)}
+    def sstep_(e0, e1, x):
+        t_ = min(1.0, max(0.0, (x - e0) / (e1 - e0))); return t_ * t_ * (3.0 - 2.0 * t_)
+    out_ = {}
+    for i in src_:
+        if vco[i].z >= zmax_: continue
+        hits_ = kd_.find_range(vco[i], rr_)
+        if not hits_: continue
+        ks_ = np.array([h[1] for h in hits_]); ds_ = np.array([h[2] for h in hits_])
+        g_ = np.exp(-(ds_ / (rr_ * 0.5)) ** 2)
+        fa_ = (fr_[srca_[ks_]] * g_[:, None]).sum(axis=0) / g_.sum()
+        sh_ = {sd: sstep_(clo_, chi_, float(fa_[sl_[sd]].sum())) for sd in ("L", "R")}
+        s2_ = sh_["L"] + sh_["R"]
+        if s2_ > 1.0: sh_ = {sd: s / s2_ for sd, s in sh_.items()}; s2_ = 1.0
+        w_ = np.zeros(len(allb_))
+        for sd in ("L", "R"):
+            if sh_[sd] <= 0.0: continue
+            d_ = fa_[sl_[sd]]; w_[sl_[sd]] = sh_[sd] * d_ / max(d_.sum(), 1e-9)
+        own_t_ = fr_[i, :nt_]
+        tr_ = own_t_ if own_t_.sum() > 1e-6 else (fa_[:nt_] if fa_[:nt_].sum() > 1e-6 else np.eye(nt_)[0])
+        w_[:nt_] = (1.0 - s2_) * tr_ / tr_.sum()
+        out_[i] = w_ * tot_[i]
+    changed_ = 0
+    for i, w_ in out_.items():
+        if np.abs(w_ - Wb_[i]).max() > 0.02: changed_ += 1
+        for k_, b_ in enumerate(allb_):
+            if w_[k_] > 1e-4: new.vertex_groups[b_].add([i], float(w_[k_]), 'REPLACE')
+            elif Wb_[i, k_] > 0.0: new.vertex_groups[b_].remove([i])
+    stats["root_blend"] = changed_
+
 # ---- 4. inverse skinning
 skin = {n: rig.pose.bones[n].matrix @ rig.pose.bones[n].bone.matrix_local.inverted() for n in names if n in rig.pose.bones}
 rw = rig.matrix_world

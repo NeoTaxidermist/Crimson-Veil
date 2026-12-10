@@ -63,6 +63,9 @@ namespace CrimsonVeil.EditorTools
             // (the CPU's and GPU's time per frame, for the development build's log: PhoneLog)
             PlayerSettings.enableFrameTimingStats = true;
             KeepUberPost();
+            // (v0.246.0) the version from the CHANGELOG, before the build reads the settings
+            string v = VersionStamp.Apply();
+            Debug.Log($"[android] version {v} (code {PlayerSettings.Android.bundleVersionCode})");
         }
 
         /// <summary>The phone's URP asset without "fast sRGB/linear conversion" (v0.205.5). With it on, URP's shader

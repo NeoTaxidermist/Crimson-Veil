@@ -120,6 +120,7 @@ namespace CrimsonVeil.UI
             Exit = Choice(column, "Konec", MenuKit.Quit);
 
             Hint(front, MenuKit.Touch ? "Klepni na volbu" : "Mezerník / Enter · potvrdit      Esc · zpět      W S · výběr");
+            Version(front);
 
             BuildChapters(root);
             SettingsPanel = SettingsPanel.Create(canvas.transform, CloseSettings);
@@ -170,6 +171,19 @@ namespace CrimsonVeil.UI
             var h = hint.rectTransform;
             h.anchorMin = h.anchorMax = new Vector2(0.5f, 0f);
             h.anchoredPosition = new Vector2(0f, 44f);
+        }
+
+        /// <summary>(v0.246.0) The game's version in the bottom right corner ("v0.246.0"), level with the hint (far
+        /// enough in from the corner for a phone's rounded one).</summary>
+        public static Text Version(RectTransform parent)
+        {
+            var label = MenuKit.Label(parent, CrimsonVeil.Core.GameVersion.Label, 22, MenuKit.Dim, TextAnchor.MiddleRight, "Version");
+            var v = label.rectTransform;
+            v.anchorMin = v.anchorMax = new Vector2(1f, 0f);
+            v.pivot = new Vector2(1f, 0.5f);
+            v.anchoredPosition = new Vector2(-96f, 44f);
+            v.sizeDelta = new Vector2(300f, 30f);
+            return label;
         }
 
         /// <summary>The chapter screen: a card each - its picture, a crimson rule, its number, name and a line on it.</summary>

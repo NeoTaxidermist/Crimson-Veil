@@ -15,6 +15,7 @@
 
 ## Každý commit (vynucují to hooky v `.githooks/`)
 - Vlastní verze: nová sekce `## [X.Y.Z] – RRRR-MM-DD` v `CHANGELOG.md` (česky, Keep a Changelog). Hook post-commit vytvoří tag `vX.Y.Z`, pre-push nepustí commit bez tagu. **Nikdy `--no-verify`.**
+- Tahle verze je i verze hry: menu ji ukazuje vpravo dole a build (telefon i PC) ji bere z nejvyšší sekce CHANGELOGu (`VersionStamp`, od v0.246.0). Build pro uživatele proto dělej až po commitu, aby verze v menu odpovídala commitu.
 - Po klonování je nutné: `git config core.hooksPath .githooks` a `git config push.followTags true`.
 - K tomu testy, aktualizovaný README (počty testů) a push větve i tagu.
 - Commit message **začíná verzí commitu** (`v0.118.1: ...`, stejná jako nejvyšší sekce CHANGELOGu a tag) a končí řádkem `Co-Authored-By: Claude <noreply@anthropic.com>`. Hlídá to hook `commit-msg` a `pre-push` (od v0.118.1).

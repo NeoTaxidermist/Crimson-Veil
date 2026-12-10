@@ -282,6 +282,11 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.246.0, větev `newBosses` (uživatel: „Nejdřív mi dej zbuildit tuhle verzi pro android. A začni ty verze číslovat ať je vidět co je to za verzi. Ta verze bude propsaná i uvnitř hry v menu. To samé samozřejmě i ve verzi pro PC“):**
+    - **Hotovo:** hlavní menu ukazuje vpravo dole verzi („v0.246.0“). Verze je nejvyšší vydaná sekce CHANGELOGu. `VersionStamp` (editor) ji propíše do `PlayerSettings.bundleVersion` a na telefonu i do čísla sestavení (0.246.0 = 246000) při každém buildu (telefon i PC) a při načtení skriptů. Dřív měla všechna APK verzi 0.1.0 a číslo 1.
+    - **Snímky** (klip `TempReadmeMedia.M122_MenuVersion`, necommitovat): `scratchpad/readme/menuversion/menu_1920x1080.png` a `menu_2400x1080.png`.
+    - **Testy:** EditMode `VersionStampTests` 3 z 3, PlayMode `MenuPlayTests` a `TouchMenuPlayTests` 14 z 14.
+    - **Dál:** APK v0.246.0 pro telefon (`AndroidBuild.Release`), pak doladit Enta, nebo vlny Smrtky, podle uživatele.
   - **v0.245.0, větev `newBosses` (uživatel: „2 a pak hned 1“, 1 = vlny Enta; backlog: „kořeny jako běžící vlna a hřeben místo jednotlivých bodců; z koruny padají větve“):**
     - **Hotovo:** Ent střídá tři vlny (běžící kořeny, hřeben vysokých houštin s mezerou, větve vymrštěné z koruny). Pod polovinou se kořeny vracejí od zdí a jsou dvě řady hřebene, pod pětinou jdou vždy dvě vlny za sebou. Podrobnosti jsou v CHANGELOGu a v `Docs/claude/ent-boss.md` (oddíl Waves).
     - **Opraveno během práce:**

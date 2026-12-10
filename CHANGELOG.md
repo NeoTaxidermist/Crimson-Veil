@@ -5,6 +5,15 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.246.0] – 2026-12-10
+### Přidáno
+- **Číslo verze ve hře** (uživatel: „začni ty verze číslovat ať je vidět co je to za verzi. Ta verze bude propsaná i uvnitř hry v menu. To samé samozřejmě i ve verzi pro PC“):
+  - Hlavní menu ukazuje vpravo dole verzi hry, např. „v0.246.0“, na telefonu i na PC.
+  - Verze je nejvyšší vydaná sekce tohoto CHANGELOGu, tedy verze commitu, ze kterého se hra sestavila. Editor ji propíše do nastavení hry při každém buildu (telefon i PC) a při načtení skriptů (`VersionStamp`, `GameVersion`).
+  - Na telefonu roste s verzí i číslo sestavení (0.246.0 = 246000), takže novější APK se vždy nainstaluje přes starší. Dosud mělo každé APK verzi 0.1.0 a číslo 1.
+### Testy
+- Nové: EditMode `VersionStampTests` (verze z CHANGELOGu, číslo sestavení, propsání v editoru), PlayMode `MenuPlayTests.TheTitleScreen_ShowsTheGamesVersion_TheChangelogs`.
+
 ## [0.245.0] – 2026-12-10
 ### Přidáno
 - **Vlny Enta** (uživatel: „2 a pak hned 1“, 1 = vlny Enta; v backlogu „kořeny jako běžící vlna a hřeben místo jednotlivých bodců; z koruny padají větve“). Ent střídá tři vlny, nikdy dvakrát stejnou za sebou:

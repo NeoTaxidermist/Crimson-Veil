@@ -24,6 +24,31 @@ namespace CrimsonVeil.Tests
             CrimsonVeil.Core.GameSettings.EndTests();
         }
 
+        /// <summary>(v0.246.0, the user: "ať je vidět co je to za verzi ... propsaná i uvnitř hry v menu") The title screen
+        /// shows the game's version, the top released section of the CHANGELOG.</summary>
+        [UnityTest]
+        public IEnumerator TheTitleScreen_ShowsTheGamesVersion_TheChangelogs()
+        {
+            yield return SceneManager.LoadSceneAsync(MainMenu.MenuScene);
+            yield return null;
+            var label = Object.FindObjectsByType<Text>(FindObjectsSortMode.None).FirstOrDefault(t => t.name == "Version");
+            Assert.IsNotNull(label, "the version on the title screen");
+            Assert.IsTrue(label.gameObject.activeInHierarchy && label.color.a > 0.3f, "shown");
+            string changelog = System.IO.File.ReadAllText(System.IO.Path.Combine(System.IO.Directory.GetParent(Application.dataPath).FullName, "CHANGELOG.md"));
+            var top = System.Text.RegularExpressions.Regex.Match(changelog, @"^## \[(\d+\.\d+\.\d+)\]", System.Text.RegularExpressions.RegexOptions.Multiline);
+            Assert.IsTrue(top.Success);
+            Assert.AreEqual("v" + top.Groups[1].Value, label.text, "the version of the CHANGELOG's top section");
+            Assert.AreEqual(top.Groups[1].Value, Application.version);
+            // in the bottom right corner, on the screen
+            var corners = new Vector3[4];
+            label.rectTransform.GetWorldCorners(corners);
+            var canvas = label.canvas.rootCanvas.GetComponent<RectTransform>();
+            var c = new Vector3[4];
+            canvas.GetWorldCorners(c);
+            Assert.That(corners[2].x, Is.LessThan(c[2].x) & Is.GreaterThan(c[0].x + (c[2].x - c[0].x) * 0.75f), "at the right, inside");
+            Assert.That(corners[0].y, Is.GreaterThan(c[0].y) & Is.LessThan(c[0].y + (c[2].y - c[0].y) * 0.1f), "at the bottom, inside");
+        }
+
         [UnityTest]
         public IEnumerator TheTitleScreen_HasPlaySettingsAndExit_AndPlayStartsTheGame()
         {

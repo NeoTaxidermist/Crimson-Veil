@@ -34,7 +34,12 @@ namespace CrimsonVeil.Combat
         public string BossName => "Popravčí";
         public float[] PhaseMarks => Marks;
         static readonly float[] Marks = { BladesAt, LastAt };
-        public enum State { Walk, VerdictWindup, Verdict, Stuck, SweepWindup, Sweep, SentenceWindup, Sentence, ChargeWindup, Charge, Stunned, Recover, Spent, Roar }
+        public enum State { Walk, VerdictWindup, Verdict, Stuck, SweepWindup, Sweep, SentenceWindup, Sentence, ChargeWindup, Charge, Stunned, Recover, Spent, Roar,
+                            // v0.243.0: his decree over the whole hall - the axe driven into the floor, guillotines and stakes
+                            Decree }
+
+        /// <summary>(v0.243.0) His waves: what each <see cref="State.Decree"/> lets loose.</summary>
+        public enum Wave { Guillotines, Stakes, StakesThenGuillotines, GuillotinesThenStakes }
 
         // ---- the numbers of the fight, in one place
         public const float MaxHealth = 34f;
@@ -47,6 +52,23 @@ namespace CrimsonVeil.Combat
         public const float WrathMax = 6f, RageTime = 5f, RageFeed = 0.6f, RageLongest = 9f, RageTempo = 1.4f, SpentTime = 2.4f;
         public const float BladesAt = 0.5f, LastAt = 0.2f, BladeEvery = 4f, BladeFollow = 0.5f;
         public const float HeadShare = 1.5f, BackShare = 1.25f, OpenShare = 1.25f, SpentShare = 2f;
+        // v0.243.0 (the user: "ty mechaniky musí vynucovat pohyb po aréně. Skrčování, uskakování, skrčený dash. Dash atd. Teď
+        // víceméně můžu útočit na nepřátele lukem nebo bičem a nic moc se mi nestane"): his decree over the whole hall once
+        // the fight is on - he raises the axe, a bell tolls, and he drives it into the floor (open while it sticks there):
+        // rows of guillotine blades from the ceiling, each row's gap further on (run from gap to gap), or stakes bursting
+        // from the floor in a wave from where the axe bit (jump them or dash through)
+        public const float WaveFirst = 4f, DecreeLift = 0.45f, DecreeAt = 0.67f, DecreeTime = 1.6f, DecreeBite = 2.45f, SecondAfter = 1.6f;
+        public const float BladeSpacing = 1.0f, GapHalf = 1.5f, GapReach = 3.0f, GapStep = 3.2f, GapNearHim = 4.5f, RowEvery = 1.5f, BladeClear = 1.3f;
+        public const int Rows = 3;
+        public const float StakeSpacing = 0.9f, StakeSpeed = 11f, StakeClear = 1.2f, StakeSecond = 0.6f;
+        float waveTimer = WaveFirst;
+        int waveTurn;
+        bool fightOn, decreed;
+        Vector3 bitHaft;   // (the way his axe struck the floor in his decree or verdict, kept while it sticks)
+        /// <summary>The wave his last decree let loose.</summary>
+        public Wave LastWave { get; private set; }
+        /// <summary>Where his last decree's axe bit the floor (the stakes run out from there).</summary>
+        public float LastBite { get; private set; }
 
         public int Facing { get; private set; } = 1;
         public State Current { get; private set; }
@@ -155,7 +177,9 @@ namespace CrimsonVeil.Combat
                 // (the wind-ups from the clip's start: its first half second, taken for the figure settling, was the verdict's lift)
                 case State.VerdictWindup: if ((m = moves["verdict"]) != null) t = Mathf.Lerp(0f, m.strikeFrom, p); break;
                 case State.Verdict: if ((m = moves["verdict"]) != null) t = Mathf.Lerp(m.strikeFrom, m.strikeTo, p); break;
-                case State.Stuck: if ((m = moves["verdict"]) != null) t = Mathf.Lerp(m.strikeTo, Mathf.Lerp(m.strikeTo, m.moveTo, 0.5f), p); break;
+                // (v0.243.0: held at the strike, the axe in the floor - run on toward the move's end, the arms rose and the
+                // stuck axe rose 0.6 m off the floor for 0.7 s before it sank again)
+                case State.Stuck: if ((m = moves["verdict"]) != null) t = m.strikeTo; break;
                 case State.SweepWindup: if ((m = moves["sweep"]) != null) t = Mathf.Lerp(0f, m.strikeFrom, p); break;
                 // (to halfway down from the fastest: the slow end trailed the edge, 50 deg off the way the head went)
                 case State.Sweep: if ((m = moves["sweep"]) != null) t = Mathf.Lerp(m.strikeFrom, Mathf.Lerp(m.strikeAt, m.strikeTo, 0.5f), p); break;
@@ -166,6 +190,17 @@ namespace CrimsonVeil.Combat
                 case State.Stunned: if ((m = moves["stunned"]) != null) t = Mathf.Lerp(m.leadIn, m.Length, p); break;
                 case State.Spent: if ((m = moves["spent"]) != null) t = Mathf.Lerp(m.leadIn, m.Length, p); break;
                 case State.Roar: if ((m = moves["roar"]) != null) t = Mathf.Lerp(m.leadIn, m.Length, p); break;
+                // (v0.243.0) his decree: the verdict's lift, its blow and the axe left in the floor
+                case State.Decree:
+                    if ((m = moves["verdict"]) != null)
+                    {
+                        // (held where it struck, the axe in the floor, to the end: run on toward the verdict's end the arms
+                        // rose with it and the axe rose 0.33 m off the floor for half a second before it sank again; swung on
+                        // past the strike the fists dropped and the axe hung down by his leg mid-blow)
+                        t = stateTime < DecreeLift ? Mathf.Lerp(0f, m.strikeFrom, stateTime / DecreeLift)
+                          : Mathf.Lerp(m.strikeFrom, m.strikeTo, Mathf.InverseLerp(DecreeLift, DecreeAt, stateTime));
+                    }
+                    break;
                 case State.Recover:
                     // the move he was in runs out, and lets go of him
                     if ((m = moves[lastMove]) != null)
@@ -214,7 +249,9 @@ namespace CrimsonVeil.Combat
             }
             var pos = transform.position;
             float dx = HasTarget ? target.Position.x - pos.x : 0f;
-            bool sees = HasTarget && Mathf.Abs(dx) < SightRange && Mathf.Abs(target.Position.y - pos.y) < 4f;
+            // (v0.243.0, as the other bosses since v0.239.0) once the fight is on he knows the hero anywhere in his hall
+            bool sees = HasTarget && (Mathf.Abs(dx) < SightRange || (fightOn && Mathf.Abs(dx) < ArenaWaves.FarthestWall * 2f))
+                        && Mathf.Abs(target.Position.y - pos.y) < 4f;
             int want = sees ? (dx >= 0f ? 1 : -1) : Facing;
             if (want != Facing && Current == State.Walk)
             {
@@ -236,6 +273,7 @@ namespace CrimsonVeil.Combat
                 case State.Walk:
                 {
                     if (pendingRoar) { pendingRoar = false; Enter(State.Roar); break; }
+                    if (fightOn && waveTimer <= 0f && HasTarget) { Enter(State.Decree); break; }
                     var sit = new ExecutionerLogic.Situation
                     {
                         facesHero = sees && want == Facing, distance = Mathf.Abs(dx), heroAbove = HasTarget ? target.Position.y - pos.y : 0f,
@@ -342,7 +380,30 @@ namespace CrimsonVeil.Combat
                     }
                     if (stateTime >= RoarTime) Enter(State.Walk);
                     break;
+                // ---- v0.243.0
+                case State.Decree:
+                {
+                    float b = Mathf.InverseLerp(DecreeLift, DecreeAt, stateTime);
+                    if (b > 0f && b < 1f) vx = Facing * 2f * (1f - b);
+                    if (stateTime >= DecreeLift && stateTime - dt < DecreeLift) GameSound.Play(Cue.AxeSwing);
+                    if (!decreed && stateTime >= DecreeAt)
+                    {
+                        // the axe bites the floor before him: his decree goes out from there
+                        decreed = true;
+                        float bite = pos.x + Facing * DecreeBite;
+                        TouchDamage(new Vector3(bite, pos.y + 0.6f, pos.z), 0.9f, VerdictDamage * 0.6f, new Vector2(Facing * 6f, 7f), DamageKind.Crush);
+                        CombatFx.Shake(0.55f);
+                        CombatFx.Burst(new Vector3(bite, pos.y + 0.05f, pos.z), Vector2.up, CombatFx.Ink, 36, 6f);
+                        CombatFx.Burst(new Vector3(bite, pos.y + 0.05f, pos.z), Vector2.up, CombatFx.Crimson, 18, 5f);
+                        GameSound.Play(Cue.AxeBite);
+                        CallWave(bite);
+                    }
+                    if (stateTime >= DecreeTime) Enter(State.Recover);
+                    break;
+                }
             }
+            if (EngagedWithHero) fightOn = true;
+            if (fightOn && Current != State.Decree) waveTimer -= dt;
 
             // he walks on the ground, never off a ledge, and his whole body stops at a wall
             if (vx != 0f)
@@ -379,6 +440,15 @@ namespace CrimsonVeil.Combat
             if (s == State.Spent) GameSound.Play(Cue.SpentGasp);
             if (s == State.Spent) { CombatFx.Burst(transform.position + Vector3.up * 1.6f, Vector2.up, CombatFx.Ink, 24, 3f); }
             if (s == State.Stunned) Wrath = Mathf.Max(0f, Wrath - 1f);
+            if (s == State.Decree || s == State.Stuck) bitHaft = Vector3.zero;
+            if (s == State.Decree)
+            {
+                // (v0.243.0) the axe raised to the ceiling, a bell tolling: his decree
+                waveTimer = ExecutionerLogic.WaveEvery(Phase);
+                decreed = false;
+                GameSound.Play(Cue.SentenceToll, 0.8f);
+                CombatFx.Telegraph(transform.position + new Vector3(-Facing * 0.3f, 3.9f, 0f));
+            }
             Current = s;
             stateTime = 0f;
             struckThisMove = false;
@@ -400,8 +470,85 @@ namespace CrimsonVeil.Combat
 
         bool OnHead(in DamageInfo info) => info.point.y > transform.position.y + ExecutionerLogic.HeadHeight;
 
+        /// <summary>(v0.243.0) His axe is in the floor: stuck after the verdict, or after his decree.</summary>
+        bool AxeInFloor => Current == State.Stuck || (Current == State.Decree && stateTime >= DecreeAt);
+
+        /// <summary>
+        /// (v0.243.0) Whether his own decree spares the cell at <paramref name="x"/> (<paramref name="half"/> m wide each
+        /// way): nothing of it comes down on him or bursts up under him - <paramref name="clear"/> m about him - nor through
+        /// his axe, before him on the floor out to where it bit as he decrees and pulls it free, else held before him.
+        /// Asked as each cell comes, so wherever he has walked meanwhile.
+        /// </summary>
+        public bool Spares(float x, float clear, float half)
+        {
+            float d = (x - transform.position.x) * Facing;
+            float axe = AxeInFloor || Current == State.Decree || Current == State.Recover ? DecreeBite + 0.4f : 0.8f;
+            return d > -clear && d < Mathf.Max(clear, axe + half);
+        }
+
         protected override float DamageMultiplier(in DamageInfo info)
-            => ExecutionerLogic.Share(FromFront(info), OnHead(info), Current == State.Stuck || Current == State.Stunned, Current == State.Spent);
+            => ExecutionerLogic.Share(FromFront(info), OnHead(info), AxeInFloor || Current == State.Stunned, Current == State.Spent);
+
+        protected override void OnDeath()
+        {
+            // (v0.243.0) felled, his decree dies with him: nothing he let loose strikes after him
+            GuillotineBlade.Calm(gameObject);
+            Stake.Calm(gameObject);
+            base.OnDeath();
+        }
+
+        /// <summary>
+        /// (v0.243.0, the user: "ty mechaniky musí vynucovat pohyb po aréně. Skrčování, uskakování, skrčený dash. Dash atd.")
+        /// His decree, from where his axe bit the floor (<paramref name="bite"/>), by turns (<see cref="ExecutionerLogic.WaveFor"/>):
+        /// <see cref="Rows"/> rows of guillotine blades from the ceiling one after another, each leaving its gap further on
+        /// toward him (<see cref="ExecutionerLogic.GuillotineGaps"/>: run from gap to gap - crouching does not help); or
+        /// stakes bursting from the floor in a wave running out from the bite to both walls (<see cref="Stake"/>: jump
+        /// them or dash through as they burst) - under half his life two waves of them, one close behind the other.
+        /// </summary>
+        void CallWave(float bite)
+        {
+            if (!HasTarget) return;
+            var pos = transform.position;
+            ArenaWaves.Hall(pos, out float left, out float right);
+            float floor = pos.y;
+            LastBite = bite = Mathf.Clamp(bite, left, right);
+            LastWave = ExecutionerLogic.WaveFor(Phase, waveTurn);
+            waveTurn++;
+            switch (LastWave)
+            {
+                case Wave.Guillotines: Guillotines(pos.x, left, right, floor, 0f); break;
+                case Wave.Stakes: Stakes(pos.x, bite, left, right, floor, 0f); break;
+                case Wave.StakesThenGuillotines: Stakes(pos.x, bite, left, right, floor, 0f); Guillotines(pos.x, left, right, floor, SecondAfter); break;
+                case Wave.GuillotinesThenStakes: Guillotines(pos.x, left, right, floor, 0f); Stakes(pos.x, bite, left, right, floor, SecondAfter + RowEvery); break;
+            }
+        }
+
+        /// <summary>His rows of blades from the ceiling, each with its gap further on.</summary>
+        void Guillotines(float x, float left, float right, float floor, float delay)
+        {
+            var gaps = ExecutionerLogic.GuillotineGaps(target.Position.x, left, right, x);
+            for (int row = 0; row < gaps.Length; row++)
+                foreach (var c in ArenaWaves.Comb(left, right, BladeSpacing, gaps[row], GapHalf, delay + row * RowEvery))
+                {
+                    if (Spares(c.x, BladeClear, GuillotineBlade.HalfWidth)) continue;   // (not down on his own head, nor his axe)
+                    float y = ArenaWaves.FloorAt(c.x, floor + 1f, floor);
+                    float ceiling = Mathf.Min(ArenaWaves.CeilingAt(c.x, y + 1f, y + 9f), y + 9f) - 0.1f;
+                    GuillotineBlade.Release(c.x, ceiling, y, c.delay, row, gameObject, CrimsonMaterial);
+                }
+        }
+
+        /// <summary>Stakes bursting from the floor in a wave out from <paramref name="bite"/> to both walls (two waves under
+        /// half his life).</summary>
+        void Stakes(float x, float bite, float left, float right, float floor, float delay)
+        {
+            int waves = Phase >= 2 ? 2 : 1;
+            for (int w = 0; w < waves; w++)
+                foreach (var c in ArenaWaves.Run(left, right, bite, StakeSpacing, StakeSpeed, delay + w * StakeSecond))
+                {
+                    if (Spares(c.x, StakeClear, Stake.HalfWidth)) continue;   // (not up through his own feet, nor his axe)
+                    Stake.Burst(c.x, ArenaWaves.FloorAt(c.x, floor + 1f, floor), c.delay, gameObject, CrimsonMaterial);
+                }
+        }
 
         protected override void OnHurt(in DamageInfo info)
         {
@@ -504,6 +651,7 @@ namespace CrimsonVeil.Combat
                 case State.Recover: return Mathf.Clamp01(stateTime / RecoverTime);
                 case State.Spent: return Mathf.Clamp01(stateTime / SpentTime);
                 case State.Roar: return Mathf.Clamp01(stateTime / RoarTime);
+                case State.Decree: return Mathf.Clamp01(stateTime / DecreeTime);
                 default: return 0f;
             }
         }
@@ -520,7 +668,8 @@ namespace CrimsonVeil.Combat
             var pose = ExecutionerPose.Body(Current, Progress(), moving, phase, Time.time, Raging, out float thighL, out float thighR, out float knL, out float knR);
             // (v0.168) walking, the feet planted on the ground
             if (Current == State.Walk) rig.Gait(phase, moving, ref thighL, ref thighR, ref knL, ref knR, ref pose.lift);
-            bool snap = Current == State.Verdict || Current == State.Sweep;
+            bool snap = Current == State.Verdict || Current == State.Sweep
+                        || (Current == State.Decree && stateTime >= DecreeLift && stateTime < DecreeAt + 0.1f);
             float k = 1f - Mathf.Exp(-(snap ? 30f : 11f) * dt);
             posed.spine = Mathf.Lerp(posed.spine, pose.spine, k); posed.chest = Mathf.Lerp(posed.chest, pose.chest, k);
             posed.head = Mathf.Lerp(posed.head, pose.head, k);
@@ -587,9 +736,9 @@ namespace CrimsonVeil.Combat
             Vector3 dir, edge;
             switch (Current)
             {
-                case State.VerdictWindup: case State.Verdict: case State.Stuck:
+                case State.VerdictWindup: case State.Verdict: case State.Stuck: case State.Decree:
                     // the haft runs on from the forearm; the edge towards the blow (forward, then down into the floor)
-                    dir = along; edge = Current == State.Stuck ? Vector3.down : (front - Vector3.up * 0.4f).normalized; break;
+                    dir = along; edge = AxeInFloor ? Vector3.down : (front - Vector3.up * 0.4f).normalized; break;
                 case State.SweepWindup: case State.Sweep:
                     dir = along; edge = front; break;
                 case State.SentenceWindup: case State.Sentence:
@@ -608,7 +757,7 @@ namespace CrimsonVeil.Combat
                     }
                     break;
             }
-            float above = Current == State.Stuck ? 0.25f : 0.02f;
+            float above = AxeInFloor ? 0.25f : 0.02f;
             if (HoldsByHandle && axeHandle.found && rig.HasFist(hand))
             {
                 bool passing = HandingOver;
@@ -618,7 +767,7 @@ namespace CrimsonVeil.Combat
                     blade.Reset();
                     // (v0.227.3) passed from fist to fist as he raises it for the verdict: its edge faced up (the Butcher's
                     // cleaver turns down here too)
-                    if (Current != State.Stuck) blade.EdgeNotUp(between);
+                    if (!AxeInFloor) blade.EdgeNotUp(between);
                     HeldProp.KeepAbove(axe, between, transform.position.y, above);
                     EaseAxe(dt);
                     return;
@@ -626,7 +775,8 @@ namespace CrimsonVeil.Combat
                 // (v0.216.7, the user: "teď vylepši další bosse") in his fist by its handle, across it - not laid on along the
                 // forearm like a stick glued on; the wrist turns it the way the pose wants, as far as a wrist goes; in a blow
                 // its edge leads, between the blows it faces away from him, stuck or pointed it faces down
-                bool cuts = Cuts(Current);
+                // (v0.243.0: his decree's swing cuts as the verdict's; let down into the floor after it, it is carried)
+                bool cuts = Cuts(Current) || (Current == State.Decree && stateTime >= DecreeLift && stateTime < DecreeAt);
                 Vector3 aim = cuts ? Vector3.zero : dir;
                 float rate = cuts ? CutAimRelease : 10f;
                 // (v0.220.0) in a captured move the haft runs out from his chest through his fist, as a two-handed swing
@@ -658,11 +808,19 @@ namespace CrimsonVeil.Combat
                         rate = cuts ? 30f : 12f;
                     }
                 }
+                // (v0.243.0) his decree's axe left in the floor where it bit: the haft kept the way it struck, brought into
+                // the picture's plane (so steeper, the floor stops it, KeepAbove). Aimed at a point 2.6 m before him it was
+                // levered up out of the floor, 0.33 m, as his decree went out.
+                if (AxeInFloor)   // (and his verdict's, stuck)
+                {
+                    if (bitHaft == Vector3.zero) { Vector3 h = blade.HaftNow; bitHaft = new Vector3(h.x, Mathf.Min(h.y, -0.2f), 0f).normalized; }
+                    aim = bitHaft; rate = 30f;   // (driven in by the blow, not eased)
+                }
                 blade.AimHaft(rig, hand, fore, aim, WristTurnMax, dt, rate);
                 blade.TowardFoe = true;
                 HeldProp.HoldByHandle(axe, axeHandle, rig.Grip(hand), rig.Fist(hand), axeAxis, axeEdge);
                 // (pointing it at the condemned the axe is held up by his head: its edge away from him, not down at it)
-                bool down = Current == State.Stuck || Current == State.ChargeWindup || Current == State.Charge;
+                bool down = AxeInFloor || Current == State.ChargeWindup || Current == State.Charge;
                 // (v0.227.1) first near the picture's plane, as the jester's and the doctor's props: with his refitted arms the
                 // sweep and the roar held the axe out into the depth, behind his body
                 // (before the edge is turned: after it, it turned the edge back into the depth)
@@ -672,7 +830,8 @@ namespace CrimsonVeil.Combat
                     Vector3 foreLine = fore != null ? (hand.position - fore.position).normalized : Vector3.zero;
                     float offLine = foreLine.sqrMagnitude > 0.5f && flat.sqrMagnitude > 1e-6f ? Vector3.Angle(flat.normalized, foreLine) : 90f;
                     // (not walking nor in the verdict: there the captured move holds it in sight, and laid flat the haft ran along his forearm)
-                    bool planeHere = Current != State.Walk && Current != State.VerdictWindup && Current != State.Verdict;
+                    bool planeHere = Current != State.Walk && Current != State.VerdictWindup && Current != State.Verdict
+                                     && !(Current == State.Decree && stateTime < DecreeAt);   // (v0.243.0: his decree's lift and blow as the verdict's)
                     if (KeepAxeInPlane && planeHere && Mathf.Min(offLine, 180f - offLine) > 35f) blade.KeepInPlane(rig, hand, AxeDepth);
                 }
                 blade.Lead(rig, hand, fore, dt, front, cuts, down ? Vector3.down : Vector3.zero, HeadPoint, Facing);
@@ -731,6 +890,52 @@ namespace CrimsonVeil.Combat
         public static float Fed(float wrath, float amount) => Mathf.Min(Executioner.WrathMax, wrath + 1f + Mathf.Max(0f, amount - 1f) * 0.5f);
 
         public static int PhaseAt(float life) => life <= Executioner.LastAt ? 3 : life <= Executioner.BladesAt ? 2 : 1;
+
+        /// <summary>(v0.243.0) How long between his decrees in each phase.</summary>
+        public static float WaveEvery(int phase) => phase >= 3 ? 5.5f : phase >= 2 ? 7f : 9f;
+
+        /// <summary>(v0.243.0) What his <paramref name="turn"/>-th decree lets loose: guillotines and stakes by turns; under
+        /// half his life also both, one after the other; under a fifth always both.</summary>
+        public static Executioner.Wave WaveFor(int phase, int turn)
+        {
+            if (phase >= 3) return (turn & 1) == 0 ? Executioner.Wave.StakesThenGuillotines : Executioner.Wave.GuillotinesThenStakes;
+            if (phase >= 2)
+            {
+                int k = ((turn % 3) + 3) % 3;
+                return k == 0 ? Executioner.Wave.StakesThenGuillotines : k == 1 ? Executioner.Wave.Guillotines : Executioner.Wave.Stakes;
+            }
+            return (turn & 1) == 0 ? Executioner.Wave.Guillotines : Executioner.Wave.Stakes;
+        }
+
+        /// <summary>
+        /// (v0.243.0) Where each of his rows of blades leaves its gap: the first some way from the hero, on his side away
+        /// from the Executioner (<see cref="ArenaWaves.GapFor"/>); each next one <see cref="Executioner.GapStep"/> m on
+        /// toward him - no standing off - but never within <see cref="Executioner.GapNearHim"/> m of him (then back the
+        /// other way), and always within the hall.
+        /// </summary>
+        public static float[] GuillotineGaps(float heroX, float left, float right, float bossX)
+        {
+            var gaps = new float[Executioner.Rows];
+            float lo = left + ArenaWaves.WallMargin + Executioner.GapHalf, hi = right - ArenaWaves.WallMargin - Executioner.GapHalf;
+            gaps[0] = Mathf.Clamp(ArenaWaves.GapFor(heroX, left, right, Executioner.GapHalf, Executioner.GapReach, bossX), lo, hi);
+            float dir = Mathf.Sign(bossX - gaps[0] + 0.001f);
+            for (int i = 1; i < gaps.Length; i++)
+            {
+                // a step on toward him, else back the other way; cramped between him and a wall, as near a step as the
+                // room on this side of him allows (never past him: the hero would have to get by his axe)
+                float prev = gaps[i - 1], side = Mathf.Sign(prev - bossX + 0.001f), best = prev, score = float.MaxValue;
+                foreach (float c in new[] { prev + dir * Executioner.GapStep, prev - dir * Executioner.GapStep, lo, hi,
+                                            bossX - Executioner.GapNearHim, bossX + Executioner.GapNearHim })
+                {
+                    if (c < lo - 1e-4f || c > hi + 1e-4f || Mathf.Abs(c - bossX) < Executioner.GapNearHim - 1e-4f || Mathf.Sign(c - bossX + 0.001f) != side) continue;
+                    float s = Mathf.Abs(Mathf.Abs(c - prev) - Executioner.GapStep) + (Mathf.Sign(c - prev) == dir ? 0f : 0.01f);
+                    if (s < score) { score = s; best = c; }
+                }
+                if (Mathf.Abs(best - prev) > 1e-3f) dir = Mathf.Sign(best - prev);
+                gaps[i] = Mathf.Clamp(best, lo, hi);
+            }
+            return gaps;
+        }
     }
 
     /// <summary>His body's poses (angles in degrees; armL is the axe arm).</summary>
@@ -744,6 +949,14 @@ namespace CrimsonVeil.Combat
         public static CreaturePose Body(Executioner.State s, float t, float moving, float phase, float time, bool raging,
                                         out float thighL, out float thighR, out float kneeL, out float kneeR)
         {
+            if (s == Executioner.State.Decree)
+            {
+                // (v0.243.0) his decree is the verdict, quicker: the axe raised high, brought down, left in the floor
+                float u = t * Executioner.DecreeTime;
+                if (u < Executioner.DecreeLift) return Body(Executioner.State.VerdictWindup, u / Executioner.DecreeLift / 1.25f, moving, phase, time, raging, out thighL, out thighR, out kneeL, out kneeR);
+                if (u < Executioner.DecreeAt) return Body(Executioner.State.Verdict, Mathf.InverseLerp(Executioner.DecreeLift, Executioner.DecreeAt, u), moving, phase, time, raging, out thighL, out thighR, out kneeL, out kneeR);
+                return Body(Executioner.State.Stuck, Mathf.InverseLerp(Executioner.DecreeAt, Executioner.DecreeTime, u), moving, phase, time, raging, out thighL, out thighR, out kneeL, out kneeR);
+            }
             float step = Mathf.Sin(phase * Mathf.PI * 2f);
             float plant = Mathf.Abs(step);
             float breathe = Mathf.Sin(time * (raging ? 3.2f : 1.0f));

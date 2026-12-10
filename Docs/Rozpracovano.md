@@ -282,6 +282,11 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.243.0, větev `newBosses` (uživatel na otázku „Čím mám pokračovat? 1. Vlny Kata… 2. Modely pro Šaška…“: „1“):**
+    - **Hotovo:** Kat má tah „dekret“ (`Executioner.State.Decree`): zvon, sekera zaseknutá do podlahy 2,45 m před ním (leží v ní až do konce dekretu). Pak popořadě tři řady ostří gilotin ze stropu (mezera v každé řadě o kus blíž k němu, nikdy na dosah sekery) a kůly z podlahy ve vlně od místa úderu (přeskočit nebo prodashovat). Pod polovinou života obě vlny po sobě. Jeho vlny ho šetří (`Executioner.Spares`). Kód je v `ExecutionerHazards.cs`, podrobnosti v CHANGELOGu a v `Docs/claude/executioner-boss.md`.
+    - **Snímky** (klip `TempReadmeMedia.M118_ExecutionerWaves`, necommitovat): `scratchpad/readme/execwaves/` (`w0_106_wide.png`, `blade_106_q.png`, `w0_070_him.png`, `verdict_090_him.png`, `w1_100_wide.png`, `w1_120_hero.png`). Výška sekery po snímcích je v `log.txt` (řádky `axe` a `verdict`).
+    - **Opraveno navíc:** po běžném rozsudku (`Stuck`) sekera „zaseknutá“ v podlaze vystoupala na 0,7 s až 60 cm nad podlahu. Teď drží v podlaze stejně jako při dekretu.
+    - **Dál:** skutečné modely ostří a kůlů (koncept v ChatGPT → TRELLIS) jen na pokyn uživatele. Vlny Enta a Smrtky podle `Docs/Backlog.md`.
   - **v0.242.0, větev `newBosses` (uživatel na otázku „Pokračovat vlnami Šaška?“: „Ano“):**
     - **Hotovo:** Šašek má tah „diriguje“ (`Jester.State.Conduct`) a vlny popořadě: propadla s panáky na péře s nožem (dvě sady střídavě), řada pytlů s pískem s mezerou od hrdiny, loutky ve výšce hlavy běžící od něj ke stěnám. Pod polovinou života dvě vlny po sobě. Kód je v `JesterHazards.cs`, podrobnosti v CHANGELOGu a v `Docs/claude/jester-boss.md`.
     - **Snímky** (klip `TempReadmeMedia.M117_JesterWaves`, necommitovat): `scratchpad/readme/jesterwaves/` (`w0_070_wide.png`, `jack_070_q.png`, `w1_080_wide.png`, `bag_098.png`, `w2_140_hero.png`, `puppet_140.png`).

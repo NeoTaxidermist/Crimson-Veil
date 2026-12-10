@@ -5,6 +5,24 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.243.0] – 2026-12-10
+### Přidáno
+- **Katovy vlny** (uživatel: „ty mechaniky musí vynucovat pohyb po aréně … teď víceméně můžu útočit na nepřátele lukem nebo bičem a nic moc se mi nestane“). Kat má nový tah **dekret** (`Executioner.State.Decree`). Jakmile boj začne, každých 9 s (pod polovinou života 7 s, pod pětinou 5,5 s) se zastaví a udeří zvon. Kat zvedne sekeru, máchne jí jako při rozsudku a zasekne ji do podlahy 2,45 m před sebou. V té póze zůstane a sekera leží v podlaze až do konce dekretu (změřeno: nejnižší bod sekery do 5 cm od podlahy). Dokud je sekera v podlaze, je otevřený jako po rozsudku. Dekret pak pustí po celé hale jednu ze dvou vln, popořadě:
+  - **Ostří gilotin** (`GuillotineBlade`): ze stropu spadnou tři řady ostří, každá 1,5 s po předchozí. Ostří se nejdřív 0,7 s chvěje na řetězu u stropu, práší se z něj a pod ním tmavne stín. Pak padne a zasekne se do podlahy, skrčení nepomůže. V každé řadě je mezera 3 m. První mezera je kus od hrdiny, na straně od Kata. Každá další je o 3,2 m blíž ke Katovi, ale nikdy blíž než 4,5 m od něj (pak se obrátí zpět). Odpověď: běžet z mezery do mezery.
+  - **Kůly z podlahy** (`Stake`): od místa, kam sekera sekla, běží k oběma stěnám vlna trsů naostřených kůlů. Nejdřív se rozzáří rudá prasklina, pak kůly vyrazí do výšky hlavy. Zraní jen ve chvíli, kdy vyrážejí. Odpověď: přeskočit, nebo jimi prodashovat. Pod polovinou života běží dvě vlny těsně za sebou.
+  - Pod polovinou života pustí Kat občas obě vlny po sobě, pod pětinou vždy obě.
+- Kata jeho vlastní vlny šetří: žádné ostří nespadne na něj ani na jeho sekeru a žádný kůl nevyrazí pod ním ani skrz sekeru. Platí to i tam, kam mezitím došel. Ostří, pod které vstoupil, se vytáhne zpátky nahoru.
+- Když Kata hrdina složí, jeho dekret skončí. Ostří, která ještě nespadla, zmizí, ostatní se vytáhnou nahoru a kůly zmizí. Nic už nezasáhne.
+- Ostří i kůly jsou zatím tvary z kódu (`ExecutionerShapes`): ocelové ostří se strmým rudým břitem a černým závažím, kůly ze dřeva s rudými hroty. Každé ostří je podle svého místa zrcadlově obrácené nebo ne a trochu natočené, každý trs kůlů je natočený a vysoký trochu jinak.
+- `HazardMesh` (sdílený stavitel tvarů vln) je samostatná třída, umí hranoly a třetí materiál.
+### Opraveno
+- **Sekera po rozsudku visela nad podlahou.** Po běžném rozsudku, kdy je sekera „zaseknutá“ a Kat otevřený, vystoupala na 0,7 s až 60 cm nad podlahu a pak zase klesla. Póza teď zůstane ve chvíli úderu a násada drží směr, jakým sekera sekla, takže sekera leží v podlaze až do vytažení.
+### Testy
+- Nové `ExecutionerWavesPlayTests` (5): ostří zasáhne stojícího i skrčeného hrdinu a mine hrdinu vedle; kdo běží z mezery do mezery, není zasažen, kdo zůstane, je; kůly zasáhnou stojícího, skok i dash projdou; dekret pustí vlny popořadě; po Katově smrti nic nezasáhne. Dál `ExecutionerPlayTests.AHeroStandingOffAndShooting_IsStruckAgainAndAgain` a v `ExecutionerLogicTests` pořadí vln a mezery gilotin.
+- Hrdina, který stojí 12 m od Kata a jen střílí z luku, padne za 17 až 19 s po 5 těžkých zásazích. Kat za tu dobu přišel jen o 5 až 7 z 34 životů. (V jednom společném běhu měl hrdina z předchozího testu nabitou šálu a padl až za 44 s.)
+- Výška sekery změřená po snímcích (nejnižší roh sekery): při dekretu i po běžném rozsudku leží od úderu do vytažení 5 cm pod až 3 cm nad podlahou.
+- Prošly PlayMode Executioner a ExecutionerWaves (19 z 19, po poslední změně), dřív s nimi Jester, JesterWaves a menu (52 z 52). EditMode ExecutionerLogic, JesterLogic a ArenaWaves 19 z 19.
+
 ## [0.242.0] – 2026-12-10
 ### Přidáno
 - **Šaškovy vlny** (uživatel: „ty mechaniky musí vynucovat pohyb po aréně … teď víceméně můžu útočit na nepřátele lukem nebo bičem a nic moc se mi nestane“). Šašek má nový tah **diriguje** (`Jester.State.Conduct`): jakmile boj začne, každých 8,5 s (pod polovinou života 6,5 s, ve tmě 5 s) se zastaví, zvedne marotu jako taktovku a zasměje se. Pak pustí po celé hale jednu ze tří vln, popořadě:

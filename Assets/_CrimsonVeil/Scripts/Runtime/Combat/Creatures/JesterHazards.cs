@@ -4,6 +4,99 @@ using UnityEngine;
 namespace CrimsonVeil.Combat
 {
     /// <summary>
+    /// (v0.242.0; shared since v0.243.0) A low mesh built of a few solids - turned on a lathe, balls, cones, flat diamonds
+    /// and prisms - two submeshes: 0 the dark (ink, steel, wood), 1 the crimson; a third, 2, where a hazard has a second
+    /// dark (the iron over a guillotine's steel). The bosses' wave hazards are made of it.
+    /// </summary>
+    public sealed class HazardMesh
+    {
+        readonly List<Vector3> verts = new List<Vector3>();
+        readonly List<int>[] subs = { new List<int>(), new List<int>(), new List<int>() };
+
+        /// <summary>A solid turned about its own up (<paramref name="profile"/>: radius, height - bottom to top),
+        /// at <paramref name="at"/> turned by <paramref name="rot"/>; flattened by <paramref name="sx"/>/<paramref name="sz"/>,
+        /// lumpy by <paramref name="lumps"/>.</summary>
+        public void Lathe(int sub, Vector3 at, Quaternion rot, Vector2[] profile, int seg = 10, float sx = 1f, float sz = 1f, float lumps = 0f, float seed = 0f)
+        {
+            int first = verts.Count;
+            for (int i = 0; i < profile.Length; i++)
+                for (int k = 0; k < seg; k++)
+                {
+                    float a = k * Mathf.PI * 2f / seg + (seg == 4 ? 0f : 0.3f);
+                    float r = profile[i].x * (1f + lumps * Mathf.Sin(a * 3f + i * 1.7f + seed) * Mathf.Sin(i * 2.3f + seed * 0.7f + 0.5f));
+                    verts.Add(at + rot * new Vector3(Mathf.Cos(a) * r * sx, profile[i].y, Mathf.Sin(a) * r * sz));
+                }
+            var t = subs[sub];
+            for (int i = 0; i < profile.Length - 1; i++)
+                for (int k = 0; k < seg; k++)
+                {
+                    int a = first + i * seg + k, b = first + i * seg + (k + 1) % seg, c = a + seg, d = b + seg;
+                    t.Add(a); t.Add(c); t.Add(b); t.Add(b); t.Add(c); t.Add(d);
+                }
+        }
+
+        public void Ball(int sub, Vector3 at, float r, int seg = 8, float sx = 1f, float sz = 1f)
+        {
+            var p = new Vector2[6];
+            for (int i = 0; i < 6; i++)
+            {
+                float phi = Mathf.Lerp(-90f, 90f, i / 5f) * Mathf.Deg2Rad;
+                p[i] = new Vector2(Mathf.Max(0.002f, Mathf.Cos(phi) * r), Mathf.Sin(phi) * r);
+            }
+            Lathe(sub, at, Quaternion.identity, p, seg, sx, sz);
+        }
+
+        /// <summary>A cone from <paramref name="at"/> along <paramref name="dir"/>, <paramref name="r"/> wide at its foot.</summary>
+        public void Cone(int sub, Vector3 at, Vector3 dir, float r, float length, int seg = 7)
+            => Lathe(sub, at, Quaternion.FromToRotation(Vector3.up, dir.normalized),
+                     new[] { new Vector2(r, 0f), new Vector2(r * 0.7f, length * 0.45f), new Vector2(0.002f, length) }, seg);
+
+        /// <summary>A flat crimson diamond facing the camera (-z) at <paramref name="at"/>.</summary>
+        public void Diamond(int sub, Vector3 at, float half)
+            => Lathe(sub, at, Quaternion.Euler(-90f, 0f, 0f), new[] { new Vector2(0.001f, 0f), new Vector2(half, 0.004f), new Vector2(0.001f, 0.008f) }, 4);
+
+        /// <summary>(v0.243.0) A flat slab: the convex <paramref name="outline"/> (x, y; counter-clockwise) at
+        /// <paramref name="at"/>, <paramref name="depth"/> thick along z - every face its own (sharp edges, as steel).</summary>
+        public void Prism(int sub, Vector3 at, Vector2[] outline, float depth)
+        {
+            var t = subs[sub];
+            int n = outline.Length;
+            float f = -depth * 0.5f, b = depth * 0.5f;
+            // the face to the camera (-z) and the back
+            for (int side = 0; side < 2; side++)
+            {
+                int first = verts.Count;
+                for (int i = 0; i < n; i++) verts.Add(at + new Vector3(outline[i].x, outline[i].y, side == 0 ? f : b));
+                for (int i = 1; i < n - 1; i++)
+                {
+                    if (side == 0) { t.Add(first); t.Add(first + i + 1); t.Add(first + i); }
+                    else { t.Add(first); t.Add(first + i); t.Add(first + i + 1); }
+                }
+            }
+            // its edges round about
+            for (int i = 0; i < n; i++)
+            {
+                Vector2 p = outline[i], q = outline[(i + 1) % n];
+                int a = verts.Count;
+                verts.Add(at + new Vector3(p.x, p.y, f)); verts.Add(at + new Vector3(q.x, q.y, f));
+                verts.Add(at + new Vector3(q.x, q.y, b)); verts.Add(at + new Vector3(p.x, p.y, b));
+                t.Add(a); t.Add(a + 1); t.Add(a + 3); t.Add(a + 1); t.Add(a + 2); t.Add(a + 3);
+            }
+        }
+
+        public Mesh Build(string name)
+        {
+            var m = new Mesh { name = name };
+            m.SetVertices(verts);
+            m.subMeshCount = subs[2].Count > 0 ? 3 : 2;
+            for (int i = 0; i < m.subMeshCount; i++) m.SetTriangles(subs[i], i);
+            m.RecalculateNormals();
+            m.RecalculateBounds();
+            return m;
+        }
+    }
+
+    /// <summary>
     /// (v0.242.0) The shapes of the Jester's waves, made once and shared: low solids turned on a lathe, a few to a mesh,
     /// ink on the first submesh and crimson on the second - a harlequin's colours.
     /// </summary>
@@ -18,69 +111,9 @@ namespace CrimsonVeil.Combat
 
         static Mesh jackHead, sack, puppet, armMesh, legInk, legCrimson;
 
-        sealed class Builder
-        {
-            readonly List<Vector3> verts = new List<Vector3>();
-            readonly List<int>[] subs = { new List<int>(), new List<int>() };
-
-            /// <summary>A solid turned about its own up (<paramref name="profile"/>: radius, height - bottom to top),
-            /// at <paramref name="at"/> turned by <paramref name="rot"/>; flattened by <paramref name="sx"/>/<paramref name="sz"/>,
-            /// lumpy by <paramref name="lumps"/>.</summary>
-            public void Lathe(int sub, Vector3 at, Quaternion rot, Vector2[] profile, int seg = 10, float sx = 1f, float sz = 1f, float lumps = 0f, float seed = 0f)
-            {
-                int first = verts.Count;
-                for (int i = 0; i < profile.Length; i++)
-                    for (int k = 0; k < seg; k++)
-                    {
-                        float a = k * Mathf.PI * 2f / seg + (seg == 4 ? 0f : 0.3f);
-                        float r = profile[i].x * (1f + lumps * Mathf.Sin(a * 3f + i * 1.7f + seed) * Mathf.Sin(i * 2.3f + seed * 0.7f + 0.5f));
-                        verts.Add(at + rot * new Vector3(Mathf.Cos(a) * r * sx, profile[i].y, Mathf.Sin(a) * r * sz));
-                    }
-                var t = subs[sub];
-                for (int i = 0; i < profile.Length - 1; i++)
-                    for (int k = 0; k < seg; k++)
-                    {
-                        int a = first + i * seg + k, b = first + i * seg + (k + 1) % seg, c = a + seg, d = b + seg;
-                        t.Add(a); t.Add(c); t.Add(b); t.Add(b); t.Add(c); t.Add(d);
-                    }
-            }
-
-            public void Ball(int sub, Vector3 at, float r, int seg = 8, float sx = 1f, float sz = 1f)
-            {
-                var p = new Vector2[6];
-                for (int i = 0; i < 6; i++)
-                {
-                    float phi = Mathf.Lerp(-90f, 90f, i / 5f) * Mathf.Deg2Rad;
-                    p[i] = new Vector2(Mathf.Max(0.002f, Mathf.Cos(phi) * r), Mathf.Sin(phi) * r);
-                }
-                Lathe(sub, at, Quaternion.identity, p, seg, sx, sz);
-            }
-
-            /// <summary>A cone from <paramref name="at"/> along <paramref name="dir"/>, <paramref name="r"/> wide at its foot.</summary>
-            public void Cone(int sub, Vector3 at, Vector3 dir, float r, float length, int seg = 7)
-                => Lathe(sub, at, Quaternion.FromToRotation(Vector3.up, dir.normalized),
-                         new[] { new Vector2(r, 0f), new Vector2(r * 0.7f, length * 0.45f), new Vector2(0.002f, length) }, seg);
-
-            /// <summary>A flat crimson diamond facing the camera (-z) at <paramref name="at"/>.</summary>
-            public void Diamond(int sub, Vector3 at, float half)
-                => Lathe(sub, at, Quaternion.Euler(-90f, 0f, 0f), new[] { new Vector2(0.001f, 0f), new Vector2(half, 0.004f), new Vector2(0.001f, 0.008f) }, 4);
-
-            public Mesh Build(string name)
-            {
-                var m = new Mesh { name = name };
-                m.SetVertices(verts);
-                m.subMeshCount = 2;
-                m.SetTriangles(subs[0], 0);
-                m.SetTriangles(subs[1], 1);
-                m.RecalculateNormals();
-                m.RecalculateBounds();
-                return m;
-            }
-        }
-
         /// <summary>A fool's cap of <paramref name="points"/> crimson points, each tipped with an ink bell, over a head of
         /// radius <paramref name="r"/> at <paramref name="head"/>.</summary>
-        static void Cap(Builder b, Vector3 head, float r, int points)
+        static void Cap(HazardMesh b, Vector3 head, float r, int points)
         {
             b.Lathe(1, head + Vector3.up * r * 0.45f, Quaternion.identity,
                     new[] { new Vector2(r * 1.04f, 0f), new Vector2(r * 1.08f, r * 0.12f), new Vector2(r * 0.9f, r * 0.3f), new Vector2(r * 0.5f, r * 0.62f) }, 10);
@@ -103,7 +136,7 @@ namespace CrimsonVeil.Combat
         public static Mesh JackHeadMesh()
         {
             if (jackHead != null) return jackHead;
-            var b = new Builder();
+            var b = new HazardMesh();
             const float r = 0.15f;
             // the ruff: a pleated crimson collar
             b.Lathe(1, Vector3.zero, Quaternion.identity, new[] { new Vector2(0.05f, 0f), new Vector2(0.21f, 0.04f), new Vector2(0.2f, 0.07f), new Vector2(0.06f, 0.1f) }, 14, 1f, 0.8f, 0.18f, 1f);
@@ -122,7 +155,7 @@ namespace CrimsonVeil.Combat
         public static Mesh SackMesh()
         {
             if (sack != null) return sack;
-            var b = new Builder();
+            var b = new HazardMesh();
             b.Lathe(0, Vector3.zero, Quaternion.identity, new[]
             {
                 new Vector2(0.002f, 0f), new Vector2(0.25f, 0.03f), new Vector2(0.37f, 0.15f), new Vector2(0.39f, 0.32f),
@@ -143,7 +176,7 @@ namespace CrimsonVeil.Combat
         public static Mesh PuppetMesh()
         {
             if (puppet != null) return puppet;
-            var b = new Builder();
+            var b = new HazardMesh();
             b.Lathe(0, Vector3.zero, Quaternion.identity, new[]
             {
                 new Vector2(0.06f, Hip - 0.02f), new Vector2(0.1f, Hip + 0.03f), new Vector2(0.105f, Hip + 0.12f), new Vector2(0.1f, Shoulder - 0.03f), new Vector2(0.05f, Shoulder + 0.02f),
@@ -162,7 +195,7 @@ namespace CrimsonVeil.Combat
         public static Mesh ArmMesh()
         {
             if (armMesh != null) return armMesh;
-            var b = new Builder();
+            var b = new HazardMesh();
             b.Lathe(0, Vector3.zero, Quaternion.identity, new[] { new Vector2(0.018f, -ArmLength), new Vector2(0.022f, -ArmLength * 0.5f), new Vector2(0.026f, 0f) }, 7);
             b.Ball(1, new Vector3(0f, -ArmLength - 0.02f, 0f), 0.028f, 6);
             armMesh = b.Build("MarionetteArm");
@@ -174,7 +207,7 @@ namespace CrimsonVeil.Combat
         public static Mesh LegMesh(bool crimson)
         {
             if (crimson ? legCrimson != null : legInk != null) return crimson ? legCrimson : legInk;
-            var b = new Builder();
+            var b = new HazardMesh();
             int sub = crimson ? 1 : 0;
             b.Lathe(sub, Vector3.zero, Quaternion.identity, new[] { new Vector2(0.02f, -LegLength), new Vector2(0.026f, -LegLength * 0.45f), new Vector2(0.033f, 0f) }, 7);
             b.Cone(1 - sub, new Vector3(-0.02f, -LegLength - 0.01f, 0f), new Vector3(1f, 0.25f, 0f), 0.025f, 0.09f, 6);
@@ -200,13 +233,13 @@ namespace CrimsonVeil.Combat
         }
 
         /// <summary>A mesh of these shapes under <paramref name="parent"/>, painted ink and crimson.</summary>
-        public static Transform Shape(string name, Transform parent, Mesh mesh, Material ink, Material crimson)
+        public static Transform Shape(string name, Transform parent, Mesh mesh, Material ink, Material crimson, Material third = null)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterials = new[] { ink, crimson };
+            mr.sharedMaterials = mesh.subMeshCount > 2 ? new[] { ink, crimson, third ?? ink } : new[] { ink, crimson };
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return go.transform;
         }

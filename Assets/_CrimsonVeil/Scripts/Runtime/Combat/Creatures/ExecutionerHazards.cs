@@ -1,0 +1,329 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CrimsonVeil.Combat
+{
+    /// <summary>(v0.243.0) The shapes of the Executioner's waves, made once and shared: a guillotine's blade under its
+    /// iron weight, and a cluster of sharpened stakes.</summary>
+    public static class ExecutionerShapes
+    {
+        /// <summary>A guillotine blade from the lowest point of its edge to the ring on its weight; half its width (a
+        /// little air between the blades of a row - too little for the hero).</summary>
+        public const float BladeTall = 1.04f, BladeHalf = 0.42f;
+        /// <summary>The tallest stake of a cluster, from the floor to its point.</summary>
+        public const float StakeTall = 1.6f;
+
+        static Mesh blade, stakes;
+
+        /// <summary>A guillotine blade: a slab of bright steel with its edge slanted, crimson along the edge, a dark iron
+        /// weight over it (the third submesh) - its origin at the lowest point of the edge.</summary>
+        public static Mesh BladeMesh()
+        {
+            if (blade != null) return blade;
+            var b = new HazardMesh();
+            // (the edge slanted steeply, as a guillotine's is: a gentle slant read as a squat pail)
+            const float h = BladeHalf, low = 0f, high = 0.42f, strip = 0.07f, top = 0.8f, weight = 0.16f;
+            // (built BladeAside back in its own space, and set that far forward again where it hangs: the material's
+            // streaks run round its own up, and about the middle of a flat blade they broke into a seam down the steel)
+            var o = new Vector3(0f, 0f, BladeAside);
+            // the edge, honed thin and red from its work
+            b.Prism(1, o, new[] { new Vector2(-h, low), new Vector2(h, high), new Vector2(h, high + strip), new Vector2(-h, low + strip) }, 0.02f);
+            // the blade
+            b.Prism(0, o, new[] { new Vector2(-h, low + strip), new Vector2(h, high + strip), new Vector2(h, top), new Vector2(-h, top) }, 0.04f);
+            // the iron weight bolted over it (narrower than the blade), its crimson rivets, the ring it hangs by
+            const float wh = h - 0.07f;
+            b.Prism(2, o, new[] { new Vector2(-wh, top), new Vector2(wh, top), new Vector2(wh - 0.03f, top + weight), new Vector2(-wh + 0.03f, top + weight) }, 0.09f);
+            for (int i = -1; i <= 1; i += 2) b.Ball(1, o + new Vector3(i * 0.22f, top + weight * 0.5f, -0.05f), 0.024f, 6);
+            b.Lathe(2, o + new Vector3(0f, BladeTall - 0.045f, 0f), Quaternion.Euler(90f, 0f, 0f),
+                    new[] { new Vector2(0.032f, -0.012f), new Vector2(0.045f, 0f), new Vector2(0.032f, 0.012f) }, 8);
+            blade = b.Build("GuillotineBlade");
+            return blade;
+        }
+
+        /// <summary>How far back in its own space the blade is built (<see cref="BladeMesh"/>).</summary>
+        public const float BladeAside = 3f;
+
+        /// <summary>A cluster of three sharpened stakes, the tallest in the middle, their points crimson - its origin on
+        /// the floor under them (their feet run on below it).</summary>
+        public static Mesh StakesMesh()
+        {
+            if (stakes != null) return stakes;
+            var b = new HazardMesh();
+            void One(Vector3 at, float tilt, float tall, float r, float seed)
+            {
+                var rot = Quaternion.Euler(0f, seed * 40f, tilt);
+                float point = tall * 0.17f;
+                b.Lathe(0, at, rot, new[] { new Vector2(r, -0.9f), new Vector2(r * 0.97f, tall * 0.5f), new Vector2(r * 0.94f, tall - point) }, 8, 1f, 1f, 0.1f, seed);
+                b.Lathe(1, at, rot, new[] { new Vector2(r * 0.94f, tall - point), new Vector2(r * 0.55f, tall - point * 0.45f), new Vector2(0.003f, tall) }, 8, 1f, 1f, 0.06f, seed);
+            }
+            One(Vector3.zero, 0f, StakeTall, 0.085f, 1f);
+            One(new Vector3(-0.15f, 0f, 0.06f), 13f, StakeTall * 0.66f, 0.065f, 2.3f);
+            One(new Vector3(0.14f, 0f, -0.05f), -16f, StakeTall * 0.52f, 0.06f, 3.7f);
+            stakes = b.Build("Stakes");
+            return stakes;
+        }
+
+        /// <summary>A sound played at most once in <paramref name="gap"/> s, however many of a row ask for it at once.</summary>
+        public static void Sound(Cue cue, float loudness, ref float last, float gap = 0.06f)
+        {
+            if (Time.time - last < gap && Time.time >= last) return;
+            last = Time.time;
+            GameSound.Play(cue, loudness);
+        }
+    }
+
+    /// <summary>
+    /// (v0.243.0, the Backlog: "Kat: ze stropu padají ostří gilotin v hřebenu s mezerou") A guillotine blade dropped from
+    /// over the Executioner's hall, one cell of one of his rows of blades (<see cref="ArenaWaves.Comb"/>): it shows at the
+    /// ceiling on its chain, trembling, dust sifting from it and its shadow darkening below, for
+    /// <see cref="ArenaWaves.Warning"/> s; then it drops and bites into the floor - no crouching under it - and is hauled
+    /// up again. Each of his rows leaves its gap further on: run from gap to gap.
+    /// </summary>
+    public sealed class GuillotineBlade : MonoBehaviour
+    {
+        public const float DropSpeed = 26f, Bite = 0.35f, Sunk = 0.1f, HoistSpeed = 12f, HalfWidth = ExecutionerShapes.BladeHalf, Damage = 0.75f;
+        static readonly List<GuillotineBlade> all = new List<GuillotineBlade>();
+        public static IReadOnlyList<GuillotineBlade> All => all;
+        static float lastChain, lastBite;
+
+        public enum Stage { Waiting, Warning, Falling, Bitten, Hoisting }
+        public Stage Now { get; private set; }
+        public float X => x;
+        /// <summary>The lowest point of its edge.</summary>
+        public float Bottom => bottomY;
+        /// <summary>Which of his rows it is in (0 the first).</summary>
+        public int Row { get; private set; }
+        public bool Struck { get; private set; }
+
+        float x, z, ceiling, floorY, bottomY, age, delay, stageTime;
+        GameObject thrower;
+        Executioner owner;
+        LineRenderer chain, shadow;
+
+        /// <summary>His own blades spare him: none comes down on him or on his axe, wherever he has walked meanwhile.</summary>
+        bool SparesHim => owner != null && owner.Spares(x, Executioner.BladeClear, HalfWidth);
+        Transform blade;
+
+        public static GuillotineBlade Release(float atX, float ceilingY, float floorY, float delay, int row, GameObject thrower, Material crimson)
+        {
+            var go = new GameObject("GuillotineBlade");
+            float z = thrower != null ? thrower.transform.position.z : 0f;
+            var g = go.AddComponent<GuillotineBlade>();
+            g.x = atX; g.z = z; g.ceiling = ceilingY; g.floorY = floorY; g.delay = delay; g.thrower = thrower; g.Row = row;
+            g.bottomY = ceilingY - ExecutionerShapes.BladeTall;
+            go.transform.position = new Vector3(atX, g.bottomY, z);
+            g.owner = thrower != null ? thrower.GetComponent<Executioner>() : null;
+            g.blade = JesterShapes.Shape("Blade", go.transform, ExecutionerShapes.BladeMesh(), HazardPaint.Steel(crimson), HazardPaint.Blood(crimson) ?? crimson,
+                                         HazardPaint.Ink(crimson));
+            // (no two alike in the row: its edge slanted one way or the other, turned a little - its face still to the eye)
+            float h = Mathf.Repeat(atX * 0.618034f + 0.27f, 1f);
+            g.blade.localScale = new Vector3(h < 0.5f ? -1f : 1f, 1f, 1f);
+            g.blade.localRotation = Quaternion.Euler(0f, Mathf.Lerp(-7f, 7f, Mathf.Repeat(atX * 0.4142f + 0.6f, 1f)), 0f);
+            g.blade.localPosition = -(g.blade.localRotation * new Vector3(0f, 0f, ExecutionerShapes.BladeAside));
+            g.chain = JesterShapes.Line(go, HazardPaint.Ink(crimson) ?? crimson, 2, 0.03f, true);
+            g.shadow = JesterShapes.FloorShadow(go.transform, atX, floorY, z, HalfWidth, crimson);
+            g.blade.gameObject.SetActive(false);
+            g.chain.enabled = false;
+            return g;
+        }
+
+        void OnEnable() => all.Add(this);
+        void OnDisable() => all.Remove(this);
+
+        void Go(Stage st) { Now = st; stageTime = 0f; }
+
+        /// <summary>Its Executioner fell: what has not yet fallen never does, what has bitten is hauled away, striking
+        /// no one.</summary>
+        public static void Calm(GameObject thrower)
+        {
+            for (int i = all.Count - 1; i >= 0; i--)
+            {
+                var g = all[i];
+                if (g == null || g.thrower != thrower) continue;
+                if (g.Now == Stage.Waiting || g.Now == Stage.Warning || g.Now == Stage.Falling) { Destroy(g.gameObject); continue; }
+                g.Go(Stage.Hoisting);
+            }
+        }
+
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            age += dt; stageTime += dt;
+            float tremble = 0f;
+            switch (Now)
+            {
+                case Stage.Waiting:
+                    if (age < delay) return;
+                    if (SparesHim) { Destroy(gameObject); return; }
+                    Go(Stage.Warning);
+                    blade.gameObject.SetActive(true);
+                    chain.enabled = shadow.enabled = true;
+                    ExecutionerShapes.Sound(Cue.BossChain, 0.45f, ref lastChain);
+                    break;
+                case Stage.Warning:
+                {
+                    // trembling on its chain at the top, dust sifting off it, its shadow darkening on the floor
+                    float w = stageTime / ArenaWaves.Warning;
+                    shadow.widthMultiplier = 0.08f + 0.22f * w;
+                    tremble = Mathf.Sin(stageTime * 47f + x * 3f) * 0.012f * w;
+                    if (Random.value < dt * 6f) CombatFx.Burst(new Vector3(x + (Random.value - 0.5f) * 0.6f, bottomY + 0.3f, z), Vector2.down, JesterShapes.Sand, 2, 1.2f);
+                    if (stageTime >= ArenaWaves.Warning)
+                    {
+                        // (he stepped in under it meanwhile: it is hauled back up)
+                        if (SparesHim) { Go(Stage.Hoisting); shadow.enabled = false; }
+                        else Go(Stage.Falling);
+                    }
+                    break;
+                }
+                case Stage.Falling:
+                {
+                    float was = bottomY;
+                    bottomY = Mathf.Max(floorY - Sunk, bottomY - DropSpeed * dt);
+                    // whoever is under it as it comes down is struck, crouched or not: it comes down into the floor
+                    if (!Struck && ArenaWaves.HeroIn(x - HalfWidth, x + HalfWidth, bottomY, was + ExecutionerShapes.BladeTall))
+                    {
+                        Struck = true;
+                        JesterShapes.Strike(Damage, DamageKind.Slash, new Vector2(JesterShapes.HeroSide(x) * 4f, 3f), new Vector3(x, Mathf.Max(bottomY, floorY) + 0.6f, z), thrower);
+                    }
+                    if (bottomY <= floorY - Sunk)
+                    {
+                        Go(Stage.Bitten);
+                        shadow.enabled = false;
+                        CombatFx.Burst(new Vector3(x, floorY + 0.05f, z), Vector2.up, CombatFx.Spark, 5, 4f);
+                        CombatFx.Burst(new Vector3(x, floorY + 0.05f, z), Vector2.up, CombatFx.Ink, 6, 2.5f);
+                        if (Time.time - lastBite > 0.06f || Time.time < lastBite) CombatFx.Shake(0.15f);
+                        ExecutionerShapes.Sound(Cue.PhantomBlade, 0.4f, ref lastBite);
+                    }
+                    break;
+                }
+                case Stage.Bitten:
+                    // quivering where it bit
+                    tremble = Mathf.Sin(stageTime * 60f) * 0.02f * Mathf.Exp(-10f * stageTime);
+                    if (stageTime >= Bite) Go(Stage.Hoisting);
+                    break;
+                case Stage.Hoisting:
+                    bottomY += HoistSpeed * dt;
+                    if (bottomY > ceiling) { Destroy(gameObject); return; }
+                    break;
+            }
+            transform.position = new Vector3(x + tremble, bottomY, z);
+            chain.SetPosition(0, new Vector3(x, ceiling + 0.3f, z));
+            chain.SetPosition(1, transform.position + Vector3.up * (ExecutionerShapes.BladeTall - 0.02f));
+        }
+    }
+
+    /// <summary>
+    /// (v0.243.0, the Backlog: "z podlahy vyrážejí kůly ve vlně od místa úderu sekerou") A cluster of sharpened stakes
+    /// bursting up through the floor, one cell of the wave running out from where the Executioner's axe bit
+    /// (<see cref="ArenaWaves.Run"/>): the floor cracks and glows crimson for <see cref="ArenaWaves.Warning"/> s, then
+    /// the stakes shoot up to a man's head and sink again. Jumped over, or dashed through as they burst.
+    /// </summary>
+    public sealed class Stake : MonoBehaviour
+    {
+        /// <summary>How long they rise, stand and sink; how long after bursting they still strike (then they stand
+        /// harmless); how wide and how high they strike.</summary>
+        public const float Rise = 0.07f, Stand = 0.3f, Sink = 0.3f, StrikeFor = 0.12f, HalfWidth = 0.3f, Damage = 0.75f;
+        static readonly List<Stake> all = new List<Stake>();
+        public static IReadOnlyList<Stake> All => all;
+        static float lastBurst;
+
+        public float X => x;
+        public bool Sprung { get; private set; }
+        public bool Struck { get; private set; }
+        /// <summary>The top of the stakes over the floor now.</summary>
+        public float Top { get; private set; }
+        /// <summary>When it bursts, s after it was called.</summary>
+        public float BurstsAt => delay + ArenaWaves.Warning;
+
+        float x, floorY, z, age, delay, tall;
+        GameObject thrower;
+        Executioner owner;
+        LineRenderer crack;
+        Transform stakes;
+
+        /// <summary>His own stakes spare him: none bursts up under him or through his axe on the floor.</summary>
+        bool SparesHim => owner != null && owner.Spares(x, Executioner.StakeClear, HalfWidth);
+
+        public static Stake Burst(float atX, float floorY, float delay, GameObject thrower, Material crimson)
+        {
+            var go = new GameObject("Stake");
+            float z = thrower != null ? thrower.transform.position.z : 0f;
+            go.transform.position = new Vector3(atX, floorY, z);
+            var s = go.AddComponent<Stake>();
+            s.x = atX; s.floorY = floorY; s.z = z; s.delay = delay; s.thrower = thrower;
+            s.owner = thrower != null ? thrower.GetComponent<Executioner>() : null;
+            var blood = HazardPaint.Blood(crimson) ?? crimson;
+            // the floor's crack: a jagged line across where they will burst
+            var c = new GameObject("Crack");
+            c.transform.SetParent(go.transform, false);
+            s.crack = JesterShapes.Line(c, blood, 6, 0f, true);
+            float j = Mathf.Repeat(atX * 0.7071f + 0.13f, 1f);
+            for (int i = 0; i < 6; i++)
+                s.crack.SetPosition(i, new Vector3(atX - 0.38f + i * 0.152f + (i % 2 == 1 ? 0.04f * (j - 0.5f) : 0f), floorY + 0.015f,
+                                                   z - 0.3f + ((i + (int)(j * 3f)) % 2 == 0 ? 0.05f : -0.04f)));
+            s.crack.enabled = false;
+            // (no two alike: each cluster turned its own way, a little taller or shorter)
+            s.tall = Mathf.Lerp(0.93f, 1.07f, Mathf.Repeat(atX * 0.4142f + 0.2f, 1f));
+            s.stakes = JesterShapes.Shape("Stakes", go.transform, ExecutionerShapes.StakesMesh(), HazardPaint.Wood(crimson) ?? crimson, blood);
+            s.stakes.localRotation = Quaternion.Euler(0f, Mathf.Lerp(-50f, 50f, j), 0f);
+            s.stakes.localScale = new Vector3(1f, s.tall, 1f);
+            s.stakes.gameObject.SetActive(false);
+            return s;
+        }
+
+        void OnEnable() => all.Add(this);
+        void OnDisable() => all.Remove(this);
+
+        /// <summary>Its Executioner fell: the floor falls still, striking no one.</summary>
+        public static void Calm(GameObject thrower)
+        {
+            for (int i = all.Count - 1; i >= 0; i--)
+                if (all[i] != null && all[i].thrower == thrower) Destroy(all[i].gameObject);
+        }
+
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            age += dt;
+            float t = age - delay;
+            if (t < 0f) return;
+            if (!Sprung && SparesHim) { Destroy(gameObject); return; }
+            if (t < ArenaWaves.Warning)
+            {
+                // the floor cracks ever wider, glowing; grit jumps from it
+                float w = t / ArenaWaves.Warning;
+                crack.enabled = true;
+                crack.widthMultiplier = 0.02f + 0.05f * w;
+                if (Random.value < dt * 5f * w) CombatFx.Burst(new Vector3(x, floorY + 0.05f, z), Vector2.up, CombatFx.Ink, 2, 1.5f);
+                return;
+            }
+            float u = t - ArenaWaves.Warning;
+            if (!Sprung)
+            {
+                Sprung = true;
+                stakes.gameObject.SetActive(true);
+                CombatFx.Burst(new Vector3(x, floorY + 0.1f, z), Vector2.up, CombatFx.Ink, 10, 6f);
+                CombatFx.Burst(new Vector3(x, floorY + 0.1f, z), Vector2.up, CombatFx.Crimson, 6, 4f);
+                ExecutionerShapes.Sound(Cue.RootBurst, 0.5f, ref lastBurst, 0.08f);
+            }
+            float h = u < Rise ? u / Rise : u < Rise + Stand ? 1f : 1f - (u - Rise - Stand) / Sink;
+            h = Mathf.Clamp01(h);
+            Top = ExecutionerShapes.StakeTall * tall * h;
+            stakes.localPosition = new Vector3(0f, Top - ExecutionerShapes.StakeTall * tall, 0f);
+            crack.widthMultiplier = 0.07f * h;
+            // they strike as they burst; standing, they only stand
+            if (!Struck && h > 0.4f && u < Rise + StrikeFor)
+            {
+                HitZones.Rect(new Vector3(x - HalfWidth, floorY - 0.3f, 0f), new Vector3(x + HalfWidth, floorY + Top, 0f), HitZones.Foe);
+                if (ArenaWaves.HeroIn(x - HalfWidth, x + HalfWidth, floorY - 0.3f, floorY + Top))
+                {
+                    Struck = true;
+                    JesterShapes.Strike(Damage, DamageKind.Pierce, new Vector2(JesterShapes.HeroSide(x) * 3f, 9f), new Vector3(x, floorY + Top - 0.3f, z), thrower);
+                }
+            }
+            if (u > Rise + Stand + Sink + 0.1f) Destroy(gameObject);
+        }
+    }
+}

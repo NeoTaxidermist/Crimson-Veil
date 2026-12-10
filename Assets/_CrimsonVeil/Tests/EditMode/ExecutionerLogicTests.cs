@@ -50,6 +50,47 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(Executioner.WrathMax, ExecutionerLogic.Fed(Executioner.WrathMax - 0.2f, 1f), 1e-5f);
         }
 
+        /// <summary>(v0.243.0) His decrees by turns - guillotines, stakes - more often as his life runs low, under a fifth
+        /// always both.</summary>
+        [Test]
+        public void HisDecrees_ByTurns_BothUnderAFifth()
+        {
+            Assert.AreEqual(Executioner.Wave.Guillotines, ExecutionerLogic.WaveFor(1, 0));
+            Assert.AreEqual(Executioner.Wave.Stakes, ExecutionerLogic.WaveFor(1, 1));
+            Assert.AreEqual(Executioner.Wave.Guillotines, ExecutionerLogic.WaveFor(1, 2));
+            for (int turn = 0; turn < 3; turn++)
+            {
+                Assert.That(ExecutionerLogic.WaveFor(3, turn).ToString(), Does.Contain("Then"), "under a fifth, both");
+                Assert.AreNotEqual(ExecutionerLogic.WaveFor(2, turn), ExecutionerLogic.WaveFor(2, turn + 1), "never the same twice running");
+            }
+            Assert.That(ExecutionerLogic.WaveEvery(2), Is.LessThan(ExecutionerLogic.WaveEvery(1)));
+            Assert.That(ExecutionerLogic.WaveEvery(3), Is.LessThan(ExecutionerLogic.WaveEvery(2)));
+        }
+
+        /// <summary>(v0.243.0) Each row of blades leaves its gap a step further on from the last - toward him, never into
+        /// his reach, never out of the hall - so the hero must run from gap to gap.</summary>
+        [Test]
+        public void TheGuillotinesGaps_WalkFromRowToRow_TowardHim_NeverIntoHisReach()
+        {
+            foreach (var (hero, boss) in new[] { (-10f, 6f), (-17f, 0f), (12f, -4f), (2f, 0f), (-2f, 0f), (17f, 15f), (15f, 17f), (0f, -18f) })
+            {
+                var gaps = ExecutionerLogic.GuillotineGaps(hero, -19.5f, 19.5f, boss);
+                Assert.AreEqual(Executioner.Rows, gaps.Length);
+                Assert.That(UnityEngine.Mathf.Abs(gaps[0] - hero), Is.GreaterThan(Executioner.GapHalf), $"hero {hero}, him {boss}: the first gap is not where he stands");
+                for (int i = 0; i < gaps.Length; i++)
+                {
+                    Assert.That(gaps[i], Is.InRange(-19.5f + Executioner.GapHalf, 19.5f - Executioner.GapHalf), $"hero {hero}, him {boss}: gap {i} within the hall");
+                    if (i > 0)
+                    {
+                        float step = UnityEngine.Mathf.Abs(gaps[i] - gaps[i - 1]);
+                        Assert.That(step, Is.GreaterThan(2f * Executioner.GapHalf - 0.01f), $"hero {hero}, him {boss}: gap {i} moved on ({gaps[i - 1]:0.0} -> {gaps[i]:0.0})");
+                        Assert.That(UnityEngine.Mathf.Abs(gaps[i] - boss), Is.GreaterThanOrEqualTo(UnityEngine.Mathf.Min(Executioner.GapNearHim, UnityEngine.Mathf.Abs(gaps[0] - boss)) - 0.01f),
+                                    $"hero {hero}, him {boss}: gap {i} not into his reach");
+                    }
+                }
+            }
+        }
+
         [Test]
         public void HisPhases_BladesUnderHalf_TheLastUnderAFifth()
         {

@@ -54,7 +54,8 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - Krysa má model z TRELLIS a kostru od Meshy (v0.240.0). Běh dělá kód (`RatGait`), protože Meshy na kostru krysy pohyby z katalogu nedá.
   - Maso Řezníka jsou žebra z TRELLIS (v0.241.0). Mříž v podlaze uživatel zatím nechce (koncept je v `ArtSource/ref/weapons/butcher_props_hams.png`).
   - Šašek je hotový ve v0.242.0: diriguje a pouští popořadě propadla s panáky na péře (dvě sady střídavě), řadu pytlů s mezerou a loutky ve výšce hlavy. Modely jsou zatím tvary z kódu; skutečné modely přes koncept a TRELLIS až na pokyn uživatele.
-  - Zbývají ostatní bossové: Kat, Ent a Smrtka.
+  - Kat je hotový ve v0.243.0: vyhlásí dekret, zasekne sekeru do podlahy a pouští popořadě tři řady ostří gilotin (každá s mezerou o kus blíž k němu) a kůly z podlahy ve vlně od místa úderu. Modely jsou zatím tvary z kódu.
+  - Zbývají ostatní bossové: Ent a Smrtka.
 
 ---
 

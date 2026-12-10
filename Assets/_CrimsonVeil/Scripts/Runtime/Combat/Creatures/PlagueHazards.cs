@@ -11,6 +11,15 @@ namespace CrimsonVeil.Combat
     public static class HazardPaint
     {
         static readonly Dictionary<Material, Material> bloods = new Dictionary<Material, Material>(), inks = new Dictionary<Material, Material>();
+        static readonly Dictionary<Material, Material> steels = new Dictionary<Material, Material>(), woods = new Dictionary<Material, Material>();
+
+        /// <summary>(v0.243.0) Grey steel with pale strokes (the Executioner's guillotine blades).</summary>
+        public static Material Steel(Material crimson)
+            => Painted(crimson, steels, "Steel", new Color(0.44f, 0.44f, 0.46f, 1f), new Color(0.37f, 0.37f, 0.39f, 1f), new Color(0.6f, 0.6f, 0.62f, 1f));
+
+        /// <summary>(v0.243.0) Dark weathered wood (the Executioner's stakes).</summary>
+        public static Material Wood(Material crimson)
+            => Painted(crimson, woods, "Wood", new Color(0.17f, 0.15f, 0.14f, 1f), new Color(0.05f, 0.045f, 0.04f, 1f), new Color(0.38f, 0.34f, 0.31f, 1f));
 
         /// <summary>Crimson blood (the Butcher's geysers, a plague's eyes and seeping floor).</summary>
         public static Material Blood(Material crimson)

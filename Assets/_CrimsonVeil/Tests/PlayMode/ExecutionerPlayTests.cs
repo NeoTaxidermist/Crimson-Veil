@@ -68,6 +68,7 @@ namespace CrimsonVeil.Tests
             foreach (VeilForm f in Enum.GetValues(typeof(VeilForm))) if (f != VeilForm.Flow) veil.Unlock(f);
             health = player.GetComponent<PlayerHealth>();
             exec = execGo.GetComponent<Executioner>();
+            Set("waveTimer", 99f);   // (v0.243.0: his decrees held - their own tests let them loose)
             yield return null;
             Time.maximumDeltaTime = 1f / 3f;
         }
@@ -82,7 +83,53 @@ namespace CrimsonVeil.Tests
             if (execGo != null) Object.Destroy(execGo);
             if (root != null) Object.Destroy(root);
             foreach (var m in Object.FindObjectsByType<SentenceMark>(FindObjectsSortMode.None)) Object.Destroy(m.gameObject);
+            foreach (var g in Object.FindObjectsByType<GuillotineBlade>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
+            foreach (var g in Object.FindObjectsByType<Stake>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
         }
+
+        /// <summary>
+        /// (v0.243.0, the user: "teď víceméně můžu útočit na nepřátele lukem nebo bičem a nic moc se mi nestane") A hero
+        /// standing 12 m off and doing nothing but shoot is struck again and again: the Executioner's decrees find him where
+        /// he stands (rows of guillotine blades, stakes from the floor), his sentences too.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AHeroStandingOffAndShooting_IsStruckAgainAndAgain()
+        {
+            yield return Arena(-12f);
+            Set("waveTimer", Executioner.WaveFirst);
+            int hits = 0; float taken = 0f; string kinds = "";
+            health.Model.Damaged += d => { hits++; taken += d.amount; kinds += d.kind + " "; };
+            health.Absorbed += () => { hits++; kinds += "(scarf) "; };
+            // turned to face him, then still
+            input.moveX = 1f;
+            yield return null; yield return null;
+            input.moveX = 0f;
+            Time.timeScale = 2f;
+            float start = Time.time, nextShot = 0f, fell = -1f;
+            float hisLife = exec.Health.Current;
+            int decrees = 0; bool decreeing = false;
+            while (health.IsAlive && exec != null && !exec.IsDead && Time.time - start < 60f)
+            {
+                if (Time.time - start >= nextShot) { input.cast = VeilForm.Bow; nextShot += 0.9f; }
+                if (exec.Current == Executioner.State.Decree && !decreeing) decrees++;
+                decreeing = exec.Current == Executioner.State.Decree;
+                yield return null;
+            }
+            if (exec != null && exec.IsDead) fell = Time.time - start;
+            Time.timeScale = 1f;
+            float lasted = Time.time - start;
+            Debug.Log($"[standoff] hero {(health.IsAlive ? "stood" : "fell")} after {lasted:0.0} s, {hits} hits ({taken:0.00} of life: {kinds}), {decrees} decrees, "
+                      + $"the Executioner lost {hisLife - (exec != null ? exec.Health.Current : 0f):0.0} of {Executioner.MaxHealth:0}"
+                      + (fell >= 0f ? $", shot dead after {fell:0.0} s" : ""));
+            Assert.That(decrees, Is.GreaterThan(0), "he passed his decree");
+            // (his blows are heavy: the hero may fall before he is struck that often - that is punished enough)
+            Assert.That(!health.IsAlive || hits >= StandoffHits,
+                        $"standing off and shooting he was struck {hits} times ({taken:0.00} of life) in {lasted:0.0} s and still stood");
+        }
+
+        /// <summary>How many times at the least a hero standing off and shooting is struck, unless he falls first, before
+        /// he fells the Executioner.</summary>
+        const int StandoffHits = 6;
 
         static IEnumerator Until(Func<bool> done, float seconds)
         {

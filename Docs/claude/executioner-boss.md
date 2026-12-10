@@ -64,8 +64,52 @@ The Executioner is **wrath and judgement**: slow, deliberate, huge reach, and he
 - Fixed by dropping `readonly` (the Ent had the same bug).
 - Test `HeTurnsToTheHero_HisBodyWithHim`.
 
+## v0.243.0 – his decree's waves (the user: "ty mechaniky musí vynucovat pohyb po aréně")
+- **The decree** (`State.Decree`, appended last in the enum): once the fight is on (`EngagedWithHero` sets `fightOn`),
+  every `ExecutionerLogic.WaveEvery` s (9 / 7 / 5.5 by phase; the first after `WaveFirst` 4 s) he stops in Walk. A bell
+  tolls and the telegraph flares. He lifts the axe (`DecreeLift` 0.45 s) and swings it as the verdict's blow into the
+  floor `DecreeBite` 2.45 m before him (`DecreeAt` 0.67: shake, ink, `AxeBite`, a small crush there). He holds the
+  pose of the strike and the axe stays in the floor until `DecreeTime` 1.6. With the axe in the floor he is open
+  (`AxeInFloor`, as Stuck). The timer does not run during the decree.
+- **What it lets loose** (`ExecutionerLogic.WaveFor`): phase 1 guillotines / stakes by turns; phase 2 stakes then
+  guillotines (`SecondAfter` 1.6 s later), guillotines, stakes; phase 3 always both, alternating which comes first.
+- **Guillotines** (`GuillotineBlade`, `ExecutionerHazards.cs`): `Rows` 3 rows of blades over the whole hall
+  (`ArenaWaves.Comb`, 1 m apart), one row every `RowEvery` 1.5 s. Each blade shows at the ceiling on its chain for
+  `ArenaWaves.Warning` 0.7 s (trembling, dust, a widening floor shadow), drops at 26 m/s, bites 0.1 m into the floor,
+  stays 0.35 s, is hauled up. It strikes whoever is under it as it comes down, crouched or not (`HeroIn` on the falling
+  span). Each row leaves one 3 m gap (`GapHalf` 1.5). `ExecutionerLogic.GuillotineGaps`: the first gap `GapFor` the
+  hero (away from him, never where he stands); each next one `GapStep` 3.2 m on toward the Executioner, but never within
+  `GapNearHim` 4.5 m of him nor out of the hall (then back the other way, or as near a step as the room on his side
+  allows - never past him). So the hero runs from gap to gap.
+- **Stakes** (`Stake`): clusters of three sharpened stakes (`ExecutionerShapes.StakesMesh`), one every 0.9 m, in a wave
+  running out from where the axe bit to both walls at 11 m/s (`ArenaWaves.Run`). A crimson crack widens for 0.7 s, then
+  they burst up to ~1.6 m (0.07 s), stand 0.3 s and sink. They strike only while bursting (`StrikeFor` 0.12 s), so a
+  jump clears them and a dash goes through them (the dash's i-frames). Phase 2+: a second wave `StakeSecond` 0.6 s behind.
+- **His own hazards spare him** (`Executioner.Spares(x, clear, half)`): none within `BladeClear` 1.3 / `StakeClear` 1.2 m
+  behind him, nor before him out to his axe (`DecreeBite` + 0.4 while decreeing or recovering, else 0.8). Asked again as
+  each blade shows and falls and as each cluster cracks and bursts, so wherever he has walked meanwhile (a blade he
+  stepped under is hauled back up). Before this, blades fell through his axe and stakes burst through its head.
+- **Felled**, `OnDeath` calls `GuillotineBlade.Calm` (unfallen blades vanish, the rest are hauled up) and `Stake.Calm`.
+- **Shapes**: `HazardMesh` (moved out of `JesterShapes` into its own class in `JesterHazards.cs`) got `Prism` and a third
+  submesh. A blade is a steel slab with a steep crimson edge (`HazardPaint.Steel`), a dark iron weight (`HazardPaint.Ink`,
+  submesh 2), crimson rivets and a ring. Each blade is mirrored or not and turned ±7° by its place.
+- **Pitfalls**: the Silhouette shader's ink streaks run round object-space up (`atan2(z, x)`): on a flat blade centred on
+  x = 0 they broke into a seam down the middle. The blade mesh is built `BladeAside` 3 m back in its own space and its
+  child moved forward again. Its streaks also read as stacked pages from afar at high contrast, so the steel's deep and light
+  are close to its base. The decree's blow swung on past the verdict's strike dropped his fists and hung the axe down by his
+  leg. Let down after the strike toward the verdict's end (as Stuck runs), the arms rose and the axe rose 0.33 m off the
+  floor for half a second (measured by the lowest corner of the axe's bounds, `TempReadmeMedia.M118`). Aimed at a point
+  before him, it was levered up out of the floor. Now the pose is held at the strike and the haft kept the way it struck
+  (`bitHaft`, brought into the picture's plane): its lowest point stays within 5 cm of the floor from the bite to the end.
+  His plain verdict's `Stuck` had the same flaw, worse: run from the strike toward the move's end, the stuck axe rose to
+  0.6 m off the floor for 0.7 s. It is held the same way now.
+- **Tests**: `ExecutionerWavesPlayTests` (5), `ExecutionerPlayTests.AHeroStandingOffAndShooting_IsStruckAgainAndAgain`,
+  `ExecutionerLogicTests.HisDecrees_ByTurns_BothUnderAFifth` and `TheGuillotinesGaps_WalkFromRowToRow_TowardHim_NeverIntoHisReach`.
+  `ExecutionerPlayTests.Arena` holds `waveTimer` at 99.
+
 ## Not done yet
 - Balance by play.
+- The blades and stakes are shapes from code; real models (concept, TRELLIS) only on the user's word.
 
 ## Sounds (v0.140)
 `AxeSwing` (verdict, sweep; softer for the sentence), `AxeBite` (the verdict into the floor, the charge into a wall),

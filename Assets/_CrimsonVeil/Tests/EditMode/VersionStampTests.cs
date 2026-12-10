@@ -29,6 +29,13 @@ namespace CrimsonVeil.Tests
         }
 
         [Test]
+        public void ThePhonesApk_IsNamedWithTheVersion()
+        {
+            Assert.AreEqual("CrimsonVeil-0.246.1.apk", AndroidBuild.ApkName("0.246.1", false));
+            Assert.AreEqual("CrimsonVeil-0.246.1-dev.apk", AndroidBuild.ApkName("0.246.1", true));
+        }
+
+        [Test]
         public void TheEditor_HasTheChangelogsVersionStamped()
         {
             string v = VersionStamp.Apply();

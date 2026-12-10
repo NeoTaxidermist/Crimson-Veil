@@ -143,7 +143,8 @@ namespace CrimsonVeil.EditorTools
         static string BuildNow(bool development, string[] scenes, BuildTarget before, BuildTargetGroup beforeGroup)
         {
             Directory.CreateDirectory(Folder);
-            string path = Path.Combine(Folder, development ? "CrimsonVeil-dev.apk" : "CrimsonVeil.apk");
+            string name = ApkName(PlayerSettings.bundleVersion, development);
+            string path = Path.Combine(Folder, name);
             var options = new BuildPlayerOptions
             {
                 scenes = scenes,
@@ -155,8 +156,29 @@ namespace CrimsonVeil.EditorTools
             var report = BuildPipeline.BuildPlayer(options);
             var s = report.summary;
             Debug.Log($"[android] {s.result}: {path}, {s.totalSize / (1024f * 1024f):F1} MB, {s.totalTime.TotalMinutes:F1} min, {s.totalErrors} errors, {s.totalWarnings} warnings");
+            if (s.result == BuildResult.Succeeded) ClearOlder(name, development);
             if (before != BuildTarget.Android) EditorUserBuildSettings.SwitchActiveBuildTarget(beforeGroup, before);
             return s.result == BuildResult.Succeeded ? Path.GetFullPath(path) : null;
+        }
+
+        /// <summary>(v0.246.1) The APK's name carries the game's version ("CrimsonVeil-0.246.1.apk", a development
+        /// build's "CrimsonVeil-0.246.1-dev.apk"), so the phone's download page shows which version it is.</summary>
+        public static string ApkName(string version, bool development) =>
+            "CrimsonVeil-" + version + (development ? "-dev" : "") + ".apk";
+
+        /// <summary>After a build: the older APKs of its kind (a release's or a development build's), with the folder
+        /// of symbols Unity leaves beside each (some 700 MB), are removed - a version each would fill the disk.</summary>
+        static void ClearOlder(string kept, bool development)
+        {
+            foreach (var file in Directory.GetFiles(Folder, "CrimsonVeil*.apk"))
+            {
+                string name = Path.GetFileName(file);
+                if (name == kept || name.EndsWith("-dev.apk") != development) continue;
+                File.Delete(file);
+                string symbols = Path.Combine(Folder, Path.GetFileNameWithoutExtension(name) + "_BackUpThisFolder_ButDontShipItWithYourGame");
+                if (Directory.Exists(symbols)) Directory.Delete(symbols, true);
+                Debug.Log("[android] removed the older " + name);
+            }
         }
     }
 }

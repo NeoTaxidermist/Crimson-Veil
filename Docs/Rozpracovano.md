@@ -286,7 +286,8 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - **Hotovo:** hlavní menu ukazuje vpravo dole verzi („v0.246.0“). Verze je nejvyšší vydaná sekce CHANGELOGu. `VersionStamp` (editor) ji propíše do `PlayerSettings.bundleVersion` a na telefonu i do čísla sestavení (0.246.0 = 246000) při každém buildu (telefon i PC) a při načtení skriptů. Dřív měla všechna APK verzi 0.1.0 a číslo 1.
     - **Snímky** (klip `TempReadmeMedia.M122_MenuVersion`, necommitovat): `scratchpad/readme/menuversion/menu_1920x1080.png` a `menu_2400x1080.png`.
     - **Testy:** EditMode `VersionStampTests` 3 z 3, PlayMode `MenuPlayTests` a `TouchMenuPlayTests` 14 z 14.
-    - **Dál:** APK v0.246.0 pro telefon (`AndroidBuild.Release`), pak doladit Enta, nebo vlny Smrtky, podle uživatele.
+    - **v0.246.1:** APK nese verzi v názvu (`CrimsonVeil-0.246.1.apk`, `AndroidBuild.ApkName`), aby ji uživatel viděl na stránce ke stažení. Po úspěšném buildu se starší APK stejného druhu i se složkou symbolů (asi 700 MB) smažou. EditMode `VersionStampTests` 4 z 4.
+    - **Dál:** APK v0.246.1 pro telefon (`AndroidBuild.Release`), pak doladit Enta, nebo vlny Smrtky, podle uživatele.
   - **v0.245.0, větev `newBosses` (uživatel: „2 a pak hned 1“, 1 = vlny Enta; backlog: „kořeny jako běžící vlna a hřeben místo jednotlivých bodců; z koruny padají větve“):**
     - **Hotovo:** Ent střídá tři vlny (běžící kořeny, hřeben vysokých houštin s mezerou, větve vymrštěné z koruny). Pod polovinou se kořeny vracejí od zdí a jsou dvě řady hřebene, pod pětinou jdou vždy dvě vlny za sebou. Podrobnosti jsou v CHANGELOGu a v `Docs/claude/ent-boss.md` (oddíl Waves).
     - **Opraveno během práce:**

@@ -5,6 +5,12 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.246.1] – 2026-12-10
+### Změněno
+- **APK pro telefon nese verzi v názvu:** `CrimsonVeil-0.246.1.apk`, vývojový `CrimsonVeil-0.246.1-dev.apk`. Na stránce ke stažení v telefonu je tak vidět, o kterou verzi jde. Po úspěšném buildu se starší APK stejného druhu i se složkou symbolů (asi 700 MB) smažou, aby verze nezaplnily disk.
+### Testy
+- EditMode `VersionStampTests` (nový `ThePhonesApk_IsNamedWithTheVersion`).
+
 ## [0.246.0] – 2026-12-10
 ### Přidáno
 - **Číslo verze ve hře** (uživatel: „začni ty verze číslovat ať je vidět co je to za verzi. Ta verze bude propsaná i uvnitř hry v menu. To samé samozřejmě i ve verzi pro PC“):

@@ -5,9 +5,13 @@ Since v0.205 the game builds for Android. The user's phone is a Xiaomi 2506BPN68
 is not committed).
 
 ## 1. Build
-- Unity menu **Crimson Veil/Build/Android (telefon)** → `Builds/Android/CrimsonVeil.apk` (release), or
-  **… Android vývojový (log na tento počítač)** → `Builds/Android/CrimsonVeil-dev.apk` (development: profiler
-  markers, frame timing, log sent to this computer).
+- Unity menu **Crimson Veil/Build/Android (telefon)** → `Builds/Android/CrimsonVeil-<verze>.apk` (release), or
+  **… Android vývojový (log na tento počítač)** → `Builds/Android/CrimsonVeil-<verze>-dev.apk` (development:
+  profiler markers, frame timing, log sent to this computer).
+- **Version (v0.246.0+):** the top released section of `CHANGELOG.md`, stamped by `Editor/VersionStamp.cs` into
+  `bundleVersion` and the version code (0.246.1 = 246001), shown in the title screen's bottom right corner and in the
+  APK's name. Build only after the commit, so the version matches it. After a successful build the older APKs of the
+  same kind and their `_BackUpThisFolder_…` symbol folders (~700 MB each) are deleted.
 - From Claude: `execute_code` with `EditorApplication.delayCall += () => CrimsonVeil.EditorTools.AndroidBuild.Development();`
   (or `.Release()`), then bring Unity to the front (the build stalls in the background: keybd_event Alt +
   SetForegroundWindow). Check the game is not playing first. Takes ~10 min; the first switch to Android imports

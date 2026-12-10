@@ -404,12 +404,6 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Mělo by se (otevřené chyby a dluhy)
 
-### Přestavba prefabu bosse tiše mění jeho pohyby z Meshy · S  [návrh, nalezeno ve v0.244.0, čeká na rozhodnutí]
-- **Co:** `HeroMocapBaker.ConfigureSources` (menu „Import sources as humanoid“) prochází celé `Art/Mocap`, tedy i surové pohyby bossů v `Art/Mocap/meshy/<boss>/<pohyb>/motion.fbx`. Přepne je na humanoidní import (`.meta` mají `animationType: 3`, všechny z 2026-12-09 11:14). `MotionBaker.BakeCreature` je ale peče při každé přestavbě prefabu bosse, a z humanoidního importu (Unity je přepočítá přes avatar) vyjdou jiné natočení kostí i jiné načasování. U Katova řevu začátek pohybu (`leadIn`) 0,27 s místo uložených 0,8 s.
-- **Koho se to týká:** Kat má v gitu pohyby z původního importu (v0.220.0). Ve v0.244.0 jsem je po přestavbě prefabu vrátil. Řezník, Morový doktor, Šašek, Mnich, Přízrak a Ent mají od v0.228.0–v0.233.0 v gitu pohyby už z humanoidního importu, a ty uživatel na snímcích viděl.
-- **Návrh:** `HeroMocapBaker` vynechá složky bossů a `MotionBaker` si před pečením nastaví obecný import (Generic). Pak by se pohyby šesti bossů vrátily k původním, takže je potřeba je zkontrolovat snímky. Nebo naopak nechat humanoidní a přepéct i Kata.
-- **Dopady:** pohyby a načasování úderů bossů (`strikeAt`, `leadIn`), testy bossů, snímky. Do rozhodnutí po každé přestavbě Katova prefabu vrátit `git checkout -- Assets/_CrimsonVeil/Art/Enemy/Motion/Executioner/`.
-
 ### Zadrhnutí při prvním objevení hrdiny · S  [návrh]
 - **Co:** první vytvoření nového hrdiny v editoru trvá ~4,8 s (načtení sítě 176 tisíc vrcholů, kompilace shaderu), každé další ~0,16 s (`Awake`: dvakrát `BakeMesh` celé sítě v `HeroAnimator.SetupContacts` a `SetupBodyPoints`).
 - **Návrh:** jeden společný bake, stupně detailu (LOD) pro nižší úrovně, předehřátí shaderu při načítání. Ve v0.153 už `SetupContacts` bere jen vzorek 30 tisíc vrcholů.
@@ -623,6 +617,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 ---
 
 ## Hotovo (posledních pár, pak smazat)
+- v0.244.1 – přestavba prefabu bosse už nemění jeho pohyby z Meshy: surové pohyby bossů zůstávají v obecném importu (kromě Řezníkova seku, švihu a chůze), šest bossů hraje zase pohyby jako před 2026-12-09 (uživatel: „2“).
 - v0.116.0 – model řezníka (první boss), 2,99 m, se sekáčkem a hákem.
 - v0.115.1 – body šály a zbraní z playtestů: při vylézání na hranu se hrdina ničeho nedrží nejvýš 1–2 snímky (dřív 0,06 s), prstenec štítu bez zubů. Šála po saltu se už nemuchlá a zbraně jsou ve stylu šály, ověřeno na snímcích.
 - v0.115.0 – ukládání hry u checkpointů, „Pokračovat“ v menu, zabití nepřátelé a sebrané úlomky zůstávají pryč.

@@ -70,6 +70,9 @@ namespace CrimsonVeil.EditorTools
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 if (path.StartsWith(SourceDir + "/Reference/")) continue;
+                // (v0.244.1) a boss's raw move stays generic (MotionBaker.KeepGeneric), but for those the Butcher's
+                // clips are retargeted from
+                if (MotionBaker.IsBossRaw(path) && !BossMocapBaker.IsSource(path)) continue;
                 var imp = AssetImporter.GetAtPath(path) as ModelImporter;
                 if (imp == null) continue;
                 // A source on another rig than Mixamo's (Quaternius' universal library, CC0) is a humanoid of its own

@@ -51,6 +51,7 @@ namespace CrimsonVeil.EditorTools
 
         public static BakedMotion Bake(string fbx, string asset, Map[] maps)
         {
+            KeepGeneric(fbx);
             var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
             if (src == null) return AssetDatabase.LoadAssetAtPath<BakedMotion>(asset);
             AnimationClip clip = null;
@@ -169,6 +170,31 @@ namespace CrimsonVeil.EditorTools
         /// <summary>(v0.220.0) Where a creature's raw moves are (Meshy downloads, kept out of git: 16 MB each with the
         /// figure) and where its baked moves go (in git).</summary>
         public const string RawFolder = "Assets/_CrimsonVeil/Art/Mocap/meshy/";
+
+        /// <summary>(v0.244.1) Whether <paramref name="path"/> is a boss's raw move (RawFolder/&lt;creature&gt;/&lt;key&gt;/motion.fbx),
+        /// not one of the hero's sources beside them (RawFolder/&lt;key&gt;/motion.fbx).</summary>
+        public static bool IsBossRaw(string path)
+        {
+            if (string.IsNullOrEmpty(path) || !path.StartsWith(RawFolder)) return false;
+            return path.Substring(RawFolder.Length).Split('/').Length == 3;
+        }
+
+        /// <summary>(v0.244.1) A boss's raw move is baked from its own generic import, as all the committed moves were
+        /// (v0.220.0-v0.227). Since 2026-12-09 the hero's humanoid set-up (<see cref="HeroMocapBaker.ConfigureSources"/>,
+        /// run by <see cref="BossMocapBaker.BakeButcher"/>) took them in too: sampled through a humanoid avatar each rebuilt
+        /// prefab baked other turns and other beats (the Executioner's roar began 0.27 s in, not 0.8). The Butcher's
+        /// chop, sweep and walk stay humanoid (<see cref="BossMocapBaker.IsSource"/>: his clips are retargeted from them,
+        /// and so were their baked moves, which he does not play). Returns whether it had to be set back.</summary>
+        public static bool KeepGeneric(string fbx)
+        {
+            if (!IsBossRaw(fbx) || BossMocapBaker.IsSource(fbx)) return false;
+            var imp = AssetImporter.GetAtPath(fbx) as ModelImporter;
+            if (imp == null || imp.animationType == ModelImporterAnimationType.Generic) return false;
+            imp.animationType = ModelImporterAnimationType.Generic;
+            imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            imp.SaveAndReimport();
+            return true;
+        }
 
         /// <summary>(v0.220.0) Bakes every raw move of <paramref name="creature"/> (Art/Mocap/meshy/&lt;creature&gt;/&lt;key&gt;/motion.fbx)
         /// into Art/Enemy/Motion/&lt;Creature&gt;/&lt;key&gt;.asset; then returns all its baked moves (also on a computer

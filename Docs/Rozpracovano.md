@@ -282,6 +282,13 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.244.1, větev `newBosses` (uživatel na otázku „Čím mám pokračovat? 1. Vlny Enta 2. Opravit pohyby bossů“: „2 a pak hned 1“):**
+    - **Hotovo:** surové pohyby bossů z Meshy se pečou zase z obecného importu (`MotionBaker.KeepGeneric`, `HeroMocapBaker.ConfigureSources` je vynechá). Humanoidní zůstal jen Řezníkův sek, švih a chůze (`BossMocapBaker.IsSource`), protože ty se převádějí přes avatara.
+    - **Ověřeno:** pečení z obecného importu vyšlo u Katova řevu přesně jako v gitu (odchylka 0°). U Řezníka, Morového doktora, Šaška, Mnicha, Přízraka a Enta vyšlo přesně jako před 9. 12. (`af82f4a^`). Soubory jsou vrácené z gitu z té verze, aby diff neměl šum v desetinných místech.
+    - **Snímky** (necommitovat): `scratchpad/readme/cmp_butchall.png`, `cmp_plagueall.png`, `cmp_jesterall.png`, `cmp_monkall.png`, `cmp_entall.png`, `cmp_wraithall.png`. Vlevo je humanoidní pohyb (dosavadní git), vpravo vrácený. Složky `*_hum` jsou snímky „před“. V `TempReadmeMedia.BossMoveStills` je dočasně `OnlyCaptured`.
+    - **Rozdíly na snímcích:** žádné zlomené končetiny ani zbraň v těle. Řezník drží sekáček v nápřahu masa výš a v krytu svisleji. Mnich má v nápřahu řemdih vidět u štítu. U Šaška se liší načasování (víc nebo méně kopií při rozdělení). Ent, Morový doktor a Přízrak se liší jen málo.
+    - **Testy:** EditMode `BossMotionImportTests` a `HeroMocapTests` 31 z 31. PlayMode Butcher, ButcherWaves, PlagueDoctor, PlagueWaves, Jester, JesterWaves, Ent, Creature a BestiaryModel 94 z 94.
+    - **Dál:** vlny Enta (uživatel: „a pak hned 1“).
   - **v0.244.0, větev `newBosses` (uživatel vybral „3“ = skutečné modely Katových ostří a kůlů a dodal „A ať ty ostří vypadají různorodě“; koncepty schválil odpovědí „Ani“, kterou jsem vzal jako „Ano“ a napsal mu to):**
     - **Hotovo:** pět různých ostří gilotin a tři druhy kůlů z TRELLIS podle konceptů z ChatGPT (`ArtSource/ref/weapons/exec_guillotines.png`, `exec_stakes.png`). V Katově modelu jsou jako skryté předlohy (`ArtSource/ai_hazards.py`, nový skript). Vlna z nich dělá kopie a vedle sebe nikdy nedá dvě stejné (`ExecutionerShapes.Pick`). Podrobnosti jsou v CHANGELOGu a v `Docs/claude/executioner-boss.md`.
     - **Snímky** (klip `TempReadmeMedia.M119_ExecutionerModels`, necommitovat): `scratchpad/readme/execmodels/`.
@@ -295,7 +302,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
       - Krev na ostří 2 sahá výš a je souvislejší než tenké stružky na konceptu.
       - Detaily jsou při 3 000 trojúhelnících měkčí: nýty na záplatách ostří 3 jsou jehlany, ne kopule, a ornament ostří 4 je hrubší.
       - Kůly 2 a 3 jsou stažené na šířku 0,8 m (z 1,14 m a 1,03 m), takže jsou štíhlejší než na konceptu.
-    - **Nalezeno mimo úkol:** přestavba prefabu bosse tiše mění jeho pohyby z Meshy. `HeroMocapBaker` přepnul jejich surový import na humanoidní. U Kata jsem uložené pohyby vrátil (`git checkout`), návrh je v `Docs/Backlog.md` v části „Mělo by se“ a čeká na rozhodnutí uživatele.
+    - **Nalezeno mimo úkol:** přestavba prefabu bosse tiše mění jeho pohyby z Meshy. `HeroMocapBaker` přepnul jejich surový import na humanoidní. U Kata jsem uložené pohyby vrátil (`git checkout`). Opraveno ve v0.244.1.
     - **Testy:** EditMode `ExecutionerLogicTests` 8 z 8, PlayMode `ExecutionerPlayTests` a `ExecutionerWavesPlayTests` 19 z 19.
     - **Dál:** vlny Enta a Smrtky podle `Docs/Backlog.md`. Skutečné modely Šaškových překážek jen na pokyn uživatele.
   - **v0.243.0, větev `newBosses` (uživatel na otázku „Čím mám pokračovat? 1. Vlny Kata… 2. Modely pro Šaška…“: „1“):**

@@ -5,6 +5,18 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.244.1] – 2026-12-10
+### Opraveno
+- **Přestavba prefabu bosse tiše měnila jeho pohyby z Meshy** (uživatel na otázku „Čím mám pokračovat?“: „2“ = vrátit všem původní import a zkontrolovat je na snímcích).
+  - **Příčina:** od 2026-12-09 přepnulo nastavení hrdinových zdrojů (`HeroMocapBaker.ConfigureSources`, spouští ho i pečení Řezníkových klipů) na humanoidní import i surové pohyby bossů. Každá přestavba prefabu je pak zapekla přes humanoidního avatara, s jiným natočením kostí a jiným načasováním. Katův řev například začínal po 0,27 s místo 0,8 s.
+  - **Oprava:** surové pohyby bossů zůstávají v obecném importu (Generic) a `MotionBaker.KeepGeneric` ho před pečením sám vrátí. Humanoidní zůstávají jen Řezníkův sek, švih a chůze, ze kterých se jeho klipy převádějí přes avatara (`BossMocapBaker.IsSource`).
+  - **Pohyby:** Řezník, Morový doktor, Šašek, Mnich se štítem, Přízrak a Ent hrají zase pohyby z obecného importu, číselně přesně jako před 9. 12. Kat a Smrtka je měli pořád a nemění se.
+  - Na srovnávacích snímcích nemá žádný boss zlomené končetiny ani zbraň v těle. Rozdíl je jen v poloze zbraně v některých nápřazích a v načasování.
+  - Řezníkův nepoužívaný pohyb „chop2“ je nově zapečený z obecného importu.
+### Testy
+- `BossMotionImportTests`: rozliší surový pohyb bosse od hrdinových zdrojů a hlídá, že surové pohyby bossů zůstávají v obecném importu a Řezníkovy zdroje v humanoidním.
+- Cílené: EditMode `BossMotionImportTests` a `HeroMocapTests` 31 z 31. PlayMode Řezník, Morový doktor, Šašek (i s vlnami), Ent, tvorové a bestiář 94 z 94.
+
 ## [0.244.0] – 2026-12-10
 ### Přidáno
 - **Skutečné modely Katových ostří a kůlů** (uživatel: „3. A ať ty ostří vypadají různorodě“). Podle konceptů (`ArtSource/ref/weapons/exec_guillotines.png`, `exec_stakes.png`, uživatel je schválil) vzniklo v TRELLIS pět ostří gilotin a tři druhy kůlů:

@@ -41,6 +41,15 @@ namespace CrimsonVeil.EditorTools
             I(CrimsonVeil.Combat.ButcherMoves.Walk, "meshy/butcher/walk/motion.fbx", true, gait: true),
         };
 
+        /// <summary>(v0.244.1) Whether a raw move is one of these recipes' sources: those are taken through a humanoid
+        /// avatar (<see cref="HeroMocapBaker.Bake"/>) and so stay humanoid; every other boss's raw move stays generic
+        /// (<see cref="MotionBaker.KeepGeneric"/>).</summary>
+        public static bool IsSource(string path)
+        {
+            foreach (var r in Butcher) if (path == HeroMocapBaker.SourceDir + "/" + r.source) return true;
+            return false;
+        }
+
         [MenuItem("Crimson Veil/Mocap/Bake Butcher clips")]
         public static string BakeButcher() => Bake(Butcher, ButcherModel, ButcherOut, ButcherLibrary);
 

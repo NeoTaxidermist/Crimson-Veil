@@ -6,10 +6,12 @@ namespace CrimsonVeil.Combat
     /// <summary>
     /// The Ent's root (v0.141): the floor cracks where the hero stood (ink spurting, the telegraph), and after
     /// <see cref="Warning"/> s a root spike bursts out there, throwing up whoever is on it.
+    /// (v0.245.0) No longer under the hero: one great root where the Ent drove its arms into the earth, its waves of roots
+    /// (<see cref="RootSurge"/>) running out from it.
     /// </summary>
     public sealed class RootSpike : MonoBehaviour
     {
-        public const float Warning = 0.75f, Rise = 0.12f, Stand = 0.8f, Sink = 0.4f, HalfWidth = 0.75f, Height = 3.4f;
+        public const float Warning = ArenaWaves.Warning, Rise = 0.12f, Stand = 0.8f, Sink = 0.4f, HalfWidth = 0.75f, Height = 3.4f;
         static readonly List<RootSpike> all = new List<RootSpike>();
         public static IReadOnlyList<RootSpike> All => all;
 
@@ -53,6 +55,13 @@ namespace CrimsonVeil.Combat
 
         void OnEnable() => all.Add(this);
         void OnDisable() => all.Remove(this);
+
+        /// <summary>(v0.245.0) Its Ent fell: the root that has not burst never does.</summary>
+        public static void Calm(GameObject thrower)
+        {
+            for (int i = all.Count - 1; i >= 0; i--)
+                if (all[i] != null && all[i].thrower == thrower && !all[i].Burst) Destroy(all[i].gameObject);
+        }
 
         void Update()
         {

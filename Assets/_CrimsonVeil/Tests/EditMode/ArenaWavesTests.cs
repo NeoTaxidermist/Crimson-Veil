@@ -52,6 +52,31 @@ namespace CrimsonVeil.Tests
             }
         }
 
+        /// <summary>(v0.245.0) A run coming back from the walls strikes every place of the run again, from the walls in,
+        /// and never sooner than its pause after the run went by - a hero who jumped it has landed before he must jump
+        /// again.</summary>
+        [Test]
+        public void AnEcho_ComesBackFromTheWalls_NeverSoonerThanItsPauseAfterTheRunWentBy()
+        {
+            foreach (float from in new[] { -17f, -3f, 0f, 6f, 18f })
+            {
+                var run = ArenaWaves.Run(Left, Right, from, Ent.RunSpacing, Ent.RunSpeed, 0.4f);
+                var back = ArenaWaves.Echo(Left, Right, from, Ent.RunSpacing, Ent.RunSpeed, Ent.EchoPause, 0.4f);
+                Assert.AreEqual(run.Count - 1, back.Count, $"from {from}: every place again but where it began");
+                foreach (var c in back)
+                {
+                    var out_ = run.Single(r => Mathf.Abs(r.x - c.x) < 1e-3f);
+                    Assert.That(c.delay - out_.delay, Is.GreaterThanOrEqualTo(Ent.EchoPause - 1e-3f), $"from {from}: back at {c.x:0.0} too soon after it went by");
+                }
+                // from the walls in: on each side the nearer the wall, the sooner
+                foreach (int side in new[] { -1, 1 })
+                {
+                    var xs = back.Where(c => Mathf.Sign(c.x - from) == side).OrderBy(c => Mathf.Abs(c.x - from)).ToArray();
+                    for (int i = 1; i < xs.Length; i++) Assert.That(xs[i].delay, Is.LessThan(xs[i - 1].delay), $"from {from}: it comes in from the wall");
+                }
+            }
+        }
+
         [Test]
         public void AlternateBeats_StrikeWhereItWasSafe_AndLeaveWhereItStruck()
         {

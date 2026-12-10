@@ -11,6 +11,7 @@ namespace CrimsonVeil.Combat
     /// every cell gives its own warning (<see cref="Warning"/>) before it strikes, so the warnings run ahead of the wave.
     /// <list type="bullet">
     /// <item><b>Run</b>: from a point on to both ends of the hall, quicker than the hero runs - jumped or dashed through.</item>
+    /// <item><b>Echo</b> (v0.245.0): a run coming back from the ends of the hall, a while after it reached them.</item>
     /// <item><b>Comb</b>: the whole row at once but for a gap away from the hero - reached within the warning.</item>
     /// <item><b>Alternate</b>: every other cell, then the others, in a beat - stepped from one to the next.</item>
     /// </list>
@@ -21,8 +22,12 @@ namespace CrimsonVeil.Combat
         public const float Warning = 0.7f;
         /// <summary>How near the hall's walls cells reach.</summary>
         public const float WallMargin = 0.45f;
-        /// <summary>The hall as far as it is looked for either way (beyond that the wave stops).</summary>
-        public const float FarthestWall = 24f;
+        /// <summary>The hall as far as it is looked for either way (beyond that the wave stops). (v0.245.0: 24 m till then -
+        /// a boss by one wall of its 40 m hall left the far end of it out of its waves: now the whole hall from either end.)</summary>
+        public const float FarthestWall = 42f;
+        /// <summary>(v0.245.0) How far a boss knows the hero once the fight is on: anywhere in its hall (48 m, as it was
+        /// since v0.239.0).</summary>
+        public const float HallSight = 48f;
 
         public readonly struct Cell
         {
@@ -45,6 +50,27 @@ namespace CrimsonVeil.Combat
             {
                 float x = fromX + k * spacing;
                 cells.Add(new Cell(x, startDelay + Mathf.Abs(x - fromX) / speed));
+            }
+            return cells;
+        }
+
+        /// <summary>
+        /// (v0.245.0) A run coming back: the cells of <see cref="Run"/> (with the same <paramref name="startDelay"/> and
+        /// <paramref name="speed"/>) struck again from the end of the hall in to <paramref name="fromX"/>, each side setting
+        /// off <paramref name="pause"/> s after the run out reached its last cell - so at any place it comes back no sooner
+        /// than <paramref name="pause"/> s after it went by (the cell at <paramref name="fromX"/> itself it leaves out).
+        /// </summary>
+        public static List<Cell> Echo(float left, float right, float fromX, float spacing, float speed, float pause, float startDelay = 0f)
+        {
+            var cells = new List<Cell>();
+            if (spacing <= 0f || speed <= 0f || right <= left) return cells;
+            fromX = Mathf.Clamp(fromX, left, right);
+            int back = Mathf.FloorToInt((fromX - left) / spacing + 1e-4f), on = Mathf.FloorToInt((right - fromX) / spacing + 1e-4f);
+            for (int k = -back; k <= on; k++)
+            {
+                if (k == 0) continue;
+                float x = fromX + k * spacing, end = k < 0 ? back * spacing : on * spacing;
+                cells.Add(new Cell(x, startDelay + end / speed + pause + (end - Mathf.Abs(x - fromX)) / speed));
             }
             return cells;
         }
@@ -97,6 +123,35 @@ namespace CrimsonVeil.Combat
             float x = heroX + side * reach;
             if (x < lo || x > hi) x = heroX - side * reach;
             return Mathf.Clamp(x, lo, hi);
+        }
+
+        /// <summary>
+        /// (v0.243.0 the Executioner's rows of blades, shared since v0.245.0) Where each of <paramref name="rows"/> combs
+        /// leaves its gap: the first some way from the hero, on his side away from the boss (<see cref="GapFor"/>); each next
+        /// one <paramref name="step"/> m on toward the boss - no standing off - but never within <paramref name="nearHim"/> m
+        /// of him (then back the other way), and always within the hall.
+        /// </summary>
+        public static float[] Gaps(int rows, float heroX, float left, float right, float bossX, float gapHalf, float reach, float step, float nearHim)
+        {
+            var gaps = new float[Mathf.Max(1, rows)];
+            float lo = left + WallMargin + gapHalf, hi = right - WallMargin - gapHalf;
+            gaps[0] = Mathf.Clamp(GapFor(heroX, left, right, gapHalf, reach, bossX), lo, hi);
+            float dir = Mathf.Sign(bossX - gaps[0] + 0.001f);
+            for (int i = 1; i < gaps.Length; i++)
+            {
+                // a step on toward him, else back the other way; cramped between him and a wall, as near a step as the
+                // room on this side of him allows (never past him: the hero would have to get by him)
+                float prev = gaps[i - 1], side = Mathf.Sign(prev - bossX + 0.001f), best = prev, score = float.MaxValue;
+                foreach (float c in new[] { prev + dir * step, prev - dir * step, lo, hi, bossX - nearHim, bossX + nearHim })
+                {
+                    if (c < lo - 1e-4f || c > hi + 1e-4f || Mathf.Abs(c - bossX) < nearHim - 1e-4f || Mathf.Sign(c - bossX + 0.001f) != side) continue;
+                    float s = Mathf.Abs(Mathf.Abs(c - prev) - step) + (Mathf.Sign(c - prev) == dir ? 0f : 0.01f);
+                    if (s < score) { score = s; best = c; }
+                }
+                if (Mathf.Abs(best - prev) > 1e-3f) dir = Mathf.Sign(best - prev);
+                gaps[i] = Mathf.Clamp(best, lo, hi);
+            }
+            return gaps;
         }
 
         /// <summary>

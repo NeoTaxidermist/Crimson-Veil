@@ -99,14 +99,14 @@ The v0.141 model was a smooth pillar with hoses for boughs. Rebuilt in `ent_buil
   spawned in `Start` at each `Hang.<n>` and hung there: `HangedMan.Hang(anchor, length)` makes the rope's top follow the
   bough (kept in the play's plane, z of the body); `HangedMan.CutDown()` drops one as if its rope were cut. Rope lengths
   are worked out from the bough's height (see Size). While they hang it heals 0.12/s each.
-- **Roots** (`RootSpike.Raise`): the floor cracks (ink spurting, 0.75 s), then the spike bursts up (scaled 1.5x, risen
-  out of the floor, `FallingHook.HangDown` + turned over to stand it up); a hero on it is thrown up. Phase 2: a second
-  one 2.2 m on.
+- **Roots** (`RootSpike.Raise`): the floor cracks (ink spurting, 0.7 s), then the spike bursts up (scaled 1.5x, risen
+  out of the floor, `FallingHook.HangDown` + turned over to stand it up); a hero on it is thrown up. Since v0.245.0 it
+  is the one great root where its arms go into the earth (2.2 m before it) for a wave of roots - see Waves.
 - **Sweep**: a bough swept low at 4.3 m (Crush). **Throw**: the hanged man nearest the hero torn off and flung
   (`ThrownBody`, his look cloned from his Visual). **Noose** (`DroppedNoose`): let down over the hero, follows him only
   0.2 s, falls in 0.55 s; still under it he is yanked up (knockback 14 up, 0.8 s).
-- Choice (`EntLogic.Choose`): facing and near - sweep; facing, further - throw (while one hangs); seen at all - roots
-  (they reach behind it too); facing - noose.
+- Choice (`EntLogic.Choose`): facing and near - sweep; facing, further - throw (while one hangs); seen at all - its
+  wave (roots, or its crown shaken for the boughs); facing - noose.
 - **Bark** x0.6 from the front, back x1; a blow makes it bleed 3 s and a bleeding wound takes x1.2 (any side). Shields
   do not stagger a tree.
 - **Phases**: under half it groans and shakes all the hanged off (no more healing; roots quicker); under a fifth it
@@ -114,6 +114,34 @@ The v0.141 model was a smooth pillar with hoses for boughs. Rebuilt in `ent_buil
 - Sounds: `TreeGroan`, `BoughSweep`, `BarkSplit`, `RootBurst` (+ RopeSwoosh, RopeCreak, RopeLatch, MeatSplat, BossStep).
 - Room `EntRoom` (the boss hall, the Ent 3 m further in), sixth menu card "Ent", picture `Resources/Chapters/EntRoom.jpg`.
 - Tests: `EntPlayTests` (7), `EntLogicTests` (4), a menu card test (the Ent and its 4 hanged, nothing else).
+
+## Waves (v0.245.0, the Backlog: "kořeny jako běžící vlna a hřeben místo jednotlivých bodců; z koruny padají větve")
+Built on the shared `ArenaWaves` (`Combat/ArenaWaves.cs`, its summary lists the patterns). Hazards in
+`Combat/Creatures/EntHazards.cs`, all code shapes (`EntShapes`, `HazardMesh.Tube`), painted `HazardPaint.Bark`/`Leaf`
+(the Ent as the ink draws it: smooth charcoal, crimson tips and broken ends).
+- **By turns** (`EntLogic.WaveFor(phase, turn)`, every `WaveEvery` 7 / 5.5 / 4.5 s, the first `WaveFirst` 2.5 s after the
+  fight is on): phase 1 Run, Comb, Boughs; phase 2 RunAndBack, Comb, Boughs; phase 3 CombThenRun and BoughsThenRun by
+  turns. Never the same twice running.
+- **Roots** (state `Roots`, arms in the earth 1.8 s): the great root (`RootSpike`) at the bite, then
+  - **Run**: low clumps (`RootSurge`, 1.4 m, 0.9 m apart) running from the bite to both walls at 10 m/s (quicker than
+    the hero's 8): jump them, or dash through as they burst (they strike only as they burst, 0.12 s; then stand).
+    **RunAndBack** (phase 2): `ArenaWaves.Echo` brings them back from the walls, never sooner than 1.4 s after the run
+    went by at any place (row 1).
+  - **Comb**: tall thickets (3 m, 1.2 m apart, thorny for as long as they stand, 0.98 s - longer than the hero stays
+    over them with both his jumps) the whole hall at once but for a gap 3 m from the hero away from the Ent
+    (`ArenaWaves.Gaps`, shared with the Executioner); phase 2+: two rows 1.9 s apart, the second's gap a step (3.2 m)
+    on toward the Ent, never within 4.5 m of it.
+  - None within `RootClear` 1.6 m of the Ent wherever it has walked (`Ent.Spares`).
+- **Boughs** (states `ShakeWindup` 0.8 s, `Shake` 1.6 s - the groan's move): `FallingBough`s flung out of its crown
+  (`Ent.Crown`) during the 0.7 s warning to high over their places (8.7 m, under any ceiling), then they fall (Crush,
+  standing or crouched) and shatter. `ArenaWaves.Alternate`, 1.8 m apart, beats 1.1 s, 4 beats (6 under half its life):
+  step to where the last beat fell. None on its own crown (`BoughClear` 1.8 m).
+- **Open**: in `Roots` and `Shake` its bark turns no blow (`EntLogic.Share(..., open)`).
+- **Felled**: `RootSurge.Calm`, `FallingBough.Calm`, `RootSpike.Calm` - nothing strikes after it.
+- `ArenaWaves.FarthestWall` is 42 m since (a boss by one wall of its 40 m hall left the far end out); hall sight is its
+  own `ArenaWaves.HallSight` 48 m.
+- Tests: `EntWavesPlayTests` (7: each wave on the real hero, the turns, the echo, felled mid-wave, the standoff),
+  `EntLogicTests` (+3), `ArenaWavesTests` (+1, the echo). Shots: `TempReadmeMedia.M120_EntWaves`, `M121_EntWavesInk`.
 
 ## Not done yet
 - Balance by play.

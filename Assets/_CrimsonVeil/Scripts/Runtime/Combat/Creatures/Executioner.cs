@@ -256,7 +256,7 @@ namespace CrimsonVeil.Combat
             var pos = transform.position;
             float dx = HasTarget ? target.Position.x - pos.x : 0f;
             // (v0.243.0, as the other bosses since v0.239.0) once the fight is on he knows the hero anywhere in his hall
-            bool sees = HasTarget && (Mathf.Abs(dx) < SightRange || (fightOn && Mathf.Abs(dx) < ArenaWaves.FarthestWall * 2f))
+            bool sees = HasTarget && (Mathf.Abs(dx) < SightRange || (fightOn && Mathf.Abs(dx) < ArenaWaves.HallSight))
                         && Mathf.Abs(target.Position.y - pos.y) < 4f;
             int want = sees ? (dx >= 0f ? 1 : -1) : Facing;
             if (want != Facing && Current == State.Walk)
@@ -920,28 +920,7 @@ namespace CrimsonVeil.Combat
         /// other way), and always within the hall.
         /// </summary>
         public static float[] GuillotineGaps(float heroX, float left, float right, float bossX)
-        {
-            var gaps = new float[Executioner.Rows];
-            float lo = left + ArenaWaves.WallMargin + Executioner.GapHalf, hi = right - ArenaWaves.WallMargin - Executioner.GapHalf;
-            gaps[0] = Mathf.Clamp(ArenaWaves.GapFor(heroX, left, right, Executioner.GapHalf, Executioner.GapReach, bossX), lo, hi);
-            float dir = Mathf.Sign(bossX - gaps[0] + 0.001f);
-            for (int i = 1; i < gaps.Length; i++)
-            {
-                // a step on toward him, else back the other way; cramped between him and a wall, as near a step as the
-                // room on this side of him allows (never past him: the hero would have to get by his axe)
-                float prev = gaps[i - 1], side = Mathf.Sign(prev - bossX + 0.001f), best = prev, score = float.MaxValue;
-                foreach (float c in new[] { prev + dir * Executioner.GapStep, prev - dir * Executioner.GapStep, lo, hi,
-                                            bossX - Executioner.GapNearHim, bossX + Executioner.GapNearHim })
-                {
-                    if (c < lo - 1e-4f || c > hi + 1e-4f || Mathf.Abs(c - bossX) < Executioner.GapNearHim - 1e-4f || Mathf.Sign(c - bossX + 0.001f) != side) continue;
-                    float s = Mathf.Abs(Mathf.Abs(c - prev) - Executioner.GapStep) + (Mathf.Sign(c - prev) == dir ? 0f : 0.01f);
-                    if (s < score) { score = s; best = c; }
-                }
-                if (Mathf.Abs(best - prev) > 1e-3f) dir = Mathf.Sign(best - prev);
-                gaps[i] = Mathf.Clamp(best, lo, hi);
-            }
-            return gaps;
-        }
+            => ArenaWaves.Gaps(Executioner.Rows, heroX, left, right, bossX, Executioner.GapHalf, Executioner.GapReach, Executioner.GapStep, Executioner.GapNearHim);
     }
 
     /// <summary>His body's poses (angles in degrees; armL is the axe arm).</summary>

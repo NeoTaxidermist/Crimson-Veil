@@ -286,7 +286,7 @@ namespace CrimsonVeil.Combat
             float dx = HasTarget ? target.Position.x - pos.x : 0f;
             // (v0.238.0, the user: "teď víceméně můžu útočit na nepřátele lukem nebo bičem a nic moc se mi nestane": struck
             // from beyond his sight he stood and took it) once the fight is on he knows the hero anywhere in his hall
-            bool sees = HasTarget && (Mathf.Abs(dx) < SightRange || (fightOn && Mathf.Abs(dx) < ArenaWaves.FarthestWall * 2f))
+            bool sees = HasTarget && (Mathf.Abs(dx) < SightRange || (fightOn && Mathf.Abs(dx) < ArenaWaves.HallSight))
                         && Mathf.Abs(target.Position.y - pos.y) < 4f;
 
             // he turns slowly, and only while walking: the opening to get behind him

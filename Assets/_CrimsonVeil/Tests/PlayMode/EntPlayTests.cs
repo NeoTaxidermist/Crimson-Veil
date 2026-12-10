@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using CrimsonVeil.Combat;
 using CrimsonVeil.Player;
 using CrimsonVeil.Veil;
@@ -78,6 +79,8 @@ namespace CrimsonVeil.Tests
             if (root != null) Object.Destroy(root);
             foreach (var h in Object.FindObjectsByType<HangedMan>(FindObjectsSortMode.None)) Object.Destroy(h.gameObject);
             foreach (var r in Object.FindObjectsByType<RootSpike>(FindObjectsSortMode.None)) Object.Destroy(r.gameObject);
+            foreach (var r in Object.FindObjectsByType<RootSurge>(FindObjectsSortMode.None)) Object.Destroy(r.gameObject);
+            foreach (var r in Object.FindObjectsByType<FallingBough>(FindObjectsSortMode.None)) Object.Destroy(r.gameObject);
             foreach (var b in Object.FindObjectsByType<ThrownBody>(FindObjectsSortMode.None)) Object.Destroy(b.gameObject);
             foreach (var n in Object.FindObjectsByType<DroppedNoose>(FindObjectsSortMode.None)) Object.Destroy(n.gameObject);
         }
@@ -138,19 +141,19 @@ namespace CrimsonVeil.Tests
         }
 
         [UnityTest]
-        public IEnumerator ItsRoots_BurstUnderTheHero()
+        public IEnumerator ItsRoots_RunToTheHero_AndBurstUnderHim()
         {
+            // (v0.245.0: a running wave of roots, no longer one spike under him)
             yield return Arena(-8f);
             health.Model.GrantInvulnerability(0.01f);
             float life = health.Model.Current, charge = player.GetComponent<VeilController>().Charge.Value;
             Set("rootsTimer", 0f);
-            yield return Until(() => RootSpike.All.Count > 0, 3f);
-            Assert.Greater(RootSpike.All.Count, 0, "the floor cracks under the hero");
-            var r = RootSpike.All[0];
-            Assert.Less(Mathf.Abs(r.X - player.transform.position.x), 0.5f);
-            yield return Until(() => r == null || r.Burst, 2f);
-            yield return Wait(0.2f);
-            Assert.IsTrue(r != null && r.Struck, "the root bursts out under him");
+            yield return Until(() => RootSurge.All.Count > 0, 3f);
+            Assert.Greater(RootSurge.All.Count, 0, "the floor cracks across the hall");
+            var r = RootSurge.All.OrderBy(k => Mathf.Abs(k.X - player.transform.position.x)).First();
+            Assert.Less(Mathf.Abs(r.X - player.transform.position.x), RootSurge.LowHalf + 0.2f, "under the hero too");
+            yield return Until(() => r == null || r.Struck, 3f);
+            Assert.IsTrue(r != null && r.Struck, "the roots burst out under him");
             Assert.IsTrue(Struck(life, charge));
         }
 
@@ -251,9 +254,9 @@ namespace CrimsonVeil.Tests
             ent.ReceiveHit(new DamageInfo { amount = 0.5f, point = ent.transform.position + new Vector3(-0.7f, 2f, 0f), kind = DamageKind.Pierce, source = player });
             Assert.IsTrue(ent.Alerted && ent.EngagedWithHero, "the arrow told it where he is");
             Set("rootsTimer", 0f);
-            yield return Until(() => RootSpike.All.Count > 0, 3f);
-            Assert.Greater(RootSpike.All.Count, 0, "its roots come for him");
-            Assert.Less(Mathf.Abs(RootSpike.All[0].X - player.transform.position.x), 1f, "under him, however far");
+            yield return Until(() => RootSurge.All.Count > 0, 3f);
+            Assert.Greater(RootSurge.All.Count, 0, "its roots come for him");
+            Assert.Less(RootSurge.All.Min(k => Mathf.Abs(k.X - player.transform.position.x)), 1f, "under him, however far");
         }
 
         [UnityTest]

@@ -5,6 +5,28 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.245.0] – 2026-12-10
+### Přidáno
+- **Vlny Enta** (uživatel: „2 a pak hned 1“, 1 = vlny Enta; v backlogu „kořeny jako běžící vlna a hřeben místo jednotlivých bodců; z koruny padají větve“). Ent střídá tři vlny, nikdy dvakrát stejnou za sebou:
+  - **Běžící kořeny:** zaboří paže do země, kde vyrazí velký kořen, a od něj k oběma zdím běží nízké trsy kořenů rychleji, než hrdina běží (10 m/s). Přeskočit, nebo projet dashem v okamžiku, kdy vyrážejí. Pod polovinou života se vlna vrací od zdí zpátky, na každém místě nejdřív 1,4 s poté, co tam prošla.
+  - **Hřeben:** vysoké trnité houštiny (3 m) přes celou halu kromě mezery 3 m od hrdiny, na straně dál od Enta. Píchají, dokud stojí, takže je nepřeskočí ani dvojitým skokem, jen doběhne do mezery. Pod polovinou života dvě řady, mezera druhé o kus blíž k Entovi.
+  - **Větve z koruny:** zatřese korunou a vymrští z ní suché větve vysoko nad celou halu. Tam se zachvějí a padají ve dvou sadách střídavě (4 takty, pod polovinou 6), stín na zemi ukazuje kam. Přejít tam, kam spadly minulé.
+  - **Pod pětinou života** vždy dvě vlny za sebou (hřeben a pak běžící kořeny, nebo větve a pak kořeny).
+  - **Otevřený:** s pažemi v zemi a při třesení korunou jeho kůra nekryje (zepředu bere plné poškození).
+  - Kořeny ani větve nikdy nevyrazí pod Entem samým. Když padne, nic z jeho vlny už hrdinu nezasáhne.
+  - Vzhled: tvary z kódu, šedočerná kůra jako Ent v tuši, karmínové špičky a ulomené konce, listy jako na jeho koruně.
+- **`ArenaWaves.Echo`** (vlna zpět od zdí) a **`ArenaWaves.Gaps`** (mezery v řadách, dřív jen u Kata, teď společné).
+### Změněno
+- **Vlny dosáhnou přes celou halu z obou konců:** `ArenaWaves.FarthestWall` je 42 m místo 24 m. Boss stojící u jedné zdi 40m haly dřív vynechal její vzdálený konec. Týká se všech bossů s vlnami. Dohled bosse v boji je zvlášť (`ArenaWaves.HallSight`, 48 m jako dosud).
+- Velký kořen Enta (`RootSpike`) se už nevolá pod hrdinu. Je jen jeden, tam kde Ent zaboří paže.
+- Nápovědy bossů v katalogu (Ent, Kat, Šašek, Morový doktor, Řezník) popisují jejich vlny.
+### Opraveno
+- **Katův prefab odkazoval na materiály, které nebyly v gitu:** 16 materiálů jeho ostří a kůlů z TRELLIS (`ExecutionerGuillotine1–5Body*`, `ExecutionerStakes1–3Body*`) přibylo do repozitáře. Na druhém počítači by bez nich ostří a kůly neměly materiál.
+### Testy
+- Nové `EntWavesPlayTests` na skutečném hrdinovi: nízké kořeny (zasáhnou stojícího, skok je přeskočí, dash jimi projede), vysoké (zasáhnou stojícího, skrčeného i skákajícího, z mezery do mezery projde bez zásahu), větve (zasáhnou stojícího i skrčeného, přecházením mezi takty bez zásahu), pořadí vln u Enta, návrat vlny pod polovinou, pád Enta uprostřed vlny a střelec z dálky (padne do 32 s).
+- `EntLogicTests` +3 (pořadí vln, kořeny nebo koruna, každá vlna má jednu cestu ven, i výška dvojitého skoku), `ArenaWavesTests` +1 (vlna zpět).
+- Cílené: EditMode Ent, ArenaWaves, Kat a Morový doktor 31 z 31. PlayMode vlny všech pěti bossů a Ent 43 z 43, po úpravě vzhledu Ent a jeho vlny znovu 21 z 21.
+
 ## [0.244.1] – 2026-12-10
 ### Opraveno
 - **Přestavba prefabu bosse tiše měnila jeho pohyby z Meshy** (uživatel na otázku „Čím mám pokračovat?“: „2“ = vrátit všem původní import a zkontrolovat je na snímcích).

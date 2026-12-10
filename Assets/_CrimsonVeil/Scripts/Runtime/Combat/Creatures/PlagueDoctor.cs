@@ -211,7 +211,7 @@ namespace CrimsonVeil.Combat
             float dx = HasTarget ? target.Position.x - pos.x : 0f;
             // (v0.239.0: struck from beyond his sight he stood and took it) once the fight is on he knows the hero anywhere
             // in his hall
-            bool sees = HasTarget && (Mathf.Abs(dx) < SightRange || (fightOn && Mathf.Abs(dx) < ArenaWaves.FarthestWall * 2f))
+            bool sees = HasTarget && (Mathf.Abs(dx) < SightRange || (fightOn && Mathf.Abs(dx) < ArenaWaves.HallSight))
                         && Mathf.Abs(target.Position.y - pos.y) < 4f;
             int want = sees ? (dx >= 0f ? 1 : -1) : Facing;
             if (want != Facing && Current == State.Walk)

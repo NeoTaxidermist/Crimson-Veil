@@ -84,6 +84,39 @@ namespace CrimsonVeil.Combat
             }
         }
 
+        /// <summary>(v0.245.0) A tube along <paramref name="path"/>, <paramref name="radius"/> wide at each of its points
+        /// (the last as fine as a point), its segments from <paramref name="crimsonFrom"/> on crimson; lumpy by
+        /// <paramref name="lumps"/> - a bent root, a bough. Its rings carried along the path, so it does not twist where it
+        /// bends.</summary>
+        public void Tube(Vector3[] path, float[] radius, int seg = 7, int crimsonFrom = int.MaxValue, float lumps = 0f, float seed = 0f)
+        {
+            int first = verts.Count, n = path.Length;
+            Vector3 side = Vector3.forward;
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 t = (path[Mathf.Min(i + 1, n - 1)] - path[Mathf.Max(i - 1, 0)]).normalized;
+                Vector3 u = Vector3.Cross(t, side);
+                if (u.sqrMagnitude < 1e-6f) u = Vector3.Cross(t, Vector3.up);
+                u.Normalize();
+                side = Vector3.Cross(u, t).normalized;
+                for (int k = 0; k < seg; k++)
+                {
+                    float a = k * Mathf.PI * 2f / seg;
+                    float r = radius[i] * (1f + lumps * Mathf.Sin(a * 3f + i * 1.7f + seed) * Mathf.Sin(i * 2.3f + seed * 0.7f + 0.5f));
+                    verts.Add(path[i] + (u * Mathf.Cos(a) + side * Mathf.Sin(a)) * r);
+                }
+            }
+            for (int i = 0; i < n - 1; i++)
+            {
+                var tri = subs[i >= crimsonFrom ? 1 : 0];
+                for (int k = 0; k < seg; k++)
+                {
+                    int a = first + i * seg + k, b = first + i * seg + (k + 1) % seg, c = a + seg, d = b + seg;
+                    tri.Add(a); tri.Add(c); tri.Add(b); tri.Add(b); tri.Add(c); tri.Add(d);
+                }
+            }
+        }
+
         public Mesh Build(string name)
         {
             var m = new Mesh { name = name };

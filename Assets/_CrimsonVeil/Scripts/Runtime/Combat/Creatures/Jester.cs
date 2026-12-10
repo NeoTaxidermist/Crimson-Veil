@@ -210,7 +210,7 @@ namespace CrimsonVeil.Combat
             var pos = transform.position;
             float dx = HasTarget ? target.Position.x - pos.x : 0f;
             // (v0.242.0, as the other bosses since v0.239.0) once the fight is on he knows the hero anywhere in his hall
-            bool sees = HasTarget && (Mathf.Abs(dx) < SightRange || (fightOn && Mathf.Abs(dx) < ArenaWaves.FarthestWall * 2f))
+            bool sees = HasTarget && (Mathf.Abs(dx) < SightRange || (fightOn && Mathf.Abs(dx) < ArenaWaves.HallSight))
                         && Mathf.Abs(target.Position.y - pos.y) < 4f;
             int want = sees ? (dx >= 0f ? 1 : -1) : Facing;
             if (want != Facing && (Current == State.Walk || Current == State.Recover))

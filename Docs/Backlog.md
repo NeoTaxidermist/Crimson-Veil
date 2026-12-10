@@ -55,7 +55,8 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - Maso Řezníka jsou žebra z TRELLIS (v0.241.0). Mříž v podlaze uživatel zatím nechce (koncept je v `ArtSource/ref/weapons/butcher_props_hams.png`).
   - Šašek je hotový ve v0.242.0: diriguje a pouští popořadě propadla s panáky na péře (dvě sady střídavě), řadu pytlů s mezerou a loutky ve výšce hlavy. Modely jsou zatím tvary z kódu; skutečné modely přes koncept a TRELLIS až na pokyn uživatele.
   - Kat je hotový ve v0.243.0: vyhlásí dekret, zasekne sekeru do podlahy a pouští popořadě tři řady ostří gilotin (každá s mezerou o kus blíž k němu) a kůly z podlahy ve vlně od místa úderu. Ve v0.244.0 dostal skutečné modely z TRELLIS: pět různých ostří a tři druhy kůlů, vedle sebe nikdy stejné.
-  - Zbývají ostatní bossové: Ent a Smrtka.
+  - Ent je hotový ve v0.245.0: po tazích běžící kořeny (pod polovinou i zpět od zdí), hřeben vysokých trnitých houštin s mezerou (pod polovinou dvě řady) a větve z koruny ve dvou sadách střídavě. Pod pětinou vždy dvě vlny za sebou. Odchylky od návrhu: větve Ent vymrští z koruny nad celou halu (nepadají jen pod korunou), všechno jsou tvary z kódu a model velkého kořene zůstal jen na místě, kam Ent zaboří paže.
+  - Zbývá Smrtka.
 
 ---
 

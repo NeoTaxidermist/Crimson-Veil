@@ -9,8 +9,15 @@ namespace CrimsonVeil.Combat
     /// boughs.
     /// <para><b>Attacks</b> (each with a wind-up and the crimson telegraph):</para>
     /// <list type="bullet">
-    /// <item><b>Roots</b> (<see cref="State.RootsWindup"/>): the floor cracks under the hero and a root spike bursts out
-    /// a moment later (<see cref="RootSpike"/>) - move off.</item>
+    /// <item><b>Roots</b> (<see cref="State.RootsWindup"/>): (v0.245.0, the Backlog: "Ent: kořeny jako běžící vlna a
+    /// hřeben místo jednotlivých bodců; z koruny padají větve") it drives its arms into the earth, a great root bursts
+    /// there (<see cref="RootSpike"/>), and its roots burst out across the whole hall (<see cref="RootSurge"/>): low ones
+    /// running out from there to both walls, quicker than the hero runs (jump them or dash through) - under half its life
+    /// coming back from the walls again; or a comb of tall ones with a gap away from the hero (run to it) - under half
+    /// its life two, the second's gap a step on toward it. Its arms in the earth, its bark does not turn a blow.</item>
+    /// <item><b>Shake</b> (<see cref="State.ShakeWindup"/>): (v0.245.0) its crown thrown back and shaken, it flings dead
+    /// boughs out of it high over the whole hall, where they come down (<see cref="FallingBough"/>), every other place,
+    /// then the others, in a beat - step from where they fall to where they fell. Shaking, it is open too.</item>
     /// <item><b>Sweep</b> (<see cref="State.SweepWindup"/>): a great bough swept low at its full reach - jump it.</item>
     /// <item><b>Summon</b> (<see cref="State.SummonWindup"/>): it raises its boughs and a hanged man is let down on his
     /// rope out of the dark above, beside the hero (at most <see cref="MaxSummoned"/> at once; the game's
@@ -27,8 +34,9 @@ namespace CrimsonVeil.Combat
     /// <para>(v0.145, the user: "čekal bych, že i ent bude schopný chůze. A když jsem daleko, můžu útočit z dálky a on
     /// mě nezraní") It lumbers after the hero from the start (<see cref="WalkSpeed"/>; striding when uprooted,
     /// <see cref="StrideSpeed"/>). Struck from beyond its sight it knows where the blow came from and stays after him
-    /// (<see cref="AlertTime"/>, as far as <see cref="AlertRange"/>); a hero far off gets its roots quicker
-    /// (<see cref="FarRootsCooldown"/>) - there is no standing off to shoot it.</para>
+    /// (<see cref="AlertTime"/>, as far as <see cref="AlertRange"/>). (v0.245.0) Once the fight is on it knows him anywhere in
+    /// its hall, and its waves (<see cref="EntLogic.WaveFor"/>, every <see cref="EntLogic.WaveEvery"/> s) reach every
+    /// corner of it - there is no standing off to shoot it.</para>
     /// </summary>
     [RequireComponent(typeof(CapsuleCollider))]
     public sealed class Ent : CreatureBase, IBoss, CrimsonVeil.CameraSystem.ICameraSubject
@@ -36,13 +44,33 @@ namespace CrimsonVeil.Combat
         public string BossName => "Ent";
         public float[] PhaseMarks => Marks;
         static readonly float[] Marks = { ShakeAt, UprootAt };
-        public enum State { Walk, RootsWindup, Roots, SweepWindup, Sweep, SummonWindup, Summon, NooseWindup, Noose, Recover, Groan }
+        public enum State { Walk, RootsWindup, Roots, SweepWindup, Sweep, SummonWindup, Summon, NooseWindup, Noose, Recover, Groan, ShakeWindup, Shake }
+
+        /// <summary>(v0.245.0) Its waves: what its roots or its shaken crown let loose.</summary>
+        public enum Wave { Run, Comb, Boughs, RunAndBack, CombThenRun, BoughsThenRun }
 
         // ---- the numbers of the fight, in one place
         public const float MaxHealth = 40f;
         public const float SightRange = 18f, TurnTime = 1.4f, WalkSpeed = 1.0f, StrideSpeed = 1.8f, KeepDistance = 4.5f;
-        public const float AlertTime = 10f, AlertRange = 45f, FarAt = 10f, FarRootsCooldown = 2.4f;
-        public const float RootsWindupTime = 0.6f, RootsTime = 0.5f, RootsCooldown = 5f, RagingRootsCooldown = 2.8f, RootDamage = 1f;
+        public const float AlertTime = 10f, AlertRange = 45f;
+        /// <summary>(v0.245.0) Its roots: their wind-up, its arms held in the earth while they run, the great root's blow.</summary>
+        public const float RootsWindupTime = 0.6f, RootsTime = 1.8f, RootDamage = 1f;
+        /// <summary>(v0.245.0) Its waves: the first soon after the fight is on; where its arms go into the earth, before it.</summary>
+        public const float WaveFirst = 2.5f, BiteAhead = 2.2f;
+        /// <summary>(v0.245.0) The running roots: a clump every <see cref="RunSpacing"/> m at <see cref="RunSpeed"/> m/s
+        /// (quicker than the hero runs), coming back <see cref="EchoPause"/> s after they reached the walls.</summary>
+        public const float RunSpacing = 0.9f, RunSpeed = 10f, EchoPause = 1.4f;
+        /// <summary>(v0.245.0) The comb: a thicket every <see cref="CombSpacing"/> m but for the gap, the next row's gap a
+        /// step on toward it, never into its reach (a row after the last has stood and begun to sink: room to run between
+        /// them); the running roots after it.</summary>
+        public const float CombSpacing = 1.2f, GapHalf = 1.5f, GapReach = 3f, GapStep = 3.2f, GapNearHim = 4.5f, RowEvery = 1.9f, SecondAfter = 1.6f;
+        /// <summary>(v0.245.0) The boughs: every other place <see cref="BoughSpacing"/> m apart, then the others, a beat
+        /// apart; how many beats, and more under half its life.</summary>
+        public const float BoughSpacing = 1.8f, BoughBeat = 1.1f;
+        public const int BoughBeats = 4, RagingBoughBeats = 6;
+        /// <summary>(v0.245.0) How far about it nothing of its own bursts up or comes down.</summary>
+        public const float RootClear = 1.6f, BoughClear = 1.8f;
+        public const float ShakeWindupTime = 0.8f, ShakeTime = 1.6f;
         public const float SweepWindupTime = 0.85f, SweepTime = 0.5f, SweepReach = 6.6f, SweepDamage = 1f, SweepCooldown = 2.4f;
         public const float SummonWindupTime = 0.7f, SummonTime = 0.4f, SummonCooldown = 6f;
         /// <summary>How many hanged men it keeps called up at once, and the length of their ropes out of the dark.</summary>
@@ -78,11 +106,20 @@ namespace CrimsonVeil.Combat
         /// <summary>Struck from where it did not see the hero: it knows where he is for a while.</summary>
         public bool Alerted => alertLeft > 0f;
         public override int CrimsonWorth => 40;
+        /// <summary>(v0.245.0) The wave it let loose last, and where its arms went into the earth for it.</summary>
+        public Wave LastWave { get; private set; }
+        public float LastBite { get; private set; }
+        /// <summary>(v0.245.0) Its arms in the earth or its crown shaken: its bark turns no blow.</summary>
+        public bool Open => Current == State.Roots || Current == State.Shake;
+        /// <summary>(v0.245.0) The middle of its crown, where its boughs are flung from.</summary>
+        public Vector3 Crown => transform.position + new Vector3(Facing * 0.4f, CrownHeight, 0f);
+        public const float CrownHeight = 7.2f;
 
         float stateTime, turnTimer, fall, lastX, moving, phase, bleedLeft, alertLeft;
-        float rootsTimer = 1.5f, sweepTimer, summonTimer = 3f, nooseTimer = 5f;
-        int summoned;
-        bool pendingGroan, struckThisMove, acted;
+        float rootsTimer = WaveFirst, sweepTimer, summonTimer = 3f, nooseTimer = 5f;
+        int summoned, waveTurn;
+        Wave pendingWave;
+        bool pendingGroan, struckThisMove, acted, fightOn;
         int lastStepSign;
         readonly List<HangedMan> hanged = new List<HangedMan>();
 
@@ -141,6 +178,9 @@ namespace CrimsonVeil.Combat
             new MoveCue(nameof(State.NooseWindup), "noose", Beat.Start, Beat.StrikeFrom),
             new MoveCue(nameof(State.Noose), "noose", Beat.StrikeFrom, Beat.End),
             new MoveCue(nameof(State.Groan), "groan", Beat.LeadIn, Beat.End),
+            // (v0.245.0) its crown shaken for the boughs: the groan's move
+            new MoveCue(nameof(State.ShakeWindup), "groan", Beat.LeadIn, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Shake), "groan", Beat.StrikeFrom, Beat.End),
         };
 
         protected override void OnEnable() { base.OnEnable(); Active = this; CrimsonVeil.CameraSystem.CameraFraming.Join(this); }
@@ -168,7 +208,9 @@ namespace CrimsonVeil.Combat
 
             var pos = transform.position;
             float dx = HasTarget ? target.Position.x - pos.x : 0f;
-            bool sees = EngagedWithHero;
+            // (v0.245.0, as the other bosses since v0.239.0) once the fight is on it knows the hero anywhere in its hall
+            if (EngagedWithHero) fightOn = true;
+            bool sees = EngagedWithHero || (fightOn && HasTarget && Mathf.Abs(dx) < ArenaWaves.HallSight && Mathf.Abs(target.Position.y - pos.y) < 12f);
             int want = sees ? (dx >= 0f ? 1 : -1) : Facing;
             if (want != Facing && Current == State.Walk)
             {
@@ -187,6 +229,7 @@ namespace CrimsonVeil.Combat
                     {
                         sees = sees, facesHero = sees && want == Facing, distance = Mathf.Abs(dx), heroAbove = HasTarget ? target.Position.y - pos.y : 0f,
                         rootsReady = rootsTimer <= 0f, sweepReady = sweepTimer <= 0f, summonReady = summonTimer <= 0f && StillHanging < MaxSummoned && HangedPrefab != null, nooseReady = nooseTimer <= 0f,
+                        shakeNext = EntLogic.Shaken(EntLogic.WaveFor(Phase, waveTurn)),
                     };
                     var next = EntLogic.Choose(sit);
                     if (next != State.Walk) Enter(next);
@@ -200,12 +243,25 @@ namespace CrimsonVeil.Combat
                     if (!acted && stateTime >= 0.15f)
                     {
                         acted = true;
-                        // its arms driven into the earth: the root bursts out under the hero
-                        CombatFx.Shake(0.35f);
-                        if (HasTarget) RootSpike.Raise(target.Position.x, target.Position.y, RootTemplate, gameObject, RootDamage);
-                        if (Phase >= 2 && HasTarget) RootSpike.Raise(target.Position.x + Facing * 2.2f, target.Position.y, RootTemplate, gameObject, RootDamage, 0.35f);
+                        // (v0.245.0) its arms driven into the earth: its roots burst out across the hall
+                        CombatFx.Shake(0.45f);
+                        CallWave(pendingWave, pos.x + Facing * BiteAhead);
                     }
                     if (stateTime >= RootsTime) Enter(State.Recover);
+                    break;
+                case State.ShakeWindup:
+                    if (stateTime >= ShakeWindupTime) Enter(State.Shake);
+                    break;
+                case State.Shake:
+                    if (!acted && stateTime >= 0.1f)
+                    {
+                        acted = true;
+                        // (v0.245.0) its crown shaken: it flings dead boughs out of it over the whole hall
+                        CombatFx.Shake(0.4f);
+                        CombatFx.Burst(Crown, Vector2.up, CombatFx.Crimson, 30, 5f);
+                        CallWave(pendingWave, pos.x + Facing * 1.2f);
+                    }
+                    if (stateTime >= ShakeTime) Enter(State.Recover);
                     break;
                 case State.SweepWindup:
                     if (stateTime >= SweepWindupTime) Enter(State.Sweep);
@@ -266,11 +322,13 @@ namespace CrimsonVeil.Combat
 
         void Enter(State s)
         {
-            if (s == State.RootsWindup)
+            if (s == State.RootsWindup || s == State.ShakeWindup)
             {
-                bool far = HasTarget && Mathf.Abs(target.Position.x - transform.position.x) > FarAt;
-                rootsTimer = far ? Mathf.Min(FarRootsCooldown, Phase >= 2 ? RagingRootsCooldown : RootsCooldown) : (Phase >= 2 ? RagingRootsCooldown : RootsCooldown);
+                // (v0.245.0) its wave, by turns
+                rootsTimer = EntLogic.WaveEvery(Phase);
+                pendingWave = EntLogic.WaveFor(Phase, waveTurn++);
             }
+            if (s == State.ShakeWindup) GameSound.Play(Cue.TreeGroan, 0.75f);
             if (s == State.SweepWindup) sweepTimer = SweepCooldown;
             if (s == State.SummonWindup) summonTimer = SummonCooldown;
             if (s == State.NooseWindup) nooseTimer = NooseCooldown;
@@ -288,6 +346,83 @@ namespace CrimsonVeil.Combat
                 case State.SweepWindup: CombatFx.Telegraph(p + new Vector3(-Facing * 2.1f, 3.5f, 0f)); break;
                 case State.SummonWindup: CombatFx.Telegraph(p + new Vector3(Facing * 1f, 6.4f, 0f)); break;
                 case State.NooseWindup: CombatFx.Telegraph(p + new Vector3(Facing * 1.9f, 6f, 0f)); break;
+                case State.ShakeWindup: CombatFx.Telegraph(p + new Vector3(0f, 7.2f, 0f)); break;
+            }
+        }
+
+        /// <summary>
+        /// (v0.245.0) Whether its own wave spares the place at <paramref name="x"/> (<paramref name="half"/> m wide each
+        /// way): nothing of it bursts up under it or comes down on it - <paramref name="clear"/> m about it. Asked as each
+        /// cell comes, so wherever it has walked meanwhile.
+        /// </summary>
+        public bool Spares(float x, float clear, float half) => Mathf.Abs(x - transform.position.x) < clear + half;
+
+        /// <summary>
+        /// (v0.245.0, the user: "ty mechaniky musí vynucovat pohyb po aréně"; the Backlog: "Ent: kořeny jako běžící vlna a
+        /// hřeben místo jednotlivých bodců; z koruny padají větve") Its wave <paramref name="w"/>, its roots from where its
+        /// arms went into the earth (<paramref name="bite"/>): a great root there, then low roots running out to both walls
+        /// (and back), or tall ones in a comb with a gap; or boughs from above, by beats.
+        /// </summary>
+        void CallWave(Wave w, float bite)
+        {
+            var pos = transform.position;
+            ArenaWaves.Hall(pos, out float left, out float right);
+            float floor = pos.y;
+            LastBite = bite = Mathf.Clamp(bite, left, right);
+            LastWave = w;
+            bool roots = !EntLogic.Shaken(w);
+            if (roots) RootSpike.Raise(bite, floor, RootTemplate, gameObject, RootDamage);
+            int rows = Phase >= 2 ? 2 : 1, beats = Phase >= 2 ? RagingBoughBeats : BoughBeats;
+            switch (w)
+            {
+                case Wave.Run: RootRun(bite, left, right, floor, 0f, false); break;
+                case Wave.RunAndBack: RootRun(bite, left, right, floor, 0f, true); break;
+                case Wave.Comb: RootComb(bite, left, right, floor, 0f, rows); break;
+                case Wave.CombThenRun: RootComb(bite, left, right, floor, 0f, rows); RootRun(bite, left, right, floor, SecondAfter + (rows - 1) * RowEvery, false); break;
+                case Wave.Boughs: Boughs(left, right, floor, 0f, beats); break;
+                case Wave.BoughsThenRun: Boughs(left, right, floor, 0f, beats); RootRun(bite, left, right, floor, beats * BoughBeat + 0.3f, false); break;
+            }
+        }
+
+        /// <summary>Low roots bursting in a wave from <paramref name="bite"/> out to both walls (and, with
+        /// <paramref name="back"/>, from the walls in again).</summary>
+        void RootRun(float bite, float left, float right, float floor, float delay, bool back)
+        {
+            void Cells(List<ArenaWaves.Cell> cells, int row)
+            {
+                foreach (var c in cells)
+                {
+                    if (Mathf.Abs(c.x - bite) < RootSpike.HalfWidth + 0.1f || Spares(c.x, RootClear, RootSurge.LowHalf)) continue;   // (the great root; not up through its own feet)
+                    RootSurge.Burst(c.x, ArenaWaves.FloorAt(c.x, floor + 1f, floor), c.delay, false, row, gameObject, CrimsonMaterial);
+                }
+            }
+            Cells(ArenaWaves.Run(left, right, bite, RunSpacing, RunSpeed, delay), 0);
+            if (back) Cells(ArenaWaves.Echo(left, right, bite, RunSpacing, RunSpeed, EchoPause, delay), 1);
+        }
+
+        /// <summary><paramref name="rows"/> combs of tall roots, each with its gap (<see cref="EntLogic.CombGaps"/>).</summary>
+        void RootComb(float bite, float left, float right, float floor, float delay, int rows)
+        {
+            if (!HasTarget) return;
+            var gaps = EntLogic.CombGaps(rows, target.Position.x, left, right, transform.position.x);
+            for (int row = 0; row < gaps.Length; row++)
+                foreach (var c in ArenaWaves.Comb(left, right, CombSpacing, gaps[row], GapHalf, delay + row * RowEvery))
+                {
+                    if (Mathf.Abs(c.x - bite) < RootSpike.HalfWidth + 0.1f || Spares(c.x, RootClear, RootSurge.HighHalf)) continue;
+                    RootSurge.Burst(c.x, ArenaWaves.FloorAt(c.x, floor + 1f, floor), c.delay, true, row, gameObject, CrimsonMaterial);
+                }
+        }
+
+        /// <summary>Dead boughs flung out of its crown, coming down every other place and then the others,
+        /// <paramref name="beats"/> beats.</summary>
+        void Boughs(float left, float right, float floor, float delay, int beats)
+        {
+            foreach (var c in ArenaWaves.Alternate(left, right, BoughSpacing, BoughBeat, beats, delay))
+            {
+                if (Spares(c.x, BoughClear, FallingBough.HalfWidth)) continue;   // (not down on its own crown)
+                float y = ArenaWaves.FloorAt(c.x, floor + 1f, floor);
+                float top = Mathf.Min(ArenaWaves.CeilingAt(c.x, y + 1f, y + FallingBough.Highest), y + FallingBough.Highest) - 0.5f;
+                FallingBough.Drop(c.x, top, y, c.delay, Mathf.RoundToInt((c.delay - delay) / BoughBeat), gameObject, CrimsonMaterial);
             }
         }
 
@@ -324,7 +459,7 @@ namespace CrimsonVeil.Combat
             return ShieldMonkLogic.FromFront(Facing, transform.position.x, attackerX);
         }
 
-        protected override float DamageMultiplier(in DamageInfo info) => EntLogic.Share(FromFront(info), Bleeding);
+        protected override float DamageMultiplier(in DamageInfo info) => EntLogic.Share(FromFront(info), Bleeding, Open);
 
         protected override void OnHurt(in DamageInfo info)
         {
@@ -352,6 +487,10 @@ namespace CrimsonVeil.Combat
 
         protected override void OnDeath()
         {
+            // (v0.245.0) felled, its waves die with it: nothing it let loose strikes after it
+            RootSurge.Calm(gameObject);
+            FallingBough.Calm(gameObject);
+            RootSpike.Calm(gameObject);
             base.OnDeath();
             ShakeOffTheHanged();
         }
@@ -372,6 +511,8 @@ namespace CrimsonVeil.Combat
                 case State.Noose: return Mathf.Clamp01(stateTime / NooseTime);
                 case State.Recover: return Mathf.Clamp01(stateTime / RecoverTime);
                 case State.Groan: return Mathf.Clamp01(stateTime / GroanTime);
+                case State.ShakeWindup: return Mathf.Clamp01(stateTime / ShakeWindupTime);
+                case State.Shake: return Mathf.Clamp01(stateTime / ShakeTime);
                 default: return 0f;
             }
         }
@@ -420,26 +561,52 @@ namespace CrimsonVeil.Combat
         public struct Situation
         {
             public bool sees, facesHero, rootsReady, sweepReady, summonReady, nooseReady;
+            /// <summary>(v0.245.0) Its next wave is the boughs: its crown is shaken, not its arms driven into the earth.</summary>
+            public bool shakeNext;
             public float distance, heroAbove;
         }
 
         /// <summary>
         /// What it starts: a hero within the bough's reach before it is swept (when the sweep is ready); further off it
-        /// calls up a hanged man (while fewer than three are up), else its roots burst under him, else the noose; seen at all, the roots
-        /// reach him even behind it. Else nothing.
+        /// calls up a hanged man (while fewer than three are up), else its wave (its roots, or its crown shaken for the
+        /// boughs), else the noose; seen at all, its wave reaches him even behind it. Else nothing.
         /// </summary>
         public static Ent.State Choose(Situation s)
         {
             if (!s.sees) return Ent.State.Walk;
             if (s.facesHero && s.sweepReady && s.distance < Ent.SweepReach && s.heroAbove < 2f) return Ent.State.SweepWindup;
             if (s.facesHero && s.summonReady && s.distance >= 4f) return Ent.State.SummonWindup;
-            if (s.rootsReady && s.distance >= 2f) return Ent.State.RootsWindup;
+            if (s.rootsReady && s.distance >= 2f) return s.shakeNext ? Ent.State.ShakeWindup : Ent.State.RootsWindup;
             if (s.facesHero && s.nooseReady && s.distance >= 2f && s.distance < 10f) return Ent.State.NooseWindup;
             return Ent.State.Walk;
         }
 
-        /// <summary>Its bark turns much of a blow from the front; behind it whole; a bleeding wound more.</summary>
-        public static float Share(bool fromFront, bool bleeding) => bleeding ? Ent.BleedShare : (fromFront ? Ent.BarkShare : Ent.BackShare);
+        /// <summary>Its bark turns much of a blow from the front; behind it whole; a bleeding wound more. (v0.245.0) Its arms
+        /// in the earth or its crown shaken (<paramref name="open"/>), the front takes a blow whole too.</summary>
+        public static float Share(bool fromFront, bool bleeding, bool open = false)
+            => bleeding ? Ent.BleedShare : (fromFront && !open ? Ent.BarkShare : Ent.BackShare);
+
+        /// <summary>(v0.245.0) How long between its waves in each phase.</summary>
+        public static float WaveEvery(int phase) => phase >= 3 ? 4.5f : phase >= 2 ? 5.5f : 7f;
+
+        /// <summary>(v0.245.0) What its <paramref name="turn"/>-th wave is: the running roots, the comb and the boughs by
+        /// turns; under half its life the running roots come back from the walls (and the combs and the boughs are more);
+        /// under a fifth always two, one after the other.</summary>
+        public static Ent.Wave WaveFor(int phase, int turn)
+        {
+            if (phase >= 3) return (turn & 1) == 0 ? Ent.Wave.CombThenRun : Ent.Wave.BoughsThenRun;
+            int k = ((turn % 3) + 3) % 3;
+            if (phase >= 2) return k == 0 ? Ent.Wave.RunAndBack : k == 1 ? Ent.Wave.Comb : Ent.Wave.Boughs;
+            return k == 0 ? Ent.Wave.Run : k == 1 ? Ent.Wave.Comb : Ent.Wave.Boughs;
+        }
+
+        /// <summary>(v0.245.0) Whether a wave is let loose by its shaken crown (the boughs) rather than its roots.</summary>
+        public static bool Shaken(Ent.Wave w) => w == Ent.Wave.Boughs || w == Ent.Wave.BoughsThenRun;
+
+        /// <summary>(v0.245.0) Where each of its <paramref name="rows"/> combs leaves its gap (<see cref="ArenaWaves.Gaps"/>):
+        /// away from the hero, each next a step on toward it, never into its reach.</summary>
+        public static float[] CombGaps(int rows, float heroX, float left, float right, float bossX)
+            => ArenaWaves.Gaps(rows, heroX, left, right, bossX, Ent.GapHalf, Ent.GapReach, Ent.GapStep, Ent.GapNearHim);
 
         public static int PhaseAt(float life) => life <= Ent.UprootAt ? 3 : life <= Ent.ShakeAt ? 2 : 1;
     }
@@ -532,9 +699,11 @@ namespace CrimsonVeil.Combat
                     break;
                 }
                 case Ent.State.Groan:
+                case Ent.State.ShakeWindup:
+                case Ent.State.Shake:
                 {
-                    // its crown thrown back, shaking, the boughs flung wide
-                    float w = Ease(t * 2f), shake = Mathf.Sin(time * 30f) * 4f * w;
+                    // its crown thrown back, shaking, the boughs flung wide (v0.245.0: and to shake the dead boughs down)
+                    float w = Ease(s == Ent.State.Shake ? 1f : t * 2f), shake = Mathf.Sin(time * 30f) * (s == Ent.State.Shake ? 6f : 4f) * w;
                     p.spine = Mathf.Lerp(p.spine, -14f, w) + shake; p.chest = Mathf.Lerp(p.chest, -10f, w) + shake; p.head = Mathf.Lerp(p.head, -18f, w);
                     p.armL = Mathf.Lerp(p.armL, 110f, w); p.elbowL = 5f; p.armR = Mathf.Lerp(p.armR, 100f, w); p.elbowR = 5f;
                     break;

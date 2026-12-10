@@ -182,7 +182,6 @@ namespace CrimsonVeil.Veil
             float total = Mathf.Max(1e-4f, pathAt[count - 1]);
 
             Profile(form, out float from, out float to, out float reach, out float lengthOf, out float upShare, out float width);
-            int per = MaxSamples * 2;
             for (int k = 0; k < Fibres; k++)
             {
                 Flame(k, form, count, total, from, to, reach, lengthOf, upShare, width, facing, time);

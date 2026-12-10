@@ -21,6 +21,16 @@ namespace CrimsonVeil.Combat
         public static Material Wood(Material crimson)
             => Painted(crimson, woods, "Wood", new Color(0.17f, 0.15f, 0.14f, 1f), new Color(0.05f, 0.045f, 0.04f, 1f), new Color(0.38f, 0.34f, 0.31f, 1f));
 
+        /// <summary>(v0.245.0) The Ent's bark as the ink draws it: smooth charcoal, a little darker in its furrows (its roots
+        /// and boughs).</summary>
+        public static Material Bark(Material crimson)
+            => Painted(crimson, barks, "Bark", new Color(0.21f, 0.205f, 0.2f, 1f), new Color(0.1f, 0.095f, 0.09f, 1f), new Color(0.3f, 0.29f, 0.28f, 1f));
+
+        /// <summary>(v0.245.0) The Ent's leaves as the ink draws them: dark, crimson in them.</summary>
+        public static Material Leaf(Material crimson)
+            => Painted(crimson, leaves, "Leaf", new Color(0.3f, 0.09f, 0.08f, 1f), new Color(0.12f, 0.04f, 0.04f, 1f), new Color(0.45f, 0.1f, 0.08f, 1f));
+        static readonly Dictionary<Material, Material> barks = new Dictionary<Material, Material>(), leaves = new Dictionary<Material, Material>();
+
         /// <summary>Crimson blood (the Butcher's geysers, a plague's eyes and seeping floor).</summary>
         public static Material Blood(Material crimson)
             => Painted(crimson, bloods, "Blood", new Color(0.62f, 0.02f, 0.03f, 1f), new Color(0.26f, 0.01f, 0.015f, 1f), new Color(0.9f, 0.1f, 0.08f, 1f));

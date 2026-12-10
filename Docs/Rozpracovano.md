@@ -282,6 +282,17 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.245.0, větev `newBosses` (uživatel: „2 a pak hned 1“, 1 = vlny Enta; backlog: „kořeny jako běžící vlna a hřeben místo jednotlivých bodců; z koruny padají větve“):**
+    - **Hotovo:** Ent střídá tři vlny (běžící kořeny, hřeben vysokých houštin s mezerou, větve vymrštěné z koruny). Pod polovinou se kořeny vracejí od zdí a jsou dvě řady hřebene, pod pětinou jdou vždy dvě vlny za sebou. Podrobnosti jsou v CHANGELOGu a v `Docs/claude/ent-boss.md` (oddíl Waves).
+    - **Opraveno během práce:**
+      - Vlny nedosáhly na hrdinu u vzdálené zdi (`ArenaWaves.FarthestWall` 24 m nestačil na 40m halu z jednoho konce). Teď je 42 m pro všechny bossy, dohled bosse je zvlášť `HallSight`.
+      - Vysoké kořeny šly přeskočit, protože hrdina skočí 3,4 m a dvojitým skokem víc. Teď píchají, dokud stojí (0,98 s), a řady hřebene jdou po 1,9 s, aby se mezi nimi dalo doběhnout do další mezery.
+      - Větve visely ve vzduchu bez zdroje. Teď je Ent vymrští z koruny a doletí nad své místo během varování.
+      - Barvy: kořeny a větve jsou šedočerné jako Ent v tuši (`HazardPaint.Bark`, `Leaf`). V dočasných skutečných barvách (`TrueColours.On`) jsou tmavší než světle šedý Ent, protože tuš se na ně nevypíná.
+    - **Snímky** (klipy `TempReadmeMedia.M120_EntWaves` a `M121_EntWavesInk`, necommitovat): `scratchpad/readme/entwaves/` a `entwaves_ink/`, k tomu `log.txt`.
+    - **Co ještě nesedí s Entem:** listy na větvích jsou ploché pěticípé, Entovy jsou zmačkané a v tuši černé s karmínovým okrajem. Kořeny jsou hladké trubky s trny, Entovy kořeny jsou sukovitější.
+    - **Testy:** EditMode Ent, ArenaWaves, Kat a Morový doktor 31 z 31. PlayMode vlny všech pěti bossů a Ent 43 z 43, po úpravě vzhledu Ent a jeho vlny znovu 21 z 21.
+    - **Dál:** vlny Smrtky.
   - **v0.244.1, větev `newBosses` (uživatel na otázku „Čím mám pokračovat? 1. Vlny Enta 2. Opravit pohyby bossů“: „2 a pak hned 1“):**
     - **Hotovo:** surové pohyby bossů z Meshy se pečou zase z obecného importu (`MotionBaker.KeepGeneric`, `HeroMocapBaker.ConfigureSources` je vynechá). Humanoidní zůstal jen Řezníkův sek, švih a chůze (`BossMocapBaker.IsSource`), protože ty se převádějí přes avatara.
     - **Ověřeno:** pečení z obecného importu vyšlo u Katova řevu přesně jako v gitu (odchylka 0°). U Řezníka, Morového doktora, Šaška, Mnicha, Přízraka a Enta vyšlo přesně jako před 9. 12. (`af82f4a^`). Soubory jsou vrácené z gitu z té verze, aby diff neměl šum v desetinných místech.

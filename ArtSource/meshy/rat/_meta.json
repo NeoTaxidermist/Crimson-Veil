@@ -1,0 +1,11 @@
+{
+  "rigging_tasks": {
+    "rig1": "01a25f62-635b-77e3-aae7-bec8938ca89a (full 292k mesh, height 0.3)",
+    "rig2": "01a25f65-69a5-7398-9d4b-26c6f2310d1c (24k mesh, height 1.0)"
+  },
+  "source": "ArtSource/ai/rat_v1.glb (TRELLIS) turned nose to glTF +Z, feet at 0",
+  "animation_type": "quadruped",
+  "note": "both rigs SUCCEEDED (5 credits each) but Meshy refuses library animations on them: skeleton not recognized",
+  "prep": "ArtSource/rat_prep.py -- ArtSource/ai/rat_v1.glb rat_rigin_24000.glb 24000 (rig2's input; rig1 was the full mesh)",
+  "used": "rig2.glb -> ArtSource/rat_fit.py -> Assets/_CrimsonVeil/Art/Enemy/Rat.fbx"
+}

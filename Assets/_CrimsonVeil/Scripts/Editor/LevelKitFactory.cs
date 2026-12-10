@@ -439,6 +439,32 @@ namespace CrimsonVeil.EditorTools
             // (v0.122) the crow swarm he lets out of his coat: the level kit's own prefab
             var crows = LevelKitCatalog.Entries.Find(e => e.id == "CrowSwarm");
             if (crows != null) doc.CrowSwarmPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(crows.PrefabPath);
+            // (v0.240.0) his rats: their own prefab beside his (not a level kit piece of its own)
+            var rat = PlagueRat();
+            if (rat != null)
+            {
+                System.IO.Directory.CreateDirectory(LevelKitCatalog.PrefabDir);
+                PrefabUtility.SaveAsPrefabAsset(rat, PlagueRatPath);
+                Object.DestroyImmediate(rat);
+                doc.RatPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlagueRatPath);
+            }
+            return go;
+        }
+
+        public const string PlagueRatPath = LevelKitCatalog.PrefabDir + "/PlagueRat.prefab";
+
+        /// <summary>(v0.240.0) The Plague Doctor's rat: the TRELLIS model rigged by Meshy (Art/Enemy/Rat.fbx from
+        /// ArtSource/rat_fit.py), its nose along +x as his packs run it, moved by its bones (<see cref="CrimsonVeil.Combat.RatGait"/>).
+        /// Null without the model (his packs are plain shapes then).</summary>
+        public static GameObject PlagueRat()
+        {
+            var go = new GameObject("PlagueRat");
+            var model = CreatureModel(go.transform, "Rat", "Model");
+            if (model == null) { Object.DestroyImmediate(go); return null; }
+            model.localRotation = Quaternion.Euler(0f, 90f, 0f);   // (built facing Unity +z)
+            foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = true;
+            foreach (var an in model.GetComponentsInChildren<Animator>(true)) Object.DestroyImmediate(an);
+            go.AddComponent<CrimsonVeil.Combat.RatGait>();
             return go;
         }
 

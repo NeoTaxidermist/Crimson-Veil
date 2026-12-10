@@ -5,6 +5,20 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.240.0] – 2026-12-10
+### Přidáno
+- **Krysy Morového doktora mají model a běží na vlastních nohách** (uživatel: „modely dělal TRELLIS a pak pohyb Meshy“):
+  - **Model** z TRELLIS podle konceptu `ArtSource/ref/rat_turnaround.png` (`ArtSource/ai/rat_v1.glb`), ve hře `Art/Enemy/Rat.fbx`: 26 cm vysoká, s ocasem 86 cm dlouhá, 10 000 trojúhelníků, srst pod tuší a karmínové oči.
+  - **Kostra** od Meshy (čtyřnohá, `ArtSource/meshy/rat/rig2.glb`). Kosti pojmenuje podle polohy `ArtSource/rat_fit.py`: páteř, hlava, čenich, čtyři nohy (přední a zadní, levá a pravá), ocas.
+  - **Pohyb** (`RatGait`): Meshy na tuhle kostru žádný pohyb z katalogu nedá (kostru nepoznal), proto ji hýbe hra. V běhu skáče jako krysa: zadní nohy spolu, o půl kroku později přední, záda se prohýbají, hlava drží rovinu a ocas se vlní. Při varování u doktorových nohou se svíjí: nohy hrabou každá ve svém rytmu, čenich větří a ocas šlehá. Každá krysa smečky je v jiné fázi kroku.
+  - **Ve hře:** doktor má prefab krysy (`PlagueRat`, staví ho `LevelKitFactory.PlagueRat`) a jeho smečky ho kopírují (`RatRun.Loose(…, template)`). Bez modelu běží dál krysy z tvarů.
+  - **Cena Meshy:** 10 kreditů (dvě kostry po 5, katalogové pohyby odmítnuté bez platby).
+### Změněno
+- **TRELLIS.2:** Space změnil rozhraní (`/image_to_3d` a `/extract_glb` zmizely). `Tools/trellis/gen.py` teď volá `/generate_glb`, se stejným nastavením (rozlišení, decimace, textura 2048, seed).
+### Testy
+- Nový `PlagueWavesPlayTests.HisRats_RunOnTheirOwnLegs`: krysa z doktorova prefabu je model s kostmi a přední tlapa se během kroku posune o 12 cm, špička ocasu o 12 cm do stran.
+- Prošly EditMode LevelKit a PlagueLogic (74 ze 74), PlayMode PlagueWaves a PlagueDoctor (20 z 20).
+
 ## [0.239.0] – 2026-12-10
 ### Přidáno
 - **Morový doktor nutí hrdinu do pohybu: krysy, vrány a příboj miasmatu** (uživatel: „pokračuj v tom ze včerejška“, navazuje na v0.238.0):

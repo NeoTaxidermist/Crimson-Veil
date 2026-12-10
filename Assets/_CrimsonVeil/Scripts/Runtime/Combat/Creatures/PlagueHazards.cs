@@ -71,11 +71,15 @@ namespace CrimsonVeil.Combat
         bool shown;
         GameObject thrower;
         Transform[] rats;
+        RatGait[] gaits;
         Vector3[] offs;
         float[] phases;
 
-        /// <summary>A pack let loose at <paramref name="fromX"/> running to <paramref name="toX"/> (a rat model to copy, or
-        /// none: plain shapes).</summary>
+        /// <summary>The rats of the pack (its model's, moved by their bones, or plain shapes).</summary>
+        public Transform[] Rats => rats;
+
+        /// <summary>A pack let loose at <paramref name="fromX"/> running to <paramref name="toX"/> (a rat model to copy -
+        /// the doctor's <c>PlagueRat</c>, moved by its <see cref="RatGait"/> - or none: plain shapes).</summary>
         public static RatRun Loose(float fromX, float toX, float floorY, float delay, GameObject thrower, Material crimson, Transform template = null)
         {
             var go = new GameObject("RatRun");
@@ -86,6 +90,7 @@ namespace CrimsonVeil.Combat
             var ink = HazardPaint.Ink(crimson);
             var eyes = HazardPaint.Blood(crimson);
             r.rats = new Transform[Count];
+            r.gaits = new RatGait[Count];
             r.offs = new Vector3[Count];
             r.phases = new float[Count];
             for (int i = 0; i < Count; i++)
@@ -102,6 +107,8 @@ namespace CrimsonVeil.Combat
                 rat.localScale *= 0.88f + 0.06f * (i % 4);   // (each its own size)
                 rat.gameObject.SetActive(false);
                 r.rats[i] = rat;
+                r.gaits[i] = rat.GetComponent<RatGait>();
+                if (r.gaits[i] != null) r.gaits[i].Clock = i * 0.37f + Mathf.Abs(fromX) * 0.13f;   // (each its own stride)
                 // strung out along the pack, each its own, in front of whoever let them loose (not behind his boots)
                 float f = Count > 1 ? i / (Count - 1f) : 0.5f;
                 r.offs[i] = new Vector3((f * 2f - 1f) * (HalfLength - 0.22f), 0f, -0.24f + (i % 2 == 0 ? -0.06f : 0.06f));
@@ -167,7 +174,12 @@ namespace CrimsonVeil.Combat
                 Place(spread, 0.04f, t);
                 return;
             }
-            if (!Running) { Running = true; GameSound.Play(Cue.StepRun, 0.8f); }
+            if (!Running)
+            {
+                Running = true;
+                GameSound.Play(Cue.StepRun, 0.8f);
+                foreach (var g in gaits) if (g != null) g.Running = true;
+            }
             x += dir * Speed * dt;
             Place(1f, 0f, t);
             HitZones.Rect(new Vector3(x - HalfLength, floorY - 0.3f, 0f), new Vector3(x + HalfLength, floorY + Height, 0f), HitZones.Foe);
@@ -193,11 +205,14 @@ namespace CrimsonVeil.Combat
             for (int i = 0; i < rats.Length; i++)
             {
                 float p = phases[i];
-                float bob = Mathf.Abs(Mathf.Sin(t * 22f + p)) * 0.05f;
-                if (twitch <= 0f && i % 2 == 1) bob += Mathf.Max(0f, Mathf.Sin(t * 11f + p)) * 0.12f;   // (bounding over the others)
-                float jitter = twitch > 0f ? Mathf.Sin(t * 31f + p * 3f) * twitch * 3f : 0f;
+                var g = gaits[i];
+                bool legs = g != null && g.Rigged;
+                // (a rat with legs bounds by its own stride; plain shapes bob)
+                float bob = legs ? g.Lift * 0.045f : Mathf.Abs(Mathf.Sin(t * 22f + p)) * 0.05f;
+                if (twitch <= 0f && i % 2 == 1) bob += Mathf.Max(0f, Mathf.Sin(t * 11f + p)) * (legs ? 0.08f : 0.12f);   // (bounding over the others)
+                float jitter = twitch > 0f ? Mathf.Sin(t * 31f + p * 3f) * twitch * (legs ? 1.5f : 3f) : 0f;
                 rats[i].position = new Vector3(x + offs[i].x * spread + jitter, floorY + bob, z + offs[i].z);
-                float pitch = Mathf.Cos(t * 22f + p) * 8f;
+                float pitch = legs ? Mathf.Cos(g.Clock * Mathf.PI * 2f + 0.6f) * 4f * (Running ? 1f : 0.3f) : Mathf.Cos(t * 22f + p) * 8f;
                 rats[i].localRotation = Quaternion.Euler(0f, dir > 0 ? 0f : 180f, pitch);
             }
         }

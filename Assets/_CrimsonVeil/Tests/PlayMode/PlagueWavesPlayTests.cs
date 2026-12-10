@@ -142,6 +142,37 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(0, hits, "jumped, they run on under him");
         }
 
+        /// <summary>(v0.240.0) His rats are his model's - TRELLIS's rat on Meshy's bones - and run on their own legs: a
+        /// foot swings through its stride and the tail lashes, about the rat itself (not just carried along).</summary>
+        [UnityTest]
+        public IEnumerator HisRats_RunOnTheirOwnLegs()
+        {
+            yield return Hall(-15f, true);
+            Set("waveTimer", 99f);
+            Assert.IsNotNull(doc.RatPrefab, "his prefab carries his rat");
+            Time.captureFramerate = 60;
+            var run = RatRun.Loose(0f, 19f, 0f, 0f, docGo, null, doc.RatPrefab.transform);
+            yield return Until(() => run.Running, 2f);
+            yield return Wait(0.1f);
+            var rat = run.Rats[2];
+            var gait = rat.GetComponent<RatGait>();
+            Assert.IsTrue(gait != null && gait.Rigged, "moved by its bones");
+            Assert.IsNotNull(rat.GetComponentInChildren<SkinnedMeshRenderer>(), "the model, not plain shapes");
+            var foot = rat.GetComponentsInChildren<Transform>().First(t => t.name == "Leg.FL.4");
+            var tip = rat.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Tail.")).OrderBy(t => t.name.Length).ThenBy(t => t.name).Last();
+            float footLo = 9f, footHi = -9f, tipLo = 9f, tipHi = -9f;
+            for (float end = Time.time + 0.5f; Time.time < end && run != null;)
+            {
+                yield return null;
+                Vector3 f = rat.InverseTransformPoint(foot.position), t = rat.InverseTransformPoint(tip.position);
+                footLo = Mathf.Min(footLo, f.x); footHi = Mathf.Max(footHi, f.x);
+                tipLo = Mathf.Min(tipLo, t.z); tipHi = Mathf.Max(tipHi, t.z);
+            }
+            Debug.Log($"[ratgait] foot swings {footHi - footLo:0.000} m along it, the tail tip {tipHi - tipLo:0.000} m to its sides");
+            Assert.Greater(footHi - footLo, 0.06f, "a front foot reaches forward and back through its stride");
+            Assert.Greater(tipHi - tipLo, 0.02f, "the tail lashes");
+        }
+
         [UnityTest]
         public IEnumerator TheRats_AreDashedThrough()
         {

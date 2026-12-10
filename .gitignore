@@ -67,3 +67,8 @@ Tools/veil/work/
 
 # Phone builds (Tools: Crimson Veil/Build/Android)
 /Builds/
+
+# Meshy intermediates (the rig a fit script reads and its _meta.json are kept)
+/ArtSource/meshy/rat/rat_rigin*.glb
+/ArtSource/meshy/rat/rig1.glb
+/ArtSource/meshy/rat/rig2.fbx

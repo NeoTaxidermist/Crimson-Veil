@@ -282,6 +282,13 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.240.0, větev `newBosses` (uživatel poslal krysu z ChatGPT: „Vždyť vygeneroval tohle“, pak „modely dělal TRELLIS a pak pohyb Meshy“):**
+    - **Hotovo:** krysa doktora z TRELLIS (`ArtSource/ai/rat_v1.glb`), kostra od Meshy (čtyřnohá, 10 kreditů, zůstatek 503), kosti pojmenované a model pro hru z `ArtSource/rat_fit.py` (`Art/Enemy/Rat.fbx`, 10 000 trojúhelníků). Běh a svíjení dělá kód (`RatGait`), protože Meshy na kostru krysy žádný pohyb z katalogu nedal („skeleton not recognized“, nic nestrhl). Podrobnosti jsou v CHANGELOGu a v `Docs/claude/ai-models.md`.
+    - **Snímky** (klip `TempReadmeMedia.M116_PlagueWaves`, necommitovat): `scratchpad/readme/plaguewaves/` (`rat_*_side.png`, `rat_092_q.png`, smečka u hrdiny `w0_112_near.png`).
+    - **Telefon:** 10 krys po 10 000 trojúhelnících, tedy míň než hejno vran (8 po 21 000). Na telefonu zatím nezměřeno.
+    - **Dál:**
+      - Modely pro Řezníka (maso, mříž). ChatGPT maso na háku kreslit odmítá, obrázky musí poslat uživatel.
+      - Vlny dalších bossů v pořadí podle `Docs/Backlog.md` (Šašek, Kat, Ent, Smrtka), každý s testem stát a střílet.
   - **v0.239.0, větev `newBosses` (uživatel: „pokračuj v tom ze včerejška“):**
     - **Hotovo:** vlny Morového doktora: volání (`State.Call`), krysy po zemi (`RatRun`, přeskočit nebo dash), vrány ve výšce hlavy (`CrowSweep`, skrčit se), ve 3. fázi příboj miasmatu ve střídavých pruzích (`MiasmaTide`, přejít do volného pruhu). Po smrti bosse jeho vlny zmizí (i u Řezníka). Podrobnosti jsou v CHANGELOGu.
     - **Změřeno:** stát a střílet z 14 m: s původním doktorem minuta bez zásahu, s novým hrdina padne za 22 s (11 zásahů).

@@ -57,6 +57,8 @@ pro modely udržet stejný koherentní styl“), proto se zadání píšou podle
 2. `powershell -File Tools\trellis\batch.ps1 -Names <jméno>,<jméno>` → `ArtSource/ai/<jméno>_v1.glb`. Nastavení je pro
    všechny stejné: rozlišení 1024, decimace 300 000, seed 0. Neměnit, jinak se modely budou lišit stylem detailu.
    Jeden model zabere asi minutu GPU, s PRO se denně vejde asi 25–40 modelů.
+   Od 2026-12 má Space jiné rozhraní: místo `/image_to_3d` a `/extract_glb` je jedno volání `/generate_glb` (obrázek,
+   seed, rozlišení, decimace, textura). `gen.py` si podle seznamu rozhraní vybere to, které Space má.
 3. Náhled: `blender -b --python Tools/trellis/sheet.py -- <jméno>` → `ArtSource/ai/<jméno>_v1_sheet.png`.
 
 ## 4. Posazení do hry (pevný postup = stejný vzhled ve hře)
@@ -176,3 +178,14 @@ asi 100 pohybů z textu.
     s procedurální pózou);
   - zadání „bends at the waist“ dalo ještě hlubší předklon a dvojitý nápřah;
   - klíč „Walk“ koliduje s chůzí hrdiny (`HeroMocap.GaitStride` ho tempuje rychlostí hrdiny), proto je klíč `HeavyWalk`.
+
+**Zvíře na čtyřech nohách, krysa Morového doktora (v0.240.0, 10 kreditů):**
+- Postup: koncept z ChatGPT → TRELLIS (`rat_v1.glb`) → `ArtSource/rat_prep.py` (nos do +Z glTF, nohy na zem, decimace
+  na 24 000) → `meshy rig create … --data '{"animation_type":"quadruped"}'` → `ArtSource/rat_fit.py` (pojmenování kostí,
+  10 000 trojúhelníků, oči, export do `Art/Enemy/Rat.fbx`).
+- Kostra čtyřnožce od Meshy vyjde (váhy kůže dobré), ale **pohyby z katalogu (Cat/Fox/Dog/Rabbit-Run) Meshy na ni
+  odmítne** chybou 400 „skeleton was not recognized“, u sítě 292 000 i 24 000 trojúhelníků. Odmítnutí nic nestojí.
+- Kosti od Meshy se jmenují `joint_NN`. `rat_fit.py` je pojmenuje podle polohy (cesta ke špičce čenichu je páteř
+  a hlava, řetězy k zemi jsou nohy, nejdelší řetěz dozadu je ocas) a pohyb dělá kód (`RatGait`).
+- Decimace na 8 000 trojúhelníků před rigem udělala ze srsti střepy. Proto rig na 24 000 a decimace až po něm.
+- Oči: v textuře TRELLIS karmín nebyl, proto `rat_fit.py` přidá dvě kuličky ve slotu `RatCrimson` na místa z konceptu.

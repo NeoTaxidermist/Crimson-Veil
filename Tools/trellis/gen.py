@@ -14,8 +14,15 @@ c = Client("microsoft/TRELLIS.2", token=os.environ.get("HF_TOKEN") or None, verb
 c.predict(api_name="/start_session")
 img = c.predict(handle_file(src), api_name="/preprocess_image")
 print("preprocessed", round(time.time() - t), "s", flush=True)
-c.predict(handle_file(img), seed, res, api_name="/image_to_3d")
-print("generated", round(time.time() - t), "s", flush=True)
-glb, dl = c.predict(dec, 2048, api_name="/extract_glb")
+names = c.view_api(print_info=False, return_format="dict")["named_endpoints"]
+if "/generate_glb" in names:
+    # (the Space since 2026-12: one call from the image to the GLB, the same defaults otherwise)
+    glb = c.predict(image=handle_file(img), seed=seed, resolution=res, decimation_target=dec, texture_size=2048,
+                    api_name="/generate_glb")
+    dl = None
+else:
+    c.predict(handle_file(img), seed, res, api_name="/image_to_3d")
+    print("generated", round(time.time() - t), "s", flush=True)
+    glb, dl = c.predict(dec, 2048, api_name="/extract_glb")
 shutil.copy(dl or glb, out)
 print("saved", out, os.path.getsize(out), "bytes", round(time.time() - t), "s")

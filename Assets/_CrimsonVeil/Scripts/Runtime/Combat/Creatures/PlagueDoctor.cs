@@ -57,6 +57,10 @@ namespace CrimsonVeil.Combat
         /// <summary>The crow swarm he lets out of his coat (the level kit's own, set when his prefab is made).</summary>
         [SerializeField] GameObject crowSwarm;
         public GameObject CrowSwarmPrefab { get => crowSwarm; set => crowSwarm = value; }
+        /// <summary>(v0.240.0) His rats' model (TRELLIS, rigged by Meshy, moved by <see cref="RatGait"/>; set when his
+        /// prefab is made - none: plain shapes).</summary>
+        [SerializeField] GameObject ratPrefab;
+        public GameObject RatPrefab { get => ratPrefab; set => ratPrefab = value; }
         /// <summary>The swarm he let out, while it lives.</summary>
         public CrowSwarm Swarm { get; private set; }
         /// <summary>The miasma drowning the whole hall in his last phase.</summary>
@@ -418,8 +422,9 @@ namespace CrimsonVeil.Combat
         /// <summary>Two packs out from under his coat, one to each wall.</summary>
         void LooseRats(float x, float left, float right, float floor, float delay)
         {
-            if (x - left > 0.5f) RatRun.Loose(x, left, floor, delay, gameObject, crimson);
-            if (right - x > 0.5f) RatRun.Loose(x, right, floor, delay, gameObject, crimson);
+            var rat = ratPrefab != null ? ratPrefab.transform : null;
+            if (x - left > 0.5f) RatRun.Loose(x, left, floor, delay, gameObject, crimson, rat);
+            if (right - x > 0.5f) RatRun.Loose(x, right, floor, delay, gameObject, crimson, rat);
         }
 
         /// <summary>A row from the wall behind him over the whole hall.</summary>

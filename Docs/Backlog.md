@@ -52,7 +52,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - Společný systém vln a Řezník jsou hotové ve v0.238.0 (maso ze stropu, krev z podlahy, nezranitelný začátek dashe).
   - Morový doktor je hotový ve v0.239.0: krysy po zemi, vrány ve výšce hlavy, ve 3. fázi příboj miasmatu ve střídavých pruzích. Odchylka od návrhu: vrány letí napříč halou, místo aby se snášely ze stropu.
   - Krysa má model z TRELLIS a kostru od Meshy (v0.240.0). Běh dělá kód (`RatGait`), protože Meshy na kostru krysy pohyby z katalogu nedá.
-  - Zbývají modely masa a mříže.
+  - Maso Řezníka jsou žebra z TRELLIS (v0.241.0). Mříž v podlaze uživatel zatím nechce (koncept je v `ArtSource/ref/weapons/butcher_props_hams.png`).
   - Zbývají ostatní bossové: Šašek, Kat, Ent a Smrtka.
 
 ---

@@ -8,6 +8,8 @@
 #   - its own texture under the ink: Art/Enemy/<Name><Item>Albedo.png (the level kit picks it by the renderer's name).
 #   blender -b --python ArtSource/ai_weapons.py -- Butcher Cleaver=cleaver MeatHook=meathook
 #   (Obj=item! turns the item's head round: for an item whose head is its narrow end, e.g. Ent RootSpike=rootspike!)
+#   (Obj=item~ turns it half round about its length, its other face out: v0.241.0 the Butcher's ribs, Carcass=ribs~,
+#    showed the back TRELLIS made up instead of the ribs of the concept's front view)
 import bpy, bmesh, sys, math, json
 import numpy as np
 from mathutils import Vector, Matrix
@@ -65,6 +67,7 @@ def remesh_lowpoly(src, tris):
 
 stats = {}
 for obj_name, item in ITEMS.items():
+    turn = "~" in item; item = item.replace("~", "")
     flip = item.endswith("!"); item = item.rstrip("!")
     old = bpy.data.objects[obj_name]
     ow = np.array([old.matrix_world @ v.co for v in old.data.vertices])
@@ -94,6 +97,9 @@ for obj_name, item in ITEMS.items():
     src = remesh_lowpoly(src, TRIS)
     nw = np.array([v.co for v in src.data.vertices])
     nc, na, nb, nt0, nt1 = frame(nw)
+    if turn:
+        # (item~) half round about its length: its second axis, and so its third, the other way
+        nb = -nb
     if flip:
         # (item!) its head is the narrow end: the Ent's roots spread at their base and burst up to their tips
         na, nb = -na, -nb; nt0, nt1 = -nt1, -nt0

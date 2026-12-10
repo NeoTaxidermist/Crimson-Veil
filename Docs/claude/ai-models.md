@@ -47,6 +47,9 @@ pro modely udržet stejný koherentní styl“), proto se zadání píšou podle
     directions … the side view must show …“), jinak vyjde placaté.
   - Tenká lana a řetězy TRELLIS láme. Oprátky se proto dělají v Blenderu (`ai_fit.py`, volba `nooses`), ne v obrázku.
   - Doslovné znaky smrti (oběšenec) ChatGPT odmítne, mírnější verze projde.
+  - Maso: „půlka prasete na háku“ i „vepřová strana jako zátiší“ ChatGPT odmítl kvůli násilí. Jakmile v konverzaci
+    jednou odmítne, odmítá tam i mírnější maso. V novém chatu prošlo zadání jako jídlo („a food prop … a large fresh
+    rack of pork spare ribs from a medieval market stall … like in old market still-life paintings“), 2026-12-10.
 - **Stažení obrázku:** v konzoli stránky (`javascript_tool`) najít `img` v posledním obrázku (`document.elementsFromPoint`
   na jeho místě) a stáhnout ho přes `fetch(img.src)` → blob → `<a download>`. Soubor přistane v `Downloads`, přesunout ho
   do `ArtSource/ref/<jméno>_turnaround.png`, předměty do `ArtSource/ref/weapons/<list>.png`.
@@ -69,7 +72,9 @@ pro modely udržet stejný koherentní styl“), proto se zadání píšou podle
   3. Fit a export. Pak **kontrola v Blenderu s pohnutými pažemi** (nic se nesmí trhat ani vznášet), volby `stick_pieces`,
      `shoulder_blend`, `limb_whole`, `arm_r` podle potřeby.
 - **Zvířata z pevných dílů:** `ArtSource/ai_parts.py -- crow|moth|crawler|wisp`.
-- **Předměty do pěstí:** `ArtSource/ai_weapons.py -- <Jméno> Objekt=předmět`. `!` za předmětem obrátí jeho hlavu (kořeny enta).
+- **Předměty do pěstí:** `ArtSource/ai_weapons.py -- <Jméno> Objekt=předmět`. `!` za předmětem obrátí jeho hlavu (kořeny enta),
+  `~` ho otočí o půl kola kolem jeho délky, druhou stranou ven (Řezníkova žebra, `Carcass=ribs~`: bez toho byla vidět
+  zadní strana, kterou si TRELLIS domyslel). Po něm u bossů s prsty znovu `boss_fingers.py -- <Jméno>`.
 - **Vzhled ve hře:** textura modelu jde pod tuš (`LevelKitMaterials.CreatureAlbedo`, materiály `<Jméno>Body` a
   `<Jméno>BodyCrimson`, textury `Art/Enemy/<Jméno>[<Předmět>]Albedo.png`). Karmín je jen na souvislých červených místech,
   oči svítí (`WraithEyes`). Z textury se bere jen světlo a stín (`_AlbedoInk` 1, `LevelKitMaterials.AlbedoInk`),

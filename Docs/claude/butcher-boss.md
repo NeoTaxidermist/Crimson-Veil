@@ -40,7 +40,9 @@ metadata:
   - `Roar` is Hurt slowed 1.9×, with tanh saturation;
   - every cue must stay under 2 s and peak at 0.8 (`HitFeelTests` / `MoveSoundTests`).
 - **Art**: `ArtSource/butcher_build.py` (SCALE 1.5). Extra parts in the FBX, hidden at runtime and cloned:
-  - `Carcass`: side of meat on an S-hook, origin at the hook, hanging −z;
+  - `Carcass`: side of meat on an S-hook, origin at the hook, hanging −z. Since v0.241.0 a rack of ribs from TRELLIS
+    (`ArtSource/ref/weapons/butcher_ribs.png` → `ai/ribs_v1.glb`, `ai_weapons.py -- Butcher Carcass=ribs~`, then
+    `boss_fingers.py -- Butcher`), its ribs facing the camera;
   - `MeatChunk`.
 - **Editor**:
   - `LevelKitFactory.Butcher`: capsule h 3.3, r 0.82, centre 1.65.

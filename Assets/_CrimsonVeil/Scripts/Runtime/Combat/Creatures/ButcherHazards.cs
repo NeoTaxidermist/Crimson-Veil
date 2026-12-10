@@ -205,6 +205,10 @@ namespace CrimsonVeil.Combat
     {
         public const float Warning = 0.8f, DropSpeed = 24f, HangBottom = 1.4f, HangFor = 3.6f, HoistSpeed = 7f,
                            HalfWidth = 0.4f, DropDamage = 0.75f, BumpDamage = 0.35f, BumpEvery = 0.8f, PushReach = 1.1f, PushSwing = 38f;
+        /// <summary>(v0.241.0) Within this of a side of meat hanging in the hall (x), it hangs this far in front of it (z).</summary>
+        public const float HallClear = 0.85f, HallFront = 0.5f;
+        /// <summary>Its depth (the wave's own row is at the Butcher's).</summary>
+        public float Z => z;
         static readonly List<HangingCarcass> all = new List<HangingCarcass>();
         public static IReadOnlyList<HangingCarcass> All => all;
 
@@ -224,6 +228,10 @@ namespace CrimsonVeil.Combat
         {
             var go = new GameObject("HangingCarcass");
             float z = thrower != null ? thrower.transform.position.z : 0f;
+            // (v0.241.0) never through a side of meat that already hangs in his hall at its place: in front of it (what it
+            // strikes is reckoned in x and y alone, so only the look changes) - the two racks of ribs crossed each other
+            foreach (var hall in ButcherCarcass.All)
+                if (hall != null && !hall.IsCut && Mathf.Abs(hall.transform.position.x - atX) < HallClear) { z -= HallFront; break; }
             var c = go.AddComponent<HangingCarcass>();
             c.x = atX; c.z = z; c.ceiling = ceilingY; c.floorY = floorY; c.delay = delay; c.thrower = thrower;
             if (template != null)

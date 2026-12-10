@@ -10,7 +10,8 @@ REF = os.path.join(ROOT, "ArtSource", "ref", "weapons") + os.sep
 OUT = WORK
 SHEETS = {"butcher": ["cleaver", "meathook"], "axe_scythe": ["axe", "scythe"],
           "monk": ["shield", "flailhandle", "flailhead"], "plague": ["cane", "censer", "vial"],
-          "jester": ["marotte", "knife", "jackbox"]}
+          "jester": ["marotte", "knife", "jackbox"],
+          "butcher_ribs": ["ribs", "ribs_side"]}
 for sheet, items in SHEETS.items():
     im = bpy.data.images.load(REF + sheet + ".png")
     w, h = im.size

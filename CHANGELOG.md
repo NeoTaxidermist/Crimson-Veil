@@ -5,6 +5,19 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.241.0] – 2026-12-10
+### Změněno
+- **Řezníkovo maso jsou teď žebra** (uživatel: „nemohlo by to maso víc vypadat jako žebra?“):
+  - **Koncept:** visící žebra na železném háku (`ArtSource/ref/weapons/butcher_ribs.png`, ChatGPT). Visící půlku prasete ChatGPT odmítl kvůli násilí, žebra nakreslil jako jídlo z tržního stánku.
+  - **Model** z TRELLIS (`ArtSource/ai/ribs_v1.glb`), 12 000 trojúhelníků, vlastní textura `ButcherCarcassAlbedo.png`. Nahradil dřívější bledý ovál v modelu Řezníka (`Carcass`), takže žebra visí v řadě masa ze stropu i v hale, kde se Řezník krmí. Kostra a tělo Řezníka jsou beze změny, délka masa taky (hraje se stejně).
+  - **Ke kameře žebry:** `ai_weapons.py` má volbu `Předmět=model~`, která předmět otočí o půl kola kolem jeho délky. Bez ní byla vidět zadní strana, kterou si TRELLIS domyslel.
+- **Mříž v podlaze** zatím není (uživatel: jen žebra). Koncept mříže je v `ArtSource/ref/weapons/butcher_props_hams.png`.
+### Opraveno
+- **Maso z vlny už neprochází masem v hale:** kde v hale visí maso, maso z řevu visí 0,5 m před ním (`HangingCarcass.HallClear`, `HallFront`). Zásah se počítá jen v x a y, takže na hraní se nic nemění. Dřív se dva kusy prolínaly.
+### Testy
+- Nový `ButcherWavesPlayTests.TheFallingMeat_HangsInFrontOfTheHallsOwn_NotThroughIt`.
+- Prošly EditMode LevelKit, ButcherLogic a ArenaWaves (77 ze 77), PlayMode ButcherWaves a Butcher (30 z 30).
+
 ## [0.240.0] – 2026-12-10
 ### Přidáno
 - **Krysy Morového doktora mají model a běží na vlastních nohách** (uživatel: „modely dělal TRELLIS a pak pohyb Meshy“):

@@ -282,6 +282,11 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.241.0, větev `newBosses` (uživatel: „nemohlo by to maso víc vypadat jako žebra?“, z žeber a mříže vybral „jen žebra“):**
+    - **Hotovo:** Řezníkovo maso jsou žebra z TRELLIS podle konceptu z ChatGPT (`ArtSource/ref/weapons/butcher_ribs.png`), v modelu Řezníka místo `Carcass`. Maso z vlny už neprochází masem v hale. Podrobnosti jsou v CHANGELOGu.
+    - **Snímky** (klip `TempReadmeMedia.M115_ButcherWaves`, necommitovat): `scratchpad/readme/butcherwaves/` (`ribs_y*.png`, `hall_meat.png`, `w0_100_hero.png`).
+    - **ChatGPT:** maso visící jako zvíře odmítá kvůli násilí a po odmítnutí v téže konverzaci odmítá i mírnější maso. V novém chatu prošlo zadání jako jídlo (v `Docs/claude/ai-models.md`). Obrázky se tentokrát v Chrome načetly a šly stáhnout.
+    - **Dál:** mříž v podlaze zatím ne (rozhodnutí uživatele). Vlny dalších bossů podle `Docs/Backlog.md` (Šašek, Kat, Ent, Smrtka).
   - **v0.240.0, větev `newBosses` (uživatel poslal krysu z ChatGPT: „Vždyť vygeneroval tohle“, pak „modely dělal TRELLIS a pak pohyb Meshy“):**
     - **Hotovo:** krysa doktora z TRELLIS (`ArtSource/ai/rat_v1.glb`), kostra od Meshy (čtyřnohá, 10 kreditů, zůstatek 503), kosti pojmenované a model pro hru z `ArtSource/rat_fit.py` (`Art/Enemy/Rat.fbx`, 10 000 trojúhelníků). Běh a svíjení dělá kód (`RatGait`), protože Meshy na kostru krysy žádný pohyb z katalogu nedal („skeleton not recognized“, nic nestrhl). Podrobnosti jsou v CHANGELOGu a v `Docs/claude/ai-models.md`.
     - **Snímky** (klip `TempReadmeMedia.M116_PlagueWaves`, necommitovat): `scratchpad/readme/plaguewaves/` (`rat_*_side.png`, `rat_092_q.png`, smečka u hrdiny `w0_112_near.png`).

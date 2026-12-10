@@ -96,6 +96,25 @@ namespace CrimsonVeil.Tests
             foreach (var g in Object.FindObjectsByType<HangingCarcass>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
             foreach (var g in Object.FindObjectsByType<FallingHook>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
             foreach (var g in Object.FindObjectsByType<ButcherMeat>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
+            foreach (var g in Object.FindObjectsByType<ButcherCarcass>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
+        }
+
+        /// <summary>(v0.241.0) His wave's meat let down where a side of meat already hangs in the hall hangs in front of it,
+        /// not through it - and strikes all the same.</summary>
+        [UnityTest]
+        public IEnumerator TheFallingMeat_HangsInFrontOfTheHallsOwn_NotThroughIt()
+        {
+            yield return Hall(0f, false);
+            Time.captureFramerate = 60;
+            var hall = new GameObject("HallMeat").AddComponent<ButcherCarcass>();
+            hall.transform.position = new Vector3(HeroX + 0.1f, 3.5f, 0f);
+            yield return null;
+            var at = HangingCarcass.Drop(HeroX, 8.4f, 0f, 0f, null, null, null);
+            var away = HangingCarcass.Drop(HeroX + 5f, 8.4f, 0f, 0f, null, null, null);
+            Assert.That(at.Z, Is.LessThan(hall.transform.position.z - 0.4f), "in front of the hall's own meat");
+            Assert.AreEqual(0f, away.Z, 1e-4f, "away from it, in the wave's own row");
+            yield return Wait(HangingCarcass.Warning + 0.6f);
+            Assert.AreEqual(1, hits, "and it still comes down on his head");
         }
 
         static IEnumerator Wait(float s) { float end = Time.time + s; while (Time.time < end) yield return null; }

@@ -493,6 +493,10 @@ namespace CrimsonVeil.EditorTools
             Capsule(go, new Vector3(0f, 1.4f, 0f), 2.8f, 0.5f);
             if (RiggedCreature(go, "Executioner", 10f, 4f, 6f, boss: true) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
+            // (v0.244.0) the blades and stakes of his waves (TRELLIS, ArtSource/ai_hazards.py) ride in his model beside him,
+            // hidden: never seen there (the editor, the bestiary), only copied by his waves
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+                if (r.name.StartsWith("Guillotine") || r.name.StartsWith("Stakes")) r.gameObject.SetActive(false);
             var exec = go.AddComponent<CrimsonVeil.Combat.Executioner>();
             BakeHandle(exec, "axeHandle", "Axe", nearButt: true, flipEdge: true);   // (v0.216.7: swung by the end of its long haft)
             exec.Moves = MotionBaker.BakeCreature("executioner", MotionBaker.Body);   // (v0.220.0) his captured moves (Meshy text-to-motion)

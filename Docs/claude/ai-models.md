@@ -75,6 +75,21 @@ pro modely udržet stejný koherentní styl“), proto se zadání píšou podle
 - **Předměty do pěstí:** `ArtSource/ai_weapons.py -- <Jméno> Objekt=předmět`. `!` za předmětem obrátí jeho hlavu (kořeny enta),
   `~` ho otočí o půl kola kolem jeho délky, druhou stranou ven (Řezníkova žebra, `Carcass=ribs~`: bez toho byla vidět
   zadní strana, kterou si TRELLIS domyslel). Po něm u bossů s prsty znovu `boss_fingers.py -- <Jméno>`.
+- **Překážky vln bosse** (v0.244.0, Katova ostří a kůly): `ArtSource/ai_hazards.py -- <Jméno> Objekt=předmět@výška[:trojúhelníky[:voxely]]`
+  (`@w0.84` = podle šířky; voxely 250 napříč předmětem). Nic nenahrazuje: každý předmět je nový objekt vedle
+  bosse, stojí jako na konceptu (líc k -y), počátek uprostřed spodku. Hra ho v prefabu skryje a vlna z něj dělá kopie.
+  - Karmín: plocha výsledné sítě je rudá, když je rudých aspoň 40 % ze sedmi bodů na ní (barva nejbližší plochy modelu
+    z TRELLIS). Podle středu plochy (jako `ai_weapons.py`) velké trojúhelníky přes krvavý břit zčernaly a kůly se
+    železnými hroty přišly o rudé špičky.
+  - **Před voxelovou sítí se model svaří a jeho stěny zesílí o dvě buňky** (`Solidify`). TRELLIS udělal kmeny kůlů
+    s kůrou, kruh ostří i plechy jako stěny tenčí než buňka. Voxelová síť je roztrhala na stovky cárů: z kůlů
+    zůstaly jen železné hroty ve vzduchu, ostří byla rozbitá na střepy a síť nešla zmenšit pod 7–13 tisíc trojúhelníků.
+    Hrubší voxely to nespravily. Se zesílením je každý předmět jeden kus a zmenší se na cíl.
+  - Drobné úlomky (uzavřené ostrůvky z volných trojúhelníků TRELLIS) se zahodí, jinak se síť nedá zmenšit.
+  - **Zkontrolovat ve hře zblízka ze všech stran**, ne jen počty: rozbitý model měl správný počet trojúhelníků
+    i karmínu. Rozpad ukázal až snímek (`TempReadmeMedia.M119_ExecutionerModels`, každý předmět zvlášť ze čtyř stran).
+  - Přenos UV (`DATA_TRANSFER`) je pomalý: na síť s 30 tisíci plochami přes 8 minut. Dělá se jen jednou, na výslednou.
+  - Kostru ani tělo bosse nemění (ověřeno porovnáním FBX), `boss_fingers.py` znovu netřeba.
 - **Vzhled ve hře:** textura modelu jde pod tuš (`LevelKitMaterials.CreatureAlbedo`, materiály `<Jméno>Body` a
   `<Jméno>BodyCrimson`, textury `Art/Enemy/<Jméno>[<Předmět>]Albedo.png`). Karmín je jen na souvislých červených místech,
   oči svítí (`WraithEyes`). Z textury se bere jen světlo a stín (`_AlbedoInk` 1, `LevelKitMaterials.AlbedoInk`),

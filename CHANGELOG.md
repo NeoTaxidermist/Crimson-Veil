@@ -5,6 +5,26 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.244.0] – 2026-12-10
+### Přidáno
+- **Skutečné modely Katových ostří a kůlů** (uživatel: „3. A ať ty ostří vypadají různorodě“). Podle konceptů (`ArtSource/ref/weapons/exec_guillotines.png`, `exec_stakes.png`, uživatel je schválil) vzniklo v TRELLIS pět ostří gilotin a tři druhy kůlů:
+  - ostří: šikmé s nýtovaným závažím, půlměsícové se zaobleným závažím, vyštípané a záplatované se zubatým břitem, hrotité do „V“ se zdobeným závažím s trny, vlnité s prasklinou a závažím staženým pásy;
+  - kůly: hranaté stažené železnou obručí, kulaté kmeny s kůrou a železnými hroty, ohořelé a roztříštěné.
+- Všechny nesou na vrchu kruh pro řetěz a mají rudou krev na břitu nebo na hrotech.
+- Modely jsou v Katově modelu jako skryté předlohy (`ArtSource/ai_hazards.py`, objekty `Guillotine1..5` a `Stakes1..3`, každý s vlastní texturou pod tuší). Vlna z nich dělá kopie (`ExecutionerShapes.Models`, `Copy`).
+- Každé ostří v řadě si podle místa vybere jeden z pěti modelů a nikdy není stejné jako to vedle (`ExecutionerShapes.Pick`). Totéž místo v další řadě ukáže zase jiné. Navíc je ostří jako dřív podle místa zrcadlově obrácené a natočené o ±7°. Kůly stejně ze tří druhů, natočené o ±40°.
+- Všechna ostří jsou široká přesně jako pás, který zasáhne (0,84 m). Výška se liší podle modelu a řetěz končí na vrchu kruhu. Kůly jsou vysoké 1,6 m (±7 %) a nejširší 0,8 m.
+- Bez Katova modelu (testy) zůstávají tvary z kódu.
+- Každé ostří má 3 000 trojúhelníků, každý trs kůlů 2 500. Model ve hře je jeden celý kus.
+- Postup v `ai_hazards.py`:
+  - model z TRELLIS se nejdřív svaří a jeho stěny se zesílí o dvě buňky, teprve pak jde do voxelové sítě;
+  - drobné úlomky se zahodí;
+  - plocha je karmínová, když je rudých aspoň 40 % ze sedmi bodů na ní.
+- Bez zesílení stěn roztrhala voxelová síť tenké kmeny kůlů, kruhy a plechy ostří na stovky cárů. Ve hře pak visely železné hroty nad černými třískami a ostří byla rozbitá na střepy.
+### Testy
+- `ExecutionerLogicTests.HisBladesAndStakes_NeverTheSameBesideEachOther_AllKindsShown`.
+- Cílené: EditMode `ExecutionerLogicTests` 8 z 8. PlayMode `ExecutionerPlayTests` a `ExecutionerWavesPlayTests` 19 z 19.
+
 ## [0.243.0] – 2026-12-10
 ### Přidáno
 - **Katovy vlny** (uživatel: „ty mechaniky musí vynucovat pohyb po aréně … teď víceméně můžu útočit na nepřátele lukem nebo bičem a nic moc se mi nestane“). Kat má nový tah **dekret** (`Executioner.State.Decree`). Jakmile boj začne, každých 9 s (pod polovinou života 7 s, pod pětinou 5,5 s) se zastaví a udeří zvon. Kat zvedne sekeru, máchne jí jako při rozsudku a zasekne ji do podlahy 2,45 m před sebou. V té póze zůstane a sekera leží v podlaze až do konce dekretu (změřeno: nejnižší bod sekery do 5 cm od podlahy). Dokud je sekera v podlaze, je otevřený jako po rozsudku. Dekret pak pustí po celé hale jednu ze dvou vln, popořadě:

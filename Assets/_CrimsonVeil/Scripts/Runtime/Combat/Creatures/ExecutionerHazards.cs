@@ -63,6 +63,78 @@ namespace CrimsonVeil.Combat
             return stakes;
         }
 
+        // ------------------------------------------------------------------ (v0.244.0) the models from TRELLIS
+
+        /// <summary>How many guillotine blades and kinds of stakes his model carries (ArtSource/ai_hazards.py: objects
+        /// Guillotine1..5 and Stakes1..3 beside him, hidden).</summary>
+        public const int BladeKinds = 5, StakeKinds = 3;
+        /// <summary>A cluster of stakes is never wider than this (the widest, charred one is squeezed in).</summary>
+        public const float StakeWidest = 0.8f;
+
+        /// <summary>
+        /// (v0.244.0, the user: "ať ty ostří vypadají různorodě") A hazard's model from TRELLIS hidden in the boss's model
+        /// (its concept: ArtSource/ref/weapons/exec_guillotines.png, exec_stakes.png): the template, and its turn and
+        /// scale in the model's own space - so a copy stands as it was made, whichever way he faces.
+        /// </summary>
+        public struct Model
+        {
+            public Transform template;
+            public Quaternion rest;
+            public Vector3 scale;
+        }
+
+        /// <summary>The models <paramref name="prefix"/>1..<paramref name="kinds"/> found under <paramref name="model"/>
+        /// (hidden there); those missing left out, so none at all without the model (the shapes from code then).</summary>
+        public static Model[] Models(Transform model, string prefix, int kinds)
+        {
+            var found = new List<Model>();
+            if (model == null) return found.ToArray();
+            for (int i = 1; i <= kinds; i++)
+            {
+                var t = CreatureParts.Find(model, prefix + i);
+                if (t == null || t.GetComponentInChildren<Renderer>(true) == null) continue;
+                var s = t.lossyScale;
+                found.Add(new Model { template = t, rest = Quaternion.Inverse(model.rotation) * t.rotation,
+                                      scale = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z)) });
+                t.gameObject.SetActive(false);
+            }
+            return found.ToArray();
+        }
+
+        /// <summary>Which of <paramref name="kinds"/> models stands in the cell at <paramref name="x"/> (cells
+        /// <paramref name="spacing"/> apart) of row <paramref name="row"/>: the golden ratio per cell, so the one beside it
+        /// is always another (its share moves on by 0.38 or 0.62, more than one kind's share for up to five kinds), and the
+        /// same place in the next row shows another again.</summary>
+        public static int Pick(float x, float spacing, int row, int kinds)
+        {
+            if (kinds <= 1) return 0;
+            float u = Mathf.Repeat(x / spacing * 0.618034f + row * 0.381966f + 0.11f, 1f);
+            return Mathf.Clamp((int)(u * kinds), 0, kinds - 1);
+        }
+
+        /// <summary>A copy of <paramref name="m"/> under <paramref name="parent"/>: upright, its face (the concept's front)
+        /// to the camera, the middle of its foot at the parent's origin; <paramref name="wide"/> wide (or, that 0,
+        /// <paramref name="tall"/> tall), squeezed in to <paramref name="widest"/> if wider. Returns its height.</summary>
+        public static float Copy(Model m, Transform parent, float wide, float tall, float widest = 0f)
+        {
+            var fit = new GameObject(m.template.name).transform;
+            var v = Object.Instantiate(m.template.gameObject, fit);
+            v.name = m.template.name;
+            // (Blender's front, -y, is the model's +z, as his own body's: turned round to face the camera, down +z)
+            v.transform.localRotation = Quaternion.Euler(0f, 180f, 0f) * m.rest;
+            v.transform.localScale = m.scale;
+            v.transform.localPosition = Vector3.zero;
+            v.SetActive(true);
+            var r = v.GetComponentInChildren<Renderer>();
+            var b = r.bounds;   // (the fit still at the origin, unturned and unscaled: its own space)
+            float k = wide > 0f ? wide / Mathf.Max(0.01f, b.size.x) : tall / Mathf.Max(0.01f, b.size.y);
+            float kx = widest > 0f ? Mathf.Min(k, widest / Mathf.Max(0.01f, b.size.x)) : k;
+            v.transform.localPosition = -new Vector3(b.center.x, b.min.y, b.center.z);
+            fit.localScale = new Vector3(kx, k, k);
+            fit.SetParent(parent, false);
+            return b.size.y * k;
+        }
+
         /// <summary>A sound played at most once in <paramref name="gap"/> s, however many of a row ask for it at once.</summary>
         public static void Sound(Cue cue, float loudness, ref float last, float gap = 0.06f)
         {
@@ -95,8 +167,10 @@ namespace CrimsonVeil.Combat
         public int Row { get; private set; }
         public bool Struck { get; private set; }
 
-        float x, z, ceiling, floorY, bottomY, age, delay, stageTime;
+        float x, z, ceiling, floorY, bottomY, age, delay, stageTime, tall = ExecutionerShapes.BladeTall;
         GameObject thrower;
+        /// <summary>From the lowest point of its edge to the top of its ring (its chain's end).</summary>
+        public float Tall => tall;
         Executioner owner;
         LineRenderer chain, shadow;
 
@@ -110,16 +184,27 @@ namespace CrimsonVeil.Combat
             float z = thrower != null ? thrower.transform.position.z : 0f;
             var g = go.AddComponent<GuillotineBlade>();
             g.x = atX; g.z = z; g.ceiling = ceilingY; g.floorY = floorY; g.delay = delay; g.thrower = thrower; g.Row = row;
-            g.bottomY = ceilingY - ExecutionerShapes.BladeTall;
-            go.transform.position = new Vector3(atX, g.bottomY, z);
             g.owner = thrower != null ? thrower.GetComponent<Executioner>() : null;
-            g.blade = JesterShapes.Shape("Blade", go.transform, ExecutionerShapes.BladeMesh(), HazardPaint.Steel(crimson), HazardPaint.Blood(crimson) ?? crimson,
-                                         HazardPaint.Ink(crimson));
+            var models = g.owner != null ? g.owner.BladeModels : null;
+            bool modelled = models != null && models.Length > 0;
+            if (modelled)
+            {
+                // (v0.244.0, the user: "ať ty ostří vypadají různorodě") one of his five blades from TRELLIS, never the
+                // same as the one beside it; all as wide as they strike, each as tall as it was made
+                g.blade = new GameObject("Blade").transform;
+                g.blade.SetParent(go.transform, false);
+                g.tall = ExecutionerShapes.Copy(models[ExecutionerShapes.Pick(atX, Executioner.BladeSpacing, row, models.Length)], g.blade, 2f * HalfWidth, 0f);
+            }
+            else
+                g.blade = JesterShapes.Shape("Blade", go.transform, ExecutionerShapes.BladeMesh(), HazardPaint.Steel(crimson), HazardPaint.Blood(crimson) ?? crimson,
+                                             HazardPaint.Ink(crimson));
+            g.bottomY = ceilingY - g.tall;
+            go.transform.position = new Vector3(atX, g.bottomY, z);
             // (no two alike in the row: its edge slanted one way or the other, turned a little - its face still to the eye)
-            float h = Mathf.Repeat(atX * 0.618034f + 0.27f, 1f);
+            float h = Mathf.Repeat(atX * 0.7548777f + 0.27f, 1f);
             g.blade.localScale = new Vector3(h < 0.5f ? -1f : 1f, 1f, 1f);
             g.blade.localRotation = Quaternion.Euler(0f, Mathf.Lerp(-7f, 7f, Mathf.Repeat(atX * 0.4142f + 0.6f, 1f)), 0f);
-            g.blade.localPosition = -(g.blade.localRotation * new Vector3(0f, 0f, ExecutionerShapes.BladeAside));
+            if (!modelled) g.blade.localPosition = -(g.blade.localRotation * new Vector3(0f, 0f, ExecutionerShapes.BladeAside));
             g.chain = JesterShapes.Line(go, HazardPaint.Ink(crimson) ?? crimson, 2, 0.03f, true);
             g.shadow = JesterShapes.FloorShadow(go.transform, atX, floorY, z, HalfWidth, crimson);
             g.blade.gameObject.SetActive(false);
@@ -181,7 +266,7 @@ namespace CrimsonVeil.Combat
                     float was = bottomY;
                     bottomY = Mathf.Max(floorY - Sunk, bottomY - DropSpeed * dt);
                     // whoever is under it as it comes down is struck, crouched or not: it comes down into the floor
-                    if (!Struck && ArenaWaves.HeroIn(x - HalfWidth, x + HalfWidth, bottomY, was + ExecutionerShapes.BladeTall))
+                    if (!Struck && ArenaWaves.HeroIn(x - HalfWidth, x + HalfWidth, bottomY, was + tall))
                     {
                         Struck = true;
                         JesterShapes.Strike(Damage, DamageKind.Slash, new Vector2(JesterShapes.HeroSide(x) * 4f, 3f), new Vector3(x, Mathf.Max(bottomY, floorY) + 0.6f, z), thrower);
@@ -209,7 +294,7 @@ namespace CrimsonVeil.Combat
             }
             transform.position = new Vector3(x + tremble, bottomY, z);
             chain.SetPosition(0, new Vector3(x, ceiling + 0.3f, z));
-            chain.SetPosition(1, transform.position + Vector3.up * (ExecutionerShapes.BladeTall - 0.02f));
+            chain.SetPosition(1, transform.position + Vector3.up * (tall - 0.02f));
         }
     }
 
@@ -265,8 +350,19 @@ namespace CrimsonVeil.Combat
             s.crack.enabled = false;
             // (no two alike: each cluster turned its own way, a little taller or shorter)
             s.tall = Mathf.Lerp(0.93f, 1.07f, Mathf.Repeat(atX * 0.4142f + 0.2f, 1f));
-            s.stakes = JesterShapes.Shape("Stakes", go.transform, ExecutionerShapes.StakesMesh(), HazardPaint.Wood(crimson) ?? crimson, blood);
-            s.stakes.localRotation = Quaternion.Euler(0f, Mathf.Lerp(-50f, 50f, j), 0f);
+            var models = s.owner != null ? s.owner.StakeModels : null;
+            if (models != null && models.Length > 0)
+            {
+                // (v0.244.0) one of his three kinds of stakes from TRELLIS - squared and banded, barked and iron-capped,
+                // charred and split - never the same as the cluster beside it
+                s.stakes = new GameObject("Stakes").transform;
+                s.stakes.SetParent(go.transform, false);
+                ExecutionerShapes.Copy(models[ExecutionerShapes.Pick(atX, Executioner.StakeSpacing, 0, models.Length)], s.stakes, 0f,
+                                       ExecutionerShapes.StakeTall, ExecutionerShapes.StakeWidest);
+            }
+            else
+                s.stakes = JesterShapes.Shape("Stakes", go.transform, ExecutionerShapes.StakesMesh(), HazardPaint.Wood(crimson) ?? crimson, blood);
+            s.stakes.localRotation = Quaternion.Euler(0f, Mathf.Lerp(-40f, 40f, j), 0f);
             s.stakes.localScale = new Vector3(1f, s.tall, 1f);
             s.stakes.gameObject.SetActive(false);
             return s;

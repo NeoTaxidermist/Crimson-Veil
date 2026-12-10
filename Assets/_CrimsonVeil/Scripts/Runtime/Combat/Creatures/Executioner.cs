@@ -82,6 +82,10 @@ namespace CrimsonVeil.Combat
         public float RageLeft => rageLeft;
         public float Tempo => Raging ? RageTempo : 1f;
         public Material CrimsonMaterial { get; private set; }
+        /// <summary>(v0.244.0) His guillotine blades and kinds of stakes from TRELLIS, hidden in his model; empty without
+        /// it (the waves then show the shapes from code).</summary>
+        public ExecutionerShapes.Model[] BladeModels { get; private set; } = new ExecutionerShapes.Model[0];
+        public ExecutionerShapes.Model[] StakeModels { get; private set; } = new ExecutionerShapes.Model[0];
 
         public override bool EngagedWithHero => !IsDead && HasTarget
             && (Current != State.Walk || (Mathf.Abs(target.Position.x - transform.position.x) < SightRange
@@ -130,6 +134,8 @@ namespace CrimsonVeil.Combat
                         if (m != null && CrimsonMaterial == null && m.name.Contains("Crimson")) CrimsonMaterial = m;
             SetupRig();
             var model = visual != null ? CreatureParts.Find(visual, "Model") : null;
+            BladeModels = ExecutionerShapes.Models(model, "Guillotine", ExecutionerShapes.BladeKinds);
+            StakeModels = ExecutionerShapes.Models(model, "Stakes", ExecutionerShapes.StakeKinds);
             moves = new MotionTrack(model, Moves, MoveTwist, MoveSpread);
             lastX = transform.position.x;
         }

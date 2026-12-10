@@ -118,6 +118,9 @@ Hrdina se nepřevazuje (má vlastní cestu, `hero_ai_fit.py` + mocap).
 - **Zapečené mocap klipy.** `MotionBaker.BakeCreature` (ukládá do `Art/Enemy/Motion/<boss>`) se peče při každé
   přestavbě prefabu. Klipy z `BossMocapBaker` ale ne: u Řezníka to jsou sek, švih a chůze. Po novém FBX je
   přepéct: `CrimsonVeil.EditorTools.BossMocapBaker.BakeButcher()`, pak prefab znovu.
+  - **Pozor (v0.244.0):** surové pohyby bossů má od 2026-12-09 `HeroMocapBaker.ConfigureSources` přepnuté na humanoidní
+    import a z něj vyjdou jiné pohyby, než jaké jsou v gitu u Kata. Po přestavbě prefabu se proto podívat na
+    `git status Art/Enemy/Motion/` a nechtěné změny vrátit. Podrobnosti a návrh jsou v `Docs/Backlog.md`.
 - **Delší nebo kratší paže změní dráhu zbraně.** Po převázání pustit test ostří (`TheCleaversEdge_*` u Řezníka,
   obdobné testy u ostatních). Kde ostří nevedlo, pomohlo nastavit, jak zbraň v nápřahu visí (`AimHaft`).
 - **Před/po snímky** udělat dřív, než se přepíše FBX. Jinak `git checkout --` FBX, nafotit a teprve pak fit.

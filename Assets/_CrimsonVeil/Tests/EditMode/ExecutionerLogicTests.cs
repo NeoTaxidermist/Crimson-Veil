@@ -98,5 +98,26 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(2, ExecutionerLogic.PhaseAt(0.5f));
             Assert.AreEqual(3, ExecutionerLogic.PhaseAt(0.2f));
         }
+
+        [Test]
+        public void HisBladesAndStakes_NeverTheSameBesideEachOther_AllKindsShown()
+        {
+            // (v0.244.0, the user: "ať ty ostří vypadají různorodě")
+            foreach (var (kinds, spacing) in new[] { (ExecutionerShapes.BladeKinds, Executioner.BladeSpacing), (ExecutionerShapes.StakeKinds, Executioner.StakeSpacing) })
+                for (int row = 0; row < Executioner.Rows; row++)
+                {
+                    var seen = new System.Collections.Generic.HashSet<int>();
+                    for (int i = -12; i < 12; i++)
+                    {
+                        float x = 3.4f + i * spacing;
+                        int a = ExecutionerShapes.Pick(x, spacing, row, kinds), b = ExecutionerShapes.Pick(x + spacing, spacing, row, kinds);
+                        Assert.That(a, Is.InRange(0, kinds - 1));
+                        Assert.AreNotEqual(a, b, $"{kinds} kinds, row {row}: the same at {x} and beside it");
+                        seen.Add(a);
+                    }
+                    Assert.AreEqual(kinds, seen.Count, $"{kinds} kinds, row {row}: not all shown");
+                }
+            Assert.AreEqual(0, ExecutionerShapes.Pick(5f, 1f, 0, 1));
+        }
     }
 }

@@ -11,7 +11,9 @@ OUT = WORK
 SHEETS = {"butcher": ["cleaver", "meathook"], "axe_scythe": ["axe", "scythe"],
           "monk": ["shield", "flailhandle", "flailhead"], "plague": ["cane", "censer", "vial"],
           "jester": ["marotte", "knife", "jackbox"],
-          "butcher_ribs": ["ribs", "ribs_side"]}
+          "butcher_ribs": ["ribs", "ribs_side"],
+          "exec_guillotines": ["guillotine1", "guillotine2", "guillotine3", "guillotine4", "guillotine5"],
+          "exec_stakes": ["stakes1", "stakes2", "stakes3"]}
 for sheet, items in SHEETS.items():
     im = bpy.data.images.load(REF + sheet + ".png")
     w, h = im.size

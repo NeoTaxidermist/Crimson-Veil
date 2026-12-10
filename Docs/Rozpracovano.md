@@ -282,6 +282,22 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.244.0, větev `newBosses` (uživatel vybral „3“ = skutečné modely Katových ostří a kůlů a dodal „A ať ty ostří vypadají různorodě“; koncepty schválil odpovědí „Ani“, kterou jsem vzal jako „Ano“ a napsal mu to):**
+    - **Hotovo:** pět různých ostří gilotin a tři druhy kůlů z TRELLIS podle konceptů z ChatGPT (`ArtSource/ref/weapons/exec_guillotines.png`, `exec_stakes.png`). V Katově modelu jsou jako skryté předlohy (`ArtSource/ai_hazards.py`, nový skript). Vlna z nich dělá kopie a vedle sebe nikdy nedá dvě stejné (`ExecutionerShapes.Pick`). Podrobnosti jsou v CHANGELOGu a v `Docs/claude/executioner-boss.md`.
+    - **Snímky** (klip `TempReadmeMedia.M119_ExecutionerModels`, necommitovat): `scratchpad/readme/execmodels/`.
+      - Každý model zvlášť zepředu, ze 3/4 a z boku, bez hrdiny a Kata v záběru. Souhrny jsou `blades_sheet.png` a `stakes_sheet.png`.
+      - Koncept vedle hry: `blades_vs_concept.png` a `stakes_vs_concept.png`, poslané uživateli.
+      - Ve hře: `row_front.png`, `row_q.png`, `row_wide.png`, `stakes_front.png`, `stakes_q.png` a `log.txt`.
+    - **Opraveno během práce:** první verze modelů byla ve hře rozbitá, i když počty trojúhelníků i karmínu seděly. Kůly 2 a 3 měly jen železné hroty nad černými třískami, ostří 3 a 5 byla na střepy. Příčinou byly tenké stěny z TRELLIS ve voxelové síti. Zesílení stěn o dvě buňky před sítí to spravilo (`ai_hazards.py`).
+    - **Co ještě nesedí s konceptem:**
+      - Barvy jsou pod tuší šedé, ne hnědé železo. Kmeny kůlů 2 jsou skoro černé, na konceptu šedohnědé, a jejich železné hroty jsou světlejší.
+      - Ostří 1 je od TRELLIS zrcadlově obrácené (šikmý břit nejníž vpravo). Hra ostří stejně podle místa zrcadlí, takže polovina vypadá jako koncept.
+      - Krev na ostří 2 sahá výš a je souvislejší než tenké stružky na konceptu.
+      - Detaily jsou při 3 000 trojúhelnících měkčí: nýty na záplatách ostří 3 jsou jehlany, ne kopule, a ornament ostří 4 je hrubší.
+      - Kůly 2 a 3 jsou stažené na šířku 0,8 m (z 1,14 m a 1,03 m), takže jsou štíhlejší než na konceptu.
+    - **Nalezeno mimo úkol:** přestavba prefabu bosse tiše mění jeho pohyby z Meshy. `HeroMocapBaker` přepnul jejich surový import na humanoidní. U Kata jsem uložené pohyby vrátil (`git checkout`), návrh je v `Docs/Backlog.md` v části „Mělo by se“ a čeká na rozhodnutí uživatele.
+    - **Testy:** EditMode `ExecutionerLogicTests` 8 z 8, PlayMode `ExecutionerPlayTests` a `ExecutionerWavesPlayTests` 19 z 19.
+    - **Dál:** vlny Enta a Smrtky podle `Docs/Backlog.md`. Skutečné modely Šaškových překážek jen na pokyn uživatele.
   - **v0.243.0, větev `newBosses` (uživatel na otázku „Čím mám pokračovat? 1. Vlny Kata… 2. Modely pro Šaška…“: „1“):**
     - **Hotovo:** Kat má tah „dekret“ (`Executioner.State.Decree`): zvon, sekera zaseknutá do podlahy 2,45 m před ním (leží v ní až do konce dekretu). Pak popořadě tři řady ostří gilotin ze stropu (mezera v každé řadě o kus blíž k němu, nikdy na dosah sekery) a kůly z podlahy ve vlně od místa úderu (přeskočit nebo prodashovat). Pod polovinou života obě vlny po sobě. Jeho vlny ho šetří (`Executioner.Spares`). Kód je v `ExecutionerHazards.cs`, podrobnosti v CHANGELOGu a v `Docs/claude/executioner-boss.md`.
     - **Snímky** (klip `TempReadmeMedia.M118_ExecutionerWaves`, necommitovat): `scratchpad/readme/execwaves/` (`w0_106_wide.png`, `blade_106_q.png`, `w0_070_him.png`, `verdict_090_him.png`, `w1_100_wide.png`, `w1_120_hero.png`). Výška sekery po snímcích je v `log.txt` (řádky `axe` a `verdict`).

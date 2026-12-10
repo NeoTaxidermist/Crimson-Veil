@@ -54,7 +54,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - Krysa má model z TRELLIS a kostru od Meshy (v0.240.0). Běh dělá kód (`RatGait`), protože Meshy na kostru krysy pohyby z katalogu nedá.
   - Maso Řezníka jsou žebra z TRELLIS (v0.241.0). Mříž v podlaze uživatel zatím nechce (koncept je v `ArtSource/ref/weapons/butcher_props_hams.png`).
   - Šašek je hotový ve v0.242.0: diriguje a pouští popořadě propadla s panáky na péře (dvě sady střídavě), řadu pytlů s mezerou a loutky ve výšce hlavy. Modely jsou zatím tvary z kódu; skutečné modely přes koncept a TRELLIS až na pokyn uživatele.
-  - Kat je hotový ve v0.243.0: vyhlásí dekret, zasekne sekeru do podlahy a pouští popořadě tři řady ostří gilotin (každá s mezerou o kus blíž k němu) a kůly z podlahy ve vlně od místa úderu. Modely jsou zatím tvary z kódu.
+  - Kat je hotový ve v0.243.0: vyhlásí dekret, zasekne sekeru do podlahy a pouští popořadě tři řady ostří gilotin (každá s mezerou o kus blíž k němu) a kůly z podlahy ve vlně od místa úderu. Ve v0.244.0 dostal skutečné modely z TRELLIS: pět různých ostří a tři druhy kůlů, vedle sebe nikdy stejné.
   - Zbývají ostatní bossové: Ent a Smrtka.
 
 ---
@@ -403,6 +403,12 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 ---
 
 ## Mělo by se (otevřené chyby a dluhy)
+
+### Přestavba prefabu bosse tiše mění jeho pohyby z Meshy · S  [návrh, nalezeno ve v0.244.0, čeká na rozhodnutí]
+- **Co:** `HeroMocapBaker.ConfigureSources` (menu „Import sources as humanoid“) prochází celé `Art/Mocap`, tedy i surové pohyby bossů v `Art/Mocap/meshy/<boss>/<pohyb>/motion.fbx`. Přepne je na humanoidní import (`.meta` mají `animationType: 3`, všechny z 2026-12-09 11:14). `MotionBaker.BakeCreature` je ale peče při každé přestavbě prefabu bosse, a z humanoidního importu (Unity je přepočítá přes avatar) vyjdou jiné natočení kostí i jiné načasování. U Katova řevu začátek pohybu (`leadIn`) 0,27 s místo uložených 0,8 s.
+- **Koho se to týká:** Kat má v gitu pohyby z původního importu (v0.220.0). Ve v0.244.0 jsem je po přestavbě prefabu vrátil. Řezník, Morový doktor, Šašek, Mnich, Přízrak a Ent mají od v0.228.0–v0.233.0 v gitu pohyby už z humanoidního importu, a ty uživatel na snímcích viděl.
+- **Návrh:** `HeroMocapBaker` vynechá složky bossů a `MotionBaker` si před pečením nastaví obecný import (Generic). Pak by se pohyby šesti bossů vrátily k původním, takže je potřeba je zkontrolovat snímky. Nebo naopak nechat humanoidní a přepéct i Kata.
+- **Dopady:** pohyby a načasování úderů bossů (`strikeAt`, `leadIn`), testy bossů, snímky. Do rozhodnutí po každé přestavbě Katova prefabu vrátit `git checkout -- Assets/_CrimsonVeil/Art/Enemy/Motion/Executioner/`.
 
 ### Zadrhnutí při prvním objevení hrdiny · S  [návrh]
 - **Co:** první vytvoření nového hrdiny v editoru trvá ~4,8 s (načtení sítě 176 tisíc vrcholů, kompilace shaderu), každé další ~0,16 s (`Awake`: dvakrát `BakeMesh` celé sítě v `HeroAnimator.SetupContacts` a `SetupBodyPoints`).

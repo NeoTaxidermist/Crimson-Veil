@@ -107,9 +107,37 @@ The Executioner is **wrath and judgement**: slow, deliberate, huge reach, and he
   `ExecutionerLogicTests.HisDecrees_ByTurns_BothUnderAFifth` and `TheGuillotinesGaps_WalkFromRowToRow_TowardHim_NeverIntoHisReach`.
   `ExecutionerPlayTests.Arena` holds `waveTimer` at 99.
 
+## v0.244.0 – the blades and stakes from TRELLIS (the user: "3. A ať ty ostří vypadají různorodě")
+- **Concepts** (approved by the user): `ArtSource/ref/weapons/exec_guillotines.png` (five blades: steep slant with a
+  riveted weight; crescent with a rounded weight; chipped and patched with a jagged edge; a V point under an ornate
+  spiked weight; wavy with a crack and a strapped weight - all with a ring on top) and `exec_stakes.png` (squared
+  stakes in an iron band; round barked trunks with iron caps; charred and split). Cropped by `Tools/trellis/crop_items.py`
+  (sheets `exec_guillotines`, `exec_stakes`), made by TRELLIS (`ArtSource/ai/guillotine1..5_v1.glb`, `stakes1..3_v1.glb`).
+- **Into his model**: `ArtSource/ai_hazards.py -- Executioner Guillotine1=guillotine1@w0.84:3000 … Stakes1=stakes1@1.6:2500 …`
+  - Welded, and its walls thickened by two cells before the voxel remesh. TRELLIS made the barked trunks, a blade's
+    ring and its plates as walls thinner than a cell, so the remesh tore them into hundreds of shreds. The first pass in
+    the game showed iron caps floating over black splinters and blades in shards, though the triangle and crimson
+    counts looked right. Coarser cells (150) did not help. Thickened, each is one piece that collapses to its target.
+  Unlike `ai_weapons.py` nothing old is replaced: each is a new object `Guillotine1..5`, `Stakes1..3` parented to his rig
+  beside him, upright, its face to -y as the concept's front, its origin at the middle of its foot, with its own texture
+  (`Art/Enemy/Executioner<Obj>Albedo.png`). The level kit hides them in his prefab (`LevelKitFactory.Executioner`).
+  - The crimson slot (blood on the edge, the red points): each face of the final skin is crimson if 40 % of seven points
+    over each of its triangles are, each point as the generated mesh's nearest face (`sample_red`, a BVH). By the
+    texture under a face's middle alone (as `ai_weapons.py` does) a large triangle across a blade's bloody edge went all
+    ink and the iron-capped stakes kept one red face; found on a finer skin and collapsed after, they kept none. (Carrying
+    the UVs onto a 30 k skin to find it there took over eight minutes a blade: the data transfer is slow.)
+  - Loose specks (TRELLIS's stray triangles, each closed by the remesh) are dropped on a skin ten times finer than the
+    last (`drop_specks`, islands under 0.1 % of the largest): none can be collapsed below a few triangles.
+- **In the game**: `Executioner.Awake` takes them (`ExecutionerShapes.Models`: the template and its turn and scale in the
+  model's own space, so a copy stands as made whichever way he faces). `GuillotineBlade.Release` and `Stake.Burst` copy
+  one (`ExecutionerShapes.Copy`: turned 180° about up - Blender's -y is the model's +z - its foot's middle at the holder,
+  scaled by its bounds). Which one: `ExecutionerShapes.Pick` (golden ratio per cell, plus a row's share: never the same
+  beside it, another at the same place in the next row). A blade is 0.84 m wide (its strike), as tall as made
+  (`GuillotineBlade.Tall`, its chain to the top of its ring); stakes 1.6 m tall, squeezed in to `StakeWidest` 0.8 m.
+  Mirrored and turned ±7° (blades) or ±40° (stakes) by place as before. Without his model the shapes from code stay.
+
 ## Not done yet
 - Balance by play.
-- The blades and stakes are shapes from code; real models (concept, TRELLIS) only on the user's word.
 
 ## Sounds (v0.140)
 `AxeSwing` (verdict, sweep; softer for the sentence), `AxeBite` (the verdict into the floor, the charge into a wall),

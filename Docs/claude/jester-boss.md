@@ -55,7 +55,19 @@ Decision order (`JesterLogic.Choose`): flip (close) → stab → split → laugh
   - Phase 3: `JesterDark.Begin()` – a ScreenSpaceOverlay canvas (sortingOrder 40, under the HUD's 50), darkness 0.88 with a soft hole (radius 3.2 m) round the hero and red eye dots on every Jester. `Lift()` on his death fades it out (1.2 s).
 - **Sounds** (`GameSound`): `JesterLaugh`, `JackInBox`.
 
+## v0.242.0 – his stage's waves (the user: "ty mechaniky musí vynucovat pohyb po aréně")
+- **Conduct** (`State.Conduct`, last in the enum): once the fight is on (`EngagedWithHero` → `fightOn`), every `JesterLogic.WaveEvery(phase)` (8.5 / 6.5 / 5 s, timer held while he conducts) he stops in Walk, raises the marotte like a baton (pose in `JesterPose`), laughs; at `ConductAt` 0.35 s `CallWave()`, at `ConductTime` 1.0 s Recover. No dodge while conducting. Decoys never conduct. Once fightOn he sees the hero anywhere in his hall.
+- **Waves by turns** (`JesterLogic.WaveFor`): phase 1 trapdoors → sandbags → puppets; phase 2 sandbags+puppets, puppets+trapdoors, trapdoors; phase 3 always two (the second after `BagsFirst` 1.7 / `PuppetsFirst` 1.6 s).
+- **Hazards** (`JesterHazards.cs`, procedural low-poly meshes from `JesterShapes`, ink + crimson):
+  - `TrapdoorJack`: `ArenaWaves.Alternate` (spacing 1.7, beat 1.3, 4 beats), none within 0.9 m of him. Warning 0.7 s (seams glow, board rattles, bells), then the board flips open and a jack on a spring with a knife (a clone of his own knife) shoots up 1.5 m; strikes ±0.55 m from the floor to its top (Pierce 0.5). Answer: step onto the set that just sprang, or jump.
+  - `Sandbag`: `ArenaWaves.Comb` (spacing 1.0) with a gap (`GapFor`, half 1.6, reach 3.4: away from the hero and from him), none within 1.2 m of him. Warning 0.8 s swinging at the ceiling with its floor shadow, falls at 22 m/s to the floor (Crush 0.75 – crouching does not help), lies 0.45 s, hoisted. Each bag turned and sized by its place.
+  - `Marionette`: `ArenaWaves.Run` out from him (spacing 1.3, 7 m/s), none within 1.0 m. Lowered over the warning to feet 1.35 m up, dances 0.6 s (strikes 1.35–2.1 m: Slash 0.5), lifted. Answer: crouch or slide.
+  - Each `Calm(thrower)` on his death: trapdoors gone, bags that have not landed gone, puppets lifted.
+- **Pitfall:** primitives made in the same frame as the next cell's `FloorAt` raycast must lose their collider with `DestroyImmediate` – `Destroy` waits for the frame's end, and the next trapdoor stood on the stale box at the world's middle (a board floating 0.45 m up).
+
 ## Tests
+- `JesterWavesPlayTests` (6): the jack strikes a hero on its trapdoor, a jump clears it; two sets, the other set safe until its turn; the sandbag strikes standing and crouched, one beside misses; the puppet strikes standing, dances over crouched; his conducting lets them loose by turns (gap away from hero and him, puppets nearest first); felled as he conducts, nothing strikes after.
+- `JesterPlayTests.AHeroStandingOffAndShooting_IsStruckAgainAndAgain`: 12 m off, the bow every 0.9 s.
 - `JesterPlayTests` (13): knives strike; a held shield throws them back and he is hurt; flip over the hero and stab from behind; the laugh strikes a hero on the floor; it passes under a hero on a crate; 2 shadows, a blow scatters one; first blow dodged, the next lands; the box lands at the hero's feet and springs him up; one blow breaks it; a missed blow → Mock, then Taunted; under half the shadows attack with him; under a fifth the dark falls and lifts when he dies.
 - `JesterLogicTests` (7, EditMode).
 - `MenuPlayTests`: 4 cards within the picture; the Jester card loads him alone in his room.

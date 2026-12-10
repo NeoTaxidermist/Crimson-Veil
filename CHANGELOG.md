@@ -5,6 +5,21 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.242.0] – 2026-12-10
+### Přidáno
+- **Šaškovy vlny** (uživatel: „ty mechaniky musí vynucovat pohyb po aréně … teď víceméně můžu útočit na nepřátele lukem nebo bičem a nic moc se mi nestane“). Šašek má nový tah **diriguje** (`Jester.State.Conduct`): jakmile boj začne, každých 8,5 s (pod polovinou života 6,5 s, ve tmě 5 s) se zastaví, zvedne marotu jako taktovku a zasměje se. Pak pustí po celé hale jednu ze tří vln, popořadě:
+  - **Propadla s krabičkami** (`TrapdoorJack`): po celé délce jeviště se ve dvou sadách střídavě otevírají propadla. Nejdřív se rozsvítí rudé spáry, prkno zarachotí a zacinkají rolničky (0,7 s). Pak vyskočí panák na péře s nožem do výšky 1,5 m. Odpověď: přeskočit, nebo stoupnout na propadlo, které už vyskočilo.
+  - **Pytle s pískem** (`Sandbag`): ze stropu spadne řada pytlů až na zem, skrčení nepomůže. Mezera v řadě je kus od hrdiny, na straně od Šaška. Pytel se nejdřív 0,8 s houpe u stropu a pod ním tmavne stín. Odpověď: doběhnout do mezery.
+  - **Loutky na provázcích** (`Marionette`): od Šaška k oběma stěnám se postupně spouštějí loutky do výšky hlavy a tančí. Odpověď: skrčit se nebo podklouznout.
+  - Pod polovinou života pustí dvě vlny po sobě, ve tmě vždy dvě.
+- Když Šaška hrdina složí, jeho představení skončí. Propadla zmizí, pytle ve vzduchu zmizí a loutky odjedou nahoru. Nic už nezasáhne.
+- Během dirigování Šašek neuskakuje, takže kdo se vlně vyhne, může ho trefit. Stíny (dvojníci) nedirigují.
+- Modely propadla, panáka, pytle a loutky jsou zatím jednoduché tvary z kódu, černé s rudou (`JesterShapes`). Každý pytel je natočený a velký trochu jinak.
+### Testy
+- Nové `JesterWavesPlayTests` (6), `JesterPlayTests.AHeroStandingOffAndShooting_IsStruckAgainAndAgain` a `JesterLogicTests.HisWaves_ByTurns_AndTwoAtATimeUnderHalf`.
+- Hrdina, který stojí 12 m od Šaška a jen střílí z luku, padne za 27 s po 9 zásazích. Šašek za tu dobu přišel jen o 3 ze 16 životů.
+- Prošly PlayMode Jester, JesterWaves a karta Šaškovy místnosti v menu (24 z 24), EditMode JesterLogic a ArenaWaves (12 z 12).
+
 ## [0.241.1] – 2026-12-10
 ### Změněno
 - **Žádné dva kusy masa nejsou stejné** (uživatel: „nemělo by to být vždycky nějak lehce pootočené? Když jsou všechny totožné, je to rušivý opakující se vzor“). Každý kus v řadě ze stropu i v hale dostane podle svého místa vlastní vzhled (`FallingHook.Vary`):

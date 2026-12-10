@@ -13,6 +13,24 @@ namespace CrimsonVeil.Tests
                 knivesReady = knives, flipReady = flip, stabReady = stab, laughReady = laugh, splitReady = split,
             }, out step);
 
+        /// <summary>(v0.242.0) His stage by turns - trapdoors, sandbags, puppets - more often as his life runs low, and
+        /// under half of it two at a time.</summary>
+        [Test]
+        public void HisWaves_ByTurns_AndTwoAtATimeUnderHalf()
+        {
+            Assert.AreEqual(Jester.Wave.Trapdoors, JesterLogic.WaveFor(1, 0));
+            Assert.AreEqual(Jester.Wave.Sandbags, JesterLogic.WaveFor(1, 1));
+            Assert.AreEqual(Jester.Wave.Puppets, JesterLogic.WaveFor(1, 2));
+            Assert.AreEqual(Jester.Wave.Trapdoors, JesterLogic.WaveFor(1, 3));
+            for (int turn = 0; turn < 3; turn++)
+            {
+                Assert.That(JesterLogic.WaveFor(3, turn).ToString(), Does.Contain("Then"), "in the dark, two at a time");
+                Assert.AreNotEqual(JesterLogic.WaveFor(2, turn), JesterLogic.WaveFor(2, turn + 1), "never the same twice running");
+            }
+            Assert.That(JesterLogic.WaveEvery(2), Is.LessThan(JesterLogic.WaveEvery(1)));
+            Assert.That(JesterLogic.WaveEvery(3), Is.LessThan(JesterLogic.WaveEvery(2)));
+        }
+
         [Test]
         public void PressedClose_HeFlipsOverTheHero_ElseStabs()
         {

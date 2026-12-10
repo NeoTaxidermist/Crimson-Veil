@@ -18,6 +18,8 @@ namespace CrimsonVeil.Combat
     /// <item><b>Split</b> (<see cref="State.Split"/>): two shadows of him step out of him. They fight as he does, but
     /// their blows and knives are nothing and one blow scatters them; only he jingles.</item>
     /// </list>
+    /// <para><b>His stage</b> (v0.242.0, <see cref="State.Conduct"/>): conducting with his marotte he sets his waves going
+    /// over the whole hall - jacks out of trapdoors, sandbags, puppets at head height (<see cref="CallWave"/>).</para>
     /// <para><b>Defence</b>: the first blow after a breath of peace he cartwheels away from (<see cref="State.Dodge"/>);
     /// the second lands. His mask (<see cref="HeadShare"/>) and his back take more.</para>
     /// </summary>
@@ -25,7 +27,12 @@ namespace CrimsonVeil.Combat
     public sealed class Jester : CreatureBase, IBoss
     {
         public enum State { Walk, KnivesWindup, Knives, FlipWindup, Flip, StabWindup, Stab, LaughWindup, Laugh, Split, Dodge, Recover,
-                            BoxWindup, Box, Mock }
+                            BoxWindup, Box, Mock,
+                            // v0.242.0: he conducts his stage over the whole hall (trapdoors, sandbags, puppets)
+                            Conduct }
+
+        /// <summary>(v0.242.0) His waves: what each <see cref="State.Conduct"/> lets loose.</summary>
+        public enum Wave { Trapdoors, Sandbags, Puppets, SandbagsThenPuppets, PuppetsThenTrapdoors, SandbagsThenTrapdoors }
 
         // ---- the numbers of the fight, in one place
         public const float MaxHealth = 16f;
@@ -43,6 +50,20 @@ namespace CrimsonVeil.Combat
         public const int MaxBoxes = 2;
         public const float MockTime = 0.6f, TauntTime = 3f, TauntSpeed = 1.4f, TauntCooldowns = 1.5f, MockCooldown = 4f, MockReach = 4f;
         public const float RageAt = 0.5f, FrenzyAt = 0.2f, RageSplitCooldown = 8f;
+        // v0.242.0 (the user: "ty mechaniky musí vynucovat pohyb po aréně. Skrčování, uskakování, skrčený dash. Dash atd. Teď
+        // víceméně můžu útočit na nepřátele lukem nebo bičem a nic moc se mi nestane"): his stage's waves over the whole
+        // hall, once the fight is on - trapdoors springing jacks in two sets by turns, sandbags falling in a row but for a
+        // gap, puppets let down to head height running out from him to both walls
+        public const float WaveFirst = 4f, ConductTime = 1.0f, ConductAt = 0.35f, BagsFirst = 1.7f, PuppetsFirst = 1.6f;
+        public const float TrapSpacing = 1.7f, TrapBeat = 1.3f, TrapClear = 0.9f;
+        public const int TrapBeats = 4;
+        public const float BagSpacing = 1.0f, BagGapHalf = 1.6f, BagGapReach = 3.4f, BagClear = 1.2f;
+        public const float PuppetSpacing = 1.3f, PuppetSpeed = 7f, PuppetClear = 1.0f;
+        float waveTimer = WaveFirst;
+        int waveTurn;
+        bool fightOn;
+        /// <summary>The wave his last conducting let loose.</summary>
+        public Wave LastWave { get; private set; }
 
         public string BossName => IsDecoy ? null : "Šašek";
         public float[] PhaseMarks => Marks;
@@ -188,7 +209,9 @@ namespace CrimsonVeil.Combat
             if (!IsDecoy) { CheckPhase(); WatchHeroSwing(); }
             var pos = transform.position;
             float dx = HasTarget ? target.Position.x - pos.x : 0f;
-            bool sees = HasTarget && Mathf.Abs(dx) < SightRange && Mathf.Abs(target.Position.y - pos.y) < 4f;
+            // (v0.242.0, as the other bosses since v0.239.0) once the fight is on he knows the hero anywhere in his hall
+            bool sees = HasTarget && (Mathf.Abs(dx) < SightRange || (fightOn && Mathf.Abs(dx) < ArenaWaves.FarthestWall * 2f))
+                        && Mathf.Abs(target.Position.y - pos.y) < 4f;
             int want = sees ? (dx >= 0f ? 1 : -1) : Facing;
             if (want != Facing && (Current == State.Walk || Current == State.Recover))
             {
@@ -212,6 +235,7 @@ namespace CrimsonVeil.Combat
                         boxReady = boxTimer <= 0f && !IsDecoy && JackInBox.All.Count < MaxBoxes,
                     };
                     if (pendingMock) { pendingMock = false; Enter(State.Mock); break; }
+                    if (!IsDecoy && fightOn && waveTimer <= 0f && HasTarget) { Enter(State.Conduct); break; }
                     var next = JesterLogic.Choose(s, out int step);
                     if (next != State.Walk) { quickStab = false; Enter(next); break; }
                     if (turnTimer <= 0f && step != 0) vx = step * Facing * WalkSpeed * (Taunted ? TauntSpeed : 1f);
@@ -303,7 +327,14 @@ namespace CrimsonVeil.Combat
                 case State.Mock:
                     if (stateTime >= MockTime) { tauntTimer = TauntTime; Enter(State.Recover); }
                     break;
+                // ---- v0.242.0
+                case State.Conduct:
+                    if (!thrown && stateTime >= ConductAt) { thrown = true; CallWave(); }
+                    if (stateTime >= ConductTime) Enter(State.Recover);
+                    break;
             }
+            if (!IsDecoy && EngagedWithHero) fightOn = true;
+            if (!IsDecoy && fightOn && Current != State.Conduct) waveTimer -= dt;
 
             // in the air or on his feet his whole body stops at stone: no flipping through a ledge or a ceiling
             if (flying) air = Mathf.Min(air, ceiling);
@@ -343,7 +374,14 @@ namespace CrimsonVeil.Combat
             var p = transform.position;
             // (how high he may spring or flip from here before his head meets a ledge or the ceiling)
             if (s == State.Knives || s == State.Flip || s == State.Dodge) ceiling = Headroom(p, FlipHeight + 0.5f);
-            bool warn = s == State.KnivesWindup || s == State.FlipWindup || s == State.StabWindup || s == State.LaughWindup || s == State.Split || s == State.BoxWindup;
+            bool warn = s == State.KnivesWindup || s == State.FlipWindup || s == State.StabWindup || s == State.LaughWindup || s == State.Split || s == State.BoxWindup
+                        || s == State.Conduct;
+            if (s == State.Conduct)
+            {
+                // (v0.242.0) his marotte raised like a conductor's baton, cackling: the show begins
+                waveTimer = JesterLogic.WaveEvery(Phase);
+                GameSound.Play(Cue.JesterLaugh, 0.7f);
+            }
             if (warn)
             {
                 CombatFx.Telegraph(p + new Vector3(0f, 2.3f, 0f));
@@ -401,8 +439,79 @@ namespace CrimsonVeil.Combat
 
         protected override void OnDeath()
         {
-            if (!IsDecoy) JesterDark.Lift();
+            if (!IsDecoy)
+            {
+                JesterDark.Lift();
+                // (v0.242.0) felled, his show stops: nothing he let loose strikes after him
+                TrapdoorJack.Calm(gameObject);
+                Sandbag.Calm(gameObject);
+                Marionette.Calm(gameObject);
+            }
             base.OnDeath();
+        }
+
+        /// <summary>
+        /// (v0.242.0, the user: "ty mechaniky musí vynucovat pohyb po aréně. Skrčování, uskakování, skrčený dash. Dash atd.")
+        /// His conducting sets his stage going over the whole hall, by turns (<see cref="JesterLogic.WaveFor"/>): jacks
+        /// springing out of trapdoors, every other one and then the rest, in a beat (<see cref="TrapdoorJack"/>: step to the
+        /// one that just sprang, or jump it); sandbags dropped from the flies in a row but for a gap some way from the hero
+        /// (<see cref="Sandbag"/>: run to the gap - they come down to the floor); or puppets let down to head height in a
+        /// dance running out from him to both walls (<see cref="Marionette"/>: crouch or slide under them). Under half his
+        /// life two come one after the other.
+        /// </summary>
+        void CallWave()
+        {
+            if (!HasTarget) return;
+            var pos = transform.position;
+            ArenaWaves.Hall(pos, out float left, out float right);
+            float floor = GroundBelow(pos + Vector3.up * 0.5f, 6f);
+            if (float.IsNaN(floor)) floor = pos.y;
+            LastWave = JesterLogic.WaveFor(Phase, waveTurn);
+            waveTurn++;
+            switch (LastWave)
+            {
+                case Wave.Trapdoors: Trapdoors(pos.x, left, right, floor, 0f); break;
+                case Wave.Sandbags: Sandbags(pos.x, left, right, floor, 0f); break;
+                case Wave.Puppets: Puppets(pos.x, left, right, floor, 0f); break;
+                case Wave.SandbagsThenPuppets: Sandbags(pos.x, left, right, floor, 0f); Puppets(pos.x, left, right, floor, BagsFirst); break;
+                case Wave.PuppetsThenTrapdoors: Puppets(pos.x, left, right, floor, 0f); Trapdoors(pos.x, left, right, floor, PuppetsFirst); break;
+                case Wave.SandbagsThenTrapdoors: Sandbags(pos.x, left, right, floor, 0f); Trapdoors(pos.x, left, right, floor, BagsFirst); break;
+            }
+        }
+
+        /// <summary>Trapdoors the length of his stage, every other one springing, then the rest, in a beat.</summary>
+        void Trapdoors(float x, float left, float right, float floor, float delay)
+        {
+            foreach (var c in ArenaWaves.Alternate(left, right, TrapSpacing, TrapBeat, TrapBeats, delay))
+            {
+                if (Mathf.Abs(c.x - x) < TrapClear) continue;   // (not up through his own feet)
+                TrapdoorJack.Open(c.x, ArenaWaves.FloorAt(c.x, floor + 1f, floor), c.delay, gameObject, ink, crimson, knife);
+            }
+        }
+
+        /// <summary>A row of sandbags from the flies, a gap some way from the hero, away from him.</summary>
+        void Sandbags(float x, float left, float right, float floor, float delay)
+        {
+            float gap = ArenaWaves.GapFor(target.Position.x, left, right, BagGapHalf, BagGapReach, x);
+            foreach (var c in ArenaWaves.Comb(left, right, BagSpacing, gap, BagGapHalf, delay))
+            {
+                if (Mathf.Abs(c.x - x) < BagClear) continue;   // (not down on his own head)
+                float y = ArenaWaves.FloorAt(c.x, floor + 1f, floor);
+                float ceiling = Mathf.Min(ArenaWaves.CeilingAt(c.x, y + 1f, y + 9f), y + 9f) - 0.1f;
+                Sandbag.Drop(c.x, ceiling, y, c.delay, gameObject, ink, crimson);
+            }
+        }
+
+        /// <summary>His puppets let down one after another, out from him to both walls.</summary>
+        void Puppets(float x, float left, float right, float floor, float delay)
+        {
+            foreach (var c in ArenaWaves.Run(left, right, x, PuppetSpacing, PuppetSpeed, delay))
+            {
+                if (Mathf.Abs(c.x - x) < PuppetClear) continue;   // (not into his own face)
+                float y = ArenaWaves.FloorAt(c.x, floor + 1f, floor);
+                float ceiling = Mathf.Min(ArenaWaves.CeilingAt(c.x, y + 1f, y + 9f), y + 9f) - 0.1f;
+                Marionette.Lower(c.x, ceiling, y, c.delay, gameObject, ink, crimson);
+            }
         }
 
         int DecoysAlive()
@@ -493,7 +602,8 @@ namespace CrimsonVeil.Combat
             bool fresh = sinceHit >= DodgeIdle;
             sinceHit = 0f;
             bool ownKnife = info.source != null && info.source.GetComponent<JesterKnife>() != null;   // (his own knife thrown back: no dodging that)
-            if (fresh && !ownKnife && dodgeTimer <= 0f && Current != State.Stab && Current != State.Knives)
+            // (v0.242.0: conducting his show he is open - whoever dodges it may strike him)
+            if (fresh && !ownKnife && dodgeTimer <= 0f && Current != State.Stab && Current != State.Knives && Current != State.Conduct)
             {
                 dodgeTimer = DodgeCooldown;
                 float attackerX = info.source != null ? info.source.transform.position.x : info.point.x;
@@ -554,6 +664,7 @@ namespace CrimsonVeil.Combat
                 case State.BoxWindup: return Mathf.Clamp01(stateTime / BoxWindupTime);
                 case State.Box: return Mathf.Clamp01(stateTime / BoxTime);
                 case State.Mock: return Mathf.Clamp01(stateTime / MockTime);
+                case State.Conduct: return Mathf.Clamp01(stateTime / ConductTime);
                 default: return 0f;
             }
         }
@@ -770,6 +881,21 @@ namespace CrimsonVeil.Combat
         /// <summary>His phase at <paramref name="life"/> (share of his health).</summary>
         public static int PhaseAt(float life) => life <= Jester.FrenzyAt ? 3 : life <= Jester.RageAt ? 2 : 1;
 
+        /// <summary>(v0.242.0) How long between his conductings in each phase.</summary>
+        public static float WaveEvery(int phase) => phase >= 3 ? 5f : phase >= 2 ? 6.5f : 8.5f;
+
+        /// <summary>
+        /// (v0.242.0) What his <paramref name="turn"/>-th conducting lets loose: trapdoors, sandbags and puppets by turns;
+        /// under half his life two at a time, one after the other.
+        /// </summary>
+        public static Jester.Wave WaveFor(int phase, int turn)
+        {
+            int k = ((turn % 3) + 3) % 3;
+            if (phase >= 3) return k == 0 ? Jester.Wave.SandbagsThenTrapdoors : k == 1 ? Jester.Wave.PuppetsThenTrapdoors : Jester.Wave.SandbagsThenPuppets;
+            if (phase >= 2) return k == 0 ? Jester.Wave.SandbagsThenPuppets : k == 1 ? Jester.Wave.PuppetsThenTrapdoors : Jester.Wave.Trapdoors;
+            return k == 0 ? Jester.Wave.Trapdoors : k == 1 ? Jester.Wave.Sandbags : Jester.Wave.Puppets;
+        }
+
         public static float Share(bool fromFront, bool head)
         {
             float s = fromFront ? 1f : Jester.BackShare;
@@ -884,6 +1010,17 @@ namespace CrimsonVeil.Combat
                     p.spine = 26f + Mathf.Sin(time * 26f) * 7f; p.chest = 10f; p.head = -10f + Mathf.Sin(time * 26f + 1f) * 8f;
                     p.armL = 80f; p.elbowL = 15f; p.armR = 20f + Mathf.Sin(time * 26f) * 10f; p.elbowR = 70f;
                     break;
+                case Jester.State.Conduct:
+                {
+                    // (v0.242.0) a conductor: leaning back, the marotte raised high and beating time, the other hand
+                    // flung up and out to the stage
+                    float w = Ease(t * 3f), beat = Mathf.Sin(time * 14f);
+                    p.spine = Mathf.Lerp(p.spine, -14f, w); p.chest = -6f * w; p.head = Mathf.Lerp(p.head, -25f, w);
+                    p.armL = Mathf.Lerp(p.armL, 118f + beat * 14f, w); p.elbowL = Mathf.Lerp(p.elbowL, 12f, w);
+                    p.armR = Mathf.Lerp(p.armR, 95f - beat * 12f, w); p.elbowR = Mathf.Lerp(p.elbowR, 20f, w);
+                    p.lift = 0.06f * Mathf.Abs(beat) * w;
+                    break;
+                }
             }
             return p;
         }

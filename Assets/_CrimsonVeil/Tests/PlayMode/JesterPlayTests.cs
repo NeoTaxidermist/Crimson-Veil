@@ -72,6 +72,7 @@ namespace CrimsonVeil.Tests
             health = player.GetComponent<PlayerHealth>();
             jester = jesterGo.GetComponent<Jester>();
             Hold("knivesTimer", "flipTimer", "stabTimer", "laughTimer", "splitTimer", "boxTimer", "mockTimer");
+            Hold("waveTimer");   // (v0.242.0: and his waves - their own tests let them loose)
             yield return null;
             Time.maximumDeltaTime = 1f / 3f;
         }
@@ -88,7 +89,55 @@ namespace CrimsonVeil.Tests
             foreach (var r in Object.FindObjectsByType<LaughRing>(FindObjectsSortMode.None)) Object.Destroy(r.gameObject);
             foreach (var b in Object.FindObjectsByType<JackInBox>(FindObjectsSortMode.None)) Object.Destroy(b.gameObject);
             foreach (var d in Object.FindObjectsByType<JesterDark>(FindObjectsSortMode.None)) Object.Destroy(d.gameObject);
+            foreach (var g in Object.FindObjectsByType<TrapdoorJack>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
+            foreach (var g in Object.FindObjectsByType<Sandbag>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
+            foreach (var g in Object.FindObjectsByType<Marionette>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
         }
+
+        /// <summary>
+        /// (v0.242.0, the user: "teď víceméně můžu útočit na nepřátele lukem nebo bičem a nic moc se mi nestane") A hero
+        /// standing 12 m off - beyond his knives - and doing nothing but shoot is struck again and again: the Jester's waves
+        /// find him where he stands (jacks out of the trapdoors, sandbags, puppets at head height).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AHeroStandingOffAndShooting_IsStruckAgainAndAgain()
+        {
+            yield return Arena(12f);
+            // (as he is met in the game: all of it ready)
+            foreach (var t in new[] { "knivesTimer", "flipTimer", "stabTimer", "laughTimer", "splitTimer", "mockTimer" }) Set(t, 0f);
+            Set("boxTimer", 2f);
+            Set("waveTimer", Jester.WaveFirst);
+            int hits = 0; float taken = 0f; string kinds = "";
+            health.Model.Damaged += d => { hits++; taken += d.amount; kinds += d.kind + " "; };
+            health.Absorbed += () => { hits++; kinds += "(scarf) "; };
+            // turned to face him, then still
+            input.moveX = -1f;
+            yield return null; yield return null;
+            input.moveX = 0f;
+            Time.timeScale = 2f;
+            float start = Time.time, nextShot = 0f, fell = -1f;
+            float hisLife = jester.Health.Current;
+            int waves = 0; bool conducting = false;
+            while (health.IsAlive && jester != null && !jester.IsDead && Time.time - start < 60f)
+            {
+                if (Time.time - start >= nextShot) { input.cast = VeilForm.Bow; nextShot += 0.9f; }
+                if (jester.Current == Jester.State.Conduct && !conducting) waves++;
+                conducting = jester.Current == Jester.State.Conduct;
+                yield return null;
+            }
+            if (jester != null && jester.IsDead) fell = Time.time - start;
+            Time.timeScale = 1f;
+            float lasted = Time.time - start;
+            Debug.Log($"[standoff] hero {(health.IsAlive ? "stood" : "fell")} after {lasted:0.0} s, {hits} hits ({taken:0.00} of life: {kinds}), {waves} waves, "
+                      + $"the Jester lost {hisLife - (jester != null ? jester.Health.Current : 0f):0.0} of {Jester.MaxHealth:0}"
+                      + (fell >= 0f ? $", shot dead after {fell:0.0} s" : ""));
+            Assert.That(waves, Is.GreaterThan(0), "he conducted his stage");
+            Assert.That(hits, Is.GreaterThanOrEqualTo(StandoffHits),
+                        $"standing off and shooting he was struck {hits} times ({taken:0.00} of life) in {lasted:0.0} s");
+        }
+
+        /// <summary>How many times at the least a hero standing off and shooting is struck before he fells the Jester.</summary>
+        const int StandoffHits = 6;
 
         /// <summary>Takes his life down to <paramref name="share"/> without a blow.</summary>
         void LifeTo(float share) => jester.Health.TryDamage(new DamageInfo { amount = jester.Health.Current - Jester.MaxHealth * share });

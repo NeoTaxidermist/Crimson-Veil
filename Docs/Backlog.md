@@ -53,7 +53,8 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - Morový doktor je hotový ve v0.239.0: krysy po zemi, vrány ve výšce hlavy, ve 3. fázi příboj miasmatu ve střídavých pruzích. Odchylka od návrhu: vrány letí napříč halou, místo aby se snášely ze stropu.
   - Krysa má model z TRELLIS a kostru od Meshy (v0.240.0). Běh dělá kód (`RatGait`), protože Meshy na kostru krysy pohyby z katalogu nedá.
   - Maso Řezníka jsou žebra z TRELLIS (v0.241.0). Mříž v podlaze uživatel zatím nechce (koncept je v `ArtSource/ref/weapons/butcher_props_hams.png`).
-  - Zbývají ostatní bossové: Šašek, Kat, Ent a Smrtka.
+  - Šašek je hotový ve v0.242.0: diriguje a pouští popořadě propadla s panáky na péře (dvě sady střídavě), řadu pytlů s mezerou a loutky ve výšce hlavy. Modely jsou zatím tvary z kódu; skutečné modely přes koncept a TRELLIS až na pokyn uživatele.
+  - Zbývají ostatní bossové: Kat, Ent a Smrtka.
 
 ---
 

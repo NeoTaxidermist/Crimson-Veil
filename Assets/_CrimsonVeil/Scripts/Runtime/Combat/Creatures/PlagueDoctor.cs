@@ -34,7 +34,12 @@ namespace CrimsonVeil.Combat
             Walk, CaneWindup, Cane, CaneBounced, MiasmaWindup, Miasma, VialWindup, VialThrow, Vanish, Hidden, Appear, Hop, Recover,
             // v0.122
             CrowWindup, Crows, Cough,
+            // v0.239.0: he calls his plague over the hall (rats, crows, his tide)
+            Call,
         }
+
+        /// <summary>(v0.239.0) His waves: what each <see cref="State.Call"/> lets loose.</summary>
+        public enum Wave { Rats, Crows, RatsThenCrows, CrowsThenRats, Tide }
 
         // ---- the numbers of the fight, in one place
         public const float MaxHealth = 18f;
@@ -60,6 +65,16 @@ namespace CrimsonVeil.Combat
         public float Tempo => Phase >= 2 ? RageTempo : 1f;
         float crowTimer, trailTimer, dripTimer;
         bool pendingCough;
+        // v0.239.0 (the user: "ty mechaniky musí vynucovat pohyb po aréně ... teď víceméně můžu útočit na nepřátele lukem
+        // nebo bičem a nic moc se mi nestane"): his waves over the whole hall, once the fight is on
+        public const float WaveFirst = 4f, CallTime = 1.0f, CallAt = 0.35f, SecondAfter = 1.3f;
+        public const float TideSpacing = 3.2f, TideBeat = 1.6f, TideStand = 1.0f;
+        public const int TideBeats = 4;
+        float waveTimer = WaveFirst;
+        int waveTurn;
+        bool waveCalled, fightOn;
+        /// <summary>The wave his last call let loose.</summary>
+        public Wave LastWave { get; private set; }
 
         public int Facing { get; private set; } = 1;
         public State Current { get; private set; }
@@ -176,6 +191,7 @@ namespace CrimsonVeil.Combat
             new MoveCue(nameof(State.CrowWindup), "crows", Beat.Start, Beat.StrikeFrom),
             new MoveCue(nameof(State.Crows), "crows", Beat.StrikeFrom, Beat.End),
             new MoveCue(nameof(State.Cough), "cough", Beat.LeadIn, Beat.End),
+            new MoveCue(nameof(State.Call), "crows", Beat.Start, Beat.End),   // (v0.239.0: his coat flung open, calling)
         };
 
         // ------------------------------------------------------------------ the fight
@@ -189,7 +205,10 @@ namespace CrimsonVeil.Combat
             if (Swarm != null && Swarm.Alive == 0) Swarm = null;
             var pos = transform.position;
             float dx = HasTarget ? target.Position.x - pos.x : 0f;
-            bool sees = HasTarget && Mathf.Abs(dx) < SightRange && Mathf.Abs(target.Position.y - pos.y) < 4f;
+            // (v0.239.0: struck from beyond his sight he stood and took it) once the fight is on he knows the hero anywhere
+            // in his hall
+            bool sees = HasTarget && (Mathf.Abs(dx) < SightRange || (fightOn && Mathf.Abs(dx) < ArenaWaves.FarthestWall * 2f))
+                        && Mathf.Abs(target.Position.y - pos.y) < 4f;
             int want = sees ? (dx >= 0f ? 1 : -1) : Facing;
             if (want != Facing && Current == State.Walk)
             {
@@ -204,6 +223,7 @@ namespace CrimsonVeil.Combat
                 case State.Walk:
                 {
                     if (pendingCough) { pendingCough = false; Enter(State.Cough); break; }
+                    if (fightOn && waveTimer <= 0f && HasTarget) { Enter(State.Call); break; }
                     var s = new PlagueLogic.Situation
                     {
                         sees = sees, facesHero = sees && want == Facing, distance = Mathf.Abs(dx),
@@ -287,7 +307,14 @@ namespace CrimsonVeil.Combat
                 case State.Cough:
                     if (stateTime >= CoughTime) Enter(State.Walk);
                     break;
+                // ---- v0.239.0
+                case State.Call:
+                    if (!waveCalled && stateTime >= CallAt) { waveCalled = true; CallWave(); }
+                    if (stateTime >= CallTime) Enter(State.Walk);
+                    break;
             }
+            if (EngagedWithHero) fightOn = true;
+            if (fightOn && Current != State.Call && Current != State.Cough && !Hidden) waveTimer -= dt;
             // his mask cracked, his plague leaks out of it: a crimson drip, and a puff of miasma left where he stands
             if (Phase >= 2 && !Hidden)
             {
@@ -347,8 +374,59 @@ namespace CrimsonVeil.Combat
                     GameSound.Play(Cue.Cough);
                     if (Phase >= 3 && HallMist == null) HallMist = MiasmaCloud.SpawnHall(p, 22f);
                     break;
+                case State.Call:
+                    // (v0.239.0) his coat flung open, his cane raised: the plague comes at his call
+                    waveCalled = false;
+                    waveTimer = PlagueLogic.WaveEvery(Phase);
+                    CombatFx.Telegraph(p + new Vector3(0f, 2.6f, 0f));
+                    GameSound.Play(Cue.Cough, 0.6f);
+                    break;
             }
             if (visual != null) visual.gameObject.SetActive(s != State.Hidden);
+        }
+
+        /// <summary>
+        /// (v0.239.0, the user: "ty mechaniky musí vynucovat pohyb po aréně. Skrčování, uskakování, skrčený dash. Dash atd.")
+        /// His call lets his plague loose over the whole hall, by turns (<see cref="PlagueLogic.WaveFor"/>): his rats pouring
+        /// out from under his coat and running along the floor to both walls (<see cref="RatRun"/>: jump them, dash through
+        /// them), or his crows gathering at the wall behind him and sweeping the hall at head height (<see cref="CrowSweep"/>:
+        /// crouch or slide under them). His mask cracked, one follows the other; with the hall drowned, his miasma wells up in
+        /// alternating strips besides (<see cref="MiasmaTide"/>: keep to the clear one).
+        /// </summary>
+        void CallWave()
+        {
+            if (!HasTarget) return;
+            var pos = transform.position;
+            ArenaWaves.Hall(pos, out float left, out float right);
+            float floor = GroundBelow(pos + Vector3.up * 0.5f, 6f);
+            if (float.IsNaN(floor)) floor = pos.y;
+            LastWave = PlagueLogic.WaveFor(Phase, waveTurn);
+            waveTurn++;
+            switch (LastWave)
+            {
+                case Wave.Rats: LooseRats(pos.x, left, right, floor, 0f); break;
+                case Wave.Crows: SendCrows(pos.x, left, right, floor, 0f); break;
+                case Wave.RatsThenCrows: LooseRats(pos.x, left, right, floor, 0f); SendCrows(pos.x, left, right, floor, SecondAfter); break;
+                case Wave.CrowsThenRats: SendCrows(pos.x, left, right, floor, 0f); LooseRats(pos.x, left, right, floor, SecondAfter); break;
+                case Wave.Tide:
+                    foreach (var c in ArenaWaves.Alternate(left, right, TideSpacing, TideBeat, TideBeats))
+                        MiasmaTide.Rise(c.x, TideSpacing * 0.5f, ArenaWaves.FloorAt(c.x, floor + 1f, floor), c.delay, TideStand, gameObject, crimson);
+                    break;
+            }
+        }
+
+        /// <summary>Two packs out from under his coat, one to each wall.</summary>
+        void LooseRats(float x, float left, float right, float floor, float delay)
+        {
+            if (x - left > 0.5f) RatRun.Loose(x, left, floor, delay, gameObject, crimson);
+            if (right - x > 0.5f) RatRun.Loose(x, right, floor, delay, gameObject, crimson);
+        }
+
+        /// <summary>A row from the wall behind him over the whole hall.</summary>
+        void SendCrows(float x, float left, float right, float floor, float delay)
+        {
+            float from = PlagueLogic.CrowsFrom(x, target.Position.x, left, right);
+            CrowSweep.Send(from, from <= left + 0.01f ? right : left, floor, delay, gameObject, crowSwarm, HazardPaint.Ink(crimson), HazardPaint.Blood(crimson));
         }
 
         /// <summary>Where he rises: behind the hero (the side he does not face), or before him if a wall is in the way.</summary>
@@ -399,6 +477,10 @@ namespace CrimsonVeil.Combat
         protected override void OnDeath()
         {
             if (HallMist != null) HallMist.Scatter();
+            // (v0.239.0) felled, his plague falls still: nothing he let loose strikes after him
+            RatRun.Calm(gameObject);
+            CrowSweep.Calm(gameObject);
+            MiasmaTide.Calm(gameObject);
             base.OnDeath();
         }
 
@@ -446,6 +528,7 @@ namespace CrimsonVeil.Combat
 
         protected override void OnHurt(in DamageInfo info)
         {
+            fightOn = true;   // (v0.239.0: struck from afar, his plague stirs all the same - there is no standing off)
             // light: two quick blows and he hops back out of reach
             recentHits[hitIndex] = Time.time;
             hitIndex = (hitIndex + 1) % recentHits.Length;
@@ -601,6 +684,7 @@ namespace CrimsonVeil.Combat
                 case State.CrowWindup: return Mathf.Clamp01(stateTime / (CrowWindupTime / Tempo));
                 case State.Crows: return Mathf.Clamp01(stateTime / CrowTime);
                 case State.Cough: return Mathf.Clamp01(stateTime / CoughTime);
+                case State.Call: return Mathf.Clamp01(stateTime / CallTime);
                 default: return 0f;
             }
         }
@@ -849,6 +933,32 @@ namespace CrimsonVeil.Combat
 
         /// <summary>His phase at a share <paramref name="life"/> of his life: 1, 2 the mask cracked, 3 the hall drowned.</summary>
         public static int PhaseAt(float life) => life <= PlagueDoctor.FrenzyAt ? 3 : life <= PlagueDoctor.RageAt ? 2 : 1;
+
+        /// <summary>(v0.239.0) How long between his calls in <paramref name="phase"/>.</summary>
+        public static float WaveEvery(int phase) => phase >= 3 ? 5f : phase >= 2 ? 6.5f : 8.5f;
+
+        /// <summary>
+        /// (v0.239.0) What his call number <paramref name="turn"/> lets loose in <paramref name="phase"/>: rats and crows by
+        /// turns; his mask cracked, the one follows the other (a jump, then a crouch - or the other way); the hall drowned,
+        /// rats-then-crows by turns with his tide.
+        /// </summary>
+        public static PlagueDoctor.Wave WaveFor(int phase, int turn)
+        {
+            bool even = turn % 2 == 0;
+            if (phase >= 3) return even ? PlagueDoctor.Wave.RatsThenCrows : PlagueDoctor.Wave.Tide;
+            if (phase >= 2) return even ? PlagueDoctor.Wave.RatsThenCrows : PlagueDoctor.Wave.CrowsThenRats;
+            return even ? PlagueDoctor.Wave.Rats : PlagueDoctor.Wave.Crows;
+        }
+
+        /// <summary>
+        /// (v0.239.0) Which end of the hall his crows gather at: the one behind him, away from the hero, so they cross the
+        /// hall in sight of him (with the hero on top of him, the farther end).
+        /// </summary>
+        public static float CrowsFrom(float bossX, float heroX, float left, float right)
+        {
+            if (Mathf.Abs(heroX - bossX) > 0.5f) return heroX > bossX ? left : right;
+            return bossX - left >= right - bossX ? left : right;
+        }
 
         /// <summary>Struck <see cref="PlagueDoctor.HopHits"/> times within <see cref="PlagueDoctor.HopWindow"/> s.</summary>
         public static bool Crowded(float[] hitTimes, float now)

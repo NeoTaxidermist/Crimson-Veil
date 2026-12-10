@@ -110,7 +110,7 @@ namespace CrimsonVeil.Combat
         /// <summary>How fast the hero can run with his chest at <paramref name="chest"/> (1 outside any cloud).</summary>
         public static float PaceAt(Vector3 chest)
         {
-            float least = 1f;
+            float least = MiasmaTide.PaceAt(chest);   // (v0.239.0: and the strips of his tide)
             for (int i = 0; i < all.Count; i++) if (all[i].Holds(chest)) least = Mathf.Min(least, all[i].pace);
             return least;
         }

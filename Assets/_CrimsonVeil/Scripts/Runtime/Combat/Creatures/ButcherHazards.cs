@@ -56,37 +56,11 @@ namespace CrimsonVeil.Combat
             return g;
         }
 
-        static readonly Dictionary<Material, Material> bloods = new Dictionary<Material, Material>();
-
         /// <summary>
         /// The blood painted like the hero's scarf - deep and bright crimson in strokes - whatever the boss's own crimson is
-        /// drawn with: on the silhouette shader its texture and its plain lighting (the own-colours check) are turned off,
-        /// so it never shows as a dark lump.
+        /// drawn with, so it never shows as a dark lump (v0.239.0: shared with the other bosses' waves).
         /// </summary>
-        static Material BloodOf(Material crimson)
-        {
-            if (crimson == null) return null;
-            if (bloods.TryGetValue(crimson, out var m) && m != null) return m;
-            m = new Material(crimson) { name = "Blood" };
-            if (m.HasProperty("_InkStreaks"))
-            {
-                m.DisableKeyword("_ALBEDO_ON");
-                m.SetFloat("_AlbedoMix", 0f);
-                m.SetFloat("_FormShade", 0f);
-                m.SetFloat("_FormLift", 0f);
-                m.SetFloat("_RimLight", 0f);
-                m.SetFloat("_FootShade", 0f);
-                m.SetFloat("_EdgeLight", 0.12f);
-                m.SetFloat("_HitFlash", 0f);
-                m.SetColor("_BaseColor", new Color(0.62f, 0.02f, 0.03f, 1f));
-                m.SetFloat("_InkStreaks", 1f);
-                m.SetColor("_StreakDeep", new Color(0.26f, 0.01f, 0.015f, 1f));
-                m.SetColor("_StreakLight", new Color(0.9f, 0.1f, 0.08f, 1f));
-                m.SetFloat("_Cull", 0f);
-            }
-            bloods[crimson] = m;
-            return m;
-        }
+        static Material BloodOf(Material crimson) => HazardPaint.Blood(crimson);
 
         /// <summary>
         /// The blood, a metre tall: a jet out of the crack with six strands round it gushing up and curling over
@@ -161,6 +135,13 @@ namespace CrimsonVeil.Combat
 
         void OnEnable() => all.Add(this);
         void OnDisable() => all.Remove(this);
+
+        /// <summary>(v0.239.0) Its boss fell: what it let loose dies away, striking no one.</summary>
+        public static void Calm(GameObject thrower)
+        {
+            for (int i = all.Count - 1; i >= 0; i--)
+                if (all[i] != null && all[i].thrower == thrower) Destroy(all[i].gameObject);
+        }
 
         void Update()
         {
@@ -306,6 +287,22 @@ namespace CrimsonVeil.Combat
 
         void Go(Stage s) { Now = s; stageTime = 0f; }
 
+        bool calm;
+
+        /// <summary>(v0.239.0) Its boss fell: what has not yet fallen never does, what hangs is hoisted away, striking no one.</summary>
+        public static void Calm(GameObject thrower)
+        {
+            for (int i = all.Count - 1; i >= 0; i--)
+            {
+                var c = all[i];
+                if (c == null || c.thrower != thrower) continue;
+                if (c.Now == Stage.Waiting || c.Now == Stage.Warning) { Destroy(c.gameObject); continue; }
+                c.calm = true;
+                c.shadow.enabled = false;
+                if (c.Now != Stage.Hoisting) c.Go(Stage.Hoisting);
+            }
+        }
+
         void Update()
         {
             float dt = Time.deltaTime;
@@ -359,7 +356,7 @@ namespace CrimsonVeil.Combat
                 case Stage.Hoisting:
                     Swing(dt, 0f);
                     hookY += HoistSpeed * dt;
-                    if (Bottom < floorY + 2f) Bump();
+                    if (Bottom < floorY + 2f && !calm) Bump();
                     if (Bottom > ceiling) { Destroy(gameObject); return; }
                     break;
             }

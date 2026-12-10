@@ -247,5 +247,23 @@ namespace CrimsonVeil.Tests
             Assert.That(blood.Length, Is.GreaterThan(30), "blood the length of the hall");
             Assert.That(blood.Min(), Is.LessThan(-18f)); Assert.That(blood.Max(), Is.GreaterThan(18f));
         }
+
+        /// <summary>(v0.239.0) Felled as he bellows, his shambles fall still: the meat he called never comes down on the
+        /// hero after him.</summary>
+        [UnityTest]
+        public IEnumerator FelledAsHeBellows_NoMeatComesDownAfterHim()
+        {
+            yield return Hall(7f, true);
+            input.moveX = -0.01f;
+            yield return Until(() => butcher.Current == Butcher.State.Bellow, Butcher.WaveFirst + 4f);
+            yield return Wait(Butcher.BellowCall + 0.1f);
+            Assert.That(HangingCarcass.All.Count, Is.GreaterThan(0), "the meat called");
+            hits = 0;
+            butcher.Kill();
+            yield return Wait(3f);
+            Assert.AreEqual(0, HangingCarcass.All.Count, "none of it came down");
+            Assert.AreEqual(0, BloodGeyser.All.Count);
+            Assert.AreEqual(0, hits, "nothing struck the hero after the Butcher fell");
+        }
     }
 }

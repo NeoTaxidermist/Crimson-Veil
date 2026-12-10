@@ -5,6 +5,34 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.239.0] – 2026-12-10
+### Přidáno
+- **Morový doktor nutí hrdinu do pohybu: krysy, vrány a příboj miasmatu** (uživatel: „pokračuj v tom ze včerejška“, navazuje na v0.238.0):
+  - **Volání** (`PlagueDoctor.State.Call`): po prvním zásahu nebo setkání vidí přes celou halu. První vlnu svolá po 4 s, pak každých 8,5 s, s prasklou maskou (2. fáze) 6,5 s, v zaplavené hale (3. fáze) 5 s. Volání trvá 1 s: zakašle a vlna vyrazí v 0,35 s.
+  - **Pořadí** (`PlagueLogic.WaveFor`):
+    - 1. fáze: krysy a vrány střídavě.
+    - 2. fáze: krysy a za 1,3 s vrány, nebo naopak (skok, pak skrčení).
+    - 3. fáze: krysy s vránami se střídají s příbojem.
+  - **Krysy** (`RatRun`): od jeho nohou vyběhnou dvě smečky po pěti krysách, ke každé zdi jedna, rychlostí 8,5 m/s. Varování: 0,7 s se mu svíjejí u nohou. Stojícího hrdinu kousnou (otrava 0,5, odhoz). Přeskočit, nebo projet dashem.
+  - **Vrány** (`CrowSweep`): šest vran se 0,8 s slétá za krákání u zdi za ním, pak přeletí halu rychlostí 10 m/s ve výšce 1,35–2,05 m. Stojícího zasáhnou (otrava 0,5), nad skrčeným přeletí.
+  - **Příboj miasmatu** (`MiasmaTide`, jen 3. fáze): hala se rozdělí na pruhy po 3,2 m. Každý druhý pruh se střídavě zvedne do výšky 1 m na 1 s, v rytmu 1,6 s, čtyřikrát. Kdo v něm stojí, dostává otravu 0,3 každých 0,5 s a jde pomaleji (70 %). Sousední pruh je vždy volný.
+  - **Změřeno:** hrdina stojí 14 m od doktora a jen střílí z luku. S původním doktorem vydržel minutu bez zásahu a doktor padl. S novým padne hrdina za 22 s (11 zásahů) a doktorovi zbudou 4 z 18 životů.
+  - **Modely:** krysy jsou zatím složené z jednoduchých tvarů, vrány jsou z doktorova hejna. Koncept krysy (`ArtSource/ref/rat_turnaround.png`) čeká na schválení a model.
+- **Společné barvy vln** (`HazardPaint`): krev a tuš pro vlny všech bossů, Řezníkova krev ji teď sdílí.
+### Opraveno
+- **Po smrti bosse už vlny nezraní:** maso, krev, háky, krysy, vrány a příboj, které Řezník nebo doktor pustili těsně před smrtí, s jeho smrtí zmizí. Dřív mohly hrdinu zasáhnout ještě po vítězství.
+### Testy
+- Nové `PlagueWavesPlayTests` (6 testů):
+  - krysy kousnou stojícího a skok je přeskočí;
+  - dash jimi projede;
+  - vrány nad skrčeným přeletí;
+  - příboj ve střídavých pruzích;
+  - pořadí volání;
+  - po smrti už nic nezraní.
+- V `PlagueDoctorPlayTests` přibyl test hrdiny, který stojí a střílí (aspoň 6 zásahů). V `ButcherWavesPlayTests` přibyl test, že po Řezníkově smrti nic nespadne.
+- EditMode PlagueLogic (+3 testy), ArenaWaves a ButcherLogic 25/25.
+- PlayMode Butcher, ButcherWaves, PlagueDoctor, PlagueWaves, Combat, HitFeel, Creature a HeroMoveSet 103/103. Prošel i úder bičem nahoru s pevnými 60 snímky z v0.238.0.
+
 ## [0.238.0] – 2026-12-09
 ### Přidáno
 - **Řezník nutí hrdinu do pohybu: vlny ze stropu a z podlahy** (uživatel: „ty mechaniky musí vynucovat pohyb po aréně. Skrčování, uskakování, skrčený dash. Dash atd. Teď víceméně můžu útočit na nepřátele lukem nebo bičem a nic moc se mi nestane“; „můžou vyrážet i věci z podlahy nebo naopak padat ve vlnách ze stropu“):

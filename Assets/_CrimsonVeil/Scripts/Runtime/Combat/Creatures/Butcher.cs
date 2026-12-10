@@ -839,6 +839,15 @@ namespace CrimsonVeil.Combat
         protected override float DamageMultiplier(in DamageInfo info)
             => ButcherLogic.Share(FromFront(info), OnHead(info), Open, Current == State.Staggered);
 
+        /// <summary>(v0.239.0) Felled, his shambles fall still: no blood, meat nor hook he let loose strikes after him.</summary>
+        protected override void OnDeath()
+        {
+            BloodGeyser.Calm(gameObject);
+            HangingCarcass.Calm(gameObject);
+            FallingHook.Calm(gameObject);
+            base.OnDeath();
+        }
+
         protected override void OnHurt(in DamageInfo info)
         {
             fightOn = true;   // (struck from afar, the shambles stir all the same: there is no standing off)

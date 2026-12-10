@@ -161,6 +161,17 @@ namespace CrimsonVeil.Combat
         GameObject thrower;
         LineRenderer chain;
         Transform visual;
+        static readonly List<FallingHook> all = new List<FallingHook>();
+
+        void OnEnable() => all.Add(this);
+        void OnDisable() => all.Remove(this);
+
+        /// <summary>(v0.239.0) Its boss fell: a hook not yet down never falls.</summary>
+        public static void Calm(GameObject thrower)
+        {
+            for (int i = all.Count - 1; i >= 0; i--)
+                if (all[i] != null && all[i].thrower == thrower && !all[i].fell) Destroy(all[i].gameObject);
+        }
 
         public bool HasLanded => fell;
 

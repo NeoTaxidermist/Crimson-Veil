@@ -48,7 +48,11 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - **Ent:** kořeny jako běžící vlna a hřeben místo jednotlivých bodců; z koruny padají větve.
   - **Smrtka:** z podlahy vyrážejí kostlivé ruce a chytí stojícího hrdinu (vyprostit kotoulem); ze stropu padá v pruzích písek z prasklých hodin (zpomalí); padají náhrobky.
 - **Pořadí:** společný systém vln a Řezník, pak ostatní.
-- **Stav:** společný systém vln a Řezník hotové ve v0.238.0 (maso ze stropu, krev z podlahy, nezranitelný začátek dashe). Modely masa a mříže a ostatní bossové zbývají.
+- **Stav:**
+  - Společný systém vln a Řezník jsou hotové ve v0.238.0 (maso ze stropu, krev z podlahy, nezranitelný začátek dashe).
+  - Morový doktor je hotový ve v0.239.0: krysy po zemi, vrány ve výšce hlavy, ve 3. fázi příboj miasmatu ve střídavých pruzích. Odchylka od návrhu: vrány letí napříč halou, místo aby se snášely ze stropu.
+  - Zbývají modely: krysa (koncept je hotový a čeká na schválení), maso a mříž.
+  - Zbývají ostatní bossové: Šašek, Kat, Ent a Smrtka.
 
 ---
 

@@ -77,6 +77,48 @@ namespace CrimsonVeil.Tests
             Assert.IsFalse(PlagueLogic.Crowded(new[] { 8f, 10.5f }, 10.6f));
         }
 
+        /// <summary>(v0.239.0) His calls by turns: rats and crows; his mask cracked, the one after the other (a jump, then a
+        /// crouch, or the other way); the hall drowned, his tide between.</summary>
+        [Test]
+        public void HisWaves_ComeByTurns_AndGrowWithHisPhase()
+        {
+            Assert.AreEqual(PlagueDoctor.Wave.Rats, PlagueLogic.WaveFor(1, 0));
+            Assert.AreEqual(PlagueDoctor.Wave.Crows, PlagueLogic.WaveFor(1, 1));
+            Assert.AreEqual(PlagueDoctor.Wave.Rats, PlagueLogic.WaveFor(1, 2));
+            Assert.AreEqual(PlagueDoctor.Wave.RatsThenCrows, PlagueLogic.WaveFor(2, 0));
+            Assert.AreEqual(PlagueDoctor.Wave.CrowsThenRats, PlagueLogic.WaveFor(2, 1));
+            Assert.AreEqual(PlagueDoctor.Wave.RatsThenCrows, PlagueLogic.WaveFor(3, 2));
+            Assert.AreEqual(PlagueDoctor.Wave.Tide, PlagueLogic.WaveFor(3, 3));
+            Assert.Greater(PlagueLogic.WaveEvery(1), PlagueLogic.WaveEvery(2));
+            Assert.Greater(PlagueLogic.WaveEvery(2), PlagueLogic.WaveEvery(3));
+        }
+
+        /// <summary>(v0.239.0) His crows gather at the wall behind him, so they cross the hall to the hero in sight of him.</summary>
+        [Test]
+        public void HisCrows_GatherBehindHim()
+        {
+            Assert.AreEqual(-19f, PlagueLogic.CrowsFrom(0f, 8f, -19f, 19f), 1e-5f, "the hero to his right: from the left wall");
+            Assert.AreEqual(19f, PlagueLogic.CrowsFrom(0f, -8f, -19f, 19f), 1e-5f, "to his left: from the right");
+            Assert.AreEqual(-19f, PlagueLogic.CrowsFrom(5f, 5.2f, -19f, 19f), 1e-5f, "on top of him: from the farther wall");
+        }
+
+        /// <summary>(v0.239.0) His tide's strips, every other one by turns, cover the hall between them - and in each beat
+        /// as much is clear as is drowned, so there is always a strip to step to.</summary>
+        [Test]
+        public void HisTide_LeavesAClearStripEveryBeat_AndTogetherCoversTheHall()
+        {
+            var cells = ArenaWaves.Alternate(-19f, 19f, PlagueDoctor.TideSpacing, PlagueDoctor.TideBeat, 2);
+            float half = PlagueDoctor.TideSpacing * 0.5f;
+            for (float x = -17f; x <= 17f; x += 0.25f)
+            {
+                int inFirst = 0, inSecond = 0;
+                foreach (var c in cells)
+                    if (Mathf.Abs(x - c.x) < half + 1e-4f) { if (c.delay == 0f) inFirst++; else inSecond++; }
+                Assert.That(inFirst + inSecond, Is.GreaterThan(0), $"{x:0.00} is in a strip");
+            }
+            Assert.Less(MiasmaTide.RiseTime + PlagueDoctor.TideStand, PlagueDoctor.TideBeat - 0.3f, "a strip sinks a while before the next wells up");
+        }
+
         [Test]
         public void AVial_LandsWhereItIsAimed()
         {

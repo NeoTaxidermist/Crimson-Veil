@@ -70,6 +70,7 @@ namespace CrimsonVeil.Tests
             health = player.GetComponent<PlayerHealth>();
             doc = docGo.GetComponent<PlagueDoctor>();
             Set("crowTimer", 99f);   // (the crows held back but where a test lets them out)
+            Set("waveTimer", 99f);   // (v0.239.0: and his waves - their own tests let them loose)
             yield return null;
         }
 
@@ -85,6 +86,9 @@ namespace CrimsonVeil.Tests
             foreach (var g in Object.FindObjectsByType<PlagueVial>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
             foreach (var g in Object.FindObjectsByType<PlaguePool>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
             foreach (var g in Object.FindObjectsByType<CrowSwarm>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
+            foreach (var g in Object.FindObjectsByType<RatRun>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
+            foreach (var g in Object.FindObjectsByType<CrowSweep>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
+            foreach (var g in Object.FindObjectsByType<MiasmaTide>(FindObjectsSortMode.None)) Object.Destroy(g.gameObject);
         }
 
         /// <summary>Takes his life down to <paramref name="share"/> without a blow.</summary>
@@ -149,6 +153,47 @@ namespace CrimsonVeil.Tests
             Assert.Less(docGo.transform.position.x, 2f - 0.42f + 0.05f, "he walked up to the ledge and no further");
             Assert.Greater(docGo.transform.position.x, 1f, "but he did come on");
         }
+
+        /// <summary>
+        /// (v0.239.0, the user: "teď víceméně můžu útočit na nepřátele lukem nebo bičem a nic moc se mi nestane") A hero
+        /// standing 14 m off and doing nothing but shoot is struck again and again: the doctor's waves find him where he
+        /// stands (rats along the floor, crows at head height, his miasma in strips). (Before them: not one hit in the
+        /// minute, and the doctor shot dead where he stood.)
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AHeroStandingOffAndShooting_IsStruckAgainAndAgain()
+        {
+            yield return Arena(14f);
+            Set("crowTimer", 0f);   // (as he is met in the game: his crows ready)
+            Set("waveTimer", PlagueDoctor.WaveFirst);
+            int hits = 0; float taken = 0f; string kinds = "";
+            health.Model.Damaged += d => { hits++; taken += d.amount; kinds += d.kind + " "; };
+            health.Absorbed += () => { hits++; kinds += "(scarf) "; };
+            // turned to face him, then still
+            input.moveX = -1f;
+            yield return null; yield return null;
+            input.moveX = 0f;
+            Time.timeScale = 2f;
+            float start = Time.time, nextShot = 0f, docFell = -1f;
+            float hisLife = doc.Health.Current;
+            while (health.IsAlive && doc != null && !doc.IsDead && Time.time - start < 60f)
+            {
+                if (Time.time - start >= nextShot) { input.cast = VeilForm.Bow; nextShot += 0.9f; }
+                yield return null;
+            }
+            if (doc != null && doc.IsDead) docFell = Time.time - start;
+            Time.timeScale = 1f;
+            float lasted = Time.time - start;
+            Debug.Log($"[standoff] hero {(health.IsAlive ? "stood" : "fell")} after {lasted:0.0} s, {hits} hits ({taken:0.00} of life: {kinds}), "
+                      + $"the doctor lost {hisLife - (doc != null ? doc.Health.Current : 0f):0.0} of {PlagueDoctor.MaxHealth:0}"
+                      + (docFell >= 0f ? $", shot dead after {docFell:0.0} s" : ""));
+            Assert.That(hits, Is.GreaterThanOrEqualTo(StandoffHits),
+                        $"standing off and shooting he was struck {hits} times ({taken:0.00} of life) in {lasted:0.0} s");
+        }
+
+        /// <summary>How many times at the least a hero standing off and shooting is struck before he fells the doctor
+        /// (v0.239.0 measured: 11 hits, and he fell after 23.6 s with the doctor at 2.2 of his 18).</summary>
+        const int StandoffHits = 6;
 
         static IEnumerator Until(Func<bool> done, float seconds)
         {

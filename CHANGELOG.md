@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.241.1] – 2026-12-10
+### Změněno
+- **Žádné dva kusy masa nejsou stejné** (uživatel: „nemělo by to být vždycky nějak lehce pootočené? Když jsou všechny totožné, je to rušivý opakující se vzor“). Každý kus v řadě ze stropu i v hale dostane podle svého místa vlastní vzhled (`FallingHook.Vary`):
+  - je natočený na háku až o 30° (`MeatTurn`), od souseda vždy o víc než třetinu rozsahu;
+  - asi polovina kusů je zrcadlově obrácená;
+  - šířka se liší o ±10 % a délka o ±5 %.
+- Žebra zůstávají vždy ke kameře a střed kusu pod řetězem. Spodní okraj masa z vlny visí ve stejné výšce, takže se hraje stejně.
+### Testy
+- Nový `ButcherLogicTests.TheMeatInARow_IsNeverTwiceAlike`.
+- Prošly EditMode LevelKit, ButcherLogic a ArenaWaves (78 ze 78), PlayMode ButcherWaves a Butcher (30 z 30).
+
 ## [0.241.0] – 2026-12-10
 ### Změněno
 - **Řezníkovo maso jsou teď žebra** (uživatel: „nemohlo by to maso víc vypadat jako žebra?“):

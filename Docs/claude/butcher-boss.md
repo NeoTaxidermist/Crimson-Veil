@@ -42,7 +42,8 @@ metadata:
 - **Art**: `ArtSource/butcher_build.py` (SCALE 1.5). Extra parts in the FBX, hidden at runtime and cloned:
   - `Carcass`: side of meat on an S-hook, origin at the hook, hanging −z. Since v0.241.0 a rack of ribs from TRELLIS
     (`ArtSource/ref/weapons/butcher_ribs.png` → `ai/ribs_v1.glb`, `ai_weapons.py -- Butcher Carcass=ribs~`, then
-    `boss_fingers.py -- Butcher`), its ribs facing the camera;
+    `boss_fingers.py -- Butcher`), its ribs facing the camera. Each clone goes through `FallingHook.Vary` (v0.241.1:
+    turned up to 30° on its hook, some mirrored, width ±10 %, length ±5 %, all by its place) so no row repeats;
   - `MeatChunk`.
 - **Editor**:
   - `LevelKitFactory.Butcher`: capsule h 3.3, r 0.82, centre 1.65.

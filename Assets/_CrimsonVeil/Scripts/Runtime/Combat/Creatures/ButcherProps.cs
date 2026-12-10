@@ -215,6 +215,49 @@ namespace CrimsonVeil.Combat
             t.rotation = Quaternion.FromToRotation(t.TransformDirection(axis), Vector3.down) * t.rotation;
         }
 
+        /// <summary>Degrees a side of meat is turned on its hook at most, its ribs still to the camera.</summary>
+        public const float MeatTurn = 30f;
+
+        /// <summary>
+        /// (v0.241.1, the user: "nemělo by to být vždycky nějak lehce pootočené? Když jsou všechny totožné, je to rušivý
+        /// opakující se vzor") A side of meat already hanging down (<see cref="HangDown"/>) made unlike the ones beside it:
+        /// turned on its hook by its own angle - in a row a whole <see cref="Butcher.MeatSpacing"/> apart the next is
+        /// always over a third of the way round the range from it - some mirrored, a little wider or narrower, longer
+        /// or shorter (from its hook: what hangs lower is reckoned from its outline afterwards). Its middle stays where
+        /// it was, under its chain. All from <paramref name="seed"/> (its place), so a place always shows the same meat.
+        /// </summary>
+        public static void Vary(Transform t, float seed)
+        {
+            var r = t.GetComponentInChildren<Renderer>();
+            Vector3 was = r != null ? r.bounds.center : t.position;
+            // (the golden ratio per row step: neighbours land far apart in the range, never in step)
+            float turn = Mathf.Repeat(seed * 0.618034f / Butcher.MeatSpacing + 0.31f, 1f);
+            float mirror = Mathf.Repeat(Mathf.Sin(seed * 12.9898f + 1.7f) * 43758.5453f, 1f);
+            float wide = Mathf.Repeat(Mathf.Sin(seed * 78.233f + 0.4f) * 24634.6345f, 1f);
+            float tall = Mathf.Repeat(Mathf.Sin(seed * 37.719f + 2.9f) * 15731.7431f, 1f);
+            var s = t.localScale;
+            int across = Most(t, Vector3.right), along = Most(t, Vector3.up);
+            if (mirror > 0.5f) s[across] = -s[across];
+            s[across] *= Mathf.Lerp(0.9f, 1.1f, wide);
+            if (along != across) s[along] *= Mathf.Lerp(0.95f, 1.05f, tall);
+            t.localScale = s;
+            t.rotation = Quaternion.AngleAxis(Mathf.Lerp(-MeatTurn, MeatTurn, turn), Vector3.up) * t.rotation;
+            if (r != null) { var now = r.bounds.center; t.position += new Vector3(was.x - now.x, 0f, was.z - now.z); }
+        }
+
+        /// <summary>The local axis of <paramref name="t"/> lying most along the world's <paramref name="world"/>.</summary>
+        static int Most(Transform t, Vector3 world)
+        {
+            int best = 0; float most = -1f;
+            for (int i = 0; i < 3; i++)
+            {
+                var a = Vector3.zero; a[i] = 1f;
+                float d = Mathf.Abs(Vector3.Dot(t.rotation * a, world));
+                if (d > most) { most = d; best = i; }
+            }
+            return best;
+        }
+
         void Update()
         {
             float dt = Time.deltaTime;

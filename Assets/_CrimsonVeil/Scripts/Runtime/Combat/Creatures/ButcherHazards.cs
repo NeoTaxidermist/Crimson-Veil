@@ -242,6 +242,7 @@ namespace CrimsonVeil.Combat
                 v.transform.localPosition = Vector3.zero;
                 v.transform.localRotation = Quaternion.identity;
                 FallingHook.HangDown(v.transform);
+                FallingHook.Vary(v.transform, atX);   // (v0.241.1: no two alike in the row)
                 // its top on the hook: the meat's own length below the object's place
                 go.transform.position = Vector3.zero;
                 var r = v.GetComponentInChildren<Renderer>();

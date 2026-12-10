@@ -282,6 +282,8 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.241.1, větev `newBosses` (uživatel: „nemělo by to být vždycky nějak lehce pootočené? … rušivý opakující se vzor“):**
+    - **Hotovo:** každý kus masa je podle svého místa jinak natočený, část je zrcadlově obrácená, šířka a délka se mírně liší (`FallingHook.Vary`). Spodní okraj visí ve stejné výšce. Snímky `w0_100_hero.png` a `ribs_y+00.png` v `scratchpad/readme/butcherwaves/`.
   - **v0.241.0, větev `newBosses` (uživatel: „nemohlo by to maso víc vypadat jako žebra?“, z žeber a mříže vybral „jen žebra“):**
     - **Hotovo:** Řezníkovo maso jsou žebra z TRELLIS podle konceptu z ChatGPT (`ArtSource/ref/weapons/butcher_ribs.png`), v modelu Řezníka místo `Carcass`. Maso z vlny už neprochází masem v hale. Podrobnosti jsou v CHANGELOGu.
     - **Snímky** (klip `TempReadmeMedia.M115_ButcherWaves`, necommitovat): `scratchpad/readme/butcherwaves/` (`ribs_y*.png`, `hall_meat.png`, `w0_100_hero.png`).

@@ -17,6 +17,47 @@ namespace CrimsonVeil.Tests
             }, ref heavy);
         }
 
+        /// <summary>(v0.241.1, the user: "když jsou všechny totožné, je to rušivý opakující se vzor") Sides of meat hung in a
+        /// row are each turned their own way on their hooks, well apart from the one beside them, some mirrored, none
+        /// turned its back to the camera; each stays where it hung, and a place always shows the same meat.</summary>
+        [Test]
+        public void TheMeatInARow_IsNeverTwiceAlike()
+        {
+            var made = new System.Collections.Generic.List<GameObject>();
+            try
+            {
+                float Yaw(Transform t) => Vector3.SignedAngle(Vector3.forward, Vector3.ProjectOnPlane(t.forward, Vector3.up), Vector3.up);
+                Transform Hang(float x)
+                {
+                    var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    made.Add(g);
+                    g.transform.localScale = new Vector3(0.7f, 1.9f, 0.3f);   // (a side of meat: long, flat to the camera)
+                    g.transform.position = new Vector3(x, 0f, 0f);
+                    FallingHook.Vary(g.transform, x);
+                    return g.transform;
+                }
+                int mirrored = 0;
+                float lastYaw = 0f;
+                for (int i = 0; i < 12; i++)
+                {
+                    float x = -6f + i * Butcher.MeatSpacing;
+                    var t = Hang(x);
+                    float yaw = Yaw(t);
+                    var r = t.GetComponent<Renderer>();
+                    Assert.That(Mathf.Abs(yaw), Is.LessThanOrEqualTo(FallingHook.MeatTurn + 0.01f), $"at {x:0.00}: its face to the camera");
+                    Assert.AreEqual(x, r.bounds.center.x, 1e-3f, $"at {x:0.00}: still under its chain");
+                    if (i > 0) Assert.That(Mathf.Abs(yaw - lastYaw), Is.GreaterThan(FallingHook.MeatTurn * 0.6f), $"at {x:0.00}: unlike the one beside it ({lastYaw:0} and {yaw:0} degrees)");
+                    if (t.localScale.x < 0f) mirrored++;
+                    lastYaw = yaw;
+                    var again = Hang(x);
+                    Assert.AreEqual(t.rotation, again.rotation, $"at {x:0.00}: the same place, the same meat");
+                    Assert.AreEqual(t.localScale, again.localScale);
+                }
+                Assert.That(mirrored, Is.InRange(3, 9), "some, not all, mirrored");
+            }
+            finally { foreach (var g in made) Object.DestroyImmediate(g); }
+        }
+
         /// <summary>(v0.216.6, the user: "vždyť ten nahoře je dobře, ostřím dopředu, a ten spodní blbě") The cleaver's edge,
         /// as measured and kept in the prefab, is the thin side of its blade - ground to nothing - not its thick back:
         /// its handle sits in the middle of the blade's height, and by reach alone the back was taken for the edge.</summary>

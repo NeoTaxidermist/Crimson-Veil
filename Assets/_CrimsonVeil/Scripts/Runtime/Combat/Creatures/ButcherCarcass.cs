@@ -56,6 +56,7 @@ namespace CrimsonVeil.Combat
                 v.transform.localPosition = Vector3.zero;
                 v.transform.localRotation = Quaternion.identity;
                 FallingHook.HangDown(v.transform);
+                FallingHook.Vary(v.transform, rest.x + 101.3f);   // (v0.241.1; not as the wave's meat let down in front of it)
                 visual = v.transform;
                 baseScale = v.transform.localScale;
                 if (b.InkMaterial != null) chain.sharedMaterial = b.InkMaterial;

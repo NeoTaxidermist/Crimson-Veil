@@ -526,6 +526,10 @@ namespace CrimsonVeil.EditorTools
             Capsule(go, new Vector3(0f, 1.5f, 0f), 3f, 0.45f);
             if (RiggedCreature(go, "Reaper", 7f, 2f, 3f, boss: true) == null)
                 CrimsonVeil.Combat.ShieldMonk.BuildVisual(go.transform, M.wraith, M.wraithEyes);   // (a stand-in without the model)
+            // (v0.249.0) the hands and gravestones of his waves (TRELLIS, ArtSource/ai_hazards.py) ride in his model beside
+            // him, hidden: never seen there (the editor, the bestiary), only copied by his waves
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+                if (r.name.StartsWith("GraveHand") || r.name.StartsWith("Gravestone")) r.gameObject.SetActive(false);
             var reaper = go.AddComponent<CrimsonVeil.Combat.Reaper>();
             var wraith = LevelKitCatalog.Entries.Find(e => e.id == "Wraith");
             if (wraith != null) reaper.SoulPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(wraith.PrefabPath);

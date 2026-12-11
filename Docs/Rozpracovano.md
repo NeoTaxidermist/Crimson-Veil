@@ -282,6 +282,21 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.248.1, větev `newBosses` (uživatel na otázku, jestli chce skutečné modely rukou a náhrobků: „Jasne ze chci skutecne modely aby to bylo jako u ostatnich“):**
+    - **Stav: čeká se na schválení konceptů uživatelem.** Oba listy jsem mu poslal 2026-12-11 (pravidlo z `Docs/claude/ai-models.md`: každý koncept nejdřív schválit, teprve pak TRELLIS).
+    - **Koncepty:** `ArtSource/ref/weapons/reaper_hands.png` (3 ruce) a `reaper_stones.png` (5 náhrobků). Vznikly v ChatGPT v chatu „Guillotine Blade Sheet“ (tam jsou přiložené stylové reference), zadání je v tom chatu jako třetí a čtvrtá zpráva.
+    - **Připraveno:**
+      - Výřezy pro TRELLIS: `Tools/trellis/work/gravehand1..3_front.png`, `gravestone1..5_front.png` (`crop_items.py`, mimo git; dají se kdykoli vyrobit znovu).
+      - Kód: `Reaper.HandModels` / `StoneModels` (`ExecutionerShapes.Models` s předponami `GraveHand`, `Gravestone`), `GraspingHand.Burst` a `Tombstone.Drop` z nich dělají kopie (`ExecutionerShapes.Copy`), `LevelKitFactory.Reaper` je v prefabu skryje. Bez modelů tvary z kódu (ověřeno: `ReaperWavesPlayTests` 11 z 11).
+      - `HF_TOKEN` je na Lenovu nastavený, `ArtSource/ReaperAI.blend` má stejnou stavbu jako Katův soubor (`Reaper`, `ReaperRig`, `Scythe`, materiály `ReaperInk` / `ReaperCrimson`), takže `ai_hazards.py` půjde použít beze změny.
+    - **Necommitováno (schválně):** nový test `ReaperWavesPlayTests.HisHandsAndStones_AreHisModels_NeverTheSameBesideIt_SeenEvenWhileHeIsInTheDark` je jen v pracovní kopii na Lenovu. Bez modelů neprojde, do repozitáře půjde až s nimi. Rozsahy v něm (výška náhrobku 1,3–2,3 m, šířka ruky) se doladí podle skutečných modelů. Snímací klip `TempReadmeMedia.M125_ReaperModels` (každý model z pěti stran, výstup `scratchpad/readme/reapermodels`) je místní jako ostatní.
+    - **Po schválení konceptů:**
+      1. `powershell -File Tools\trellis\batch.ps1 -Names gravehand1,gravehand2,gravehand3,gravestone1,gravestone2,gravestone3,gravestone4,gravestone5` → `ArtSource/ai/<jméno>_v1.glb`, náhledy `Tools/trellis/sheet.py`.
+      2. `blender -b --python ArtSource/ai_hazards.py -- Reaper GraveHand1=gravehand1@1.1:3000 … Gravestone1=gravestone1@w1.0:2500 …` (ruce mají tenké prsty: zkontrolovat, jestli je voxelová síť neroztrhala, případně víc voxelů nebo trojúhelníků). Ověřit porovnáním FBX, že tělo a kostra Smrtky zůstaly stejné.
+      3. V Unity přestavět prefab Smrtky (`LevelKitCatalog.Find("Reaper").build()` + `PrefabUtility.SaveAsPrefabAsset`), snímky `M125_ReaperModels` zblízka ze všech stran a `M123_ReaperWaves` ve hře, srovnání s konceptem vedle sebe a seznam rozdílů.
+      4. Cílené testy (`ReaperWavesPlayTests` včetně nového, `ReaperPlayTests`, `WaveFairnessTests`, `LevelKitTests`), dokumentace, commit v0.249.0, APK.
+    - **APK v0.248.0 je postavené** (`Builds/Android/CrimsonVeil-0.248.0.apk`, 202 MB, build 6,1 min; log buildu uvedl 1313 MB, soubor má 202 MB jako minule) a nabízí ho stránka pro telefon. Unity je na MainMenu, cíl Windows. v0.248.1 hru nemění, nové APK není potřeba.
+    - **Čeká na uživatele:** schválit koncepty (nebo říct, co na nich změnit); vyzkoušet všech šest bossů na telefonu a říct, jestli výstrahy stačí.
   - **v0.248.0, větev `newBosses` (uživatel na otázku „Mám se teď pustit do vln Smrtky?“: „Ano smrtku“):**
     - **Vlny Smrtky** (`Combat/Creatures/ReaperHazards.cs`, `Reaper.CallWave`): střídá ruce, náhrobky a písek (`ReaperLogic.WaveFor`), první po 2,5 s, další po oddechu haly. Platí pro ně pravidla hratelnosti z v0.247.0.
       - **Ruce** (`GraspingHand`, `ReaperGrasp`): běžící vlna od Smrtky ke zdem 10 m/s, pod polovinou i zpět (`ArenaWaves.Echo`). Chytí toho, kdo stojí na zemi (0,25), drží 1,2 s (`GripTime`) a pak rozdrtí (0,75). Vytrhne dash nebo skluz (`MotorLogic.Held`, `PlayerController` volá `ReaperGrasp.Tend`).
@@ -302,9 +317,9 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
       - Držený hrdina nemá vlastní pohyb (stojí).
       - Pořád jsou to tvary z kódu; skutečné modely až na pokyn uživatele.
     - **Testy (cílené, po poslední úpravě):** EditMode 127 ze 127. PlayMode 41 ze 41 (`ReaperWavesPlayTests` 11, `ReaperPlayTests`, `ExecutionerWavesPlayTests`, `ExecutionerPlayTests`). `HeroMoveSetPlayTests` 38 z 39 (známý tunelový štít, 1,52 m). Střelec z dálky u Smrtky padne za 19,3 s (7 zásahů, 2 vlny). Celá sada neběžela: pustit ji, až uživatel vzhled a hratelnost schválí.
-    - **APK v0.248.0** se staví hned po tomto commitu (`AndroidBuild.Release`), výsledek je `Builds/Android/CrimsonVeil-0.248.0.apk` a nabízí ho stránka pro telefon (úloha `bk9gihdbx`, port 8765). Kdyby tam nebylo, build nedoběhl a je potřeba ho pustit znovu.
-    - **Čeká na uživatele:** vyzkoušet všech šest bossů na telefonu a říct, jestli výstrahy stačí; posoudit vzhled vln Smrtky; říct, jestli chce skutečné modely rukou a náhrobků.
-    - **Dál:** podle uživatele. Po schválení pustit celou sadu testů.
+    - **APK v0.248.0** je postavené po commitu (`Builds/Android/CrimsonVeil-0.248.0.apk`, 202 MB, build 6,1 min) a nabízí ho stránka pro telefon (úloha `bk9gihdbx`, port 8765).
+    - **Čeká na uživatele:** vyzkoušet všech šest bossů na telefonu a říct, jestli výstrahy stačí. Skutečné modely rukou a náhrobků chce (v0.248.1 výše).
+    - **Dál:** modely rukou a náhrobků (v0.248.1 výše). Po schválení vzhledu a hratelnosti pustit celou sadu testů.
   - **v0.247.0, větev `newBosses` (uživatel: „Dodělej co je potřeba. A optimalizuj co není dokonalé. A taky chci upozornit, že boss fight taky musí být hratelný. Teď mi přijde že věci co padají ze stropu nebo naopak vyskakují ze země mi nedávají moc šanci se jim vyhnout. Někdy dokonce oboje pošle přímo proti sobě. A to je fakt nehratelné“):**
     - **Hratelnost vln (všech pět bossů):** pravidla jsou na jednom místě v `ArenaWaves` (popis u třídy, „Fair play“) a každý boss je drží přes svůj rozvrh `ArenaWaves.Schedule` (`Waves`).
       - Výstraha 1,0 s (`Warning`), hřeben 1,3 s (`CombWarning`).

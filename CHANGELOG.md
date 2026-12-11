@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.248.1] – 2026-12-11
+Příprava na skutečné modely rukou a náhrobků Smrtky (uživatel: „Jasne ze chci skutecne modely aby to bylo jako u ostatnich“). Hra se chová stejně jako v0.248.0: modely ještě nejsou, čeká se na schválení konceptů.
+### Přidáno
+- **Koncepty z ChatGPT** (stejný chat a styl jako Katova ostří a kůly): `ArtSource/ref/weapons/reaper_hands.png` (tři kostlivé ruce s předloktím, které vyrážejí z hromádky hlíny: otevřená s roztaženými prsty; chňapající s menší rukou vedle; ohnutá do strany v cárech rubáše; drápy karmínové) a `reaper_stones.png` (pět náhrobků vytržených i s hlínou a kořeny: oblý s křížem a uraženým rohem; kamenný kříž s kosočtvercem; gotický oblouk s přesýpacími hodinami; prasklý s lebkou; kruhový kříž s ulomeným kruhem; karmín jen ve vytesaných znacích).
+- **Hra umí vzít modely ze Smrtčina souboru** stejně jako u Kata: `Reaper.HandModels` a `StoneModels` (objekty `GraveHand1..3` a `Gravestone1..5`, v prefabu skryté). Ruka je vysoká jako ruka z kódu (podle ní je změřený skok) a nejvýš 0,85 m široká. Náhrobek je široký jako jeho zásah (1,0 m), vysoký podle modelu a do podlahy se zarazí do hloubky svých kořenů (15 % výšky). Vedle sebe nikdy nejsou dva stejné. Bez modelů zůstávají tvary z kódu.
+- `Tools/trellis/crop_items.py`: listy `reaper_hands` a `reaper_stones` (výřezy pro TRELLIS jsou připravené).
+### Opraveno
+- **Smrtka ve tmě nezhasíná modely svých vln:** při průchodu tmou vypíná všechny své vykreslovače. Patřily by mezi ně i skryté předlohy rukou a náhrobků a vlna zavolaná v tu chvíli by z nich udělala neviditelné kopie. Předlohy jsou z toho seznamu vyňaté.
+### Testy
+- PlayMode `ReaperWavesPlayTests` 11 z 11 (bez modelů, tvary z kódu jako dosud).
+
 ## [0.248.0] – 2026-12-11
 ### Přidáno
 - **Vlny Smrtky** (uživatel: „Ano smrtku“; v backlogu „z podlahy vyrážejí kostlivé ruce a chytí stojícího hrdinu (vyprostit kotoulem); ze stropu padá v pruzích písek z prasklých hodin (zpomalí); padají náhrobky“). Smrtka střídá tři vlny v pořadí ruce, náhrobky, písek. První přijde 2,5 s po začátku boje, další po oddechu haly (6 / 4,5 / 3,5 s podle fáze):

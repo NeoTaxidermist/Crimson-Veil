@@ -14,6 +14,19 @@ namespace CrimsonVeil.Combat
         public const float StoneTall = 1.35f, StoneHalf = 0.5f;
         public const int StoneKinds = 3;
 
+        /// <summary>(v0.249.0, the user: "chci skutecne modely aby to bylo jako u ostatnich") How many hands and
+        /// gravestones his model carries (ArtSource/ai_hazards.py: objects GraveHand1..3 and Gravestone1..5 beside him,
+        /// hidden; their concepts ArtSource/ref/weapons/reaper_hands.png and reaper_stones.png). Taken and copied as the
+        /// Executioner's blades are (<see cref="ExecutionerShapes.Models"/>, <see cref="ExecutionerShapes.Copy"/>);
+        /// without his model the shapes from code below stay.</summary>
+        public const int HandModelKinds = 3, StoneModelKinds = 5;
+        /// <summary>A hand's model is never wider than this (the one snatching aside is squeezed in): the next hand of
+        /// the wave stands <see cref="Reaper.HandSpacing"/> on.</summary>
+        public const float HandWidest = 0.85f;
+        /// <summary>How much of a gravestone's model, of its height, is under its foot - the earth and the roots torn
+        /// out with it: driven that deep into the floor, it stands there on its stone.</summary>
+        public const float StoneRoots = 0.15f;
+
         static Mesh hand, heap;
         static readonly Mesh[] stones = new Mesh[StoneKinds];
 
@@ -258,6 +271,8 @@ namespace CrimsonVeil.Combat
         public bool Crushed { get; private set; }
         public bool Holding => holding;
         public bool Sinking { get; private set; }
+        /// <summary>(v0.249.0) It is one of his models (not the shape from code).</summary>
+        public bool Modelled { get; private set; }
         /// <summary>Its top over the floor now.</summary>
         public float Top { get; private set; }
         /// <summary>When it bursts, s after it was called.</summary>
@@ -289,7 +304,20 @@ namespace CrimsonVeil.Combat
             h.crack.enabled = false;
             // (no two alike: each turned its own way, a left hand or a right, a little taller or shorter)
             h.size = Mathf.Lerp(0.88f, 1.06f, Mathf.Repeat(atX * 0.4142f + 0.2f, 1f));
-            h.shape = JesterShapes.Shape("Hand", go.transform, ReaperShapes.Hand(), HazardPaint.Bone(crimson) ?? crimson, blood, HazardPaint.Ink(crimson) ?? crimson);
+            var owner = thrower != null ? thrower.GetComponent<Reaper>() : null;
+            var models = owner != null ? owner.HandModels : null;
+            if (models != null && models.Length > 0)
+            {
+                // (v0.249.0) one of his three hands from TRELLIS - open and clawing, grabbing with a smaller one beside
+                // it, snatching aside in the rags of its shroud - never the same as the one beside it; all as tall as
+                // the hand from code (what the hero's jump is measured against)
+                h.shape = new GameObject("Hand").transform;
+                h.shape.SetParent(go.transform, false);
+                ExecutionerShapes.Copy(models[ExecutionerShapes.Pick(atX, Reaper.HandSpacing, row, models.Length)], h.shape, 0f, ReaperShapes.HandTall, ReaperShapes.HandWidest);
+                h.Modelled = true;
+            }
+            else
+                h.shape = JesterShapes.Shape("Hand", go.transform, ReaperShapes.Hand(), HazardPaint.Bone(crimson) ?? crimson, blood, HazardPaint.Ink(crimson) ?? crimson);
             h.shape.localRotation = Quaternion.Euler(0f, Mathf.Lerp(-28f, 28f, j), Mathf.Lerp(-7f, 7f, Mathf.Repeat(atX * 0.2917f + 0.6f, 1f)));
             h.shape.localScale = new Vector3(Mathf.Repeat(atX * 0.6180f, 1f) < 0.5f ? -1f : 1f, h.size, 1f);
             h.shape.gameObject.SetActive(false);
@@ -729,12 +757,16 @@ namespace CrimsonVeil.Combat
         public int Row { get; private set; }
         public int Kind { get; private set; }
         public bool Struck { get; private set; }
-        /// <summary>Its foot's height now.</summary>
+        /// <summary>Its foot's height now; how tall it is (v0.249.0: a model is as tall as it was made).</summary>
         public float Bottom => bottomY;
+        public float Tall => tall;
+        /// <summary>(v0.249.0) It is one of his models (not a shape from code).</summary>
+        public bool Modelled { get; private set; }
         /// <summary>When it is let go, s after it was called.</summary>
         public float FallsAt => delay + Warning;
 
         float x, z, top, floorY, bottomY, age, delay, stageTime, tilt, yaw;
+        float tall = ReaperShapes.StoneTall, sunk = Sunk;
         GameObject thrower;
         Reaper owner;
         LineRenderer shadow;
@@ -749,15 +781,30 @@ namespace CrimsonVeil.Combat
             float z = thrower != null ? thrower.transform.position.z : 0f;
             var s = go.AddComponent<Tombstone>();
             s.x = atX; s.z = z; s.top = topY; s.floorY = floorY; s.delay = delay; s.thrower = thrower; s.Row = row;
-            s.Kind = Mathf.Clamp(kind, 0, ReaperShapes.StoneKinds - 1);
             s.owner = thrower != null ? thrower.GetComponent<Reaper>() : null;
-            s.stone = JesterShapes.Shape("Stone", go.transform, ReaperShapes.Stone(s.Kind), HazardPaint.Stone(crimson) ?? crimson, HazardPaint.Blood(crimson) ?? crimson,
-                                         HazardPaint.Ink(crimson) ?? crimson);
+            var models = s.owner != null ? s.owner.StoneModels : null;
+            if (models != null && models.Length > 0)
+            {
+                // (v0.249.0) one of his five gravestones from TRELLIS, torn out with their earth and roots; all as wide
+                // as they strike, each as tall as it was made, driven into the floor as deep as its roots reach
+                s.Kind = Mathf.Clamp(kind, 0, models.Length - 1);
+                s.stone = new GameObject("Stone").transform;
+                s.stone.SetParent(go.transform, false);
+                s.tall = ExecutionerShapes.Copy(models[s.Kind], s.stone, 2f * HalfWidth, 0f);
+                s.sunk = s.tall * ReaperShapes.StoneRoots;
+                s.Modelled = true;
+            }
+            else
+            {
+                s.Kind = Mathf.Clamp(kind, 0, ReaperShapes.StoneKinds - 1);
+                s.stone = JesterShapes.Shape("Stone", go.transform, ReaperShapes.Stone(s.Kind), HazardPaint.Stone(crimson) ?? crimson, HazardPaint.Blood(crimson) ?? crimson,
+                                             HazardPaint.Ink(crimson) ?? crimson);
+            }
             // (no two alike: leaning one way or the other, turned a little - its face still to the eye)
             s.tilt = Mathf.Lerp(-9f, 9f, Mathf.Repeat(atX * 0.7548777f + 0.27f, 1f));
             s.yaw = Mathf.Lerp(-14f, 14f, Mathf.Repeat(atX * 0.4142f + 0.6f, 1f));
             s.stone.localRotation = Quaternion.Euler(0f, s.yaw, s.tilt);
-            s.bottomY = topY - ReaperShapes.StoneTall;
+            s.bottomY = topY - s.tall;
             go.transform.position = new Vector3(atX, s.bottomY, z);
             s.shadow = JesterShapes.FloorShadow(go.transform, atX, floorY, z, HalfWidth, crimson);
             s.stone.gameObject.SetActive(false);
@@ -818,14 +865,14 @@ namespace CrimsonVeil.Combat
                 case Stage.Falling:
                 {
                     float was = bottomY;
-                    bottomY = Mathf.Max(floorY - Sunk, bottomY - DropSpeed * dt);
+                    bottomY = Mathf.Max(floorY - sunk, bottomY - DropSpeed * dt);
                     // whoever is under it as it comes down is struck, crouched or not: it comes down into the floor
-                    if (!Struck && ArenaWaves.HeroIn(x - HalfWidth, x + HalfWidth, bottomY, was + ReaperShapes.StoneTall))
+                    if (!Struck && ArenaWaves.HeroIn(x - HalfWidth, x + HalfWidth, bottomY, was + tall))
                     {
                         Struck = true;
                         JesterShapes.Strike(Damage, DamageKind.Crush, new Vector2(JesterShapes.HeroSide(x) * 4f, 3f), new Vector3(x, Mathf.Max(bottomY, floorY) + 0.7f, z), thrower);
                     }
-                    if (bottomY <= floorY - Sunk)
+                    if (bottomY <= floorY - sunk)
                     {
                         Go(Stage.Standing);
                         shadow.enabled = false;
@@ -843,9 +890,9 @@ namespace CrimsonVeil.Combat
                     break;
                 case Stage.Sinking:
                     // the earth takes it back
-                    bottomY -= (ReaperShapes.StoneTall + 0.3f) / Sink * dt;
+                    bottomY -= (tall + 0.3f) / Sink * dt;
                     if (Random.value < dt * 20f) CombatFx.Burst(new Vector3(x + (Random.value - 0.5f) * 0.7f, floorY + 0.05f, z), Vector2.up, CombatFx.Ink, 1, 1.5f);
-                    if (bottomY < floorY - ReaperShapes.StoneTall - 0.2f) { Destroy(gameObject); return; }
+                    if (bottomY < floorY - tall - 0.2f) { Destroy(gameObject); return; }
                     break;
             }
             transform.position = new Vector3(x + tremble, bottomY, z);

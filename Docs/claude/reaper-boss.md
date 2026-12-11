@@ -170,6 +170,31 @@ v0.247.0 hold for him (`ent-boss.md`, "fair play").
 - **Tests:** `ReaperWavesPlayTests` (11), `ReaperLogicTests` (+3), `WaveFairnessTests` (hands, stones and sand; +2),
   `MotorLogicTests` (+1). Shots: `TempReadmeMedia.M123_ReaperWaves`, `M124_ReaperWavesInk` (local, never committed).
 
+## v0.248.1 – his waves' models: the concepts, and the game ready for them (the user: "Jasne ze chci skutecne modely aby to bylo jako u ostatnich")
+- **Concepts** (ChatGPT, the chat "Guillotine Blade Sheet", waiting for the user's approval - no TRELLIS before it):
+  `ArtSource/ref/weapons/reaper_hands.png` (three skeletal forearms and hands out of a mound of earth: open and clawing;
+  grabbing, a smaller one beside it; snatching aside in the rags of a shroud - crimson claws) and `reaper_stones.png`
+  (five gravestones torn out with their earth and roots: round-topped with a cross and a chipped corner; a stone cross
+  with a diamond; a gothic arch with an hourglass; cracked, with a skull; a wheel cross with a broken ring - crimson only
+  in what is cut into them). `Tools/trellis/crop_items.py` cuts them into `gravehand1..3`, `gravestone1..5`.
+- **In the game** (as the Executioner's blades, `executioner-boss.md` v0.244.0): `Reaper.HandModels` / `StoneModels` =
+  `ExecutionerShapes.Models(model, "GraveHand" / "Gravestone", ReaperShapes.HandModelKinds 3 / StoneModelKinds 5)`;
+  `LevelKitFactory.Reaper` hides them in his prefab.
+  - `GraspingHand.Burst`: `ExecutionerShapes.Copy(…, tall: ReaperShapes.HandTall, widest: HandWidest 0.85)`, which one by
+    `ExecutionerShapes.Pick(x, HandSpacing, row, kinds)`; mirrored, turned and sized by place as the hand from code
+    (so `WaveFairnessTests`' `HandTall * 1.06` still holds). `Modelled` says which it is.
+  - `Tombstone.Drop`: `Copy(…, wide: 2 * HalfWidth)` - as wide as it strikes, as tall as it was made (`Tall`, in place of
+    `ReaperShapes.StoneTall` for its fall, its strike and its sinking), driven in `Tall * ReaperShapes.StoneRoots` (0.15:
+    the earth and roots under its foot) in place of `Sunk`. The Reaper picks among as many kinds as he has models.
+  - Without his model the shapes from code stay (`ReaperWavesPlayTests` 11/11 that way).
+- **Found on the way:** `Reaper.ShowBody(false)` (gone into the dark) puts out every renderer under his visual - it
+  would have put out the hidden templates too, and a wave called meanwhile would have copied them unseen.
+  `bodyRenderers` leaves out `GraveHand*` and `Gravestone*`.
+- **Still to do** (step by step in `Docs/Rozpracovano.md`, v0.248.1): TRELLIS, `ai_hazards.py -- Reaper …`, his prefab
+  rebuilt, close-ups from every side (`TempReadmeMedia.M125_ReaperModels`), the test
+  `HisHandsAndStones_AreHisModels_NeverTheSameBesideIt_SeenEvenWhileHeIsInTheDark` (written, not committed: it needs the
+  models).
+
 ## Shared with the other bosses (v0.149)
 - `BossRig` (`Combat/Creatures/BossRig.cs`):
   - `Build(visual, chestTo, headOnNeck)` gives the joints, hands, forearms, grip fingers and HeroHands.

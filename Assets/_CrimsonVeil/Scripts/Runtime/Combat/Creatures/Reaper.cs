@@ -89,6 +89,10 @@ namespace CrimsonVeil.Combat
         public float CountdownLeft => countdown;
         public IReadOnlyList<Enemy> Souls => souls;
         public Material CrimsonMaterial { get; private set; }
+        /// <summary>(v0.249.0) The hands and gravestones of his waves from TRELLIS, hidden in his model (ArtSource/ai_hazards.py:
+        /// GraveHand1..3, Gravestone1..5); none without it - the shapes from code then (<see cref="ReaperShapes"/>).</summary>
+        public ExecutionerShapes.Model[] HandModels { get; private set; } = new ExecutionerShapes.Model[0];
+        public ExecutionerShapes.Model[] StoneModels { get; private set; } = new ExecutionerShapes.Model[0];
 
         /// <summary>The wraith he calls up as a soul (set by the level kit).</summary>
         public GameObject SoulPrefab;
@@ -165,7 +169,12 @@ namespace CrimsonVeil.Combat
             if (scythe != null) { scythe.SetParent(visual, true); scytheAxis = HeldProp.LongAxis(scythe, signed: false); bladeAxis = HeldProp.BladeAxis(scythe, scytheAxis); }
             if (visual != null)
             {
-                bodyRenderers = visual.GetComponentsInChildren<Renderer>(true);
+                // (v0.249.0: not the hands and stones of his waves hidden in his model - gone into the dark, he would
+                // put out their renderers too, and a wave called meanwhile would copy them unseen)
+                var own = new List<Renderer>();
+                foreach (var r in visual.GetComponentsInChildren<Renderer>(true))
+                    if (!r.name.StartsWith("GraveHand") && !r.name.StartsWith("Gravestone")) own.Add(r);
+                bodyRenderers = own.ToArray();
                 foreach (var r in bodyRenderers)
                     foreach (var m in r.sharedMaterials)
                         if (m != null && CrimsonMaterial == null && m.name.Contains("Crimson")) CrimsonMaterial = m;
@@ -179,6 +188,8 @@ namespace CrimsonVeil.Combat
             rig = BossRig.Build(visual, chestTo: "Neck");
             rig.GripInCurl = true;
             var model = visual != null ? CreatureParts.Find(visual, "Model") : null;
+            HandModels = ExecutionerShapes.Models(model, "GraveHand", ReaperShapes.HandModelKinds);
+            StoneModels = ExecutionerShapes.Models(model, "Gravestone", ReaperShapes.StoneModelKinds);
             if (ReapMotion != null && model != null) reapPose = new MotionPose(ReapMotion, model) { Twist = ReapTwist, Spread = ReapSpread };
             if (scythe != null && scytheHandle.found) blade = new HeldBlade(scythe, scytheHandle, false, 0.9f);
             if (Captured != null && Captured.Length > 0 && model != null)
@@ -647,7 +658,8 @@ namespace CrimsonVeil.Combat
                 {
                     float y = ArenaWaves.FloorAt(c.x, floor + 1f, floor);
                     float top = Mathf.Min(ArenaWaves.CeilingAt(c.x, y + 1f, y + 9f), y + 9f) - 0.1f;
-                    Tombstone.Drop(c.x, top, y, c.delay, row, ExecutionerShapes.Pick(c.x, StoneSpacing, row, ReaperShapes.StoneKinds), gameObject, CrimsonMaterial);
+                    int kinds = StoneModels.Length > 0 ? StoneModels.Length : ReaperShapes.StoneKinds;
+                    Tombstone.Drop(c.x, top, y, c.delay, row, ExecutionerShapes.Pick(c.x, StoneSpacing, row, kinds), gameObject, CrimsonMaterial);
                 }
                 end = Mathf.Max(end, waves.Add(cells, Tombstone.HalfWidth, Tombstone.Warning, Tombstone.Lasts));
             }

@@ -282,6 +282,22 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.250.0, větev `newBosses` (uživatel k náhrobkům v0.249.1: „Ano je to dobre“; nové zadání: „dej mi volitelnou moznost zapnout travu v mistostech bosu. Potrebuju mit moznost to ted pro testovani designu zapnout a vypnout i ma telefonu. A zbuildi mi pak verzi pro telefon“):**
+    - **Co je hotové:** v pauze v každé ze šesti místností bossů je tlačítko **Tráva: vypnutá / Tráva: zapnutá**. Stisk trávu hned vysadí nebo sklidí, volba se uloží (jedna pro všechny místnosti) a výchozí stav je vypnuto. Na telefonu se do pauzy dostane tlačítkem pauzy v dotykovém ovládání.
+    - **Jak je to udělané:**
+      - `World/HallGrass` sedí na `PlagueHall` každé místnosti. Najde blok `hall floor` a na jeho vršku vysadí tři řady trávy stejně jako `TerrainBlock` (`TerrainBlock.GrassRows`, materiál `Materials/GrassInk.mat`, hustota 12 stébel na metr, výška 0,6 m).
+      - `GameSettings.BossGrass` / `SetBossGrass` se ukládá hned při přepnutí. Není na stránkách Nastavení, takže Uložit a Zrušit se ho netýkají.
+      - Do místností jsem součástku přidal nabídkou `Crimson Veil/Add Grass Switch To Boss Rooms` (v každé scéně 17 řádků, nic jiného se nepohnulo). Místnosti jsem nestavěl znovu. `BuildBossRoom` ji přidá i místnosti postavené nově.
+      - Semínko 53 je vybrané: se semínkem 7 zůstal v řadách skoro holý metr (řady mají sousední semínka a jejich řídká místa padají na sebe).
+    - **Co je vidět na snímcích** (všech šest místností, oba vzhledy, Smrtčiny vlny v trávě):
+      - Tráva roste od zdi ke zdi, bez holých míst. Přední a prostřední řada stojí před hrdinou a kryje mu holeně, jako v úrovních.
+      - **V tuši Smrtčiny ruce v trávě zanikají** (černá na černé, vidět jsou hlavně karmínové nehty). V barvách jsou šedé kosti čitelné.
+      - Rudá čára praskliny na podlaze je mezi stébly vidět, i když je místy přerušená.
+      - Náhrobky trávu jasně přesahují.
+    - **Neměřeno:** výkon na telefonu s trávou (asi 1 480 stébel, 15 tisíc trojúhelníků).
+    - **Testy (cílené):** PlayMode `HallGrassPlayTests`, `MenuPlayTests`, `TouchMenuPlayTests`, `SaveGamePlayTests` 18 z 18, EditMode `HallGrassTests`, `GameSettingsTests`, `QualityPresetTests`, `LevelKitTests`, `RelicLevelKitTests`, `DecorationPlacementTests`, `VersionStampTests` 112 ze 112. Úplné sady neběžely (vzhled ještě není schválený).
+    - **APK v0.250.0** se staví hned po commitu, stránka pro telefon ho nabídne na `http://192.168.0.221:8765/`.
+    - **Čeká na uživatele:** vyzkoušet trávu na telefonu a říct, jestli v místnostech bossů zůstane (položka v `Docs/Backlog.md`, poznámky v `Docs/claude/boss-hall-grass.md`). Dál schválit celkový vzhled rukou a náhrobků a vyzkoušet všech šest bossů.
   - **v0.249.1, větev `newBosses` (uživatel ke snímkům v0.249.0: „Ty nahrobky levituji“, „Tak prece vidis kde je pata tech kamenych nahrobku“):**
     - **Příčina:** náhrobek se zarážel do podlahy o `ReaperShapes.StoneRoots` = 15 % výšky. To číslo jsem ve v0.248.1 odhadl ze šířkového profilu. Hlína s kořeny ale tvoří u modelů 22–26 % výšky, takže kámen stál na hroudě hlíny a jeho pata byla 10–20 cm nad podlahou.
     - **Oprava:**

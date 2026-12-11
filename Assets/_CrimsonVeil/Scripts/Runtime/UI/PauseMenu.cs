@@ -16,6 +16,15 @@ namespace CrimsonVeil.UI
         public SettingsPanel SettingsPanel { get; private set; }
         RectTransform panel;
         Button settingsButton;
+        RectTransform buttons;
+
+        /// <summary>
+        /// (v0.250.0, for trying the look) The grass of a boss's hall on and off - at once, and kept
+        /// (<see cref="CrimsonVeil.Core.GameSettings.BossGrass"/>). Shown only where there is a hall's grass to switch
+        /// (<see cref="CrimsonVeil.World.HallGrass"/>): reached with a finger too, so on a phone as well.
+        /// </summary>
+        public Button Grass { get; private set; }
+        public static string GrassLabel(bool on) => on ? "Tráva: zapnutá" : "Tráva: vypnutá";
 
         /// <summary>Gives the HUD's canvas a pause menu.</summary>
         public static PauseMenu Create(GameObject hudCanvas)
@@ -40,6 +49,9 @@ namespace CrimsonVeil.UI
             Resume = MenuKit.Button(column, "Pokračovat", Close);
             Restart = MenuKit.Button(column, RestartLabel, AskRestart);
             settingsButton = MenuKit.Button(column, "Nastavení", OpenSettings);
+            Grass = MenuKit.Button(column, GrassLabel(CrimsonVeil.Core.GameSettings.BossGrass), ToggleGrass);
+            Grass.gameObject.SetActive(false);
+            buttons = column;
             MenuKit.Button(column, "Hlavní menu", ToMainMenu);
             MenuKit.Button(column, "Ukončit hru", MenuKit.Quit);
             SettingsPanel = SettingsPanel.Create(canvas, () => { panel.gameObject.SetActive(true); MenuKit.Select(settingsButton); });
@@ -60,6 +72,11 @@ namespace CrimsonVeil.UI
             IsOpen = true;
             CrimsonVeil.Core.GameClock.Pause();
             InputBindings.GameplayBlocked = true;
+            // (in a boss's hall: its grass's switch, a sixth button - the column a little lower, clear of the title)
+            bool hall = Object.FindFirstObjectByType<CrimsonVeil.World.HallGrass>() != null;
+            Grass.gameObject.SetActive(hall);
+            MenuKit.SetLabel(Grass, GrassLabel(CrimsonVeil.Core.GameSettings.BossGrass));
+            buttons.anchoredPosition = new Vector2(0f, hall ? -70f : -20f);
             panel.gameObject.SetActive(true);
             MenuKit.Select(Resume);
         }
@@ -114,6 +131,13 @@ namespace CrimsonVeil.UI
                 confirmUntil = -1f;
                 if (Restart != null) MenuKit.SetLabel(Restart, RestartLabel);
             }
+        }
+
+        /// <summary>The hall's grass the other way round (the button's press).</summary>
+        public void ToggleGrass()
+        {
+            CrimsonVeil.Core.GameSettings.SetBossGrass(!CrimsonVeil.Core.GameSettings.BossGrass);
+            MenuKit.SetLabel(Grass, GrassLabel(CrimsonVeil.Core.GameSettings.BossGrass));
         }
 
         void OpenSettings()

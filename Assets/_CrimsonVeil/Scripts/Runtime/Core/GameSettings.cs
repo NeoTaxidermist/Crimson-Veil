@@ -40,6 +40,20 @@ namespace CrimsonVeil.Core
         /// </summary>
         public static QualityPresets.Detail Custom { get; private set; } = QualityPresets.Preset(QualityPresets.High);
 
+        /// <summary>
+        /// (v0.250.0, for trying the look) Grass over the floor of the bosses' halls (<see cref="CrimsonVeil.World.HallGrass"/>).
+        /// Not on the settings' pages: switched in a hall's pause menu and kept at once (<see cref="SetBossGrass"/>).
+        /// </summary>
+        public static bool BossGrass { get; private set; }
+
+        /// <summary>The halls' grass on or off: in effect at once (<see cref="Changed"/>) and kept for the next time.</summary>
+        public static void SetBossGrass(bool on)
+        {
+            BossGrass = on;
+            if (Persist) { PlayerPrefs.SetInt(Prefix + "BossGrass", on ? 1 : 0); PlayerPrefs.Save(); }
+            Changed?.Invoke();
+        }
+
         /// <summary>Music's level with the overall volume in it (0..1), for whatever plays music.</summary>
         public static float MusicLevel => Heard(Music);
         /// <summary>The effects' level (0..1); the overall volume is applied by the listener.</summary>
@@ -284,6 +298,7 @@ namespace CrimsonVeil.Core
             var native = Native();
             Resolution = new Vector2Int(PlayerPrefs.GetInt(Prefix + "Width", native.x), PlayerPrefs.GetInt(Prefix + "Height", native.y));
             VSync = PlayerPrefs.GetInt(Prefix + "VSync", 1) == 1;
+            BossGrass = PlayerPrefs.GetInt(Prefix + "BossGrass", 0) == 1;
             Quality = SavedQuality(PlayerPrefs.GetString(Prefix + "QualityName", ""), PlayerPrefs.HasKey(Prefix + "Quality"));
             // Vlastní's items; nothing saved yet (or saved before v0.107) - the chosen preset's
             var preset = QualityPresets.Preset(LevelName(Quality));
@@ -301,6 +316,7 @@ namespace CrimsonVeil.Core
             Master = DefaultMaster; Music = DefaultMusic; Effects = DefaultEffects;
             Mode = WindowMode.Borderless; Resolution = new Vector2Int(1920, 1080); VSync = true; Quality = 0;
             Custom = QualityPresets.Preset(QualityPresets.High);
+            BossGrass = false;
         }
 
         /// <summary>Tests: defaults, nothing read or written, the screen left alone; <see cref="EndTests"/> undoes it.</summary>

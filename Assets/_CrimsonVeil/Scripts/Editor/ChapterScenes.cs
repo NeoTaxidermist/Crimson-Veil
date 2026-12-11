@@ -226,6 +226,43 @@ namespace CrimsonVeil.EditorTools
         [MenuItem("Crimson Veil/Build Ent Room")]
         public static void BuildEntRoom() => BuildBossRoom(EntRoomPath, "EntRoomLevel", "Ent", PlagueRoomSpawn, PlagueDoctorAt + new Vector3(4f, 0f, 0f), tall: true);
 
+        /// <summary>The bosses' rooms: all of them the same hall.</summary>
+        public static readonly string[] BossRoomPaths = { PlagueRoomPath, JesterRoomPath, ExecutionerRoomPath, ButcherRoomPath, ReaperRoomPath, EntRoomPath };
+        /// <summary>The levels' grass (the one a <see cref="CrimsonVeil.World.TerrainBlock"/> grows on its top).</summary>
+        public const string GrassMaterialPath = LevelKitMaterials.MatDir + "/GrassInk.mat";
+
+        /// <summary>The hall's grass (<see cref="CrimsonVeil.World.HallGrass"/>) with the levels' grass material; whether anything was changed.</summary>
+        static bool AddHallGrass(Transform hall)
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(GrassMaterialPath);
+            if (mat == null) { Debug.LogWarning("[CrimsonVeil] No grass material at " + GrassMaterialPath); return false; }
+            var grass = hall.GetComponent<CrimsonVeil.World.HallGrass>();
+            if (grass != null && grass.grassMaterial == mat) return false;
+            if (grass == null) grass = hall.gameObject.AddComponent<CrimsonVeil.World.HallGrass>();
+            grass.grassMaterial = mat;
+            EditorUtility.SetDirty(grass);
+            return true;
+        }
+
+        /// <summary>
+        /// (v0.250.0) Gives each boss's room, as it is, its hall's grass - the rooms are not built anew for it (that
+        /// would put each boss and the hero back where the build puts them). A room built anew gets it in
+        /// <see cref="BuildBossRoom"/>.
+        /// </summary>
+        [MenuItem("Crimson Veil/Add Grass Switch To Boss Rooms")]
+        public static void AddGrassToBossRooms()
+        {
+            foreach (var path in BossRoomPaths)
+            {
+                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                var hall = GameObject.Find("PlagueHall");
+                if (hall == null) { Debug.LogWarning("[CrimsonVeil] No hall in " + path); continue; }
+                if (!AddHallGrass(hall.transform)) continue;
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+            }
+        }
+
         /// <summary>A boss's own test room: the hall (see <see cref="BuildPlagueRoom"/>) with the catalog's
         /// <paramref name="bossId"/> in it, added to the build's scenes.</summary>
         static void BuildBossRoom(string path, string levelName, string bossId, Vector3 spawnAt, Vector3 bossAt, bool tall = false, System.Action<Transform> extra = null)
@@ -275,6 +312,8 @@ namespace CrimsonVeil.EditorTools
             // (v0.143: the Ent's hall is open above - its crown, some 10 m, would stand through the beam and the high ledge)
             if (!tall) Block("hall beam", new Vector3(0f, 8.8f, 0f), new Vector3(40f, 0.6f, 1.2f));
             // (v0.168: no ledges in the hall - the user: "odstraň ty plošiny, bossové se o ně zasekávají")
+            // (v0.250.0: grass over the floor that the pause menu switches on, for trying the look)
+            AddHallGrass(hall);
             var cp = keep.Find("Checkpoint");
             if (cp != null) cp.position = new Vector3(-14f, 0f, 0f);
             var spawn = GameObject.Find("PlayerSpawn");

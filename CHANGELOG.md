@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.250.0] – 2026-12-11
+### Přidáno
+- **Volitelná tráva v místnostech bossů, na zkoušku vzhledu** (uživatel: „dej mi volitelnou moznost zapnout travu v mistostech bosu“, „zapnout a vypnout i ma telefonu“). V pauze v každé ze šesti zkušeben bossů je nové tlačítko **Tráva: vypnutá / Tráva: zapnutá**, mezi Nastavením a Hlavním menu. Stisk trávu hned vysadí nebo sklidí, ještě v pauze. Volba se uloží a platí pro všechny místnosti bossů i po dalším spuštění hry. Výchozí stav je vypnuto. Tlačítko se mačká i prstem, takže funguje na telefonu.
+- Tráva je stejná jako na zemi v úrovních: tři řady stébel (u přední hrany podlahy, uprostřed a vzadu) ve stejné hustotě, výšce a materiálu, od zdi ke zdi. Je jen nakreslená: nic o ni nezavadí a boj se s ní nemění.
+- `World/HallGrass` (součástka haly), `GameSettings.BossGrass` a `SetBossGrass`, `PauseMenu.Grass`, `TerrainBlock.GrassRows` (řady trávy jako vlastní metoda, kterou sdílí úrovně i haly; tráva úrovní se nezměnila), nabídka `Crimson Veil/Add Grass Switch To Boss Rooms`.
+### Testy
+- Nové `HallGrassTests` (EditMode, 5): tráva je vypnutá, dokud ji hráč nezapne, roste na podlaze haly od zdi ke zdi ve třech řadách jako na bloku úrovně, žádný metr řady není holý, po vypnutí zmizí i se svými sítěmi a má ji všech šest místností bossů.
+- Nové `HallGrassPlayTests` (PlayMode, 3): tlačítko je v pauze jen v hale, nepřekrývá nadpis ani ostatní tlačítka, stisk trávu vysadí hned při stojící hře a další ji sklidí, a místnost Smrtky ji má po načtení.
+- Cílené: PlayMode `HallGrassPlayTests`, `MenuPlayTests`, `TouchMenuPlayTests` a `SaveGamePlayTests` 18 z 18, EditMode `HallGrassTests`, `GameSettingsTests`, `QualityPresetTests`, `LevelKitTests`, `RelicLevelKitTests`, `DecorationPlacementTests` a `VersionStampTests` 112 ze 112.
+
 ## [0.249.1] – 2026-12-11
 ### Opraveno
 - **Náhrobky Smrtky stojí patou kamene na zemi** (uživatel: „Ty nahrobky levituji“, „Tak prece vidis kde je pata tech kamenych nahrobku“). Zarážely se do podlahy o odhadnutých 15 % své výšky, jenže hlína s kořeny tvoří u modelů 22–26 %. Kámen tak stál na hroudě hlíny a jeho vlastní pata byla 10–20 cm nad podlahou. Každý model má teď patu kamene zapsanou v sobě (počátek objektu) a hra ho zarazí právě po ni, tedy o 0,40–0,48 m. Nakloněný náhrobek jde o tolik hlouběji, aby se mu vyšší roh paty nezvedl nad podlahu (nejvýš o 8 cm). Nad zemí je z náhrobku 1,15–1,5 m. Pád, zásah ani časování vlny se nemění.

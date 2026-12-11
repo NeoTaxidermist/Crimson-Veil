@@ -360,6 +360,7 @@ GameObject:
   m_Component:
   - component: {fileID: 391757204}
   - component: {fileID: 391757205}
+  - component: {fileID: 391757206}
   m_Layer: 0
   m_Name: PlagueHall
   m_TagString: Untagged
@@ -402,6 +403,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.TestRoom
   minX: -21
   maxX: 21
+--- !u!114 &391757206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 391757203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae553d055fc296944b14d25737beb9e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.HallGrass
+  grassMaterial: {fileID: 2100000, guid: 5265f58c5c0687548a9226d45477ecc9, type: 2}
+  density: 12
+  height: 0.6
+  seed: 53
 --- !u!1001 &843718547
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -82,17 +82,7 @@ namespace CrimsonVeil.World
             Part(gen, "Body", ProceduralMeshes.Terrain(width, height, depth, style, roughness, seed), bodyMaterial, Vector3.zero);
 
             if (grassOnTop && grassDensity > 0f && width > 0.8f)
-            {
-                // Grass grows right up to the front lip and over the whole top, so no bare top face shows
-                // between the rows; it thins out towards the (chipped) corners instead of stopping short.
-                float w = width - 0.2f; // never overhang the edges
-                int blades = Mathf.Max(4, Mathf.RoundToInt(w * grassDensity));
-                var h = new Vector2(grassHeight * 0.3f, grassHeight);
-                float taper = Mathf.Min(0.9f, w * 0.25f);
-                Part(gen, "GrassFront", ProceduralMeshes.Grass(seed * 31 + 1, Mathf.RoundToInt(blades * 1.3f), w, h, 0.05f, taper, 0.12f), grassMaterial, new Vector3(0f, 0f, -depth * 0.5f + 0.12f));
-                Part(gen, "GrassMid", ProceduralMeshes.Grass(seed * 31 + 3, blades, w, h * 1.2f, 0.05f, taper, 0.05f), grassMaterial, new Vector3(0f, 0f, -depth * 0.15f));
-                Part(gen, "GrassBack", ProceduralMeshes.Grass(seed * 31 + 2, Mathf.RoundToInt(blades * 0.8f), w, h * 1.4f, 0.05f, taper, 0.05f), grassMaterial, new Vector3(0f, 0f, depth * 0.5f - 0.4f));
-            }
+                GrassRows(seed, width, depth, grassDensity, grassHeight, (name, mesh, at) => Part(gen, name, mesh, grassMaterial, at));
 
             if (hangingRoots && height > 0.6f)
             {
@@ -100,6 +90,24 @@ namespace CrimsonVeil.World
                 Part(gen, "Roots", ProceduralMeshes.HangingRoots(seed * 17 + 3, strands, width * 0.9f, new Vector2(0.15f, Mathf.Min(1.2f, height * 0.5f))),
                     grassMaterial, new Vector3(0f, -0.12f, -depth * 0.5f - 0.02f));
             }
+        }
+
+        /// <summary>
+        /// The grass over a top <paramref name="width"/> broad and <paramref name="depth"/> deep, in three rows (the
+        /// front lip, the middle, the back), each handed to <paramref name="row"/> with its place from the top's middle.
+        /// (A method of its own since v0.250.0: a boss's hall grows the same over its floor, <see cref="HallGrass"/>.)
+        /// </summary>
+        public static void GrassRows(int seed, float width, float depth, float density, float height, System.Action<string, Mesh, Vector3> row)
+        {
+            // Grass grows right up to the front lip and over the whole top, so no bare top face shows
+            // between the rows; it thins out towards the (chipped) corners instead of stopping short.
+            float w = width - 0.2f; // never overhang the edges
+            int blades = Mathf.Max(4, Mathf.RoundToInt(w * density));
+            var h = new Vector2(height * 0.3f, height);
+            float taper = Mathf.Min(0.9f, w * 0.25f);
+            row("GrassFront", ProceduralMeshes.Grass(seed * 31 + 1, Mathf.RoundToInt(blades * 1.3f), w, h, 0.05f, taper, 0.12f), new Vector3(0f, 0f, -depth * 0.5f + 0.12f));
+            row("GrassMid", ProceduralMeshes.Grass(seed * 31 + 3, blades, w, h * 1.2f, 0.05f, taper, 0.05f), new Vector3(0f, 0f, -depth * 0.15f));
+            row("GrassBack", ProceduralMeshes.Grass(seed * 31 + 2, Mathf.RoundToInt(blades * 0.8f), w, h * 1.4f, 0.05f, taper, 0.05f), new Vector3(0f, 0f, depth * 0.5f - 0.4f));
         }
 
         void Part(Transform parent, string name, Mesh mesh, Material mat, Vector3 localPos)

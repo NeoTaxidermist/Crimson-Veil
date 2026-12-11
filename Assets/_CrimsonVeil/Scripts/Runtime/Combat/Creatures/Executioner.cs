@@ -66,6 +66,8 @@ namespace CrimsonVeil.Combat
         public const int Rows = 3;
         public const float StakeSpacing = 0.9f, StakeSpeed = 11f, StakeClear = 1.2f, StakeSecond = 1.4f;
         float waveTimer = WaveFirst;
+        /// <summary>(v0.248.0) How long till his blades that follow his stakes are let down (-1: none to come).</summary>
+        float bladesIn = -1f;
         int waveTurn;
         bool fightOn, decreed;
         readonly ArenaWaves.Schedule waves = new ArenaWaves.Schedule();
@@ -276,6 +278,18 @@ namespace CrimsonVeil.Combat
             // under half his life the blades fall on the hero now and then - (v0.247.0) never while his decree is in the
             // hall, nor right after it
             waves.Tick(dt);
+            if (bladesIn >= 0f && (bladesIn -= dt) <= 0f)
+            {
+                // (v0.248.0) his blades after his stakes: their gaps by where the hero stands now - placed at the decree,
+                // they left their gap where he had stood some seconds before, however far he had run meanwhile
+                bladesIn = -1f;
+                if (HasTarget)
+                {
+                    var at = transform.position;
+                    ArenaWaves.Hall(at, out float hallLeft, out float hallRight);
+                    Guillotines(at.x, hallLeft, hallRight, at.y, 0f);
+                }
+            }
             if (Phase >= 2 && EngagedWithHero && Current != State.Roar && waves.Quiet >= ArenaWaves.AloneAfter)
             {
                 bladeTimer -= dt;
@@ -512,6 +526,7 @@ namespace CrimsonVeil.Combat
             GuillotineBlade.Calm(gameObject);
             Stake.Calm(gameObject);
             waves.Clear();
+            bladesIn = -1f;
             base.OnDeath();
         }
 
@@ -537,7 +552,11 @@ namespace CrimsonVeil.Combat
                 case Wave.Guillotines: Guillotines(pos.x, left, right, floor, 0f); break;
                 case Wave.Stakes: Stakes(pos.x, bite, left, right, floor, 0f); break;
                 // (v0.247.0) the second sets off once the first is out of the hall - never blades over the stakes
-                case Wave.StakesThenGuillotines: Guillotines(pos.x, left, right, floor, Stakes(pos.x, bite, left, right, floor, 0f) + ArenaWaves.Breather); break;
+                // (v0.248.0: and the blades are placed only then - the hall held for them meanwhile)
+                case Wave.StakesThenGuillotines:
+                    bladesIn = Stakes(pos.x, bite, left, right, floor, 0f) + ArenaWaves.Breather;
+                    waves.Hold(bladesIn + 0.25f);
+                    break;
                 case Wave.GuillotinesThenStakes: Stakes(pos.x, bite, left, right, floor, Guillotines(pos.x, left, right, floor, 0f) + ArenaWaves.Breather); break;
             }
         }

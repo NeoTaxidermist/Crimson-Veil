@@ -31,9 +31,69 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(Reaper.State.HookWindup, ReaperLogic.Choose(s, ref last));
         }
 
+        /// <summary>(v0.248.0) His waves by turns: the hands, the stones, the sand; cracked, the hands come back; under a
+        /// fifth always two - the sand or the hands, then the stones. The sand comes of the hourglass shaken.</summary>
+        [Test]
+        public void HisWaves_TakeTurns_Cracked_TheHandsComeBack_UnderAFifth_TwoOneAfterTheOther()
+        {
+            Assert.AreEqual(Reaper.Wave.Hands, ReaperLogic.WaveFor(1, 0));
+            Assert.AreEqual(Reaper.Wave.Stones, ReaperLogic.WaveFor(1, 1));
+            Assert.AreEqual(Reaper.Wave.Sand, ReaperLogic.WaveFor(1, 2));
+            Assert.AreEqual(Reaper.Wave.Hands, ReaperLogic.WaveFor(1, 3));
+            Assert.AreEqual(Reaper.Wave.HandsAndBack, ReaperLogic.WaveFor(2, 0));
+            Assert.AreEqual(Reaper.Wave.Stones, ReaperLogic.WaveFor(2, 4));
+            Assert.AreEqual(Reaper.Wave.Sand, ReaperLogic.WaveFor(2, 5));
+            Assert.AreEqual(Reaper.Wave.SandThenStones, ReaperLogic.WaveFor(3, 0));
+            Assert.AreEqual(Reaper.Wave.HandsThenStones, ReaperLogic.WaveFor(3, 1));
+            Assert.AreEqual(Reaper.Wave.SandThenStones, ReaperLogic.WaveFor(3, 2));
+            foreach (Reaper.Wave w in System.Enum.GetValues(typeof(Reaper.Wave)))
+                Assert.AreEqual(w == Reaper.Wave.Sand || w == Reaper.Wave.SandThenStones, ReaperLogic.Poured(w), w.ToString());
+            Assert.That(ReaperLogic.WaveEvery(1), Is.GreaterThan(ReaperLogic.WaveEvery(3)));
+        }
+
+        /// <summary>(v0.248.0) His wave's time come, he calls it wherever the hero is - close by too, before his scythe -
+        /// by the scythe's butt on the floor, or the hourglass shaken for its sand; never unseen.</summary>
+        [Test]
+        public void HisWavesTimeCome_HeCallsIt_WhereverTheHeroIs()
+        {
+            int last = 0;
+            foreach (float d in new[] { 1.5f, 7f, 15f, 30f })
+            {
+                var s = At(d); s.waveReady = true; s.hookReady = true; s.fadeReady = true;
+                Assert.AreEqual(Reaper.State.CallWindup, ReaperLogic.Choose(s, ref last), $"at {d} m");
+                s.sandNext = true;
+                Assert.AreEqual(Reaper.State.SandWindup, ReaperLogic.Choose(s, ref last), $"the sand at {d} m");
+                s.sees = false;
+                Assert.AreEqual(Reaper.State.Float, ReaperLogic.Choose(s, ref last));
+            }
+            var none = At(2f); none.sandNext = true;
+            Assert.AreEqual(Reaper.State.ReapWindup, ReaperLogic.Choose(none, ref last), "not yet its time: his scythe");
+        }
+
+        /// <summary>(v0.248.0) His stones' gaps: away from the hero but within a run of him, the second a step on, each
+        /// whole within the hall.</summary>
+        [Test]
+        public void HisStonesGaps_AreARunFromTheHero_TheNextAStepOn_WithinTheHall()
+        {
+            const float left = -19.5f, right = 19.5f;
+            foreach (float boss in new[] { -12f, 0f, 10f })
+                foreach (float hero in new[] { -18f, -6f, 1f, 8f, 18f })
+                {
+                    var gaps = ReaperLogic.StoneGaps(2, hero, left, right, boss);
+                    Assert.AreEqual(2, gaps.Length);
+                    Assert.That(UnityEngine.Mathf.Abs(gaps[0] - hero), Is.LessThanOrEqualTo(Reaper.GapReach + 0.01f), $"boss {boss}, hero {hero}");
+                    Assert.That(UnityEngine.Mathf.Abs(gaps[1] - gaps[0]), Is.LessThanOrEqualTo(Reaper.GapStep + 0.01f), $"boss {boss}, hero {hero}");
+                    foreach (float g in gaps) Assert.That(g, Is.InRange(left + Reaper.GapHalf - 0.01f, right - Reaper.GapHalf + 0.01f));
+                }
+            Assert.AreEqual(1, ReaperLogic.StoneGaps(1, 3f, left, right, 0f).Length);
+        }
+
         [Test]
         public void HeIsSolid_OnlyOutOfHisFloating()
         {
+            // (v0.248.0) calling his waves he is solid: the time to strike him
+            foreach (var s in new[] { Reaper.State.CallWindup, Reaper.State.Call, Reaper.State.SandWindup, Reaper.State.Sand })
+                Assert.IsTrue(ReaperLogic.SolidIn(s), s.ToString());
             Assert.IsFalse(ReaperLogic.SolidIn(Reaper.State.Float));
             Assert.IsFalse(ReaperLogic.SolidIn(Reaper.State.Fade));
             Assert.IsTrue(ReaperLogic.SolidIn(Reaper.State.Reap));

@@ -25,6 +25,16 @@ namespace CrimsonVeil.Combat
     /// (<see cref="Tempo"/>) and throws the scythe to come back to him (<see cref="ThrownScythe"/>); under a fifth he
     /// turns the great hourglass: <see cref="Countdown"/> s, and if he still stands when it runs out, the last reap
     /// takes <see cref="FinalDamage"/> of the hero's life, wherever he is.</para>
+    /// <para><b>His waves</b> (v0.248.0, the Backlog: "z podlahy vyrážejí kostlivé ruce a chytí stojícího hrdinu (vyprostit
+    /// kotoulem); ze stropu padá v pruzích písek z prasklých hodin (zpomalí); padají náhrobky"), by turns
+    /// (<see cref="ReaperLogic.WaveFor"/>), under the fair play every boss's waves keep (<see cref="ArenaWaves"/>): the
+    /// butt of his scythe on the floor (<see cref="State.CallWindup"/>) and dead men's hands burst up in a wave running
+    /// out from him to both walls (<see cref="GraspingHand"/>: jump them - whoever stands they hold, till a dash or a
+    /// slide tears him free), or gravestones fall in a row with a gap (<see cref="Tombstone"/>: run to it); the cracked
+    /// hourglass shaken (<see cref="State.SandWindup"/> - an arrow stops it as it stops its turning) and its sand pours
+    /// down in strips that take turns (<see cref="SandFall"/>: whoever stands in it is slowed). Under half the hands
+    /// come back from the walls, the stones fall in two rows and the sand in more beats; under a fifth two of them, one
+    /// after the other. He is solid while he calls.</para>
     /// </summary>
     [RequireComponent(typeof(CapsuleCollider))]
     public sealed class Reaper : CreatureBase, IBoss
@@ -32,7 +42,11 @@ namespace CrimsonVeil.Combat
         public string BossName => Phase >= 3 && !IsDead ? "Smrtka " + ReaperLogic.Clock(countdown) : "Smrtka";
         public float[] PhaseMarks => Marks;
         static readonly float[] Marks = { ShatterAt, LastAt };
-        public enum State { Float, ReapWindup, Reap, HookWindup, Hook, GlassWindup, Fade, SoulsWindup, ThrowWindup, Throw, Stunned, Recover, Toll, FinalWindup, Final }
+        public enum State { Float, ReapWindup, Reap, HookWindup, Hook, GlassWindup, Fade, SoulsWindup, ThrowWindup, Throw, Stunned, Recover, Toll, FinalWindup, Final,
+                            CallWindup, Call, SandWindup, Sand }
+        /// <summary>(v0.248.0) His waves: the hands running out from him (and back from the walls), the stones in their
+        /// rows, the sand in its strips; under a fifth of his life two, one after the other.</summary>
+        public enum Wave { Hands, HandsAndBack, Stones, Sand, SandThenStones, HandsThenStones }
 
         // ---- the numbers of the fight, in one place
         public const float MaxHealth = 36f;
@@ -47,6 +61,21 @@ namespace CrimsonVeil.Combat
         public const float RecoverTime = 0.8f, StunTime = 1.6f, TollTime = 1.4f;
         public const float HeadShare = 1.5f, ShatterAt = 0.5f, LastAt = 0.2f, ShatterTempo = 1.3f;
         public const float Countdown = 30f, FinalWindupTime = 1.4f, FinalTime = 0.4f, FinalDamage = 3f;
+        /// <summary>(v0.248.0) His waves: the first soon after the fight is on; the butt of his scythe on the floor (the
+        /// hands, the stones) and the cracked hourglass shaken (the sand), each with its wind-up.</summary>
+        public const float WaveFirst = 2.5f, CallWindupTime = 0.7f, CallTime = 1.2f, SandWindupTime = 0.8f, SandTime = 1.2f;
+        /// <summary>(v0.248.0) The hands: one every <see cref="HandSpacing"/> m at <see cref="HandSpeed"/> m/s (quicker
+        /// than the hero runs), coming back <see cref="HandEcho"/> s after they reached the walls.</summary>
+        public const float HandSpacing = 0.9f, HandSpeed = 10f, HandEcho = 1.4f;
+        /// <summary>(v0.248.0) The stones: one every <see cref="StoneSpacing"/> m but for the gap, the next row's gap a
+        /// step on toward him, never into his reach; a row shows once the one before has fallen, with time to run to
+        /// its gap (<see cref="RowEvery"/>). None on himself (<see cref="StoneClear"/>).</summary>
+        public const float StoneSpacing = 1.1f, GapHalf = 1.5f, GapReach = 3f, GapStep = 3.2f, GapNearHim = 4.5f, RowEvery = 2.0f, StoneClear = 1.3f;
+        /// <summary>(v0.248.0) The sand: strips <see cref="SandSpacing"/> m wide, every other one and then the others, a
+        /// beat apart - the next set trickles only once the last has poured, with time to step across; how many beats,
+        /// more with the hourglass cracked, fewer as the first of two.</summary>
+        public const float SandSpacing = 3.2f, SandBeat = SandFall.Pour + ArenaWaves.Breather;
+        public const int SandBeats = 4, CrackedSandBeats = 5, LastSandBeats = 3;
 
         public int Facing { get; private set; } = -1;
         public State Current { get; private set; }
@@ -97,6 +126,18 @@ namespace CrimsonVeil.Combat
             && Mathf.Abs(target.Position.x - transform.position.x) < SightRange && Mathf.Abs(target.Position.y - transform.position.y) < 6f;
         public override int CrimsonWorth => 36;
         protected override float HitReel => 0.1f;
+        /// <summary>(v0.248.0) The wave he let loose last.</summary>
+        public Wave LastWave { get; private set; }
+        /// <summary>(v0.248.0) Calling a wave: the butt of his scythe on the floor, or the hourglass shaken.</summary>
+        public bool Calling => Current == State.CallWindup || Current == State.Call || Current == State.SandWindup || Current == State.Sand;
+
+        float waveTimer = WaveFirst, stonesIn = -1f;
+        int waveTurn, stoneRows;
+        Wave pendingWave;
+        bool fightOn;
+        readonly ArenaWaves.Schedule waves = new ArenaWaves.Schedule();
+        /// <summary>(v0.248.0) What his waves hold the hall with: nothing of his comes against them.</summary>
+        public ArenaWaves.Schedule Waves => waves;
 
         float stateTime, fall, lastX, bob, countdown = Countdown;
         float hookTimer = 2f, glassTimer = 6f, fadeTimer = 4f, soulsTimer = 8f, throwTimer = 3f;
@@ -164,6 +205,11 @@ namespace CrimsonVeil.Combat
             new MoveCue(nameof(State.Toll), "toll", Beat.LeadIn, Beat.End),
             new MoveCue(nameof(State.FinalWindup), "final", Beat.Start, Beat.StrikeFrom),
             new MoveCue(nameof(State.Final), "final", Beat.StrikeFrom, Beat.StrikeTo),
+            // (v0.248.0) his waves: the toll for what comes of the floor and the graves, the hourglass for its sand
+            new MoveCue(nameof(State.CallWindup), "toll", Beat.LeadIn, Beat.StrikeFrom),
+            new MoveCue(nameof(State.Call), "toll", Beat.StrikeFrom, Beat.MoveTo),
+            new MoveCue(nameof(State.SandWindup), "glass", Beat.LeadIn, Beat.StrikeTo),
+            new MoveCue(nameof(State.Sand), "glass", Beat.StrikeTo, Beat.End),
         };
 
         /// <summary>(v0.217.0) Where in the captured reap he is and how much of it is on him: the wind-up, the reap and the
@@ -199,12 +245,34 @@ namespace CrimsonVeil.Combat
         {
             if (IsDead) return;
             stateTime += dt;
+            // (v0.248.0) the hall rests between his waves: the count to the next runs once the last is over
+            waves.Tick(dt);
+            if (!waves.Live && !Calling) waveTimer -= dt;
+            if (stonesIn >= 0f && (stonesIn -= dt) <= 0f)
+            {
+                if (ReaperTime.Slowed || ReaperGrasp.Holds)
+                {
+                    // slowed by his sand, or still in his hands, the hero could not run to their gap in its warning:
+                    // they wait - the hall held for them - till he has his own pace and his feet again
+                    stonesIn = 0f;
+                    waves.Hold(0.25f);
+                }
+                else
+                {
+                    // the second of his call, the first out of the hall: its gap by where the hero stands now
+                    stonesIn = -1f;
+                    ArenaWaves.Hall(transform.position, out float left, out float right);
+                    Stones(left, right, transform.position.y, 0f, stoneRows);
+                }
+            }
             hookTimer -= dt; glassTimer -= dt; fadeTimer -= dt; soulsTimer -= dt; throwTimer -= dt;
             CheckPhase();
             TendSouls();
             var pos = transform.position;
             float dx = HasTarget ? target.Position.x - pos.x : 0f;
-            bool sees = EngagedWithHero;
+            // (v0.248.0, as the other bosses) once the fight is on he knows the hero anywhere in his hall
+            if (EngagedWithHero) fightOn = true;
+            bool sees = EngagedWithHero || (fightOn && HasTarget && Mathf.Abs(dx) < ArenaWaves.HallSight && Mathf.Abs(target.Position.y - pos.y) < 12f);
             int want = sees ? (dx >= 0f ? 1 : -1) : Facing;
             if (want != Facing && (Current == State.Float || Current == State.Recover)) Facing = want;   // (he turns as a shade does: at once)
 
@@ -227,13 +295,22 @@ namespace CrimsonVeil.Combat
                 case State.Float:
                 {
                     if (pendingToll) { pendingToll = false; Enter(State.Toll); break; }
+                    // (v0.248.0) what he sends at the hero of his own - the hook, the scythe thrown, the souls, time turned
+                    // slow - waits while a wave is in the hall and a moment after it
+                    bool alone = waves.Quiet >= ArenaWaves.AloneAfter;
                     var sit = new ReaperLogic.Situation
                     {
                         sees = sees, facesHero = sees && want == Facing, distance = Mathf.Abs(dx), heroAbove = HasTarget ? target.Position.y - pos.y : 0f,
-                        hookReady = hookTimer <= 0f, glassReady = glassTimer <= 0f, fadeReady = fadeTimer <= 0f, soulsReady = soulsTimer <= 0f && SoulPrefab != null && LiveSouls == 0,
-                        throwReady = throwTimer <= 0f && Phase >= 2, phase = Phase,
+                        hookReady = hookTimer <= 0f && alone, glassReady = glassTimer <= 0f && alone, fadeReady = fadeTimer <= 0f,
+                        soulsReady = soulsTimer <= 0f && SoulPrefab != null && LiveSouls == 0 && alone,
+                        throwReady = throwTimer <= 0f && Phase >= 2 && alone, phase = Phase,
+                        // (no wave while time runs slow for the hero: its warnings are measured by his own pace)
+                        waveReady = waveTimer <= 0f && !waves.Live && !ReaperTime.Slowed, sandNext = ReaperLogic.Poured(ReaperLogic.WaveFor(Phase, waveTurn)),
                     };
-                    var next = ReaperLogic.Choose(sit, ref lastThrow);
+                    // while his wave is at the hero, or his hands hold him, he starts nothing else at him: one thing to
+                    // answer at a time
+                    bool pressed = HasTarget && (waves.Presses(target.Position.x) || ReaperGrasp.Holds);
+                    var next = pressed ? State.Float : ReaperLogic.Choose(sit, ref lastThrow);
                     if (next != State.Float) Enter(next);
                     else if (sees && Mathf.Abs(dx) > ReapReach * 0.7f) vx = Facing * FloatSpeed * Tempo;
                     break;
@@ -295,6 +372,35 @@ namespace CrimsonVeil.Combat
                     break;
                 case State.SoulsWindup:
                     if (stateTime >= SoulsWindupTime / Tempo) { CallSouls(); Enter(State.Recover); }
+                    break;
+                case State.CallWindup:
+                    if (stateTime >= CallWindupTime) Enter(State.Call);
+                    break;
+                case State.Call:
+                    if (!acted && stateTime >= 0.05f)
+                    {
+                        // (v0.248.0) the butt of his scythe on the floor, the bell under it: the dead answer
+                        acted = true;
+                        CombatFx.Shake(0.4f);
+                        CombatFx.Burst(pos + new Vector3(Facing * 0.3f, 0.1f, 0f), Vector2.up, CombatFx.Ink, 24, 4f);
+                        GameSound.Play(Cue.GraveToll, 0.4f);
+                        CallWave(pendingWave);
+                    }
+                    if (stateTime >= CallTime) Enter(State.Recover);
+                    break;
+                case State.SandWindup:
+                    if (stateTime >= SandWindupTime) Enter(State.Sand);
+                    break;
+                case State.Sand:
+                    if (!acted && stateTime >= 0.05f)
+                    {
+                        // (v0.248.0) the cracked hourglass shaken: its sand pours down over the hall
+                        acted = true;
+                        GameSound.Play(Cue.HourglassTurn, 0.8f);
+                        CombatFx.Burst(pos + new Vector3(-Facing * 0.3f, 1.5f, -0.3f), Vector2.up, CombatFx.Crimson, 40, 5f);
+                        CallWave(pendingWave);
+                    }
+                    if (stateTime >= SandTime) Enter(State.Recover);
                     break;
                 case State.ThrowWindup:
                     if (stateTime >= ThrowWindupTime / Tempo && HasTarget && scythe != null)
@@ -438,6 +544,13 @@ namespace CrimsonVeil.Combat
             if (s == State.Fade) fadeTimer = FadeCooldown;
             if (s == State.SoulsWindup) soulsTimer = SoulsCooldown;
             if (s == State.ThrowWindup) throwTimer = ThrowCooldown;
+            if (s == State.CallWindup || s == State.SandWindup)
+            {
+                // (v0.248.0) his wave, by turns
+                waveTimer = ReaperLogic.WaveEvery(Phase);
+                pendingWave = ReaperLogic.WaveFor(Phase, waveTurn++);
+                GameSound.Play(Cue.ReaperWhisper, 0.7f);
+            }
             if (s == State.Reap || s == State.HookWindup || s == State.ThrowWindup) GameSound.Play(Cue.ScytheSwing, s == State.Reap ? 1f : 0.6f);
             if (s == State.Fade)
             {
@@ -459,7 +572,100 @@ namespace CrimsonVeil.Combat
                 case State.SoulsWindup: CombatFx.Telegraph(p + new Vector3(0f, 3.8f, 0f)); break;
                 case State.ThrowWindup: CombatFx.Telegraph(p + new Vector3(-Facing * 0.6f, 3.4f, 0f)); break;
                 case State.FinalWindup: CombatFx.Telegraph(p + new Vector3(0f, 4.2f, 0f)); break;
+                case State.CallWindup: CombatFx.Telegraph(p + new Vector3(0f, 3.9f, 0f)); break;
+                case State.SandWindup: CombatFx.Telegraph(p + new Vector3(-Facing * 0.4f, 1.6f, 0f)); break;
             }
+        }
+
+        /// <summary>(v0.248.0) Whether his own stones spare the place at <paramref name="x"/> (<paramref name="half"/> m
+        /// wide each way): none comes down on him - <paramref name="clear"/> m about him. Asked as each cell comes, so
+        /// wherever he has floated meanwhile. (His hands and his sand do not spare him: a shade, he floats over them.)</summary>
+        public bool Spares(float x, float clear, float half) => Mathf.Abs(x - transform.position.x) < clear + half;
+
+        /// <summary>
+        /// (v0.248.0, the Backlog: "Smrtka: z podlahy vyrážejí kostlivé ruce a chytí stojícího hrdinu; ze stropu padá v
+        /// pruzích písek z prasklých hodin; padají náhrobky") His wave <paramref name="w"/> over the whole hall: the hands
+        /// running out from under him to both walls (and back), the stones in rows with a gap, the sand in strips that
+        /// take turns. Of two, the second sets off once the first is out of the hall - and stones, whose gap is by where
+        /// the hero stands, are placed only then.
+        /// </summary>
+        void CallWave(Wave w)
+        {
+            var pos = transform.position;
+            ArenaWaves.Hall(pos, out float left, out float right);
+            float floor = pos.y;
+            LastWave = w;
+            int rows = Phase >= 2 ? 2 : 1;
+            switch (w)
+            {
+                case Wave.Hands: Hands(pos.x, left, right, floor, 0f, false); break;
+                case Wave.HandsAndBack: Hands(pos.x, left, right, floor, 0f, true); break;
+                case Wave.Stones: Stones(left, right, floor, 0f, rows); break;
+                case Wave.Sand: Sand(left, right, floor, 0f, Phase >= 2 ? CrackedSandBeats : SandBeats); break;
+                case Wave.SandThenStones: StonesAfter(Sand(left, right, floor, 0f, LastSandBeats), rows); break;
+                case Wave.HandsThenStones: StonesAfter(Hands(pos.x, left, right, floor, 0f, false), rows); break;
+            }
+        }
+
+        /// <summary>His stones once what came before them is over (<paramref name="firstOver"/> s from now) and a breath
+        /// has passed: the hall is held for them meanwhile.</summary>
+        void StonesAfter(float firstOver, int rows)
+        {
+            stonesIn = firstOver + ArenaWaves.Breather;
+            stoneRows = rows;
+            waves.Hold(stonesIn + 0.25f);
+        }
+
+        /// <summary>Dead men's hands bursting in a wave from <paramref name="from"/> out to both walls (and, with
+        /// <paramref name="back"/>, from the walls in again). Gives when the last of them has sunk, s from now (as the
+        /// others here).</summary>
+        float Hands(float from, float left, float right, float floor, float delay, bool back)
+        {
+            float Cells(List<ArenaWaves.Cell> cells, int row)
+            {
+                foreach (var c in cells)
+                    GraspingHand.Burst(c.x, ArenaWaves.FloorAt(c.x, floor + 1f, floor), c.delay, row, gameObject, CrimsonMaterial);
+                return waves.Add(cells, GraspingHand.HalfWidth, ArenaWaves.Warning, GraspingHand.Lasts);
+            }
+            float end = Cells(ArenaWaves.Run(left, right, from, HandSpacing, HandSpeed, delay), 0);
+            if (back) end = Mathf.Max(end, Cells(ArenaWaves.Echo(left, right, from, HandSpacing, HandSpeed, HandEcho, delay), 1));
+            return end;
+        }
+
+        /// <summary><paramref name="rows"/> rows of gravestones from above, each with its gap
+        /// (<see cref="ReaperLogic.StoneGaps"/>).</summary>
+        float Stones(float left, float right, float floor, float delay, int rows)
+        {
+            if (!HasTarget || IsDead) return delay;
+            var gaps = ReaperLogic.StoneGaps(rows, target.Position.x, left, right, transform.position.x);
+            float end = delay;
+            for (int row = 0; row < gaps.Length; row++)
+            {
+                var cells = ArenaWaves.Comb(left, right, StoneSpacing, gaps[row], GapHalf, delay + row * RowEvery);
+                cells.RemoveAll(c => Spares(c.x, StoneClear, Tombstone.HalfWidth));   // (not down on himself)
+                foreach (var c in cells)
+                {
+                    float y = ArenaWaves.FloorAt(c.x, floor + 1f, floor);
+                    float top = Mathf.Min(ArenaWaves.CeilingAt(c.x, y + 1f, y + 9f), y + 9f) - 0.1f;
+                    Tombstone.Drop(c.x, top, y, c.delay, row, ExecutionerShapes.Pick(c.x, StoneSpacing, row, ReaperShapes.StoneKinds), gameObject, CrimsonMaterial);
+                }
+                end = Mathf.Max(end, waves.Add(cells, Tombstone.HalfWidth, Tombstone.Warning, Tombstone.Lasts));
+            }
+            return end;
+        }
+
+        /// <summary>The hourglass's sand pouring down every other strip and then the others, <paramref name="beats"/>
+        /// beats.</summary>
+        float Sand(float left, float right, float floor, float delay, int beats)
+        {
+            var cells = ArenaWaves.Alternate(left, right, SandSpacing, SandBeat, beats, delay);
+            foreach (var c in cells)
+            {
+                float y = ArenaWaves.FloorAt(c.x, floor + 1f, floor);
+                float top = Mathf.Min(ArenaWaves.CeilingAt(c.x, y + 1f, y + SandFall.Highest), y + SandFall.Highest);
+                SandFall.Begin(c.x, SandSpacing * 0.5f, top, y, c.delay, Mathf.RoundToInt((c.delay - delay) / SandBeat), gameObject, CrimsonMaterial);
+            }
+            return waves.Add(cells, SandSpacing * 0.5f, ArenaWaves.Warning, SandFall.Lasts);
         }
 
         bool OnHead(in DamageInfo info) => info.point.y > transform.position.y + ReaperLogic.HeadHeight;
@@ -475,7 +681,8 @@ namespace CrimsonVeil.Combat
         /// <summary>Blows pass through him while he floats; an arrow into the hourglass as he turns it stops it.</summary>
         protected override bool AcceptHit(in DamageInfo info)
         {
-            if (Current == State.GlassWindup && (info.kind == DamageKind.Arrow || info.kind == DamageKind.Pierce))
+            // (v0.248.0: and as he shakes it for its sand - then no sand falls)
+            if ((Current == State.GlassWindup || Current == State.SandWindup) && (info.kind == DamageKind.Arrow || info.kind == DamageKind.Pierce))
             {
                 CombatFx.Burst(transform.position + new Vector3(-Facing * 0.3f, 1.45f, -0.3f), Vector2.up, CombatFx.Crimson, 30, 4f);
                 GameSound.Play(Cue.VialBreak);
@@ -512,6 +719,13 @@ namespace CrimsonVeil.Combat
         protected override void OnDeath()
         {
             ReaperTime.Clear();
+            // (v0.248.0) felled, his dead lie still: nothing he let loose strikes or holds after him
+            GraspingHand.Calm(gameObject);
+            SandFall.Calm(gameObject);
+            Tombstone.Calm(gameObject);
+            ReaperGrasp.Release();
+            waves.Clear();
+            stonesIn = -1f;
             foreach (var s in souls) if (s != null && !s.IsDead) s.ReceiveHit(new DamageInfo { amount = 999f });
             base.OnDeath();
         }
@@ -549,6 +763,10 @@ namespace CrimsonVeil.Combat
                 case State.Toll: return Mathf.Clamp01(stateTime / TollTime);
                 case State.FinalWindup: return Mathf.Clamp01(stateTime / FinalWindupTime);
                 case State.Final: return Mathf.Clamp01(stateTime / FinalTime);
+                case State.CallWindup: return Mathf.Clamp01(stateTime / CallWindupTime);
+                case State.Call: return Mathf.Clamp01(stateTime / CallTime);
+                case State.SandWindup: return Mathf.Clamp01(stateTime / SandWindupTime);
+                case State.Sand: return Mathf.Clamp01(stateTime / SandTime);
                 default: return 0f;
             }
         }
@@ -767,18 +985,23 @@ namespace CrimsonVeil.Combat
         public struct Situation
         {
             public bool sees, facesHero, hookReady, glassReady, fadeReady, soulsReady, throwReady;
+            /// <summary>(v0.248.0) His wave's time has come; it is the sand (the hourglass shaken, not the scythe's butt
+            /// on the floor).</summary>
+            public bool waveReady, sandNext;
             public float distance, heroAbove;
             public int phase;
         }
 
         /// <summary>
-        /// What he starts while floating: within the scythe's reach the reap; else the hourglass when it is ready; the
+        /// What he starts while floating: (v0.248.0) his wave when its time has come, wherever the hero is; else
+        /// within the scythe's reach the reap; else the hourglass when it is ready; the
         /// souls; from afar the hook (or, the hourglass cracked, the scythe thrown, in turn); a hero far off he comes at
         /// through the dark; else he floats on.
         /// </summary>
         public static Reaper.State Choose(Situation s, ref int lastThrow)
         {
             if (!s.sees) return Reaper.State.Float;
+            if (s.waveReady) return s.sandNext ? Reaper.State.SandWindup : Reaper.State.CallWindup;
             if (s.facesHero && s.distance < Reaper.ReapReach && s.heroAbove < 2.2f) return Reaper.State.ReapWindup;
             if (s.glassReady && s.distance < 10f) return Reaper.State.GlassWindup;
             if (s.soulsReady && s.distance >= 3f) return Reaper.State.SoulsWindup;
@@ -795,6 +1018,30 @@ namespace CrimsonVeil.Combat
         public static float Share(bool onHead) => onHead ? Reaper.HeadShare : 1f;
 
         public static int PhaseAt(float life) => life <= Reaper.LastAt ? 3 : life <= Reaper.ShatterAt ? 2 : 1;
+
+        /// <summary>(v0.248.0) How long the hall rests between his waves in each phase, counted once the last is out of
+        /// it (<see cref="ArenaWaves.Rest"/>).</summary>
+        public static float WaveEvery(int phase) => ArenaWaves.Rest(phase);
+
+        /// <summary>(v0.248.0) What his <paramref name="turn"/>-th wave is: the hands, the stones and the sand by turns;
+        /// under half his life the hands come back from the walls (and the stones and the sand are more); under a fifth
+        /// always two, one after the other - the sand or the hands, then the stones.</summary>
+        public static Reaper.Wave WaveFor(int phase, int turn)
+        {
+            if (phase >= 3) return (turn & 1) == 0 ? Reaper.Wave.SandThenStones : Reaper.Wave.HandsThenStones;
+            int k = ((turn % 3) + 3) % 3;
+            if (k == 0) return phase >= 2 ? Reaper.Wave.HandsAndBack : Reaper.Wave.Hands;
+            return k == 1 ? Reaper.Wave.Stones : Reaper.Wave.Sand;
+        }
+
+        /// <summary>(v0.248.0) Whether a wave is let loose by the hourglass shaken (it begins with the sand) rather than
+        /// the scythe's butt on the floor.</summary>
+        public static bool Poured(Reaper.Wave w) => w == Reaper.Wave.Sand || w == Reaper.Wave.SandThenStones;
+
+        /// <summary>(v0.248.0) Where each of his <paramref name="rows"/> rows of stones leaves its gap
+        /// (<see cref="ArenaWaves.Gaps"/>): away from the hero, each next a step on toward him, never into his reach.</summary>
+        public static float[] StoneGaps(int rows, float heroX, float left, float right, float bossX)
+            => ArenaWaves.Gaps(rows, heroX, left, right, bossX, Reaper.GapHalf, Reaper.GapReach, Reaper.GapStep, Reaper.GapNearHim);
 
         /// <summary>The great hourglass's seconds as the bar shows them: 0:23.</summary>
         public static string Clock(float seconds)
@@ -862,6 +1109,42 @@ namespace CrimsonVeil.Combat
                     p.spine = Mathf.Lerp(p.spine, -18f, w) + tremble; p.head = Mathf.Lerp(8f, -22f, w);
                     p.armL = Mathf.Lerp(30f, 130f, w); p.elbowL = 20f; p.armR = Mathf.Lerp(p.armR, 140f, w); p.elbowR = 15f;
                     p.lift = 0.3f * w;
+                    break;
+                }
+                case Reaper.State.CallWindup:
+                {
+                    // (v0.248.0) risen, the scythe lifted with its butt over the floor, the skull bowed to the earth
+                    float w = Ease(t * 1.3f), tremble = Mathf.Sin(time * 30f) * 2f * w;
+                    p.spine = Mathf.Lerp(p.spine, -12f, w) + tremble; p.head = Mathf.Lerp(8f, 20f, w);
+                    p.armL = Mathf.Lerp(30f, 95f, w); p.elbowL = Mathf.Lerp(80f, 40f, w); p.armR = Mathf.Lerp(p.armR, 70f, w); p.elbowR = 20f;
+                    p.lift = 0.35f * w;
+                    break;
+                }
+                case Reaper.State.Call:
+                {
+                    // (v0.248.0) driven down: its butt on the floor, his free hand spread over it, drawing them up
+                    float b = Snap(t * 4f), tremble = Mathf.Sin(time * 34f) * 3f;
+                    p.spine = Mathf.Lerp(-12f, 20f, b) + tremble * 0.4f; p.head = Mathf.Lerp(20f, 4f, b);
+                    p.armL = Mathf.Lerp(95f, 35f, b); p.elbowL = Mathf.Lerp(40f, 60f, b);
+                    p.armR = Mathf.Lerp(70f, 125f, b) + tremble; p.elbowR = 15f;
+                    p.lift = Mathf.Lerp(0.35f, -0.1f, b);
+                    break;
+                }
+                case Reaper.State.SandWindup:
+                {
+                    // (v0.248.0) his free hand at the cracked hourglass, as when he turns it
+                    float w = Ease(t * 1.4f);
+                    p.armR = Mathf.Lerp(p.armR, 25f, w); p.elbowR = Mathf.Lerp(25f, 105f, w);
+                    p.head = Mathf.Lerp(8f, 26f, w); p.spine = Mathf.Lerp(p.spine, 16f, w);
+                    break;
+                }
+                case Reaper.State.Sand:
+                {
+                    // (v0.248.0) the hand flung up from it, the skull thrown back to watch its sand fall
+                    float w = Ease(t * 3f), tremble = Mathf.Sin(time * 30f) * 2f * w;
+                    p.spine = Mathf.Lerp(16f, -16f, w) + tremble; p.head = Mathf.Lerp(26f, -26f, w);
+                    p.armR = Mathf.Lerp(25f, 150f, w); p.elbowR = Mathf.Lerp(105f, 15f, w);
+                    p.lift = 0.25f * w;
                     break;
                 }
                 case Reaper.State.ThrowWindup:

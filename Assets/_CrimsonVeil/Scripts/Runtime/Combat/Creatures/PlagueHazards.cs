@@ -46,6 +46,20 @@ namespace CrimsonVeil.Combat
         static readonly Dictionary<Material, Material> barks = new Dictionary<Material, Material>(), leaves = new Dictionary<Material, Material>();
         static readonly Dictionary<Material, Material> trueBarks = new Dictionary<Material, Material>(), trueLeaves = new Dictionary<Material, Material>();
 
+        /// <summary>(v0.248.0) Old bone (the Reaper's hands up out of the floor): pale against the dark, its strokes along
+        /// it; in its own colours (TrueColours, temporary) the ivory of his own skull and hands.</summary>
+        public static Material Bone(Material crimson)
+            => TrueColours.On ? Painted(crimson, trueBones, "BoneTrue", new Color(0.74f, 0.7f, 0.6f, 1f), new Color(0.6f, 0.56f, 0.47f, 1f), new Color(0.86f, 0.83f, 0.74f, 1f), true)
+                : Painted(crimson, bones, "Bone", new Color(0.5f, 0.49f, 0.47f, 1f), new Color(0.37f, 0.36f, 0.34f, 1f), new Color(0.66f, 0.65f, 0.62f, 1f), true);
+
+        /// <summary>(v0.248.0) A gravestone (the Reaper's falling stones): dark slate with paler strokes; in its own
+        /// colours weathered grey.</summary>
+        public static Material Stone(Material crimson)
+            => TrueColours.On ? Painted(crimson, trueStones, "StoneTrue", new Color(0.4f, 0.4f, 0.39f, 1f), new Color(0.22f, 0.22f, 0.22f, 1f), new Color(0.56f, 0.56f, 0.54f, 1f))
+                : Painted(crimson, stones, "Stone", new Color(0.19f, 0.19f, 0.2f, 1f), new Color(0.07f, 0.07f, 0.075f, 1f), new Color(0.34f, 0.34f, 0.36f, 1f));
+        static readonly Dictionary<Material, Material> bones = new Dictionary<Material, Material>(), trueBones = new Dictionary<Material, Material>();
+        static readonly Dictionary<Material, Material> stones = new Dictionary<Material, Material>(), trueStones = new Dictionary<Material, Material>();
+
         /// <summary>Crimson blood (the Butcher's geysers, a plague's eyes and seeping floor).</summary>
         public static Material Blood(Material crimson)
             => Painted(crimson, bloods, "Blood", new Color(0.62f, 0.02f, 0.03f, 1f), new Color(0.26f, 0.01f, 0.015f, 1f), new Color(0.9f, 0.1f, 0.08f, 1f));

@@ -141,6 +141,15 @@ namespace CrimsonVeil.Combat
                 return end;
             }
 
+            /// <summary>(v0.248.0) The hall held for <paramref name="seconds"/> from now with nothing in it: a wave of the
+            /// same call still to come, whose places are chosen only as it begins - a comb's gap by where the hero
+            /// stands then, not where he stood at the call. It presses on no one.</summary>
+            public void Hold(float seconds)
+            {
+                if (seconds <= 0f) return;
+                entries.Add(new Entry { x = 0f, half = -Long, strikes = clock + seconds, over = clock + seconds });
+            }
+
             /// <summary>Something that sweeps the hall from <paramref name="fromX"/> to <paramref name="toX"/> at
             /// <paramref name="speed"/> m/s (a pack of rats, a row of crows), <paramref name="half"/> m long each way,
             /// setting off <paramref name="startsIn"/> s from now. Gives when it reaches the end, s from now.</summary>

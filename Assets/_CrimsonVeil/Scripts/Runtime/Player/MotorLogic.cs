@@ -432,6 +432,10 @@ namespace CrimsonVeil.Player
         /// <summary>Binding a wound with the scarf (set by PlayerHealth): he stands still for it, as pinned by a blow.</summary>
         public bool Mending { get; set; }
 
+        /// <summary>(v0.248.0) Held by the Reaper's hands up out of the floor (set by the controller each frame): on the
+        /// ground he neither walks nor jumps. A dash or a slide still goes - and tears him free.</summary>
+        public bool Held { get; set; }
+
         /// <summary>How well the ground holds his feet (1 firm; less on a slick - the Butcher's thrown meat, v0.118): his
         /// running starts and stops, and his turns, are that much slower.</summary>
         public float Grip { get; set; } = 1f;
@@ -587,6 +591,15 @@ namespace CrimsonVeil.Player
                 moveX = 0f;
                 hasInput = false;
                 inputSide = 0;
+            }
+            // (v0.248.0) Held by the dead men's hands: no step and no jump out of them - a dash or a slide, the way he is
+            // turned, tears him free.
+            if (Held && IsGrounded && !IsDashing && !IsSliding)
+            {
+                moveX = 0f;
+                hasInput = false;
+                inputSide = 0;
+                bufferTimer = 0f;
             }
             // Planted: he stands his ground, turned the way the keys point (an attack from the spot), and doesn't step.
             if (input.stand && IsGrounded && !IsDashing)

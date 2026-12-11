@@ -165,6 +165,8 @@ namespace CrimsonVeil.Player
             Motor.Grip = CrimsonVeil.Combat.SlickPuddle.GripAt(transform.position);
             // (v0.148: and the Reaper's hourglass turned - time slow for him)
             Motor.Pace = Mathf.Min(CrimsonVeil.Combat.MiasmaCloud.PaceAt(transform.position + Vector3.up * 0.9f), CrimsonVeil.Combat.ReaperTime.Pace);
+            // (v0.248.0: and his hands up out of the floor hold him by the legs - a dash or a slide tears him free)
+            Motor.Held = CrimsonVeil.Combat.ReaperGrasp.Tend(transform.position, Motor.IsDashing || Motor.IsSliding);
 
             var state = Motor.State;
             bool attached =state == MotorState.LedgeHang || state == MotorState.Climbing || state == MotorState.Swinging;

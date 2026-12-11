@@ -34,6 +34,27 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(1, motor.Facing);
         }
 
+        /// <summary>(v0.248.0) Held by the Reaper's hands: on the ground he neither walks nor jumps; a dash carries him
+        /// out all the same, and let go he walks again.</summary>
+        [Test]
+        public void Held_HeNeitherWalksNorJumps_ADashStillCarriesHim()
+        {
+            Run(3, new MotorInput(), Ground);
+            motor.Held = true;
+            Run(20, new MotorInput { moveX = 1f }, Ground);
+            Assert.AreEqual(0f, motor.Velocity.x, 1e-3f, "no step");
+            var v = motor.Tick(Dt, new MotorInput { jumpPressed = true, jumpHeld = true }, Ground);
+            Assert.That(v.y, Is.LessThanOrEqualTo(0.01f), "no jump");
+            Run(5, new MotorInput { jumpHeld = true }, Ground);
+            Assert.That(motor.Velocity.y, Is.LessThanOrEqualTo(0.01f), "nor one kept for later");
+            motor.Tick(Dt, new MotorInput { dashPressed = true }, Ground);
+            Assert.IsTrue(motor.IsDashing, "a dash is his way out");
+            Assert.That(Mathf.Abs(motor.Velocity.x), Is.GreaterThan(settings.maxRunSpeed), "and it carries him");
+            motor.Held = false;
+            Run(40, new MotorInput { moveX = 1f }, Ground);
+            Assert.AreEqual(settings.maxRunSpeed, motor.Velocity.x, 1e-3f, "let go, he runs again");
+        }
+
         [Test]
         public void Release_StopsOnGround()
         {

@@ -166,3 +166,14 @@ The rules are central in `ArenaWaves` (class doc, "Fair play") and every boss ke
   blade that follows the hero of itself (`BladeEvery` 4 s) counts only while the hall has been quiet 1.2 s, and every
   locked mark gives `SentenceLock` 0.85 s (0.6). `ExecutionerLogic.WaveEvery` = `ArenaWaves.Rest`. PlayMode
   `ExecutionerWavesPlayTests.UnderHalf_HisBladesComeOnlyOnceHisStakesAreBackInTheFloor_AndNothingElseOfHisMeanwhile`.
+
+## v0.248.0 – the blades after the stakes (found while building the Reaper's waves)
+- `Wave.StakesThenGuillotines` placed its blades with the call, the first row's gap by where the hero stood then. By
+  the time the stakes were back in the floor he was elsewhere, and the gap could be farther than its warning lets him
+  run.
+- Now as the Reaper's stones: `bladesIn` = the stakes' end + `Breather`, the hall held meanwhile
+  (`ArenaWaves.Schedule.Hold`); the blades are placed when it runs out, their gap by where he stands then. Cleared on
+  his death.
+- No other boss lets a comb loose after another wave (checked).
+- `ExecutionerWavesPlayTests.UnderHalf_HisBladesComeOnlyOnceHisStakesAreBackInTheFloor_AndNothingElseOfHisMeanwhile`:
+  no blade while the stakes run, the hall held, the hero run to the far end, the first row's gap by him there.

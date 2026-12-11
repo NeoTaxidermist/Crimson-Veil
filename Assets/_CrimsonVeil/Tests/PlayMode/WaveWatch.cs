@@ -26,8 +26,9 @@ namespace CrimsonVeil.Tests
         /// <param name="timer">its count to its next wave</param>
         /// <param name="dropped">how many things of its own on the hero there are (a hook, a blade, a noose)</param>
         /// <param name="each">looked at every frame meanwhile</param>
+        /// <param name="idle">(v0.248.0) the state it begins its blows from (the Reaper floats, he does not walk)</param>
         public IEnumerator Through(ArenaWaves.Schedule waves, Func<string> state, Func<float> timer, Func<int> dropped, Func<float> heroX,
-                                   Action each = null, float atMost = 45f)
+                                   Action each = null, float atMost = 45f, string idle = "Walk")
         {
             float rest = timer(), end = Time.time + atMost;
             string was = state();
@@ -40,7 +41,7 @@ namespace CrimsonVeil.Tests
                 bool pressedNow = waves.Presses(heroX());
                 if (Mathf.Abs(timer() - rest) > 1e-3f) Fault($"its count to the next wave ran while this one was in the hall ({rest:0.00} -> {timer():0.00})");
                 if (dropped() > 0) Fault("it dropped something of its own on the hero while its wave was in the hall");
-                if (was == "Walk" && now.EndsWith("Windup") && pressed && pressedNow) Fault($"it began {now} with its wave at the hero");
+                if (was == idle && now.EndsWith("Windup") && pressed && pressedNow) Fault($"it began {now} with its wave at the hero");
                 each?.Invoke();
                 was = now; pressed = pressedNow;
             }

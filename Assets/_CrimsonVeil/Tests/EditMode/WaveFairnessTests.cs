@@ -98,6 +98,7 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(ArenaWaves.CombWarning, GuillotineBlade.Warning);
             Assert.AreEqual(ArenaWaves.CombWarning, RootSurge.WarningFor(true));
             Assert.AreEqual(ArenaWaves.Warning, RootSurge.WarningFor(false));
+            Assert.AreEqual(ArenaWaves.CombWarning, Tombstone.Warning);
             // what a boss drops on the hero alone
             Assert.That(FallingHook.Warning, Is.GreaterThanOrEqualTo(ArenaWaves.Warning));
             Assert.That(CrowSweep.Gather, Is.GreaterThanOrEqualTo(ArenaWaves.Warning));
@@ -115,7 +116,8 @@ namespace CrimsonVeil.Tests
             var blood = ArenaWaves.Run(Left, Right, from, Butcher.BloodSpacing, Butcher.BloodSpeed);
             var stakes = ArenaWaves.Run(Left, Right, from, Executioner.StakeSpacing, Executioner.StakeSpeed);
             var roots = ArenaWaves.Run(Left, Right, from, Ent.RunSpacing, Ent.RunSpeed);
-            float stakeTall = ExecutionerShapes.StakeTall * 1.07f, rootTall = EntShapes.LowTall * 1.08f;
+            var hands = ArenaWaves.Run(Left, Right, from, Reaper.HandSpacing, Reaper.HandSpeed);
+            float stakeTall = ExecutionerShapes.StakeTall * 1.07f, rootTall = EntShapes.LowTall * 1.08f, handTall = ReaperShapes.HandTall * 1.06f;
             for (float x = -15f; x <= 15f; x += 0.07f)
             {
                 float d = Danger(blood, x, BloodGeyser.HalfWidth, BloodGeyser.Rise, BloodGeyser.StrikeFor);
@@ -124,12 +126,14 @@ namespace CrimsonVeil.Tests
                 if (d > 0f) Assert.That(Window(stakeTall, d), Is.GreaterThanOrEqualTo(ArenaWaves.JumpWindow), $"the stakes at {x:0.00}: they strike there for {d:0.00} s");
                 d = Danger(roots, x, RootSurge.LowHalf, RootSurge.Rise, RootSurge.StrikeFor);
                 if (d > 0f) Assert.That(Window(rootTall, d), Is.GreaterThanOrEqualTo(ArenaWaves.JumpWindow), $"the roots at {x:0.00}: they strike there for {d:0.00} s");
+                d = Danger(hands, x, GraspingHand.HalfWidth, GraspingHand.Rise, GraspingHand.StrikeFor);
+                if (d > 0f) Assert.That(Window(handTall, d), Is.GreaterThanOrEqualTo(ArenaWaves.JumpWindow), $"the hands at {x:0.00}: they reach there for {d:0.00} s");
             }
             // the rats: a pack as long as it is, running by
             float pack = (2f * RatRun.HalfLength + 2f * HeroHalf) / RatRun.Speed;
             Assert.That(Window(RatRun.Height, pack), Is.GreaterThanOrEqualTo(ArenaWaves.JumpWindow), "the rats");
             // and none of them is taller than a jump clears with room to spare
-            Assert.That(Mathf.Max(stakeTall, rootTall, BloodGeyser.Height), Is.LessThan(Jump.Max() - 1.5f));
+            Assert.That(Mathf.Max(Mathf.Max(stakeTall, rootTall), Mathf.Max(BloodGeyser.Height, handTall)), Is.LessThan(Jump.Max() - 1.5f));
         }
 
         /// <summary>Where a run comes again (the stakes' second wave, the roots coming back from the walls), the hero has
@@ -148,6 +152,8 @@ namespace CrimsonVeil.Tests
             Assert.That(Again(Executioner.StakeSecond, ExecutionerShapes.StakeTall * 1.07f, stakes), Is.GreaterThanOrEqualTo(ArenaWaves.JumpWindow), "his second wave of stakes");
             float roots = RootSurge.Rise * 0.6f + RootSurge.StrikeFor + Ent.RunSpacing / Ent.RunSpeed;
             Assert.That(Again(Ent.EchoPause, EntShapes.LowTall * 1.08f, roots), Is.GreaterThanOrEqualTo(ArenaWaves.JumpWindow), "its roots coming back");
+            float hands = GraspingHand.Rise * 0.6f + GraspingHand.StrikeFor + Reaper.HandSpacing / Reaper.HandSpeed;
+            Assert.That(Again(Reaper.HandEcho, ReaperShapes.HandTall * 1.06f, hands), Is.GreaterThanOrEqualTo(ArenaWaves.JumpWindow), "his hands coming back");
         }
 
         /// <summary>How far the hero at <paramref name="heroX"/> has to go to stand clear of every cell.</summary>
@@ -186,6 +192,10 @@ namespace CrimsonVeil.Tests
                     var roots = EntLogic.CombGaps(3, hero, Left, Right, boss);
                     run = ToSafety(ArenaWaves.Comb(Left, Right, Ent.CombSpacing, roots[0], Ent.GapHalf), hero, RootSurge.HighHalf);
                     Assert.That(run / RunSpeed + SetOff, Is.LessThanOrEqualTo(RootSurge.WarningFor(true) - Read), $"the thickets ({at}): {run:0.0} m to their gap");
+
+                    var stones = ReaperLogic.StoneGaps(2, hero, Left, Right, boss);
+                    run = ToSafety(ArenaWaves.Comb(Left, Right, Reaper.StoneSpacing, stones[0], Reaper.GapHalf), hero, Tombstone.HalfWidth);
+                    Assert.That(run / RunSpeed + SetOff, Is.LessThanOrEqualTo(Tombstone.Warning - Read), $"the stones ({at}): {run:0.0} m to their gap");
                 }
         }
 
@@ -195,6 +205,7 @@ namespace CrimsonVeil.Tests
             // a row's warning begins when the one before strikes no more: one gap to run to at a time
             Assert.That(Executioner.RowEvery, Is.GreaterThanOrEqualTo(GuillotineBlade.Warning + GuillotineBlade.Fall), "his blades");
             Assert.That(Ent.RowEvery, Is.GreaterThanOrEqualTo(RootSurge.WarningFor(true) + RootSurge.StrikesFor(true)), "its thickets");
+            Assert.That(Reaper.RowEvery, Is.GreaterThanOrEqualTo(Tombstone.Warning + Tombstone.Fall), "his stones");
             foreach (float boss in new[] { -14f, 0f, 9f })
                 foreach (float hero in new[] { -18.5f, -11f, -4f, 0.5f, 3f, 7.5f, 13f, 18.5f })
                 {
@@ -210,6 +221,13 @@ namespace CrimsonVeil.Tests
                     {
                         float room = Ent.RowEvery - RootSurge.StrikesFor(true) - (Mathf.Abs(roots[r] - roots[r - 1]) / RunSpeed + SetOff);
                         Assert.That(room, Is.GreaterThanOrEqualTo(ArenaWaves.RowRoom), $"its thickets (boss {boss}, hero {hero}): row {r}");
+                    }
+                    var stones = ReaperLogic.StoneGaps(2, hero, Left, Right, boss);
+                    Assert.AreEqual(2, stones.Length);
+                    for (int r = 1; r < stones.Length; r++)
+                    {
+                        float room = Reaper.RowEvery - Tombstone.Fall - (Mathf.Abs(stones[r] - stones[r - 1]) / RunSpeed + SetOff);
+                        Assert.That(room, Is.GreaterThanOrEqualTo(ArenaWaves.RowRoom), $"his stones (boss {boss}, hero {hero}): row {r}");
                     }
                 }
         }
@@ -228,8 +246,32 @@ namespace CrimsonVeil.Tests
             // the tide: from the middle of the strip that wells up next, out of it whole
             float tide = PlagueDoctor.TideBeat - (MiasmaTide.RiseTime + PlagueDoctor.TideStand) - ((PlagueDoctor.TideSpacing * 0.5f + HeroHalf) / RunSpeed + SetOff);
             Assert.That(tide, Is.GreaterThanOrEqualTo(margin), "his tide");
+            // the sand: by where he stands - from anywhere in a strip that pours next, the one at the wall too, out of it
+            var strips = ArenaWaves.Alternate(Left, Right, Reaper.SandSpacing, Reaper.SandBeat, 2);
+            float stripHalf = Reaper.SandSpacing * 0.5f, farthest = 0f;
+            for (int set = 0; set < 2; set++)
+            {
+                var xs = strips.Where(c => Mathf.RoundToInt(c.delay / Reaper.SandBeat) == set).Select(c => c.x).ToArray();
+                bool In(float at) { foreach (float cx in xs) if (Mathf.Abs(cx - at) < stripHalf) return true; return false; }
+                for (float x = Left - 0.15f; x <= Right + 0.15f; x += 0.05f)
+                {
+                    if (!In(x)) continue;
+                    float best = float.MaxValue;
+                    for (float to = Left - 0.15f; to <= Right + 0.15f; to += 0.05f)
+                        if (Mathf.Abs(to - x) < best && !In(to)) best = Mathf.Abs(to - x);
+                    farthest = Mathf.Max(farthest, best);
+                }
+            }
+            Assert.That(farthest, Is.InRange(stripHalf - 0.06f, stripHalf + 0.6f), "from the middle of a strip, a little more by the wall");
+            Assert.That(farthest / RunSpeed + SetOff, Is.LessThanOrEqualTo(ArenaWaves.Warning - Read), $"his sand's first strips: {farthest:0.0} m out of one");
+            float sand = Reaper.SandBeat - SandFall.Pour - (farthest / RunSpeed + SetOff);
+            Assert.That(sand, Is.GreaterThanOrEqualTo(margin), "his sand");
+            // and slowed by the sand he stood in he still steps out of the strip before it pours again
+            float slowed = Reaper.SandBeat - SandFall.Pour - (farthest / (RunSpeed * SandFall.SlowTo) + SetOff);
+            Assert.That(slowed, Is.GreaterThanOrEqualTo(0.1f), "his sand, slowed by it");
+            Assert.That(SandFall.SlowFor, Is.LessThan(ArenaWaves.Rest(3)), "its slowness is gone before his next call");
             // and the next set says so only when the last one's warning is up
-            foreach (float beat in new[] { Butcher.FrenzyBeat, Jester.TrapBeat, Ent.BoughBeat, PlagueDoctor.TideBeat })
+            foreach (float beat in new[] { Butcher.FrenzyBeat, Jester.TrapBeat, Ent.BoughBeat, PlagueDoctor.TideBeat, Reaper.SandBeat })
                 Assert.That(beat, Is.GreaterThanOrEqualTo(ArenaWaves.Warning + ArenaWaves.BeatAfter - 1e-4f));
         }
 
@@ -245,6 +287,7 @@ namespace CrimsonVeil.Tests
                 Assert.AreEqual(ArenaWaves.Rest(phase), JesterLogic.WaveEvery(phase));
                 Assert.AreEqual(ArenaWaves.Rest(phase), ExecutionerLogic.WaveEvery(phase));
                 Assert.AreEqual(ArenaWaves.Rest(phase), EntLogic.WaveEvery(phase));
+                Assert.AreEqual(ArenaWaves.Rest(phase), ReaperLogic.WaveEvery(phase));
             }
             Assert.AreEqual(ArenaWaves.Rest(1), Butcher.WaveEvery);
             Assert.AreEqual(ArenaWaves.Rest(2), Butcher.RageWaveEvery);
@@ -296,6 +339,52 @@ namespace CrimsonVeil.Tests
             while (t < 3.6f) { s.Tick(0.02f); t += 0.02f; }
             Assert.IsFalse(s.Presses(10f), "over");
             Assert.IsFalse(s.Live);
+        }
+
+        /// <summary>(v0.248.0) A wave of the same call still to come, placed only as it begins (a comb's gap by where
+        /// the hero stands then): the hall is held for it - no count to the next call, nothing of the boss's own - but it
+        /// presses on no one; placed as the hold runs out, the hall never falls quiet between.</summary>
+        [Test]
+        public void TheSchedule_HeldForAWaveStillToCome_KeepsTheHall_ButPressesOnNoOne()
+        {
+            var s = new ArenaWaves.Schedule();
+            s.Hold(0f);
+            Assert.IsFalse(s.Live, "nothing to wait for, nothing held");
+            s.Hold(2f);
+            Assert.IsTrue(s.Live);
+            Assert.AreEqual(0f, s.Quiet);
+            Assert.AreEqual(2f, s.Left, 1e-4f);
+            float t = 0f;
+            while (t < 1.9f)
+            {
+                s.Tick(0.02f); t += 0.02f;
+                Assert.IsTrue(s.Live, $"held at {t:0.00}");
+                Assert.IsFalse(s.Presses(0f) || s.Presses(7f) || s.Presses(-15f), "it presses on no one");
+            }
+            s.Add(new[] { new ArenaWaves.Cell(3f, 0f) }, 0.5f, ArenaWaves.CombWarning, 0.5f);
+            while (t < 2.3f) { s.Tick(0.02f); t += 0.02f; Assert.AreEqual(0f, s.Quiet, "never quiet between the two"); }
+            Assert.IsTrue(s.Live, "what it was held for is in the hall");
+            // and alone it runs out
+            var alone = new ArenaWaves.Schedule();
+            alone.Hold(1f);
+            for (int i = 0; i < 60; i++) alone.Tick(0.02f);
+            Assert.IsFalse(alone.Live);
+            Assert.AreEqual(0.2f, alone.Quiet, 0.05f);
+        }
+
+        /// <summary>(v0.248.0) The Reaper's hands: what holds the hero gives him time to see it and tear free - even
+        /// having just dashed; what they take is little as they catch, the more if he lets them crush him.</summary>
+        [Test]
+        public void TheHandsHold_LastsLongEnoughToSeeItAndDashFree_EvenHavingJustDashed()
+        {
+            var m = new MotorSettings();
+            Assert.That(ReaperGrasp.GripTime - m.dashCooldown - m.dashDuration, Is.GreaterThanOrEqualTo(Read), "time to see it and dash");
+            Assert.That(GraspingHand.CatchDamage, Is.LessThan(GraspingHand.CrushDamage));
+            Assert.That(GraspingHand.CatchDamage + GraspingHand.CrushDamage, Is.LessThanOrEqualTo(1f), "caught and crushed: a heart at the most");
+            Assert.IsTrue(ReaperGrasp.Breaks(0f, 0f, true), "a dash or a slide tears him free");
+            Assert.IsFalse(ReaperGrasp.Breaks(0.3f, 0.2f, false), "held, a step or a hop does not");
+            Assert.IsTrue(ReaperGrasp.Breaks(ReaperGrasp.BreakAway + 0.1f, 0f, false), "dragged off by something else, he is out of them");
+            Assert.IsTrue(ReaperGrasp.Breaks(0f, ReaperGrasp.LiftOff + 0.1f, false), "thrown up by something else, too");
         }
 
         [Test]

@@ -5,6 +5,34 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.248.0] – 2026-12-11
+### Přidáno
+- **Vlny Smrtky** (uživatel: „Ano smrtku“; v backlogu „z podlahy vyrážejí kostlivé ruce a chytí stojícího hrdinu (vyprostit kotoulem); ze stropu padá v pruzích písek z prasklých hodin (zpomalí); padají náhrobky“). Smrtka střídá tři vlny v pořadí ruce, náhrobky, písek. První přijde 2,5 s po začátku boje, další po oddechu haly (6 / 4,5 / 3,5 s podle fáze):
+  - **Kostlivé ruce:** udeří patou kosy o zem a od ní k oběma zdím běží po podlaze vlna rukou rychleji, než hrdina běží (10 m/s). Každé místo se 1,0 s předem ohlásí karmínovou puklinou. Odpověď je přeskočit, nebo projet dashem ve chvíli, kdy vyrážejí. Koho ruka zastihne na zemi, toho chytí (0,25 života) a drží: nejde chodit ani skákat. Vytrhne ho dash nebo skluz. Kdo se do 1,2 s nevytrhne, toho rozdrtí (0,75 života). Pod polovinou života se vlna vrací od zdí zpátky, na každém místě nejdřív 1,4 s poté, co tam prošla.
+  - **Náhrobky:** ze tmy nad halou se snese řada náhrobků přes celou halu kromě mezery 3 m od hrdiny. 1,3 s se chvějí, pak spadnou, chvíli stojí a zapadnou do země. Zasáhnou stojícího i skrčeného (0,75 života), takže se musí doběhnout do mezery. Pod polovinou života padají dvě řady 2,0 s po sobě, mezera druhé je o 3,2 m blíž ke Smrtce.
+  - **Písek z hodin:** zatřese přesýpacími hodinami a ze stropu se v pruzích širokých 3,2 m sype karmínový písek, ve dvou sadách střídavě (4 doby po 1,7 s, pod polovinou života 5). Čelo písku padá od stropu a na zem dopadne přesně ve chvíli, kdy pruh začne působit. Kdo v pruhu stojí, toho písek odře (0,25 života) a na 2,5 s zpomalí na 45 % rychlosti. Odpověď je přejít do pruhu, kde se právě dosypalo.
+  - **Pod pětinou života** jdou vždy dvě vlny za sebou: písek (3 doby) a pak náhrobky, nebo ruce a pak náhrobky. Náhrobky se ohlásí nejdřív 0,8 s po konci první vlny a mezeru mají podle toho, kde hrdina stojí v tu chvíli. Dokud je hrdina zpomalený pískem nebo ho drží ruka, náhrobky čekají.
+  - **Otevřená:** při úderu kosou o zem a při třesení hodinami je Smrtka pevná a jde zasáhnout. Šíp nebo bodnutí do hodin při třesení ji omráčí a písek se nespustí.
+  - Platí pro ni pravidla hratelnosti z v0.247.0: vždy jen jedna věc najednou, výstraha 1,0 s (náhrobky 1,3 s), oddech haly. Dokud vlna ohrožuje místo hrdiny nebo ho drží ruka, Smrtka nezačne žádný vlastní úder. Hák, hodiny, duše a hod kosou počkají 1,2 s po vlně.
+  - Náhrobky nikdy nespadnou na Smrtku samu. Když padne, ruce pustí, písek dosype bez účinku a nic z vlny už hrdinu nezasáhne.
+  - Vzhled: tvary z kódu. Ruce jsou kostlivé s karmínovými drápy, náhrobky jsou tří druhů (oblý s křížem, kamenný kříž, špičatý s přesýpacími hodinami), písek je karmínový závoj se zrnky. V tuši jsou kosti šedé a kámen uhlově černý, v dočasných vlastních barvách slonovinové a šedé.
+- **`ArenaWaves.Schedule.Hold`:** drží halu obsazenou pro vlnu, která se teprve rozmístí. Na nikoho netlačí, ale čas do další vlny mezitím neběží.
+- **`MotorLogic.Held`:** držený hrdina nechodí ani neskáče, dash a skluz ho odnesou.
+### Změněno
+- **Zpomalení času od Smrtky se nesčítá:** z otočených hodin a z písku platí to delší a pomalejší (`ReaperTime.Slow`).
+- Nápověda Smrtky v katalogu popisuje její vlny.
+### Opraveno
+- **Kat, mezera v ostří po kůlech:** když Kat pod polovinou života pustil kůly a po nich ostří gilotin, mezera první řady ostří se určila podle místa, kde hrdina stál při povelu. Než kůly skončily, hrdina byl jinde, a mezera mohla být dál, než se dá během výstrahy doběhnout. Ostří se teď rozmístí až po kůlech, podle místa, kde hrdina stojí v tu chvíli.
+### Testy
+- Nové PlayMode `ReaperWavesPlayTests` (11 testů na skutečném hrdinovi):
+  - ruce: chytí stojícího, dash ho vytrhne, držený déle je rozdrcen; jdou přeskočit, projet dashem a skluz z nich vytrhne;
+  - písek: zpomalí a odře toho, kdo v něm stojí, vedle pruhu ne, přecházením mezi dobami bez zásahu; čelo písku je na zemi ve chvíli, kdy pruh začne působit;
+  - náhrobky: zasáhnou stojícího i skrčeného, z mezery do mezery bez zásahu;
+  - pořadí vln, změny pod polovinou, pád Smrtky uprostřed vlny a při držení, šíp do hodin, dvojitá vlna pod pětinou s hlídačem `WaveWatch` a střelec z dálky (padl za 19,3 s).
+- EditMode: `WaveFairnessTests` měří i ruce, náhrobky a písek (okno pro skok, doběhnutí k mezeře, přestoupení mezi pruhy i zpomalený) a má 2 nové testy (`TheSchedule_HeldForAWaveStillToCome_KeepsTheHall_ButPressesOnNoOne`, `TheHandsHold_LastsLongEnoughToSeeItAndDashFree_EvenHavingJustDashed`). `ReaperLogicTests` +3, `MotorLogicTests` +1.
+- Upravený `ExecutionerWavesPlayTests.UnderHalf_HisBladesComeOnlyOnceHisStakesAreBackInTheFloor_AndNothingElseOfHisMeanwhile`: během kůlů žádné ostří, hala je držená, mezera první řady je u hrdiny, který mezitím přeběhl na druhý konec.
+- Cílené: EditMode 127 ze 127 (`WaveFairnessTests`, `ReaperLogicTests`, `MotorLogicTests`, `ArenaWavesTests`, `CrouchSlideMotorTests`, `ExecutionerLogicTests`, `LevelKitTests`, `VersionStampTests`). PlayMode 41 ze 41 (Smrtka a její vlny, Kat a jeho vlny). `HeroMoveSetPlayTests` 38 z 39: padá jen známý `InTheLowTunnel_TheShieldsRingDrawsIn_AndABlowUpStaysLow` (1,52 m proti limitu 1,5 m, je v předávce, se Smrtkou nesouvisí). Celá sada neběžela, čeká na schválení vzhledu a hratelnosti uživatelem.
+
 ## [0.247.2] – 2026-12-11
 ### Dokumentace
 - Unity na Lenovu je restartované (uživatel: „Zrestartuj si ho“). Načtení skriptů trvá 4 s místo 4,3 minuty. Postup a čísla jsou v `Docs/claude/unity-slow-reloads.md`, položka v Backlogu je uzavřená, předávka doplněná. Hra se nemění.

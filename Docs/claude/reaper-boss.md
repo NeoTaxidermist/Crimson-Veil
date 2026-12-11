@@ -116,6 +116,60 @@ Theme: death and time - the hourglass.
   - A curve under `Mathf.Pow` must be clamped at 0: sin(pi) is a hair below zero and the wail came out NaN.
 - **Tests:** `ReaperPlayTests` (9), `ReaperLogicTests` (4), the menu card test.
 
+## Waves (v0.248.0, the Backlog: "z podlahy vyrážejí kostlivé ruce a chytí stojícího hrdinu (vyprostit kotoulem); ze stropu padá v pruzích písek z prasklých hodin (zpomalí); padají náhrobky")
+Built on the shared `ArenaWaves`; the hazards are in `Combat/Creatures/ReaperHazards.cs`. The fair-play rules of
+v0.247.0 hold for him (`ent-boss.md`, "fair play").
+- **By turns** (`ReaperLogic.WaveFor(phase, turn)`): the first `WaveFirst` 2.5 s into the fight, then
+  `ReaperLogic.WaveEvery` = `ArenaWaves.Rest` 6 / 4.5 / 3.5 s after the hall is empty; never while `waves.Live` or
+  `ReaperTime.Slowed`.
+  - Turn 0 **Hands** (phase 2: **HandsAndBack**), 1 **Stones**, 2 **Sand**; phase 3: **SandThenStones** and
+    **HandsThenStones** by turns.
+  - States: `CallWindup` 0.7 s then `Call` 1.2 s (the scythe's butt on the floor: hands, stones); `SandWindup` 0.8 s
+    then `Sand` 1.2 s (the hourglass shaken). Both end in `Recover`. He is solid in all four. An arrow or a pierce in
+    `SandWindup` stuns him and no sand comes.
+- **Hands** (`GraspingHand`; `ArenaWaves.Run` from under him, 0.9 m apart, 10 m/s; `Echo` back from the walls 1.4 s
+  behind): a crimson crack for `Warning` 1.0 s, then up in 0.08 s. A hand reaches only for `StrikeFor` 0.08 s as it
+  bursts (so the jump has its window). A hero on the floor (feet under 0.4 m) is hit 0.25 and held.
+  - `ReaperGrasp` (static): `Hold`, `Release`, and `Tend(hero, tearing)`, which `PlayerController` calls each frame and
+    puts into `MotorLogic.Held` (no walking, no jumping; a dash or a slide still carries him).
+  - Free by a dash or a slide, or once 0.9 m away or 0.7 m up. Held `GripTime` 1.2 s he is crushed, 0.75. (1.1 s left a
+    hero who had just dashed 0.59 s to see it: `WaveFairnessTests.TheHandsHold_…`.)
+  - A full scarf takes the crush as it takes any hit (the game's rule; the tests spend the scarf first).
+- **Stones** (`Tombstone`; `ArenaWaves.Comb`, 1.1 m apart, the gap +-1.5 m by `ReaperLogic.StoneGaps` =
+  `ArenaWaves.Gaps` reach 3, step 3.2, nearHim 4.5): shown under the top of the hall, trembling, for `CombWarning`
+  1.3 s; they fall at 24 m/s, stand 0.4 s, sink 0.35 s. 0.75 to a hero standing or crouched. Phase 2+: two rows
+  `RowEvery` 2.0 s apart. None over himself (`Reaper.Spares`, `StoneClear` 1.3): close beside him is safe.
+- **Sand** (`SandFall`; `ArenaWaves.Alternate`, strips 3.2 m, the beat `SandBeat` 1.7 s = `Pour` 0.9 + `Breather` 0.8;
+  4 beats, phase 2: 5, phase 3: 3): a trickle and a seam on the floor for `Warning` 1.0 s, then it pours 0.9 s. By
+  where the hero's centre stands: 0.25 once, and `ReaperTime.Slow(2.5 s, 0.45)`.
+  - **What is seen is what strikes (found on the stills):** it was a thin rain of grains, hardly seen, and it scoured
+    from the first moment with the grains still high over his head. Now a curtain of 7 soft streams (`MakeStreams`: a
+    made texture `SandStream` on a copy of the bursts' material, LineRenderers in Tile mode, the texture run down by
+    `mainTextureOffset`). Its head leaves the top `FallTime` (height / `FallSpeed` 13 m/s, at most 0.75 of the warning)
+    before the pour and is on the floor as the pour begins; its tail is down as the pour ends. `SandFall.Head` is for
+    the tests.
+  - `ReaperTime.Slow` keeps the longer and the slower of two (the turned hourglass and the sand do not add up).
+- **Two in a row (phase 3):** the stones are not placed with the call. `StonesAfter` sets `stonesIn` = the first
+  wave's end + `Breather` and holds the hall (`ArenaWaves.Schedule.Hold`, new: an entry that keeps `Live` and presses on
+  no one). When it runs out the stones are placed, their gap by where the hero stands then - and they wait on while he
+  is `ReaperTime.Slowed` or held (he could not run to the gap in its warning).
+- **Nothing else meanwhile:** in `Float`, `pressed` (a cell pressing the hero's place, or the grasp holding him) keeps
+  him from any blow of his own; hook, glass, souls and throw wait for `waves.Quiet >= AloneAfter`.
+- **Felled:** hands, sand and stones are calmed, the grasp let go, the schedule cleared.
+- **Look:** shapes of code (`ReaperShapes.Hand`, `Stone(kind)` of 3 kinds, `Heap`); paints `HazardPaint.Bone` and
+  `Stone` (ink: grey bone, charcoal stone; TrueColours: ivory and grey). The bones' furrows were toned down: on the
+  forearm they stood out as stripes.
+- **Still unlike his own bones and props** (stills sent to the user 2026-12-11, not yet judged):
+  - the hands are whiter and shorter in the finger than his own; their claws are crimson (his are dark) - meant so,
+    they hurt;
+  - bones of tubes and balls, no wrist bones; one shape (a larger hand, a smaller beside it);
+  - the stones have the shader's strokes, not a stone's texture, and flat crimson marks;
+  - the sand is a sheer crimson curtain with grains, not a stream of grains, and pours from no hourglass seen;
+  - a held hero has no pose of his own (he stands);
+  - real models only on the user's word.
+- **Tests:** `ReaperWavesPlayTests` (11), `ReaperLogicTests` (+3), `WaveFairnessTests` (hands, stones and sand; +2),
+  `MotorLogicTests` (+1). Shots: `TempReadmeMedia.M123_ReaperWaves`, `M124_ReaperWavesInk` (local, never committed).
+
 ## Shared with the other bosses (v0.149)
 - `BossRig` (`Combat/Creatures/BossRig.cs`):
   - `Build(visual, chestTo, headOnNeck)` gives the joints, hands, forearms, grip fingers and HeroHands.

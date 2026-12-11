@@ -317,17 +317,37 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(2, exec.Phase, "under half his life");
             HoldHim();   // (his own sentence held: what is looked for is the blade that follows the hero of itself)
             Set("fightOn", true); Set("waveTurn", 0); Set("waveTimer", 0f);
-            yield return Until(() => GuillotineBlade.All.Count > 0 && Stake.All.Count > 0, 8f);
+            yield return Until(() => Stake.All.Count > 0, 8f);
+            float decreed = Time.time;
             Assert.AreEqual(Executioner.Wave.StakesThenGuillotines, exec.LastWave);
+            // (v0.248.0) his blades are placed only once his stakes are over: their gap by where the hero stands then
+            Assert.AreEqual(0, GuillotineBlade.All.Count, "no blade is placed while his stakes run");
+            Assert.IsTrue(exec.Waves.Live, "but the hall is held for them");
             float stakesOver = Stake.All.Max(s => s.BurstsAt) + Stake.Lasts;
-            float bladesSay = GuillotineBlade.All.Min(b => b.StrikesAt) - GuillotineBlade.Warning;
-            Assert.That(bladesSay, Is.GreaterThanOrEqualTo(stakesOver + ArenaWaves.Breather - 0.01f),
-                        $"the blades' first warning {bladesSay:0.00} s after his decree, the stakes back in the floor at {stakesOver:0.00} s");
             // his two waves of stakes: at any place the second a jump and a landing after the first
             var first = Stake.All.OrderBy(s => s.BurstsAt).First();
             var again = Stake.All.Where(s => Mathf.Abs(s.X - first.X) < 0.01f).OrderBy(s => s.BurstsAt).ToArray();
             Assert.AreEqual(2, again.Length, "two waves of stakes under half his life");
             Assert.AreEqual(Executioner.StakeSecond, again[1].BurstsAt - again[0].BurstsAt, 0.01f);
+            // meanwhile the hero runs off, far from where he stood at the decree
+            float stoodAt = HeroX;
+            input.moveX = -1f;
+            yield return Until(() => HeroX < -17.5f, 3f);
+            input.moveX = 0f;
+            Assert.That(Mathf.Abs(HeroX - stoodAt), Is.GreaterThan(7f), "he ran off");
+            Assert.AreEqual(0, GuillotineBlade.All.Count, "still no blade");
+            yield return Until(() => GuillotineBlade.All.Count > 0, stakesOver + 3f);
+            float bladesSay = Time.time - decreed + GuillotineBlade.All.Min(b => b.StrikesAt) - GuillotineBlade.Warning;
+            Assert.That(bladesSay, Is.GreaterThanOrEqualTo(stakesOver + ArenaWaves.Breather - 0.05f),
+                        $"the blades' first warning {bladesSay:0.00} s after his decree, the stakes back in the floor at {stakesOver:0.00} s");
+            ArenaWaves.Hall(execGo.transform.position, out float hallLeft, out float hallRight);
+            float gap = ExecutionerLogic.GuillotineGaps(HeroX, hallLeft, hallRight, execGo.transform.position.x)[0];
+            Assert.That(Mathf.Abs(gap - HeroX), Is.LessThanOrEqualTo(Executioner.GapReach + 0.2f), "their gap is by where he stands now");
+            Assert.That(GuillotineBlade.All.Where(b => b.Row == 0).All(b => Mathf.Abs(b.X - gap) >= Executioner.GapHalf - 0.01f),
+                        $"the first row leaves its gap at {gap:0.0}, the hero at {HeroX:0.0}");
+            float oldGap = ExecutionerLogic.GuillotineGaps(stoodAt, hallLeft, hallRight, execGo.transform.position.x)[0];
+            Assert.That(GuillotineBlade.All.Any(b => b.Row == 0 && Mathf.Abs(b.X - oldGap) < 0.6f),
+                        $"where their gap would have been by his place at the decree ({oldGap:0.0}), blades fall");
             for (int row = 1; row < Executioner.Rows; row++)
             {
                 float last = GuillotineBlade.All.Where(b => b.Row == row - 1).Max(b => b.StrikesAt), next = GuillotineBlade.All.Where(b => b.Row == row).Min(b => b.StrikesAt);

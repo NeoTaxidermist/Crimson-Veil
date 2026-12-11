@@ -282,6 +282,29 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.248.0, větev `newBosses` (uživatel na otázku „Mám se teď pustit do vln Smrtky?“: „Ano smrtku“):**
+    - **Vlny Smrtky** (`Combat/Creatures/ReaperHazards.cs`, `Reaper.CallWave`): střídá ruce, náhrobky a písek (`ReaperLogic.WaveFor`), první po 2,5 s, další po oddechu haly. Platí pro ně pravidla hratelnosti z v0.247.0.
+      - **Ruce** (`GraspingHand`, `ReaperGrasp`): běžící vlna od Smrtky ke zdem 10 m/s, pod polovinou i zpět (`ArenaWaves.Echo`). Chytí toho, kdo stojí na zemi (0,25), drží 1,2 s (`GripTime`) a pak rozdrtí (0,75). Vytrhne dash nebo skluz (`MotorLogic.Held`, `PlayerController` volá `ReaperGrasp.Tend`).
+      - **Náhrobky** (`Tombstone`): hřeben s mezerou 3 m od hrdiny, výstraha 1,3 s, pod polovinou dvě řady po 2,0 s. Na Smrtku nepadají (`Reaper.Spares`).
+      - **Písek** (`SandFall`): pruhy 3,2 m ve dvou sadách střídavě, takt 1,7 s, 4 / 5 / 3 doby podle fáze. Zpomalí na 45 % na 2,5 s a odře 0,25.
+      - **Pod pětinou** dvě vlny za sebou (písek nebo ruce, pak náhrobky). Náhrobky se rozmístí až po první vlně (`stonesIn`, nové `ArenaWaves.Schedule.Hold`) a čekají, dokud je hrdina zpomalený nebo držený.
+    - **Kat:** stejná oprava pro ostří po kůlech (`bladesIn`). Mezera první řady se dřív počítala podle místa hrdiny při povelu, teď podle místa ve chvíli ohlášení ostří. U ostatních bossů se hřeben po jiné vlně nepouští (zkontrolováno).
+    - **Opraveno po kontrole snímků:**
+      - Písek byl jen řídký déšť zrnek a zraňoval od první chvíle, kdy zrnka byla ještě vysoko nad hlavou. Teď je to karmínový závoj ze 7 proudů (`SandFall.MakeStreams`, vlastní textura `SandStream`), jehož čelo dopadne přesně se začátkem účinku (`FallSpeed`, `Head`, `FallTime`).
+      - Rýhy na kostech rukou byly moc kontrastní (pruhy jako zebra), nátěr `HazardPaint.Bone` je tlumenější.
+      - Sevření bylo 1,1 s: po právě použitém dashi nezbývalo 0,6 s na přečtení. Teď 1,2 s (`WaveFairnessTests.TheHandsHold_…`).
+    - **Snímky** (klipy `TempReadmeMedia.M123_ReaperWaves` a `M124_ReaperWavesInk`, necommitovat): `scratchpad/readme/reaperwaves` a `reaperwaves_ink`. Složené listy `smrtka_ruce_nahrobky.png`, `smrtka_pisek.png`, `smrtka_detail.png` a `smrtka_tus.png` uživatel dostal.
+    - **Co se od Smrtčiných vlastních kostí a rekvizit ještě liší:**
+      - Ruce jsou bělejší a mají kratší prsty než její vlastní. Drápy mají karmínové (její jsou tmavé; záměrně, zraňují).
+      - Kosti jsou z trubek a koulí, bez kůstek zápěstí. Je to jeden tvar (větší ruka a menší vedle ní).
+      - Náhrobky mají tahy stínovače místo textury kamene a ploché karmínové značky.
+      - Písek je průsvitný karmínový závoj se zrnky, ne proud zrn, a nesype se z viditelných hodin.
+      - Držený hrdina nemá vlastní pohyb (stojí).
+      - Pořád jsou to tvary z kódu; skutečné modely až na pokyn uživatele.
+    - **Testy (cílené, po poslední úpravě):** EditMode 127 ze 127. PlayMode 41 ze 41 (`ReaperWavesPlayTests` 11, `ReaperPlayTests`, `ExecutionerWavesPlayTests`, `ExecutionerPlayTests`). `HeroMoveSetPlayTests` 38 z 39 (známý tunelový štít, 1,52 m). Střelec z dálky u Smrtky padne za 19,3 s (7 zásahů, 2 vlny). Celá sada neběžela: pustit ji, až uživatel vzhled a hratelnost schválí.
+    - **APK v0.248.0** se staví hned po tomto commitu (`AndroidBuild.Release`), výsledek je `Builds/Android/CrimsonVeil-0.248.0.apk` a nabízí ho stránka pro telefon (úloha `bk9gihdbx`, port 8765). Kdyby tam nebylo, build nedoběhl a je potřeba ho pustit znovu.
+    - **Čeká na uživatele:** vyzkoušet všech šest bossů na telefonu a říct, jestli výstrahy stačí; posoudit vzhled vln Smrtky; říct, jestli chce skutečné modely rukou a náhrobků.
+    - **Dál:** podle uživatele. Po schválení pustit celou sadu testů.
   - **v0.247.0, větev `newBosses` (uživatel: „Dodělej co je potřeba. A optimalizuj co není dokonalé. A taky chci upozornit, že boss fight taky musí být hratelný. Teď mi přijde že věci co padají ze stropu nebo naopak vyskakují ze země mi nedávají moc šanci se jim vyhnout. Někdy dokonce oboje pošle přímo proti sobě. A to je fakt nehratelné“):**
     - **Hratelnost vln (všech pět bossů):** pravidla jsou na jednom místě v `ArenaWaves` (popis u třídy, „Fair play“) a každý boss je drží přes svůj rozvrh `ArenaWaves.Schedule` (`Waves`).
       - Výstraha 1,0 s (`Warning`), hřeben 1,3 s (`CombWarning`).
@@ -306,7 +329,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - **Čeká na uživatele:** vyzkoušet hratelnost bossů na telefonu a říct, jestli výstrahy stačí.
     - **v0.247.1:** jen dokumentace (tahle předávka a Backlog: restart Unity, posouzení hratelnosti, rozdíly Entových vln). Hra je stejná jako v APK v0.247.0.
     - **v0.247.2 (uživatel: „Zrestartuj si ho“):** Unity jsem zavřel (`CloseMainWindow`, odešlo čistě) a znovu spustil (`Unity.exe -projectPath C:\Dev\CrimsonVeil`). Načtení skriptů trvá 4 s místo 261 s, paměť 2 GB místo 11,7 GB. MCP se připojil sám, otevřené je MainMenu, cíl Windows. Smazal jsem 8 zbylých dočasných scén `Assets/InitTestScene*` z dřívějších běhů testů. Postup je v `Docs/claude/unity-slow-reloads.md`. Zpomalování se po dnech běhu vrátí (příčina nalezená není).
-    - **Dál:** vlny Smrtky (podle stejných pravidel hratelnosti), podle uživatele.
+    - **Dál:** vlny Smrtky: hotové ve v0.248.0 (výše).
   - **v0.246.0, větev `newBosses` (uživatel: „Nejdřív mi dej zbuildit tuhle verzi pro android. A začni ty verze číslovat ať je vidět co je to za verzi. Ta verze bude propsaná i uvnitř hry v menu. To samé samozřejmě i ve verzi pro PC“):**
     - **Hotovo:** hlavní menu ukazuje vpravo dole verzi („v0.246.0“). Verze je nejvyšší vydaná sekce CHANGELOGu. `VersionStamp` (editor) ji propíše do `PlayerSettings.bundleVersion` a na telefonu i do čísla sestavení (0.246.0 = 246000) při každém buildu (telefon i PC) a při načtení skriptů. Dřív měla všechna APK verzi 0.1.0 a číslo 1.
     - **Snímky** (klip `TempReadmeMedia.M122_MenuVersion`, necommitovat): `scratchpad/readme/menuversion/menu_1920x1080.png` a `menu_2400x1080.png`.

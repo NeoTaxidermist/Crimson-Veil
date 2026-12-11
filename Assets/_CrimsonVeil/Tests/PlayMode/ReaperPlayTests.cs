@@ -99,7 +99,7 @@ namespace CrimsonVeil.Tests
         void Enter(Reaper.State s) =>
             typeof(Reaper).GetMethod("Enter", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(reaper, new object[] { s });
 
-        void Hold() { foreach (var t in new[] { "hookTimer", "glassTimer", "fadeTimer", "soulsTimer", "throwTimer" }) Set(t, 99f); }
+        void Hold() { foreach (var t in new[] { "hookTimer", "glassTimer", "fadeTimer", "soulsTimer", "throwTimer", "waveTimer" }) Set(t, 99f); }
 
         void LifeTo(float share) => reaper.Health.TryDamage(new DamageInfo { amount = reaper.Health.Current - Reaper.MaxHealth * share });
 

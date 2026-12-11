@@ -116,6 +116,12 @@ namespace CrimsonVeil.Combat
         /// to the camera, the middle of its foot at the parent's origin; <paramref name="wide"/> wide (or, that 0,
         /// <paramref name="tall"/> tall), squeezed in to <paramref name="widest"/> if wider. Returns its height.</summary>
         public static float Copy(Model m, Transform parent, float wide, float tall, float widest = 0f)
+            => Copy(m, parent, wide, tall, out _, widest);
+
+        /// <summary>(v0.249.1) That, and <paramref name="under"/>: how much of the copy is under the model's own ground
+        /// line - its origin, where it is not at its lowest point (<c>ai_hazards.py</c>'s <c>g</c>). A gravestone torn
+        /// out with its earth and roots stands on the stone's foot; what is under it goes into the floor.</summary>
+        public static float Copy(Model m, Transform parent, float wide, float tall, out float under, float widest = 0f)
         {
             var fit = new GameObject(m.template.name).transform;
             var v = Object.Instantiate(m.template.gameObject, fit);
@@ -129,6 +135,7 @@ namespace CrimsonVeil.Combat
             var b = r.bounds;   // (the fit still at the origin, unturned and unscaled: its own space)
             float k = wide > 0f ? wide / Mathf.Max(0.01f, b.size.x) : tall / Mathf.Max(0.01f, b.size.y);
             float kx = widest > 0f ? Mathf.Min(k, widest / Mathf.Max(0.01f, b.size.x)) : k;
+            under = Mathf.Max(0f, -b.min.y) * k;   // (the model's origin was at the fit's: its ground line)
             v.transform.localPosition = -new Vector3(b.center.x, b.min.y, b.center.z);
             fit.localScale = new Vector3(kx, k, k);
             fit.SetParent(parent, false);

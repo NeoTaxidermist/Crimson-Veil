@@ -778,8 +778,14 @@ namespace CrimsonVeil.Tests
                 Assert.AreEqual(reaper.StoneModels[s.Kind].template.name, r.name);
                 if (i > 0) Assert.AreNotEqual(Model(stones[i - 1]).name, r.name, "never the same stone beside it");
                 Assert.That(s.Tall, Is.InRange(1.5f, 2.1f), r.name + ": a gravestone's height at its strike's width");
-                Assert.AreEqual(-s.Tall * ReaperShapes.StoneRoots, s.Bottom, 0.02f, r.name + ": driven in as deep as its roots");
-                Assert.That(r.bounds.max.y, Is.GreaterThan(1.3f), r.name + ": it stands over the floor");
+                // (v0.249.1, the user: "Ty nahrobky levituji") each model says where the stone's own foot is - a fifth to
+                // three tenths up, over its earth and roots; by 15 % of its height it stood on its earth
+                Assert.That(s.Roots / s.Tall, Is.InRange(0.18f, 0.32f), r.name + ": its model's ground line is at the stone's foot");
+                Assert.That(s.Roots, Is.GreaterThan(s.Tall * ReaperShapes.StoneRoots + 0.08f), r.name + ": deeper than the share guessed before");
+                Assert.AreEqual(-s.DrivenIn, s.Bottom, 0.02f, r.name + ": driven in as deep as it says");
+                Assert.That(s.DrivenIn, Is.InRange(s.Roots - 0.001f, s.Roots + Tombstone.HalfWidth * 0.16f), r.name + ": to the stone's foot, one that leans a little deeper");
+                // (v0.249.1: 1.15-1.5 m of it over the floor, now that its earth and roots are all in it)
+                Assert.That(r.bounds.max.y, Is.InRange(1.05f, 1.6f), r.name + ": it stands over the floor, a gravestone's height");
             }
             Assert.That(stones.Select(s => s.Kind).Distinct().Count(), Is.GreaterThanOrEqualTo(4), "nearly every kind of stone among eight");
         }

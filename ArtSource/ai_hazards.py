@@ -26,6 +26,14 @@
 #                    texture as generated)
 #     b<x>,<y>,<z>,<radius>  a blot painted over: the red within <radius> of the point (shares of the item's box, as
 #                    generated, before any turn) becomes the colour of the skin around it (wipe_red)
+#     g<share>       (v0.249.1) its ground line: the object's origin at that share of its height, not at its lowest
+#                    point. What is under it goes into the floor - the game reads how much from the model
+#                    (ExecutionerShapes.Copy, its 'under'). A gravestone torn out with its earth and roots has to
+#                    stand on the stone's own foot: driven in by a guessed 15 % the Reaper's five stood on their
+#                    earth, the foot in the air (the user: "Ty nahrobky levituji"). Tools/trellis/foot_probe.py
+#                    draws each from the front with a tick every 5 % and a line at the share tried.
+#   Obj=@g<share> (no item): the object already in the file, only its ground line moved - seconds, not the minutes
+#                    of making it again.
 #   its own texture under the ink: Art/Enemy/<Name><Obj>Albedo.png (the level kit picks it by the renderer's name)
 import bpy, bmesh, sys, json, math
 import numpy as np
@@ -271,6 +279,14 @@ def remesh_lowpoly(src, tris, px, voxels=250, overlay=False, red=(3.0, 0.16), re
 stats = {}
 for i, (obj_name, spec) in enumerate(ITEMS):
     item, rest = spec.split("@")
+    if item == "":
+        # (v0.249.1) only the ground line of what is there already
+        o = bpy.data.objects[obj_name]
+        g = float(next(p[1:] for p in rest.split(":") if p.startswith("g")))
+        z = np.array([v.co.z for v in o.data.vertices]); at = z.min() + g * (z.max() - z.min())
+        o.data.transform(Matrix.Translation((0.0, 0.0, -at)))
+        stats[obj_name] = {"ground": g, "under": round(float(at - z.min()), 3), "tall": round(float(z.max() - z.min()), 3)}
+        continue
     parts = rest.split(":")
     nums = [p for p in parts[1:] if p.isdigit()]; flags = [p for p in parts[1:] if p and not p.isdigit()]
     size = parts[0]; tris = int(nums[0]) if nums else 1500; voxels = int(nums[1]) if len(nums) > 1 else 250
@@ -278,7 +294,7 @@ for i, (obj_name, spec) in enumerate(ITEMS):
     flag = lambda letter, default: next((f[1:] for f in flags if f[0] == letter and f != "o"), default)
     overlay = "o" in flags; yaw = float(flag("y", "0")); red = (float(flag("r", "3.0")), float(flag("f", "0.16")))
     blots = [[float(x) for x in f[1:].split(",")] for f in flags if f[0] == "b"]
-    red_above = float(flag("z", "0")); tone = float(flag("t", "0"))
+    red_above = float(flag("z", "0")); tone = float(flag("t", "0")); ground = float(flag("g", "0"))
     old = bpy.data.objects.get(obj_name)
     if old is not None:
         m = old.data; bpy.data.objects.remove(old, do_unlink=True)
@@ -308,10 +324,11 @@ for i, (obj_name, spec) in enumerate(ITEMS):
     src, made = remesh_lowpoly(src, tris, px, voxels, overlay=overlay, red=red, red_above=red_above)
     if blots: made["wiped"] = wiped
     if tone > 0.0: made["gain"] = round(gain, 2)
+    if ground > 0.0: made["ground"] = ground
     p = np.array([v.co for v in src.data.vertices])
     lo, hi = p.min(axis=0), p.max(axis=0)
     k = size / ((hi[0] - lo[0]) if by_width else (hi[2] - lo[2]))
-    foot = np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]])
+    foot = np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2] + ground * (hi[2] - lo[2])])
     moved = (p - foot) * k
     for j, v in enumerate(src.data.vertices): v.co = Vector(moved[j])
     src.name = obj_name; src.data.name = obj_name

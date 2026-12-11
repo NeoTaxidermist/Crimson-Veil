@@ -227,7 +227,7 @@ v0.247.0 hold for him (`ent-boss.md`, "fair play").
   low-poly outlines close up; the lichen (a light patch of the texture), the fine tracery and columns of the gothic
   arch, the deep crack of the skull stone, the single rags of the third hand's shroud and the wrist bones are
   simplified; the crimson is a flat shell, not a cut with depth, the skull's eyes small and dim in the ink, the stone
-  cross's diamond smaller; roots and earth shorter and coarser (under the floor once a stone stands - 15 % of its
+  cross's diamond smaller; roots and earth shorter and coarser (under the floor once a stone stands - to the stone's foot since v0.249.1, not 15 % of its
   height - seen only as it falls); the hands' mounds of earth smaller; in the temporary true colours the lit faces of
   the stone are lighter than the concept's since the tone was matched, most on the two crosses; the backs are
   TRELLIS's own; in a wave the hands are mirrored, turned +-28 degrees, leaned +-7 and sized 0.88-1.06 on purpose.
@@ -241,6 +241,30 @@ v0.247.0 hold for him (`ent-boss.md`, "fair play").
   `ReaperLogicTests`, `LevelKitTests`, `VersionStampTests` 91/91. Shots: `TempReadmeMedia.M125_ReaperModels` (each
   model from five sides in true colours and two in the ink; it turns the model's holder, not the camera - behind
   the room's wall the back views were empty; triangles by `GetIndexCount`, an FBX's mesh is not readable).
+
+## v0.249.1 – the gravestones stand on the stone's own foot (the user: "Ty nahrobky levituji", "Tak prece vidis kde je pata tech kamenych nahrobku")
+- **What was wrong:** a stone was driven into the floor `Tall * ReaperShapes.StoneRoots` = 15 % of its height, a share
+  guessed in v0.248.1 from the models' breadth by height. The earth and roots torn out with a stone are 22-26 % of
+  it: each stood on its clod of earth, the stone's foot 10-20 cm over the floor.
+- **Now the model says where its foot is:** its origin is at its ground line (`ai_hazards.py`, flag `g`: 0.24 / 0.26 /
+  0.22 / 0.25 / 0.23 of the height for `Gravestone1..5`, which leaves 0.41 / 0.48 / 0.40 / 0.41 / 0.44 m under it).
+  The lines were read off `Tools/trellis/foot_probe.py`'s flat front views (a tick every 5 %) and set 2-3 % over the
+  lower edge of the plinth, so no earth shows under the stone anywhere; the clods beside the foot still show.
+  `blender -b --python ArtSource/ai_hazards.py -- Reaper Gravestone1=@g0.24 Gravestone2=@g0.26 Gravestone3=@g0.22
+  Gravestone4=@g0.25 Gravestone5=@g0.23` moves only the lines of what is in the file (4 s); made anew, `:g0.24` and
+  so on is added to v0.249.0's commands. No prefab rebuild (the same material slots).
+- **In the game:** `ExecutionerShapes.Copy(…, out under, …)` gives how much of a copy is under its model's origin
+  (0 for a model with its origin at its lowest point: the hands, the Executioner's blades and stakes).
+  `Tombstone.Roots` = that (or `Tall * StoneRoots` for a model that does not say); `Tombstone.DrivenIn` = `Roots` +
+  `HalfWidth * |sin(tilt)|` - a stone leans up to 9 degrees, and the higher end of its foot would lift off the floor
+  by up to 8 cm. What stands over the floor is 1.15-1.5 m of it (1.4-1.64 m before). Its fall, strike and the wave's
+  timing are as they were; its earth and roots are still seen while it hangs in the dark and falls.
+- **Checked** on stills of the fight in both looks, the row enlarged: all five kinds stand with the plinth on the floor
+  at the level of the hero's soles. The hands stand with their mound on the floor as before.
+- **Tests:** `HisHandsAndStones_AreHisModels_…` now asks `Roots / Tall` in 0.18-0.32 and over the old 15 %, `Bottom` =
+  `-DrivenIn`, `DrivenIn` within `Roots … Roots + HalfWidth * 0.16`, the top 1.05-1.6 m over the floor.
+  `ReaperWavesPlayTests` + `ReaperPlayTests` + `ExecutionerWavesPlayTests` 28/28; edit mode `WaveFairnessTests`,
+  `ReaperLogicTests`, `LevelKitTests`, `VersionStampTests` 91/91.
 
 ## Shared with the other bosses (v0.149)
 - `BossRig` (`Combat/Creatures/BossRig.cs`):

@@ -109,6 +109,15 @@ pro modely udržet stejný koherentní styl“), proto se zadání píšou podle
       Co je karmín, se dál posuzuje na textuře tak, jak ji TRELLIS vyrobil.
     - `b<x>,<y>,<z>,<poloměr>`: rudá skvrna v daném místě (v podílech krabice předmětu před otočením) se přemaluje
       barvou okolí. TRELLIS z nenápadné šmouhy v konceptu udělal jasně rudou skvrnu. Místo vypíše `red_probe.py`.
+    - `g<podíl>` (v0.249.1): **čára země**. Počátek objektu se dá do tohoto podílu výšky místo do nejnižšího bodu.
+      Co je pod ním, patří do podlahy a hra si hloubku přečte z modelu (`ExecutionerShapes.Copy(…, out under)`).
+      Potřebuje to každý model, který má pod patou něco navíc (náhrobek vytržený s hlínou a kořeny).
+      `Objekt=@g<podíl>` bez předmětu jen posune čáru u objektu, který už v souboru je (vteřiny).
+  - **Patu modelu nikdy neodhadovat podílem výšky.** Smrtčiny náhrobky se zarážely o odhadnutých 15 %, hlína
+    s kořeny ale tvořila 22–26 %: kámen stál na hroudě a uživatel napsal „Ty nahrobky levituji“. Postup:
+    `blender -b --python Tools/trellis/foot_probe.py -- <Jméno> <předpona> <složka> [Objekt=podíl …]` nakreslí každý
+    model zepředu s dílky po 5 % a čárou ve zkoušeném podílu. Čáru dát 2–3 % nad spodní hranu soklu a ve hře
+    zkontrolovat zvětšený výřez místa, kde model stojí na podlaze, vedle podrážek hrdiny.
   - **Když se změní počet materiálových slotů modelu, musí se přestavět prefab bosse.** Jinak kopie kreslí starým
     seznamem materiálů. Přestavba znovu zapeče `Art/Enemy/Motion/<Boss>/*.asset` se zaokrouhlovacím šumem (řád 1e-6):
     před commitem je vrátit `git checkout --`.

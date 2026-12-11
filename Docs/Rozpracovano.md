@@ -282,6 +282,20 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.249.1, větev `newBosses` (uživatel ke snímkům v0.249.0: „Ty nahrobky levituji“, „Tak prece vidis kde je pata tech kamenych nahrobku“):**
+    - **Příčina:** náhrobek se zarážel do podlahy o `ReaperShapes.StoneRoots` = 15 % výšky. To číslo jsem ve v0.248.1 odhadl ze šířkového profilu. Hlína s kořeny ale tvoří u modelů 22–26 % výšky, takže kámen stál na hroudě hlíny a jeho pata byla 10–20 cm nad podlahou.
+    - **Oprava:**
+      - Každý model má patu kamene zapsanou v sobě: počátek objektu je v čáře země (`ai_hazards.py`, přepínač `g`): `Gravestone1` 0,24, `Gravestone2` 0,26, `Gravestone3` 0,22, `Gravestone4` 0,25, `Gravestone5` 0,23 výšky. Pod čarou je 0,41 / 0,48 / 0,40 / 0,41 / 0,44 m.
+      - Čáry jsem určil na plochém pohledu zepředu s dílky po 5 % (`Tools/trellis/foot_probe.py`) a posadil je 2–3 % výšky nad spodní hranu soklu, aby pod kamenem nikde nevykukovala hlína. Hroudy hlíny po stranách paty zůstávají vidět.
+      - Hra čte hloubku z modelu (`ExecutionerShapes.Copy(…, out under)` → `Tombstone.Roots`). Nakloněný náhrobek (až ±9°) jde hlouběji o `HalfWidth · sin(náklon)`, nejvýš 8 cm, aby se mu vyšší roh paty nezvedl (`Tombstone.DrivenIn`).
+      - `StoneRoots` 15 % zůstává jen jako záloha pro model bez čáry země.
+    - **Příkazy:** rychlá cesta, která jen posune čáru země u hotových objektů (4 vteřiny): `blender -b --python ArtSource/ai_hazards.py -- Reaper Gravestone1=@g0.24 Gravestone2=@g0.26 Gravestone3=@g0.22 Gravestone4=@g0.25 Gravestone5=@g0.23`. Při výrobě od nuly se k příkazům z bloku v0.249.0 přidá `:g0.24` atd. Prefab se přestavovat nemusel (počet materiálových slotů se nezměnil).
+    - **Ověřeno snímky z boje** (`M123_ReaperWaves`, `M124_ReaperWavesInk`, zvětšené výřezy řady v barvách i v tuši a detail `w2_146_stone.png`): všech pět druhů stojí soklem na podlaze ve stejné úrovni jako podrážky hrdiny, pod kamenem není hlína ani kořeny. Při výstraze a při pádu jsou hlína a kořeny vidět dál (záměr konceptu: vytržené ze země). Ruce stojí hromádkou hlíny na podlaze, tam se nic neměnilo.
+    - **Co se tím změnilo na pohled:** nad zemí je z náhrobku 1,15–1,5 m (dřív 1,4–1,64 m). Gotický oblouk stojí skoro až po římsu se sloupky, pod ní zbývá asi 20 cm soklu.
+    - **Testy (cílené):** PlayMode `ReaperWavesPlayTests`, `ReaperPlayTests`, `ExecutionerWavesPlayTests` 28 z 28, EditMode `WaveFairnessTests`, `ReaperLogicTests`, `LevelKitTests`, `VersionStampTests` 91 z 91.
+    - **Poučení pro příště** (je i v `Docs/claude/ai-models.md`, oddíl 4): u modelu, který má pod patou něco navíc, se pata hledá na modelu a zapisuje do něj, žádný odhad podílem. Ve hře se pak kontroluje zblízka místo, kde se model dotýká podlahy.
+    - **APK v0.249.1** se staví hned po commitu, stránka pro telefon ho nabídne na `http://192.168.0.221:8765/`.
+    - **Čeká na uživatele:** posoudit náhrobky a ruce ve hře a na telefonu, vyzkoušet všech šest bossů a říct, jestli výstrahy stačí.
   - **v0.249.0, větev `newBosses` (uživatel ke konceptům rukou a náhrobků: „Schvaluju“):**
     - **Hotovo:** ruce a náhrobky Smrtčiných vln jsou skutečné modely z TRELLIS podle schválených konceptů, stejně jako Katova ostří a kůly.
       - `GraveHand1..3`: 4000 trojúhelníků, výška 1,1 m, šířka 0,64 / 0,78 / 0,86 m, karmínové drápy (101 / 132 / 34 trojúhelníků).
@@ -302,7 +316,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
       - Modely jsou hranaté (ruce 4000, náhrobky asi 2600–2850 trojúhelníků): zblízka jsou vidět plošky a obrysy jsou zubatější než hladké tvary konceptu.
       - Drobnosti konceptu jsou zjednodušené: lišejník je jen světlá skvrna v textuře, jemná kružba a sloupky gotického oblouku splývají, hluboká prasklina přes náhrobek s lebkou je mělká a krátká, jednotlivé cáry rubáše u třetí ruky a kůstky zápěstí nejsou rozlišené.
       - Karmín je plochá slupka na povrchu, ne zářez s hloubkou. Oči lebky jsou malé a v tuši svítí slabě. Kosočtverec v kamenném kříži je menší než na konceptu.
-      - Kořeny a hlína pod náhrobky jsou kratší a hrubší. Ve hře je po dopadu kryje podlaha (zaražení 15 % výšky), vidět jsou jen při pádu.
+      - Kořeny a hlína pod náhrobky jsou kratší a hrubší. Ve hře je po dopadu kryje podlaha (od v0.249.1 zaražení po patu kamene, 22–26 % výšky; ve v0.249.0 jen 15 %, a proto náhrobky „levitovaly“), vidět jsou jen při výstraze a při pádu.
       - Hromádka hlíny pod rukama je menší a nižší než na konceptu.
       - V dočasných vlastních barvách jsou po dorovnání tónu osvětlené plochy kamene světlejší než na konceptu, nejvíc u kamenného a kruhového kříže (hra svítí jedním pevným světlem). V tuši jsou těla černá a z textury zbývá jen náznak světla a stínu.
       - Zadní strany si TRELLIS domyslel. Kamera hry je nevidí.

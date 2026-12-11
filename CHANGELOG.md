@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.249.1] – 2026-12-11
+### Opraveno
+- **Náhrobky Smrtky stojí patou kamene na zemi** (uživatel: „Ty nahrobky levituji“, „Tak prece vidis kde je pata tech kamenych nahrobku“). Zarážely se do podlahy o odhadnutých 15 % své výšky, jenže hlína s kořeny tvoří u modelů 22–26 %. Kámen tak stál na hroudě hlíny a jeho vlastní pata byla 10–20 cm nad podlahou. Každý model má teď patu kamene zapsanou v sobě (počátek objektu) a hra ho zarazí právě po ni, tedy o 0,40–0,48 m. Nakloněný náhrobek jde o tolik hlouběji, aby se mu vyšší roh paty nezvedl nad podlahu (nejvýš o 8 cm). Nad zemí je z náhrobku 1,15–1,5 m. Pád, zásah ani časování vlny se nemění.
+### Přidáno
+- `ArtSource/ai_hazards.py`: přepínač `g<podíl>` (čára země: počátek objektu je v tomto podílu výšky a co je pod ním, patří do podlahy) a zkrácený zápis `Objekt=@g<podíl>`, který jen posune čáru země u objektu, který už v souboru je (vteřiny místo minut).
+- `ExecutionerShapes.Copy(…, out under, …)` vrací, kolik z kopie je pod čárou země modelu. Náhrobek má `Tombstone.Roots` a `DrivenIn`.
+- `Tools/trellis/foot_probe.py`: plochý pohled zepředu na každý model s dílky po 5 % výšky a čárou ve zkoušeném podílu.
+### Testy
+- `ReaperWavesPlayTests.HisHandsAndStones_AreHisModels_…` hlídá, že každý náhrobek má čáru země v patě kamene (18–32 % výšky, víc než dřívějších 15 %), že je zaražený právě po ni a že z něj nad zemí zbývá 1,05–1,6 m.
+- PlayMode `ReaperWavesPlayTests`, `ReaperPlayTests` a `ExecutionerWavesPlayTests` (sdílejí `Copy`) 28 z 28, EditMode `WaveFairnessTests`, `ReaperLogicTests`, `LevelKitTests` a `VersionStampTests` 91 z 91.
+
 ## [0.249.0] – 2026-12-11
 Skutečné modely Smrtčiných rukou a náhrobků (uživatel ke konceptům: „Schvaluju“). Ruce a náhrobky v jejích vlnách už nejsou tvary z kódu, ale modely podle schválených konceptů, stejným postupem jako Katova ostří a kůly. Chování vln se nemění.
 ### Přidáno

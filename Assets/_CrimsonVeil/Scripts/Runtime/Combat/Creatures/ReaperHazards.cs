@@ -24,7 +24,9 @@ namespace CrimsonVeil.Combat
         /// the wave stands <see cref="Reaper.HandSpacing"/> on.</summary>
         public const float HandWidest = 0.85f;
         /// <summary>How much of a gravestone's model, of its height, is under its foot - the earth and the roots torn
-        /// out with it: driven that deep into the floor, it stands there on its stone.</summary>
+        /// out with it: driven that deep into the floor, it stands there on its stone. (v0.249.1) Only for a model
+        /// that does not say so itself: each of his five has its ground line at the stone's foot, 22-26 % up
+        /// (<see cref="Tombstone.Roots"/>) - by this share they stood on their earth, the stone in the air.</summary>
         public const float StoneRoots = 0.15f;
 
         static Mesh hand, heap;
@@ -762,6 +764,11 @@ namespace CrimsonVeil.Combat
         public float Tall => tall;
         /// <summary>(v0.249.0) It is one of his models (not a shape from code).</summary>
         public bool Modelled { get; private set; }
+        /// <summary>(v0.249.1) How much of its model is under the stone's own foot - its earth and roots; and how deep
+        /// it is driven into the floor: that, and for one that leans as much more as the higher end of its foot
+        /// would lift off the floor.</summary>
+        public float Roots { get; private set; }
+        public float DrivenIn => sunk;
         /// <summary>When it is let go, s after it was called.</summary>
         public float FallsAt => delay + Warning;
 
@@ -786,12 +793,15 @@ namespace CrimsonVeil.Combat
             if (models != null && models.Length > 0)
             {
                 // (v0.249.0) one of his five gravestones from TRELLIS, torn out with their earth and roots; all as wide
-                // as they strike, each as tall as it was made, driven into the floor as deep as its roots reach
+                // as they strike, each as tall as it was made, driven into the floor as deep as its roots reach -
+                // (v0.249.1) to the stone's own foot, the model's ground line, not by a guessed share of its height:
+                // by 15 % the five stood on their earth, the stone's foot in the air (the user: "Ty nahrobky levituji")
                 s.Kind = Mathf.Clamp(kind, 0, models.Length - 1);
                 s.stone = new GameObject("Stone").transform;
                 s.stone.SetParent(go.transform, false);
-                s.tall = ExecutionerShapes.Copy(models[s.Kind], s.stone, 2f * HalfWidth, 0f);
-                s.sunk = s.tall * ReaperShapes.StoneRoots;
+                s.tall = ExecutionerShapes.Copy(models[s.Kind], s.stone, 2f * HalfWidth, 0f, out float under);
+                s.Roots = under > 0.01f ? under : s.tall * ReaperShapes.StoneRoots;
+                s.sunk = s.Roots;
                 s.Modelled = true;
             }
             else
@@ -804,6 +814,7 @@ namespace CrimsonVeil.Combat
             s.tilt = Mathf.Lerp(-9f, 9f, Mathf.Repeat(atX * 0.7548777f + 0.27f, 1f));
             s.yaw = Mathf.Lerp(-14f, 14f, Mathf.Repeat(atX * 0.4142f + 0.6f, 1f));
             s.stone.localRotation = Quaternion.Euler(0f, s.yaw, s.tilt);
+            if (s.Modelled) s.sunk = s.Roots + HalfWidth * Mathf.Abs(Mathf.Sin(s.tilt * Mathf.Deg2Rad));
             s.bottomY = topY - s.tall;
             go.transform.position = new Vector3(atX, s.bottomY, z);
             s.shadow = JesterShapes.FloorShadow(go.transform, atX, floorY, z, HalfWidth, crimson);

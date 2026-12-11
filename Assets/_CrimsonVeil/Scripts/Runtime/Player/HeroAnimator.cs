@@ -19,6 +19,8 @@ namespace CrimsonVeil.Player
         [SerializeField] Transform model;
         /// <summary>The hero's model (its forward is the way the body faces).</summary>
         public Transform Model => model;
+        /// <summary>The top of his neck (world): where the scarf is tied.</summary>
+        public Vector3 NeckPosition => neck != null ? neck.position : transform.position + Vector3.up * 1.4f;
         [Tooltip("Optional: moved to the neck every frame so the veil follows the body.")]
         [SerializeField] Transform veilAnchor;
         [SerializeField] Vector3 veilAnchorOffset = new Vector3(0f, -0.04f, 0f);
@@ -207,7 +209,10 @@ namespace CrimsonVeil.Player
                 if (lastHealth >= 0f && hp < lastHealth - 1e-4f && health.IsAlive) ctx.sinceHurt = 0f;
                 lastHealth = hp;
                 ctx.health01 = health.Model.Fraction;
-                bool dead = !health.IsAlive;
+                // (v0.251.0: dead while he falls and lies; taken to where he rested he is whole again, and kneels)
+                bool dead = health.Phase == PlayerHealth.LifePhase.Dying || health.Phase == PlayerHealth.LifePhase.Shrouded;
+                ctx.deathForward = health.FellForward;
+                ctx.kneel = health.Kneel;
                 if (dead && !wasDead) ctx.sinceDeath = 0f;
                 if (!dead && wasDead) ctx.sinceRespawn = 0f;
                 wasDead = dead;
@@ -712,6 +717,7 @@ namespace CrimsonVeil.Player
                 slideProgress = player.Motor.SlideProgress,
                 rolling = player.Motor.IsRolling,
                 rollProgress = player.Motor.RollProgress,
+                kneel = health != null ? health.Kneel : 0f,
             };
             if (s.hanging)
             {

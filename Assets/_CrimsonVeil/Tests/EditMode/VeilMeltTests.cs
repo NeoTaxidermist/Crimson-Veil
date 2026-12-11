@@ -154,7 +154,10 @@ namespace CrimsonVeil.Tests
         {
             Assert.GreaterOrEqual(VeilTransform.FormMorphTime(VeilForm.Shield, VeilCasting.CastMorphTime), 0.3f);
             Assert.GreaterOrEqual(VeilTransform.FormMorphTime(VeilForm.Bow, VeilCasting.CastMorphTime), 0.24f);
-            Assert.AreEqual(VeilCasting.CastMorphTime, VeilTransform.FormMorphTime(VeilForm.Sword, VeilCasting.CastMorphTime));
+            // (the sword is there at once, as the wind-up starts: v0.197)
+            Assert.AreEqual(VeilTransform.SwordFormTime, VeilTransform.FormMorphTime(VeilForm.Sword, VeilCasting.CastMorphTime));
+            Assert.Less(VeilTransform.SwordFormTime, VeilCasting.CastMorphTime);
+            Assert.AreEqual(VeilCasting.CastMorphTime, VeilTransform.FormMorphTime(VeilForm.Spear, VeilCasting.CastMorphTime), "the others keep the cast's pace");
         }
     }
 }

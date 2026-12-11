@@ -120,7 +120,9 @@ namespace CrimsonVeil.Tests
             }
             Debug.Log($"[hero sounds] the sword's swing heard {heard - pressed:F3} s after the blow began");
             Assert.Greater(pressed, 0f, "he struck");
-            Assert.That(heard - pressed, Is.InRange(0.05f, 0.17f), "with the slash (the blade fastest ~0.2 s in), not at the press");
+            // (since the sword's quick cut, v0.195, the blade is at its fastest within 0.1 s: the swing is heard about
+            // 0.045 s in - the bound of 0.05 s it was written with passed or failed by the frame it fell on)
+            Assert.That(heard - pressed, Is.InRange(0.025f, 0.17f), "with the slash, not at the press");
         }
 
         [UnityTest]

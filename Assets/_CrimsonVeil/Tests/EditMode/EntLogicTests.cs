@@ -5,6 +5,7 @@ using UnityEngine;
 namespace CrimsonVeil.Tests
 {
     /// <summary>The Ent's rules (v0.141): what it starts, what it takes, its phases.</summary>
+    [Category("Combat")]
     public class EntLogicTests
     {
         [Test]

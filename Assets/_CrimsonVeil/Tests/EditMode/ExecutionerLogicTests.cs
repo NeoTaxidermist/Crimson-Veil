@@ -4,6 +4,7 @@ using NUnit.Framework;
 namespace CrimsonVeil.Tests
 {
     /// <summary>The Executioner's rules (v0.138): what he starts, what he takes, his wrath, his phases.</summary>
+    [Category("Combat")]
     public class ExecutionerLogicTests
     {
         static Executioner.State Choose(ExecutionerLogic.Situation s) { int n = 0; return ExecutionerLogic.Choose(s, ref n); }

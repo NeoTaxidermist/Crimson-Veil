@@ -8,6 +8,7 @@ namespace CrimsonVeil.Tests
     /// <summary>(v0.244.1) The bosses' captured moves are baked from their raw moves' own generic import. The hero's
     /// humanoid set-up took them in too (2026-12-09), and each rebuilt boss prefab then baked other moves than those
     /// committed, unseen.</summary>
+    [Category("Combat")]
     public class BossMotionImportTests
     {
         [Test]

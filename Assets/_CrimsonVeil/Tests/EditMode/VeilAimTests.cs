@@ -93,7 +93,8 @@ namespace CrimsonVeil.Tests
             Assert.Greater(up.armR, level.armR + 60f, "aimed up: a rising cut ends over the head");
             Assert.Less(up.chest, level.chest, "the body leans back into a rising cut");
             Assert.Less(down.armR + down.elbowR, 25f, "aimed down: the point goes under the feet");
-            Assert.Greater(down.kneeL, level.kneeL + 20f, "the knees are drawn up for a strike under the feet");
+            // (since the sword's deep held lunge, v0.197, the level cut already bends that knee: 16 degrees more, not 20)
+            Assert.Greater(down.kneeL, level.kneeL + 10f, "the knees are drawn up for a strike under the feet");
         }
 
         [Test]

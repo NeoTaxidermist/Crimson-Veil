@@ -9,6 +9,8 @@ namespace CrimsonVeil.Tests
     /// hero deaf at the start of the next (Time.frameCount starts again at 1), and a slow frame made the scarf's
     /// simulation take ever more substeps, so the editor sank to 19-25 fps.
     /// </summary>
+    [Category("UI")]
+    [Category("Veil")]
     public class PlayEntryTests
     {
         [TearDown] public void TearDown() => InputBindings.ResetForPlay();

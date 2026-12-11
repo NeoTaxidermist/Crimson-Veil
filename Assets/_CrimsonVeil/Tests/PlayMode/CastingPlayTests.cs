@@ -212,8 +212,16 @@ namespace CrimsonVeil.Tests
             yield return Wait(0.4f);
             Assert.AreEqual(0, blows, "no blade floats where he fell");
             Assert.AreEqual(VeilForm.Flow, veil.Form);
-            yield return Wait(1.6f);
+            // (v0.251.0) back in life he kneels in the scarf's cocoon: it is the scarf, it casts nothing yet
+            float until = Time.time + 8f;
+            while (health.Phase != PlayerHealth.LifePhase.Cocooned && Time.time < until) yield return null;
             Assert.IsTrue(health.IsAlive);
+            Assert.IsTrue(veil.Disarmed, "wound round him, the scarf casts nothing");
+            blows = 0;
+            input.cast = VeilForm.Sword;
+            while (health.Reviving && Time.time < until) yield return null;
+            Assert.AreEqual(0, blows, "nor is a blow cast out of the cocoon");
+            Assert.IsFalse(health.Reviving, "he is his own master again");
             Assert.IsFalse(veil.Disarmed);
             input.cast = VeilForm.Sword;
             yield return Wait(0.3f);

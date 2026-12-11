@@ -307,3 +307,9 @@ MonoBehaviour:
     impact: 0
     stride: 0
     sync: 0
+  - key: DeathForward
+    clip: {fileID: 7400000, guid: 1ecd08d0417449f4888ff5539a32603f, type: 2}
+    loop: 0
+    impact: 0
+    stride: 0
+    sync: 0

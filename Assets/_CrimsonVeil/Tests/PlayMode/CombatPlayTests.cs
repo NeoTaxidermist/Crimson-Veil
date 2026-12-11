@@ -171,7 +171,10 @@ namespace CrimsonVeil.Tests
                 yield return Wait(1f);
             }
             Assert.IsFalse(health.IsAlive);
-            yield return Wait(1.8f);
+            // (v0.251.0: he falls and lies, the scarf takes him, and he rises out of its cocoon where he rested)
+            float until = Time.time + 8f;
+            while (health.Reviving && Time.time < until) yield return null;
+            Assert.IsFalse(health.Reviving, "he is his own master again");
             Assert.IsTrue(health.IsAlive);
             Assert.AreEqual(health.Model.Max, health.Model.Current);
             Assert.AreEqual(-5f, player.transform.position.x, 0.5f);

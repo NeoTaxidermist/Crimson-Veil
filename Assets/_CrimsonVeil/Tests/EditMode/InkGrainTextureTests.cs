@@ -10,6 +10,7 @@ namespace CrimsonVeil.Tests
     /// pixel (1.7 ms of a 4.5 ms frame at 1080p): the texture has to be there, bound to the shader, tile without a
     /// seam and carry the same noise (its average and spread), and only cut-out materials may pay for a clip().
     /// </summary>
+    [Category("World")]
     public class InkGrainTextureTests
     {
         [Test]

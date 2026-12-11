@@ -33,6 +33,7 @@
 ## Testy
 - Každý pohyb a kombo má PlayMode test na skutečném prefabu hrdiny (`HeroMoveSetPlayTests`).
 - Malé změny: celý EditMode a PlayMode dotčené kategorie (`Assets/_CrimsonVeil/Tests/KATEGORIE.md`). Po větším celku celý PlayMode. Nové testovací třídy musí mít `[Category]`.
+- PlayMode třída, která načítá scénu hry, po každém testu uklidí: `[UnityTearDown]` s `TestStage.Clear()`. Jinak další třídy běží v její scéně a padají jen v celém běhu (`Docs/claude/tests-leave-the-stage-clear.md`).
 - V CHANGELOGu uveď, které testy proběhly.
 
 ## Grafika a obsah

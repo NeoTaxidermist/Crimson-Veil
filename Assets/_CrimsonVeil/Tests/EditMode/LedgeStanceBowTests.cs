@@ -96,11 +96,15 @@ namespace CrimsonVeil.Tests
         {
             var up = HeroAttackChoreography.Sample(VeilForm.Bow, 0.3f, 90f);
             var level = HeroAttackChoreography.Sample(VeilForm.Bow, 0.3f, 0f);
-            float lean = (level.spine + level.chest) - (up.spine + up.chest);   // + leaning back
+            // + leaning back: since v0.210 he bends back from the waist to shoot high, on the bones
+            // (HeroAnimator.BendBackToShootUp), on top of what little the pose itself leans
+            float lean = (level.spine + level.chest) - (up.spine + up.chest) + HeroAttackChoreography.BowUpLean * 90f;
             float bowArm = up.armR + lean;                                     // the bow arm's angle in the world (0 down, 90 forward, 180 up)
             Assert.That(bowArm, Is.InRange(140f, 172f), "up, a little in front of the face");
             var half = HeroAttackChoreography.Sample(VeilForm.Bow, 0.3f, 45f);
-            Assert.Greater(half.armR, level.armR + 25f, "aimed half way up the arms still rise");
+            // (in the world: the arms and the bend back from the waist together)
+            Assert.Greater(half.armR + HeroAttackChoreography.BowUpLean * 45f, level.armR + 35f, "aimed half way up the bow still rises");
+            Assert.Greater(half.armR, level.armR + 15f, "and the arms take most of it");
         }
 
         // ---- shield monk

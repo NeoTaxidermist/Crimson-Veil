@@ -20,7 +20,6 @@ namespace CrimsonVeil.Combat
         [SerializeField] float maxHealth = 5f;
         [SerializeField] float invulnerableTime = 0.9f;
         [SerializeField] float stunTime = 0.3f;
-        [SerializeField] float respawnDelay = 1.4f;
         [SerializeField] Transform visualRoot;
 
         public HealthModel Model { get; private set; }
@@ -38,6 +37,7 @@ namespace CrimsonVeil.Combat
 
         PlayerController player;
         VeilController veil;
+        HeroAnimator body;
         float sinceHit = 999f;
 
         void Awake()
@@ -46,6 +46,7 @@ namespace CrimsonVeil.Combat
             veil = GetComponent<VeilController>();
             Model = new HealthModel(maxHealth, invulnerableTime);
             if (visualRoot == null) visualRoot = transform.Find("Visual");
+            body = GetComponentInChildren<HeroAnimator>(true);
         }
 
         void Update()
@@ -59,7 +60,13 @@ namespace CrimsonVeil.Combat
             dimTimer = Mathf.Max(0f, dimTimer - dt);
             float dim = dimTimer > 0f ? dimAmount : 0f;
             // Life is shown by the HUD (top-left), not by the scarf: the scarf only dims when smothered by ash.
-            if (veil != null) veil.Vitality = Mathf.MoveTowards(veil.Vitality, 1f - dim, dt * 2f);
+            // (wound into the cocoon there is no scarf: it grows out of the bands as they come undone)
+            // (dying it goes dim and draws in, as the life leaves him: by the time he lies there it is short)
+            if (veil != null)
+                veil.Vitality = Phase == LifePhase.Cocooned ? 0f
+                    : Phase == LifePhase.Dying || Phase == LifePhase.Shrouded ? Mathf.MoveTowards(veil.Vitality, 0f, dt / FallTime)
+                    : Mathf.MoveTowards(veil.Vitality, 1f - dim, dt * 2f);
+            PhaseTime += dt;
         }
 
         void Start() => CrimsonVeil.UI.ScarfHud.Ensure();
@@ -80,7 +87,7 @@ namespace CrimsonVeil.Combat
         void UpdateMending(float dt)
         {
             var input = player != null ? player.InputSource : null;
-            bool want = IsAlive && input != null && input.HealHeld && player.IsGrounded && HeroProgress.Mend >= 1f - 1e-4f
+            bool want = IsAlive && !Reviving && input != null && input.HealHeld && player.IsGrounded && HeroProgress.Mend >= 1f - 1e-4f
                         && Model.Current < Model.Max - 1e-3f && (veil == null || !veil.IsAttacking);
             if (!want)
             {
@@ -160,7 +167,8 @@ namespace CrimsonVeil.Combat
 
         public bool ReceiveHit(in DamageInfo info)
         {
-            if (!IsAlive) return false;
+            // (v0.251.0: nor kneeling in the cocoon, nor rising out of it)
+            if (!IsAlive || Reviving) return false;
 
             float attackerX = info.source != null ? info.source.transform.position.x : info.point.x;
             // a blow from a hostile reaching him (taken, blocked, parried or by the scarf) is an exchange: a fight
@@ -238,12 +246,110 @@ namespace CrimsonVeil.Combat
             CrimsonVeil.UI.HurtVignette.Pulse(1f);
             GameSound.Play(Cue.Hurt);
 
-            if (Model.IsDead) StartCoroutine(DieAndRespawn());
+            if (Model.IsDead) StartCoroutine(DieAndRespawn(info.knockback));
             return true;
         }
 
-        IEnumerator DieAndRespawn()
+        /// <summary>Where he is between one life and the next (v0.251.0).</summary>
+        public enum LifePhase
         {
+            /// <summary>Alive and his own master.</summary>
+            Alive,
+            /// <summary>Struck down: he falls and lies where the blow threw him.</summary>
+            Dying,
+            /// <summary>The scarf winds over him - a shroud - and lifts him away; the picture goes dark.</summary>
+            Shrouded,
+            /// <summary>Where he last rested the scarf winds into a cocoon; he kneels in it, whole again.</summary>
+            Cocooned,
+            /// <summary>The cocoon comes undone into the scarf at his neck and he stands up.</summary>
+            Rising,
+        }
+
+        public LifePhase Phase { get; private set; }
+        /// <summary>Seconds in <see cref="Phase"/>.</summary>
+        public float PhaseTime { get; private set; }
+        /// <summary>1 kneeling in the cocoon .. 0 on his feet (the animator's: HeroPoseSolver.RisePose).</summary>
+        public float Kneel { get; private set; }
+        /// <summary>Struck from behind he falls on his face; else on his back.</summary>
+        public bool FellForward { get; private set; }
+        /// <summary>From the blow that killed him until he is on his feet again: no blow reaches him, no key moves him.</summary>
+        public bool Reviving => Phase != LifePhase.Alive;
+        /// <summary>Deaths seen through to the end (for tests).</summary>
+        public int RebirthCount { get; private set; }
+
+        /// <summary>
+        /// The death and the rebirth, in seconds (the user: "Chci abys vylepsil animace smrti hrace. A bude se
+        /// znovuzrozovat v pokleku jakoby obaleny v kokonu z saly a postavi se."): he falls and lies (in the air he comes
+        /// down first, no longer than <see cref="FallLongest"/>), the scarf winds over him, lifts him away while the
+        /// picture goes dark; where he rested it winds into the cocoon, holds a breath, comes undone - and from
+        /// <see cref="RiseFrom"/> of that he rises.
+        /// </summary>
+        public const float FallTime = 1.2f, FallLongest = 3f, ShroudTime = 0.35f, LiftTime = 0.25f,
+                           CocoonFormTime = 0.35f, CocoonHoldTime = 0.15f, CocoonOpenTime = 0.55f, RiseTime = 0.65f;
+        /// <summary>How far into the cocoon's coming undone he starts to rise (the bands are off his head by then).</summary>
+        public const float RiseFrom = 0.6f;
+        /// <summary>How far wound the cocoon is when he is in it (seen he is not: it hides him).</summary>
+        public const float InTheCocoonAt = 0.96f;
+        /// <summary>The world stands still this long at the blow that kills him.</summary>
+        public const float DeathHitStop = 0.2f;
+        /// <summary>From the blow to the dark, lying on the ground; from the dark to his own master again.</summary>
+        public const float DeathSeconds = FallTime + ShroudTime + LiftTime,
+                           RebirthSeconds = CocoonFormTime + CocoonHoldTime + CocoonOpenTime * RiseFrom + RiseTime;
+
+        /// <summary>The cocoon he kneels in: half its width and its height (m), and how far ahead of his feet its middle is
+        /// (the raised knee reaches further forward than the foot behind does back).</summary>
+        public const float CocoonHalfWidth = 0.6f, CocoonHalfHeight = 0.68f, CocoonAhead = 0.22f;
+        /// <summary>The shroud over him where he lies: half its length and its height (m).</summary>
+        public const float ShroudHalfLength = 1.1f, ShroudHalfHeight = 0.34f, ShroudDepth = 0.9f;
+        /// <summary>Where the middle of him lies from where he stood (m, the way he faced): thrown on his back his feet
+        /// are out ahead, on his face his head is.</summary>
+        public const float LiesAheadOnHisBack = 0.15f, LiesAheadOnHisFace = -0.1f;
+
+        /// <summary>The shroud over a body lying with its hips at <paramref name="hips"/> on a floor at
+        /// <paramref name="floorY"/>: <paramref name="wrap"/> 0..1 wound over him, <paramref name="lift"/> 0..1 lifted away.</summary>
+        public static VeilCocoon.Look ShroudLook(Vector3 middle, float floorY, float wrap, float lift)
+        {
+            return new VeilCocoon.Look
+            {
+                centre = new Vector3(middle.x, floorY + ShroudHalfHeight - 0.08f, middle.z),
+                halfWidth = ShroudHalfLength, halfHeight = ShroudHalfHeight, depth = ShroudDepth,
+                wrap = wrap, open = lift,
+                gather = new Vector3(middle.x, floorY + 3.4f, middle.z),
+                hidesScarf = wrap > 0.3f,
+            };
+        }
+
+        /// <summary>The cocoon round him kneeling at <paramref name="feet"/>, facing <paramref name="facing"/>:
+        /// <paramref name="wrap"/> 0..1 wound, <paramref name="open"/> 0..1 come undone into the scarf's knot at
+        /// <paramref name="neck"/>.</summary>
+        public static VeilCocoon.Look CocoonLook(Vector3 feet, int facing, float wrap, float open, Vector3 neck)
+        {
+            return new VeilCocoon.Look
+            {
+                centre = feet + new Vector3(CocoonAhead * facing, CocoonHalfHeight - 0.05f, 0f),
+                halfWidth = CocoonHalfWidth, halfHeight = CocoonHalfHeight,
+                wrap = wrap, open = open, gather = neck,
+                // (the scarf grows out of the bands as they come off him)
+                hidesScarf = open < 0.1f,
+            };
+        }
+
+        void Enter(LifePhase phase) { Phase = phase; PhaseTime = 0f; }
+
+        /// <summary>Dying he fell out of the level: there is no body to wind the scarf over.</summary>
+        bool Lost() => transform.position.y < player.KillY + 1f;
+
+        void Wind(in VeilCocoon.Look look) { if (veil != null) veil.Cocoon = look; }
+
+        Vector3 Neck() => body != null && body.IsReady ? body.NeckPosition : transform.position + Vector3.up * 1f;
+
+        void Show(bool shown) { if (visualRoot != null && visualRoot.gameObject.activeSelf != shown) visualRoot.gameObject.SetActive(shown); }
+
+        IEnumerator DieAndRespawn(Vector2 knockback)
+        {
+            int facing = player.Motor != null ? player.Motor.Facing : 1;
+            FellForward = knockback.x * facing > 0.5f;
+            Enter(LifePhase.Dying);
             Died?.Invoke();
             if (veil != null)
             {
@@ -252,29 +358,103 @@ namespace CrimsonVeil.Combat
                 veil.SetForm(VeilForm.Flow);
                 veil.Disarmed = true;
             }
+            // (held - the Butcher's hook - he is let go; the keys do nothing: the body is thrown, falls and lies)
+            player.Holder = null;
+            player.Helpless = true;
+            CombatFx.HitStop(DeathHitStop);
+            CombatFx.Shake(0.8f);
             CombatFx.Burst(transform.position + Vector3.up * 1f, Vector2.up, CombatFx.Crimson, 60, 7f);
             // the crimson he carried stays where he fell, to be fetched back (dying again first, it is lost)
             if (HeroProgress.DeathLeavesCrimson) CrimsonCache.Leave(transform.position, HeroProgress.TakeAllCrimson());
             Mending = 0f;
-            if (visualRoot != null) visualRoot.gameObject.SetActive(false);
-            player.enabled = false;
 
-            yield return new WaitForSeconds(respawnDelay);
+            // he falls where the blow throws him, and lies
+            while (!Lost() && PhaseTime < FallLongest && !(PhaseTime >= FallTime && player.IsGrounded)) yield return null;
+            // (out of the level, or still falling after all that time: there is no body lying to wind it over)
+            bool lost = Lost() || !player.IsGrounded;
+            Vector3 middle = transform.position + Vector3.right * (facing * (FellForward ? LiesAheadOnHisFace : LiesAheadOnHisBack));
+            float floorY = transform.position.y;
 
-            player.enabled = true;
+            // the scarf winds over him...
+            Enter(LifePhase.Shrouded);
+            if (!lost)
+            {
+                GameSound.Play(Cue.Absorb);
+                while (PhaseTime < ShroudTime)
+                {
+                    Wind(ShroudLook(middle, floorY, PhaseTime / ShroudTime, 0f));
+                    yield return null;
+                }
+            }
+            // ...and lifts him away; the picture goes dark
+            Show(false);
+            for (float t = 0f; t < LiftTime; t += Time.deltaTime)
+            {
+                float k = Mathf.Clamp01(t / LiftTime);
+                if (!lost) Wind(ShroudLook(middle, floorY, 1f, k));
+                CrimsonVeil.UI.DeathCurtain.Level = k;
+                yield return null;
+            }
+            Wind(default);
+            CrimsonVeil.UI.DeathCurtain.Level = 1f;
+
+            // where he last rested: whole again, kneeling, the scarf wound round him
+            Enter(LifePhase.Cocooned);
+            Kneel = 1f;
             player.Respawn();
             Model.Restore();
             sinceHit = 999f;
             if (veil != null)
             {
                 veil.SetForm(VeilForm.Flow);
-                veil.Disarmed = false;
-                veil.Vitality = 1f;
+                veil.Vitality = 0f;
                 veil.Charge.Restore();
-                veil.Simulation.Reset(transform.position + Vector3.up * 1.5f);
             }
-            if (visualRoot != null) visualRoot.gameObject.SetActive(true);
+            Vector3 feet = transform.position;
+            facing = player.Motor != null ? player.Motor.Facing : 1;
+            bool inIt = false;
+            while (PhaseTime < CocoonFormTime + CocoonHoldTime)
+            {
+                float wrap = Mathf.Clamp01(PhaseTime / CocoonFormTime);
+                Wind(CocoonLook(feet, facing, wrap, 0f, feet + Vector3.up * 1f));
+                CrimsonVeil.UI.DeathCurtain.Level = 1f - Mathf.Clamp01(PhaseTime / (CocoonFormTime * 0.8f));
+                if (!inIt && wrap >= InTheCocoonAt)
+                {
+                    inIt = true;
+                    Show(true);
+                    if (veil != null) veil.Simulation.Reset(feet + Vector3.up * 0.9f);
+                }
+                yield return null;
+            }
+            CrimsonVeil.UI.DeathCurtain.Level = 0f;
+            if (!inIt) { Show(true); if (veil != null) veil.Simulation.Reset(feet + Vector3.up * 0.9f); }
+
+            // it comes undone into the scarf at his neck, and he stands up
+            Enter(LifePhase.Rising);
+            GameSound.Play(Cue.Absorb);
+            CombatFx.Burst(feet + Vector3.up * 0.9f, Vector2.up, CombatFx.Crimson, 30, 4f);
+            float riseAt = CocoonOpenTime * RiseFrom;
+            while (PhaseTime < riseAt + RiseTime)
+            {
+                Wind(CocoonLook(feet, facing, 1f, Mathf.Clamp01(PhaseTime / CocoonOpenTime), Neck()));
+                Kneel = 1f - Mathf.Clamp01((PhaseTime - riseAt) / RiseTime);
+                yield return null;
+            }
+            Kneel = 0f;
+            Wind(default);
+            player.Helpless = false;
+            if (veil != null) veil.Disarmed = false;
+            Enter(LifePhase.Alive);
+            RebirthCount++;
             Respawned?.Invoke();
+        }
+
+        void OnDisable()
+        {
+            // (the scene left in the middle of a death: nothing of it is carried on)
+            if (Phase == LifePhase.Alive) return;
+            CrimsonVeil.UI.DeathCurtain.Level = 0f;
+            if (veil != null) veil.Cocoon = default;
         }
     }
 }

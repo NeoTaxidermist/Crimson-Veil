@@ -523,6 +523,7 @@ namespace CrimsonVeil.Veil
             meshObject = new GameObject("VeilCloth");
             meshObject.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = meshObject.AddComponent<MeshRenderer>();
+            clothRenderer = mr;
             mr.sharedMaterial = material;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = false;
@@ -534,11 +535,17 @@ namespace CrimsonVeil.Veil
                 if (sh != null) dropMaterial = new Material(sh);
             }
             if (dropMaterial != null) drops = new VeilDrops(dropMaterial);
-            if (material != null) { shieldOrb = new VeilShieldOrb(material); weaponInk = new VeilWeaponInk(material, dropMaterial); }
+            if (material != null) { shieldOrb = new VeilShieldOrb(material); weaponInk = new VeilWeaponInk(material, dropMaterial); cocoon = new VeilCocoon(material); }
         }
 
         VeilDrops drops;
         VeilShieldOrb shieldOrb;
+        VeilCocoon cocoon;
+        MeshRenderer clothRenderer;
+        /// <summary>The cocoon's bands (v0.251.0), null before Start.</summary>
+        public VeilCocoon Cocoon => cocoon;
+        /// <summary>The loose scarf is drawn (not while it is wound into the cocoon).</summary>
+        public bool ClothDrawn => clothRenderer != null && clothRenderer.enabled;
         VeilWeaponInk weaponInk;
 
         /// <summary>How much of the weapon's dressing shows (VeilWeaponInk) when the veil is <paramref name="weapon"/> a
@@ -585,6 +592,7 @@ namespace CrimsonVeil.Veil
         {
             drops?.Destroy();
             shieldOrb?.Destroy();
+            cocoon?.Destroy();
             weaponInk?.Destroy();
             if (meshObject != null) Destroy(meshObject);
             if (mesh != null) Destroy(mesh);
@@ -648,6 +656,10 @@ namespace CrimsonVeil.Veil
             var sim = veil.Simulation;
             if (sim == null || mesh == null) return;
             using var marker = CrimsonVeil.Core.Perf.Begin(CrimsonVeil.Core.Perf.Id.VeilDraw);
+            // (v0.251.0) wound round him - a shroud, the cocoon - the scarf is those bands and is not drawn itself
+            var wound = veil.Cocoon;
+            cocoon?.Update(wound, Time.time);
+            if (clothRenderer != null && clothRenderer.enabled == wound.hidesScarf) clothRenderer.enabled = !wound.hidesScarf;
 
             var p = sim.Positions;
             int n = sim.Count;

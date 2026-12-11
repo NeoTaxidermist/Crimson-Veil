@@ -14,11 +14,12 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Musí se (rozhodnuto, čeká na práci)
 
-### Smrt a znovuzrození hrdiny v kokonu ze šály · L  [zadáno 2026-12-11, rozpracováno na Lenovu, větev `newPolish`]
+### Smrt a znovuzrození hrdiny v kokonu ze šály · L  [hotovo ve v0.251.0, čeká na posouzení uživatelem]
 - **Co:** lepší animace smrti hrdiny. Po smrti se hrdina znovu zrodí v pokleku, obalený kokonem ze šály; kokon se rozvine a hrdina vstane.
 - **Proč:** uživatel 2026-12-11: „Chci abys vylepsil animace smrti hrace. A bude se znovuzrozovat v pokleku jakoby obaleny v kokonu z saly a postavi se.“
 - **Dopady:** animace hrdiny (`Hero*`, mocap), šála (`Veil*`), oživení u oltáře a po pádu, kamera, testy `Hero`, `Veil`, `Combat`.
-- **Stav:** průzkum, jak smrt a oživení fungují dnes.
+- **Stav:** hotovo ve v0.251.0 (pád na záda nebo na obličej, rubáš, potemnění, kokon, poklek, vstání). Uživatel ještě neviděl; celý PlayMode se pustí po schválení vzhledu. Poznámky: `Docs/claude/hero-death-rebirth.md`.
+- **Otevřené otázky** jsou níže v sekci „Čeká na rozhodnutí uživatele“: délka smrti a kokon po pádu do propasti.
 
 ### Plastičtější tráva a terén, i ve zkušební místnosti · L  [zadáno 2026-12-11, na řadě po smrti hrdiny, větev `newPolish`]
 - **Co:** lepší textury trávy a terénu, aby nepůsobily ploše. Týká se úrovní i zkušební místnosti a hal bossů (šedé kvádry).
@@ -212,6 +213,20 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Stav:** první verze souboje je hotová (v0.122.0) a uživatel ji ještě nehrál.
 
 ## Čeká na rozhodnutí uživatele
+
+### Smrt hrdiny trvá 3,5 s: zkrátit? · S  [otázka od v0.251.0]
+- **Co:** od smrtelné rány do chvíle, kdy hráč zase ovládá hrdinu, uplyne asi 3,5 s (pád 1,2 s, rubáš a potemnění 0,6 s, kokon 0,5 s, rozvinutí a vstání 1 s, zastavení při ráně 0,2 s). Před v0.251.0 to bylo 1,4 s.
+- **Proč:** při opakovaných pokusech o bosse může delší čekání vadit. Animace ale potřebuje čas, aby byla čitelná.
+- **Možnosti:** nechat; zkrátit ležení a kokon (asi na 2,5 s); nebo dovolit stiskem přeskočit rovnou do kokonu.
+- **Dopady:** konstanty v `PlayerHealth`, test `HeroRebirthTests.ADeath_IsNotALongWait`.
+- **Stav:** čeká na uživatele.
+
+### Kokon i po pádu do propasti? · S  [otázka od v0.251.0]
+- **Co:** po pádu pod úroveň (`PlayerController.Fell`) se hrdina dál vrací okamžitě, bez kokonu. Kokon je jen po smrti zásahem.
+- **Proč:** pod úrovní není tělo, které by šála ovinula, a pád do propasti je častá drobná chyba při skákání; delší návrat by tam zdržoval.
+- **Možnosti:** nechat okamžitý návrat; nebo krátký kokon bez rubáše (asi 1,5 s).
+- **Dopady:** `PlayerController` (`Fell`, `Respawn`), `PlayerHealth`, testy `Motor` a `Hero`.
+- **Stav:** čeká na uživatele.
 
 ### Tráva v místnostech bossů: nechat, nebo zrušit? · S  [uživatel 2026-12-11: „Zatim nechat“, konečné rozhodnutí později]
 - **Co:** od v0.250.0 jde v pauze v místnosti bosse zapnout trávu na podlaze (tlačítko „Tráva: vypnutá / zapnutá“, i na telefonu). Je to přepínač na zkoušku vzhledu. Po rozhodnutí uživatele se buď tráva v halách nechá natrvalo (bez přepínače, nebo s přepínačem v Nastavení → Obraz), nebo se s přepínačem odstraní.
@@ -593,7 +608,8 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Návrh:** po každém běhu testů automaticky vrátit předchozí scénu, třeba editorovým skriptem na `TestRunnerApi` callback `RunFinished`.
 - **Dopady:** uživatel hraje v editoru mezi mými testy.
 
-### Nestabilní test šplhání šachtou · S  [návrh]
+### Nestabilní test šplhání šachtou · S  [vyřešeno ve v0.251.0]
+- **Vyřešeno:** příčinou nebyla délka snímků, ale scéna hry, kterou po sobě nechal předchozí test (`TestStage`, `Docs/claude/tests-leave-the-stage-clear.md`). Stejnou příčinu mělo dalších devět pádů v celém běhu po milníku `alpha_14`. Ověřeno cíleným během 158 testů; celý PlayMode se pustí po schválení vzhledu smrti hrdiny.
 - **Co:** `TraversalPlayTests.Shaft_CanBeClimbedByAlternatingWallJumps` padl v celém PlayMode na DELLu (v0.156.0): vystoupal 6,42 m, test chce víc než 7 m. Samostatně prochází a změny ve v0.156.0 jsou jen vizuální.
 - **Pravděpodobná příčina:** délka snímků v dlouhém běhu (stejně jako u arén bossů, viz zadrhnutí výše).
 - **Návrh:** omezit v testu `Time.maximumDeltaTime`, nebo měřit s `Time.captureFramerate`.

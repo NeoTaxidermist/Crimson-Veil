@@ -496,8 +496,10 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(HeroMocap.Death, pick.body.key);
             Assert.AreEqual(1f, pick.body.weight, 1e-5f);
             Assert.IsTrue(pick.upper.IsNone);
+            // (v0.251.0: back in life he kneels in the cocoon and rises out of it - the game's own pose, see
+            // HeroRebirthTests; he no longer gets up off his back by a captured clip)
             c = HeroMocap.Context.Default; c.sinceRespawn = 0.5f;
-            Assert.AreEqual(HeroMocap.GetUp, HeroMocap.Choose(Ground(), c).body.key);
+            Assert.AreNotEqual(HeroMocap.GetUp, HeroMocap.Choose(Ground(), c).body.key);
         }
 
         [Test]
@@ -580,7 +582,7 @@ namespace CrimsonVeil.Tests
                                         HeroMocap.Walk, HeroMocap.Run, HeroMocap.Sprint, HeroMocap.CrouchIdle, HeroMocap.Slide, HeroMocap.Dash,
                                         HeroMocap.HardLanding, HeroMocap.LandRoll, HeroMocap.Fall, HeroMocap.Flip, HeroMocap.WallJump,
                                         HeroMocap.HangCatch, HeroMocap.Swing, HeroMocap.SlashC, HeroMocap.ShieldBash, HeroMocap.BlockIdle,
-                                        HeroMocap.Block, HeroMocap.BowDraw, HeroMocap.BowAim, HeroMocap.BowShot, HeroMocap.Hurt, HeroMocap.Stagger, HeroMocap.Turn, HeroMocap.RunStop, HeroMocap.WhipA, HeroMocap.WhipB, HeroMocap.WhipC, HeroMocap.SpearB, HeroMocap.SpearC, HeroMocap.AirSlash, HeroMocap.DownStrike, HeroMocap.Death,
+                                        HeroMocap.Block, HeroMocap.BowDraw, HeroMocap.BowAim, HeroMocap.BowShot, HeroMocap.Hurt, HeroMocap.Stagger, HeroMocap.Turn, HeroMocap.RunStop, HeroMocap.WhipA, HeroMocap.WhipB, HeroMocap.WhipC, HeroMocap.SpearB, HeroMocap.SpearC, HeroMocap.AirSlash, HeroMocap.DownStrike, HeroMocap.Death, HeroMocap.DeathForward,
                                         HeroMocap.GetUp })
             {
                 Assert.IsTrue(lib.TryGet(key, out var e), key);

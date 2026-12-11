@@ -282,6 +282,17 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.251.0, větev `newPolish`: smrt a znovuzrození hrdiny v kokonu ze šály** (uživatel: „Chci abys vylepsil animace smrti hrace. A bude se znovuzrozovat v pokleku jakoby obaleny v kokonu z saly a postavi se.“):
+    - **Hotovo:** hrdina po smrtelné ráně padne na záda nebo na obličej, šála ho ovine jako rubáš a odnese, obraz potemní; u místa odpočinku se navine kokon, hrdina v něm klečí, kokon se rozvine do šály a hrdina vstane. Popis částí a úskalí: `Docs/claude/hero-death-rebirth.md`.
+    - **Čísla:** od rány do ovládání asi 3,5 s (dřív 1,4 s). Konstanty jsou v `PlayerHealth` (`FallTime`, `ShroudTime`, `LiftTime`, `CocoonFormTime`, `CocoonHoldTime`, `CocoonOpenTime`, `RiseTime`).
+    - **Čeká na uživatele:**
+      - posoudit vzhled (snímky jsem poslal, video ne);
+      - jestli celek zkrátit;
+      - jestli má kokon přijít i po pádu do propasti (teď okamžitý návrat).
+    - **Testy:** EditMode celý 838 z 838. PlayMode jen cíleně (158 testů, po úpravě meze zvuku seku všechny prošly). **Celý PlayMode pustit, až uživatel vzhled schválí.**
+    - **Úklid scén mezi testy:** `Tests/PlayMode/TestStage.cs`; každá nová třída, která načítá scénu, potřebuje `[UnityTearDown]` s `TestStage.Clear()` (`Docs/claude/tests-leave-the-stage-clear.md`). Deset pádů z celého běhu po milníku tím zmizelo.
+    - **Nahrávky (jen místně, necommitují se):** `TempReadmeMedia.M130_DeathAndRebirth`, `M131_DeathForward`, `M132_DeathAndRebirthInk`, `M133_KneelBare`; filmové políčka a `log.txt` s výškami kostí jsou ve scratchpadu `readme/death_*`.
+    - **Další na řadě:** plastičtější tráva a terén včetně zkušební místnosti (v0.252.0), pak APK na telefon.
   - **v0.250.2, milník `alpha_14` a nová větev `newPolish`** (uživatel: „Otaguj mi tu verzi a zamerguj ji do mainu. Pak si zaloz novou branch a budeme pracovat nad ni. Chci abys vylepsil animace smrti hrace. A bude se znovuzrozovat v pokleku jakoby obaleny v kokonu z saly a postavi se. A taky chci aby vylepsi textury travy a obecne terenu. Prijde mi to takove ploche. Tim myslim i v te testovaci mistnosti.“):
     - **Hotovo:** tag `alpha_14` na v0.250.2, `main` posunutý sem (fast-forward z `newBosses`), založená větev `newPolish`. Jméno větve jsem zvolil sám, uživatel ho může změnit.
     - **Úplné sady testů** pouštím hned po milníku na stejném stavu (uživatel k náhrobkům: „Ano je to dobre“ a sloučení do `main` beru jako schválení vzhledu vln). Výsledek zapíšu do další verze.

@@ -5,6 +5,7 @@ using UnityEngine;
 namespace CrimsonVeil.Tests
 {
     /// <summary>The Plague Doctor's rules without the engine (v0.120).</summary>
+    [Category("Combat")]
     public class PlagueLogicTests
     {
         static PlagueDoctor.State Pick(float d, out int step, bool cane = true, bool miasma = true, bool vial = true, bool vanish = true, bool faces = true, float above = 0f, bool crows = false)

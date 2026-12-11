@@ -22,6 +22,9 @@ namespace CrimsonVeil.Tests
         PlayerController pc;
         ScriptedInput input;
 
+        /// <summary>(v0.251.0) The scene a test loaded is not left for the classes run after this one.</summary>
+        [UnityTearDown] public IEnumerator LeaveTheStageClear() { yield return TestStage.Clear(); }
+
         [TearDown]
         public void TearDown() => CrimsonVeil.UI.PlaytestLog.WriteFiles = true;
 

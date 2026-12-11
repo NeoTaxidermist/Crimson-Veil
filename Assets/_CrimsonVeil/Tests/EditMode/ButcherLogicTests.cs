@@ -5,6 +5,7 @@ using UnityEngine;
 namespace CrimsonVeil.Tests
 {
     /// <summary>The Butcher's rules without the engine (v0.118): what he chooses, his phases, what a blow does to him.</summary>
+    [Category("Combat")]
     public class ButcherLogicTests
     {
         static Butcher.State Pick(float d, bool hook = true, bool grab = true, bool meat = true, bool spin = true, int phase = 1, float above = 0f, bool faces = true, bool behind = false)

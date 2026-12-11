@@ -25,6 +25,8 @@ Poznámky, které si Claude vedl během vývoje: pravidla od uživatele, rozhodn
 - [3D scarf state](crimson-veil-3d-veil-plan.md) – v0.74.0 on newFeatures, NOT merged to main until the user says; how to diagnose scarf kinks (harness + target-vs-cloth plots) and pitfalls
 - [Unity memory and restarts](unity-memory-watchdog.md) – garbage test ballooned Unity to 49 GB (fixed v0.57); watchdog for long jobs; restart Unity myself
 - [Unity slow reloads](unity-slow-reloads.md) – reload of the scripts grows 0.4 s with each (4.3 min after 8 days); Domain Reload Profiling in Editor.log; restart the editor, in auto mode the user has to
+- [Hero's death and rebirth](hero-death-rebirth.md) – v0.251.0: fall on his back or face, shroud, dark curtain, cocoon, kneel, rise; PlayerHealth.LifePhase, VeilCocoon, timings, pitfalls (Mathf.SmoothStep is not smoothstep), open questions
+- [Tests leave the stage clear](tests-leave-the-stage-clear.md) – a PlayMode class that loads a scene needs [UnityTearDown] TestStage.Clear(); ten failures seen only in the whole run came from a scene left loaded
 - [Test scope](crimson-veil-test-scope.md) – small changes: full EditMode + PlayMode of the touched area only; full PlayMode after bigger parts
 - [Clipping measure + ledge hold](crimson-veil-clipping-measure.md) – vertex-in-stone method, BakeMesh(mesh, true) pitfall, v0.81.0 ledge state and my open decisions
 - [Enemy rebuild](crimson-veil-enemy-rebuild.md) – rebuild each enemy to hero level, one per version, show each; wraith done v0.96; method + pitfalls

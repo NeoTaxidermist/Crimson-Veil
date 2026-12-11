@@ -147,7 +147,10 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(0, HeroProgress.Crimson, "he no longer carries it");
             Assert.IsNotNull(CrimsonCache.Current, "it lies where he fell");
             Assert.AreEqual(12, CrimsonCache.Current.Worth);
-            yield return Wait(2f);
+            // (v0.251.0: he falls, the scarf takes him, and he rises out of its cocoon where he rested)
+            float back = Time.time + 8f;
+            while (health.Reviving && Time.time < back) yield return null;
+            Assert.IsFalse(health.Reviving);
             Assert.IsTrue(health.IsAlive, "back at the spawn");
             controller.Teleport(new Vector3(6f, 0.05f, 0f));
             yield return Wait(0.3f);

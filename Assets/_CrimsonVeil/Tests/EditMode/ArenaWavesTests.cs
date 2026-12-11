@@ -10,6 +10,7 @@ namespace CrimsonVeil.Tests
     /// (v0.238.0, the user: "ty mechaniky musí vynucovat pohyb po aréně") The shapes of the bosses' waves without the
     /// engine: each leaves the hero one way out by moving, and none lets him stand.
     /// </summary>
+    [Category("Combat")]
     public class ArenaWavesTests
     {
         const float Left = -19.5f, Right = 19.5f;

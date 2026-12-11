@@ -30,7 +30,7 @@ namespace CrimsonVeil.Player
         // fighting
         public const string SlashA = "SlashA", SlashB = "SlashB", SlashC = "SlashC", Stab = "Stab", ShieldBash = "ShieldBash",
                             BlockIdle = "BlockIdle", Block = "Block", BowDraw = "BowDraw", BowAim = "BowAim", BowShot = "BowShot",
-                            Hurt = "Hurt", Stagger = "Stagger", Death = "Death";
+                            Hurt = "Hurt", Stagger = "Stagger", Death = "Death", DeathForward = "DeathForward";
         // turning and stopping out of a run
         public const string Turn = "Turn", RunStop = "RunStop";
         // the whip's lashes, the spear's combo, blows in the air
@@ -118,6 +118,10 @@ namespace CrimsonVeil.Player
             /// pulled up out of a run.</summary>
             public float sinceFlinch, sinceTurn, sinceStop;
             public bool dead, drawing, shieldHeld;
+            /// <summary>(v0.251.0) Dead, he fell on his face (struck from behind); else on his back.</summary>
+            public bool deathForward;
+            /// <summary>(v0.251.0) Reborn: 1 kneeling in the cocoon .. 0 on his feet - the game's own pose all through.</summary>
+            public float kneel;
             public float health01;
             /// <summary>The take-off speed of a jump (the rise is laid over it).</summary>
             public float jumpSpeed;
@@ -166,6 +170,31 @@ namespace CrimsonVeil.Player
         public const float WhipWeight = 0.85f;
         /// <summary>How much of their weight the captured cuts give up to the game's deep finishing stance.</summary>
         public const float SwordStanceYield = 0.65f;
+        /// <summary>(v0.251.0) Where in the captured fall (s) he is, so long after the blow that killed him: the clips
+        /// stand reeling a while first - that is skipped - and the fall itself is played a little faster, so that he
+        /// lies on the ground by PlayerHealth.FallTime.</summary>
+        public static float DeathClipTime(float sinceDeath, bool forward)
+        {
+            var keys = forward ? FallForward : FallBack;
+            float t = Mathf.Max(0f, sinceDeath);
+            for (int i = 1; i < keys.Length; i++)
+                if (t <= keys[i].x) return Mathf.Lerp(keys[i - 1].y, keys[i].y, Mathf.InverseLerp(keys[i - 1].x, keys[i].x, t));
+            var last = keys[keys.Length - 1];
+            return last.y + (t - last.x);
+        }
+        // (seconds since the blow, seconds into the clip) On his back: the flinch as it is, the second of leaning
+        // back with an arm thrown up in a fifth of one, the fall itself a quarter faster - down by 0.9 s. On his
+        // face: the flinch, the second of reeling on one leg in a fifth, down on his knees, the half second he
+        // kneels there all but skipped, then on to his face - down by 0.9 s - and the second his leg is left kicked
+        // up behind him in a third of one (it stuck out of the shroud).
+        static readonly Vector2[] FallBack =
+            { new Vector2(0f, 0f), new Vector2(0.12f, 0.15f), new Vector2(0.3f, 1f), new Vector2(0.9f, 1.75f) };
+        static readonly Vector2[] FallForward =
+            { new Vector2(0f, 0f), new Vector2(0.1f, 0.2f), new Vector2(0.28f, 1f), new Vector2(0.55f, 1.35f),
+              new Vector2(0.63f, 1.9f), new Vector2(0.9f, 2.2f), new Vector2(1.2f, 3.1f) };
+        /// <summary>By when (s after the blow) he lies on the ground, either way.</summary>
+        public const float DownAfter = 1.2f;
+
         public const float HardLandingTime = 0.75f, LandRollTime = 1.2f, WallJumpTime = 0.55f, HangCatchTime = 0.45f,
                            HurtTime = 0.55f, BlockTime = 0.5f, GetUpTime = 2.5f,
                            StaggerTime = 0.8f, TurnTime = 0.6f, StopTime = 0.8f;
@@ -222,8 +251,10 @@ namespace CrimsonVeil.Player
 
         static Choice Body(in HeroState s, in Context c)
         {
-            if (c.dead) return new Choice { key = Death, bySeconds = true, seconds = c.sinceDeath, weight = 1f };
-            if (c.sinceRespawn < GetUpTime && s.grounded) return new Choice { key = GetUp, bySeconds = true, seconds = c.sinceRespawn + 0.3f, weight = 0.9f };
+            if (c.dead) return new Choice { key = c.deathForward ? DeathForward : Death, bySeconds = true, seconds = DeathClipTime(c.sinceDeath, c.deathForward), weight = 1f };
+            // (v0.251.0: reborn he kneels in the cocoon and rises out of it - HeroPoseSolver.RisePose, the game's own;
+            // until then he got up off his back by a captured clip, with nothing to say why he lay there)
+            if (c.kneel > 0.001f) return Choice.None;
             // (the captured mantle folds over the lip and ends crouched on the top, the game's stands up: the trunk stays
             // half the game's, and from halfway up the game takes over)
             if (s.climbing) return new Choice { key = Mantle, driven = true, time01 = s.climbProgress, weight = 0.85f * MantleHandOver(s.climbProgress), mask = Mask.Gait };
@@ -338,7 +369,7 @@ namespace CrimsonVeil.Player
 
         static Choice Upper(in HeroState s, in Context c)
         {
-            if (c.dead || s.hanging || s.climbing || s.swinging) return Choice.None;
+            if (c.dead || c.kneel > 0.001f || s.hanging || s.climbing || s.swinging) return Choice.None;
             if (s.attackForm == VeilForm.Bow && (s.attacking || c.drawing))
             {
                 // (only the drawing arm: the procedural bow arm aims wherever the game aims, level or steep)

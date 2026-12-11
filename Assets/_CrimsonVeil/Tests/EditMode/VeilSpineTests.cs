@@ -8,6 +8,7 @@ namespace CrimsonVeil.Tests
     /// The loose scarf's spine (VeilSpine) is the concept's S (ArtSource/ref/veil/veil_forms_v1.png): down behind the
     /// shoulder, up again to about the neck, down into the whorls - smooth, slow, and only gently moved by the hero.
     /// </summary>
+    [Category("Veil")]
     public class VeilSpineTests
     {
         [Test]

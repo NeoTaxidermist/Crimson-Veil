@@ -4,6 +4,7 @@ using NUnit.Framework;
 namespace CrimsonVeil.Tests
 {
     /// <summary>The Jester's rules without the engine (v0.122).</summary>
+    [Category("Combat")]
     public class JesterLogicTests
     {
         static Jester.State Pick(float d, out int step, bool knives = true, bool flip = true, bool stab = true, bool laugh = true, bool split = true, bool faces = true, float above = 0f)

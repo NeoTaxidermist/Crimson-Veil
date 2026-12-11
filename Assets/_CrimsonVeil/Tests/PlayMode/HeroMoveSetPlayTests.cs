@@ -1751,6 +1751,259 @@ namespace CrimsonVeil.Tests
             yield return Wait(0.5f);
             Assert.IsTrue(played.Contains(HeroMocap.Stagger) || playedUpper.Contains(HeroMocap.Hurt), "he reels from it");
         }
+
+        // --- death and rebirth (v0.251.0) ------------------------------------------------------------------------
+        // (the user: "Chci abys vylepsil animace smrti hrace. A bude se znovuzrozovat v pokleku jakoby obaleny v kokonu
+        // z saly a postavi se.")
+
+        static readonly Vector3 Rest = new Vector3(2f, 0.05f, 0f);
+
+        IEnumerator Face(int dir)
+        {
+            input.moveX = dir;
+            yield return Wait(0.15f);
+            input.moveX = 0f;
+            yield return Wait(0.7f);
+            Assert.AreEqual(dir, controller.Motor.Facing);
+            played.Clear(); playedUpper.Clear();
+        }
+
+        /// <summary>A blow no scarf takes, that kills: from the front (it throws him back) or from behind.</summary>
+        bool Slay(float knockX)
+            => health.ReceiveHit(new DamageInfo { amount = 99f, kind = DamageKind.Doom, knockback = new Vector2(knockX, 2.5f), source = root, point = Pos + Vector3.up });
+
+        bool BodyShown => head.gameObject.activeInHierarchy;
+
+        /// <summary>Every bone of his (hair and cloth too).</summary>
+        List<Transform> Bones()
+        {
+            var bones = new List<Transform>();
+            foreach (var b in player.GetComponentInChildren<HeroAnimator>(true).Model.GetComponentsInChildren<Transform>(true))
+                if (b.GetComponent<Renderer>() == null) bones.Add(b);
+            return bones;
+        }
+
+        /// <summary>The bone a closed <paramref name="look"/> leaves out, if any.</summary>
+        static string LeftOut(VeilCocoon.Look look, List<Transform> bones)
+        {
+            look.wrap = 1f; look.open = 0f;
+            foreach (var b in bones)
+                if (!VeilCocoon.Covers(look, b.position))
+                    return $"{b.name} at {b.position.x - look.centre.x:F2}, {b.position.y - (look.centre.y - look.halfHeight):F2} from its foot's middle";
+            return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Slain_HeFallsOnHisBack_LiesHelpless_AndTheScarfWindsOverHim()
+        {
+            yield return StartAt(new Vector3(-8f, 0.05f, 0f));
+            controller.SetSpawnPoint(Rest);
+            yield return Face(1);
+            var cloth = veil.GetComponent<VeilRenderer>();
+            var bones = Bones();
+            float t0 = Time.time, from = Pos.x;
+            Assert.IsTrue(Slay(-5f), "the blow lands");
+            Assert.AreEqual(PlayerHealth.LifePhase.Dying, health.Phase);
+            Assert.IsFalse(health.IsAlive);
+            Assert.IsFalse(health.FellForward);
+            Assert.IsTrue(controller.Helpless);
+            // he is seen to fall and lie (he was gone at the blow), and no key moves him
+            input.moveX = 1f; input.jump = true; input.jumpHeld = true; input.dash = true;
+            bool hidden = false; float furthest = Pos.x;
+            yield return Until(() => health.Phase != PlayerHealth.LifePhase.Dying, 4f, () => { hidden |= !BodyShown; furthest = Mathf.Max(furthest, Pos.x); });
+            float fell = Time.time - t0;
+            Assert.AreEqual(PlayerHealth.LifePhase.Shrouded, health.Phase);
+            Assert.IsFalse(hidden, "his body is seen all the while");
+            Assert.That(fell, Is.InRange(PlayerHealth.FallTime - 0.02f, PlayerHealth.FallTime + 0.4f), "the fall and a moment lying there");
+            Assert.IsTrue(played.Contains(HeroMocap.Death), "the captured fall on his back");
+            Assert.IsFalse(played.Contains(HeroMocap.DeathForward));
+            Assert.Less(HeadHeight, 0.5f, "he lies on the ground");
+            Assert.IsTrue(controller.IsGrounded);
+            Assert.Less(furthest, from + 0.1f, "thrown back by the blow: the keys walked him nowhere");
+            Assert.Less(Pos.x, from - 0.15f, "thrown back by the blow");
+            Assert.Less(veil.Vitality, 0.2f, "the scarf has gone dim and drawn in");
+            Assert.IsFalse(Slay(-5f), "dead, no blow lands on him");
+            // the scarf winds over him where he lies - long and low, on the ground, all of him under it - and there is
+            // no other scarf meanwhile; it lifts him away and the picture goes dark
+            bool wound = false, scarfGone = false; string leftOut = null; float dark = 0f, drawn = 0f;
+            VeilCocoon.Look shroud = default;
+            yield return Until(() => health.Phase != PlayerHealth.LifePhase.Shrouded, 3f, () =>
+            {
+                var look = veil.Cocoon;
+                if (look.Shown && look.open <= 0f && BodyShown)
+                {
+                    wound = true; shroud = look;
+                    leftOut = leftOut ?? LeftOut(look, bones);
+                    if (look.wrap > 0.5f) scarfGone |= !cloth.ClothDrawn && cloth.Cocoon.Visible;
+                }
+                dark = Mathf.Max(dark, CrimsonVeil.UI.DeathCurtain.Level);
+                drawn = Mathf.Max(drawn, CrimsonVeil.UI.DeathCurtain.Shown);
+            });
+            Assert.IsTrue(wound, "the scarf winds over him");
+            Assert.IsNull(leftOut, "all of him is under it");
+            Assert.Greater(shroud.halfWidth, shroud.halfHeight * 2.5f, "long and low");
+            Assert.That(shroud.centre.y - shroud.halfHeight, Is.InRange(-0.15f, 0.1f), "it lies on the ground");
+            Assert.IsTrue(scarfGone, "it is the scarf: no other is drawn");
+            Assert.Greater(dark, 0.85f, "the picture goes dark as it lifts him away");
+            Assert.Greater(drawn, 0.6f, "(on the HUD's curtain, the same frame)");
+            Assert.AreEqual(PlayerHealth.LifePhase.Cocooned, health.Phase);
+        }
+
+        [UnityTest]
+        public IEnumerator StruckFromBehind_HeFallsOnHisFace_NoLegLeftInTheAir()
+        {
+            yield return StartAt(new Vector3(-8f, 0.05f, 0f));
+            controller.SetSpawnPoint(Rest);
+            yield return Face(1);
+            var bones = Bones();
+            float from = Pos.x;
+            Assert.IsTrue(Slay(5f));
+            Assert.IsTrue(health.FellForward, "struck in the back");
+            bool hidden = false;
+            yield return Until(() => health.Phase != PlayerHealth.LifePhase.Dying, 4f, () => hidden |= !BodyShown);
+            Assert.IsFalse(hidden);
+            Assert.IsTrue(played.Contains(HeroMocap.DeathForward), "the captured fall on his face");
+            Assert.IsFalse(played.Contains(HeroMocap.Death));
+            Assert.Less(HeadHeight, 0.45f, "on his face");
+            Assert.Greater(Pos.x, from + 0.15f, "thrown forward");
+            float top = 0f; string which = "";
+            foreach (var b in bones) if (b.position.y > top) { top = b.position.y; which = b.name; }
+            Assert.Less(top, 0.6f, "nothing of him is left in the air (the clip's leg, kicked up behind him): " + which);
+            // and the shroud takes all of him, lying the other way round
+            string leftOut = "never wound";
+            yield return Until(() => health.Phase != PlayerHealth.LifePhase.Shrouded, 3f, () =>
+            {
+                var look = veil.Cocoon;
+                if (look.Shown && look.open <= 0f && BodyShown) leftOut = leftOut == "never wound" ? LeftOut(look, bones) : leftOut;
+            });
+            Assert.IsNull(leftOut, "all of him is under the shroud");
+        }
+
+        [UnityTest]
+        public IEnumerator Reborn_HeKneelsInTheCocoonWhereHeRested_ItComesUndone_AndHeStandsUp()
+        {
+            yield return StartAt(new Vector3(-8f, 0.05f, 0f));
+            controller.SetSpawnPoint(Rest);
+            yield return Face(1);
+            var cloth = veil.GetComponent<VeilRenderer>();
+            var bones = Bones();
+            int reborn = 0;
+            health.Respawned += () => reborn++;
+            float t0 = Time.time;
+            Assert.IsTrue(Slay(-5f));
+            yield return Until(() => health.Phase == PlayerHealth.LifePhase.Cocooned, 6f);
+            // where he last rested: whole again, kneeling, not yet his own master
+            Assert.AreEqual(PlayerHealth.LifePhase.Cocooned, health.Phase);
+            Assert.AreEqual(Rest.x, Pos.x, 0.05f, "where he last rested");
+            Assert.IsTrue(health.IsAlive);
+            Assert.AreEqual(health.Model.Max, health.Model.Current, 1e-3f, "whole again");
+            Assert.AreEqual(1f, health.Kneel, 1e-5f);
+            Assert.IsTrue(health.Reviving);
+            Assert.IsTrue(controller.Helpless);
+            input.moveX = 1f; input.jump = true; input.jumpHeld = true;
+            // the scarf winds round him and holds a breath, closed: he kneels in it, every bone of his inside, and there
+            // is no other scarf; no blow reaches him
+            bool held = false, scarfGone = true, struck = false; string leftOut = null; float kneeling = 0f;
+            yield return Until(() => health.Phase != PlayerHealth.LifePhase.Cocooned, 3f, () =>
+            {
+                var look = veil.Cocoon;
+                if (!BodyShown || look.wrap < 0.999f) return;   // (still winding: he is not in it yet)
+                held = true;
+                kneeling = HeadHeight;
+                leftOut = leftOut ?? LeftOut(look, bones);
+                scarfGone &= !cloth.ClothDrawn && cloth.Cocoon.Visible;
+                struck |= Slay(-5f);
+            });
+            Assert.IsTrue(held, "the cocoon closes round him and holds");
+            Assert.IsNull(leftOut, "all of him is inside it");
+            Assert.That(kneeling, Is.InRange(0.6f, 1.15f), "he kneels in it");
+            Assert.IsTrue(scarfGone, "it is the scarf: no other is drawn");
+            Assert.IsFalse(struck, "no blow reaches him in it");
+            Assert.Less(CrimsonVeil.UI.DeathCurtain.Level, 0.05f, "the dark has lifted");
+            Assert.AreEqual(Rest.x, Pos.x, 0.05f, "the keys do nothing");
+            // it comes undone from the top down into the scarf at his neck: he is seen kneeling, then rises - only up
+            Assert.AreEqual(PlayerHealth.LifePhase.Rising, health.Phase);
+            float last = HeadHeight, sank = 0f; bool kneltBare = false, scarfBack = false;
+            yield return Until(() => health.Phase != PlayerHealth.LifePhase.Rising, 3f, () =>
+            {
+                sank = Mathf.Max(sank, last - HeadHeight); last = HeadHeight;
+                var look = veil.Cocoon;
+                if (health.Kneel > 0.95f && look.open > 0f && !VeilCocoon.Covers(look, head.position)) kneltBare = true;
+                if (look.open > 0.3f) scarfBack |= cloth.ClothDrawn;
+            });
+            float took = Time.time - t0;
+            Assert.AreEqual(PlayerHealth.LifePhase.Alive, health.Phase);
+            Assert.IsTrue(kneltBare, "the bands are off his head while he still kneels");
+            Assert.IsTrue(scarfBack, "the scarf is his again");
+            Assert.Less(sank, 0.03f, "rising, he never sinks back");
+            Assert.Greater(HeadHeight, 1.45f, "on his feet");
+            Assert.AreEqual(0f, health.Kneel, 1e-5f);
+            Assert.IsFalse(controller.Helpless);
+            Assert.IsFalse(veil.Disarmed);
+            Assert.IsFalse(veil.Cocoon.Shown);
+            Assert.AreEqual(1, health.RebirthCount);
+            Assert.AreEqual(1, reborn);
+            Assert.IsFalse(played.Contains(HeroMocap.GetUp), "he no longer gets up off his back");
+            float whole = PlayerHealth.DeathSeconds + PlayerHealth.RebirthSeconds;
+            Assert.That(took, Is.InRange(whole - 0.1f, whole + 0.6f), "from the blow to his own master again");
+            // the keys are his again
+            yield return Wait(0.6f);
+            Assert.Greater(Pos.x, Rest.x + 1f, "he runs on");
+            Assert.IsFalse(cloth.Cocoon.Visible, "nothing of the cocoon is left");
+            Assert.IsTrue(cloth.ClothDrawn);
+        }
+
+        [UnityTest]
+        public IEnumerator SlainInTheAir_HeComesDownBeforeTheScarfTakesHim()
+        {
+            yield return StartAt(new Vector3(-8f, 0.05f, 0f));
+            controller.SetSpawnPoint(Rest);
+            controller.Teleport(new Vector3(-8f, 30f, 0f));
+            yield return null;
+            float t0 = Time.time;
+            Assert.IsTrue(Slay(-5f));
+            yield return Until(() => health.Phase != PlayerHealth.LifePhase.Dying, 5f);
+            Assert.AreEqual(PlayerHealth.LifePhase.Shrouded, health.Phase);
+            Assert.Greater(Time.time - t0, PlayerHealth.FallTime + 0.1f, "a long way down: longer than the fall of a man standing");
+            Assert.IsTrue(controller.IsGrounded, "he came down first");
+            Assert.Less(Pos.y, 0.3f);
+            // the shroud is wound on the floor he came down on
+            VeilCocoon.Look shroud = default;
+            yield return Until(() => health.Phase != PlayerHealth.LifePhase.Shrouded, 3f, () => { if (veil.Cocoon.Shown && veil.Cocoon.open <= 0f) shroud = veil.Cocoon; });
+            Assert.IsTrue(shroud.wrap > 0f, "the scarf winds over him");
+            Assert.That(shroud.centre.y - shroud.halfHeight, Is.InRange(-0.15f, 0.3f), "on the floor");
+            yield return Until(() => health.Phase == PlayerHealth.LifePhase.Alive, 6f);
+            Assert.AreEqual(PlayerHealth.LifePhase.Alive, health.Phase);
+            Assert.AreEqual(Rest.x, Pos.x, 0.05f);
+        }
+
+        [UnityTest]
+        public IEnumerator SlainOverNothing_ThereIsNoBodyToWind_HeIsRebornAllTheSame()
+        {
+            yield return StartAt(new Vector3(-8f, 0.05f, 0f));
+            controller.SetSpawnPoint(Rest);
+            int fell = 0;
+            controller.Fell += () => fell++;
+            // (beyond the floor's end)
+            controller.Teleport(new Vector3(80f, 3f, 0f));
+            yield return null;
+            Assert.IsTrue(Slay(5f));
+            bool shroud = false; float dark = 0f;
+            yield return Until(() => health.Phase == PlayerHealth.LifePhase.Cocooned, 8f, () =>
+            {
+                shroud |= health.Phase == PlayerHealth.LifePhase.Shrouded && veil.Cocoon.Shown;
+                dark = Mathf.Max(dark, CrimsonVeil.UI.DeathCurtain.Level);
+            });
+            Assert.AreEqual(PlayerHealth.LifePhase.Cocooned, health.Phase);
+            Assert.IsFalse(shroud, "no shroud is wound in the air over nothing");
+            Assert.Greater(dark, 0.85f, "the picture goes dark all the same");
+            Assert.AreEqual(0, fell, "(dead already, the fall out of the level is not another respawn)");
+            Assert.AreEqual(Rest.x, Pos.x, 0.05f);
+            yield return Until(() => health.Phase == PlayerHealth.LifePhase.Alive, 5f);
+            Assert.AreEqual(PlayerHealth.LifePhase.Alive, health.Phase);
+            Assert.IsTrue(controller.IsGrounded);
+            Assert.Greater(HeadHeight, 1.45f, "on his feet where he rested");
+        }
     }
 
     /// <summary>A thing to strike: counts the blows that land on it and keeps the last one's knock.</summary>

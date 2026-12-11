@@ -314,6 +314,10 @@ namespace CrimsonVeil.Veil
         /// <summary>The veil's glow (0..1): dimmed while smothered by ash. (Life itself is shown by the HUD.)</summary>
         public float Vitality { get; set; } = 1f;
 
+        /// <summary>(v0.251.0) The scarf wound round him: a shroud over where he fell, the cocoon he kneels in reborn.
+        /// Set by PlayerHealth each frame of a death, drawn by VeilRenderer (<see cref="VeilCocoon"/>).</summary>
+        public VeilCocoon.Look Cocoon { get; set; }
+
         /// <summary>How much of the loose scarf there is (0..1): the lesser of its glow and its strength.</summary>
         public float LooseReach => Mathf.Min(Mathf.Clamp01(Vitality), Mathf.Lerp(0.3f, 1f, Charge != null ? Charge.Value : 1f));
 

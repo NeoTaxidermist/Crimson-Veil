@@ -7,6 +7,7 @@ namespace CrimsonVeil.Tests
 {
     /// <summary>(v0.246.0, the user: "začni ty verze číslovat ať je vidět co je to za verzi") The game's version is the top
     /// released section of the CHANGELOG, stamped into the player settings; the phone's version code grows with it.</summary>
+    [Category("Tools")]
     public class VersionStampTests
     {
         [Test]

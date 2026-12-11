@@ -15,6 +15,7 @@ namespace CrimsonVeil.Tests
     /// reached within its warning with time to read it; its rows and the beats that take turns leave time to move on;
     /// and what a boss's waves hold its hall with (<see cref="ArenaWaves.Schedule"/>) keeps one thing after the other.
     /// </summary>
+    [Category("Combat")]
     public class WaveFairnessTests
     {
         const float Left = -19.5f, Right = 19.5f, HeroHalf = 0.28f;

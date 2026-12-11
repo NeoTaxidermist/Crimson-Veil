@@ -508,7 +508,11 @@ namespace CrimsonVeil.EditorTools
 
         /// <summary>Bakes every entry of the library's recipe (<see cref="HeroMocapRecipe"/>) and writes the library.</summary>
         [MenuItem("Crimson Veil/Mocap/Bake hero clips")]
-        public static string BakeAll()
+        public static string BakeAll() => BakeOnly(null);
+
+        /// <summary>(v0.251.0) Bakes only the recipe's entries with these keys (null: all of them); the others keep the
+        /// clips they have - a new clip is added without every other one being written again.</summary>
+        public static string BakeOnly(ICollection<string> only)
         {
             if (!AssetDatabase.IsValidFolder(SourceDir)) return "no mocap sources (ArtSource/mocap is outside git: copy it to " + SourceDir + ")";
             ConfigureSources();
@@ -523,6 +527,11 @@ namespace CrimsonVeil.EditorTools
             if (lib.entries != null) foreach (var e in lib.entries) if (e.clip != null) before[e.key] = e;
             foreach (var r in HeroMocapRecipe.All)
             {
+                if (only != null && !only.Contains(r.key))
+                {
+                    if (before.TryGetValue(r.key, out var same)) entries.Add(same);
+                    continue;
+                }
                 var (file, clipName) = SourceOf(r.source);
                 if (AssetDatabase.LoadMainAssetAtPath(SourceDir + "/" + file) == null)
                 {
@@ -647,6 +656,8 @@ namespace CrimsonVeil.EditorTools
             I(HeroMocap.Turn, "Running Turn 180.fbx", hips: Gnd),
             I(HeroMocap.RunStop, LB + "standing run forward stop.fbx", hips: Gnd, from: 0.3f),   // (from the first foot down: before it the stride was in the air)
             I(HeroMocap.Death, SS + "sword and shield death.fbx", hips: Gnd),
+            // (v0.251.0) struck from behind he falls on his face
+            I(HeroMocap.DeathForward, LB + "standing death forward 01.fbx", hips: Gnd),
         };
     }
 }

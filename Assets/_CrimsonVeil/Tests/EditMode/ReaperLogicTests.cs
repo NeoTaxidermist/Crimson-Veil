@@ -4,6 +4,7 @@ using NUnit.Framework;
 namespace CrimsonVeil.Tests
 {
     /// <summary>The Reaper's rules (v0.148): what he starts, when blows land on him, his phases, the countdown's clock.</summary>
+    [Category("Combat")]
     public class ReaperLogicTests
     {
         static ReaperLogic.Situation At(float d) => new ReaperLogic.Situation { sees = true, facesHero = true, distance = d, phase = 1 };

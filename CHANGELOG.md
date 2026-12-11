@@ -5,6 +5,28 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.251.0] – 2026-12-11
+### Přidáno
+- **Smrt hrdiny se odehraje a hrdina se znovu zrodí v kokonu ze šály** (uživatel: „Chci abys vylepsil animace smrti hrace. A bude se znovuzrozovat v pokleku jakoby obaleny v kokonu z saly a postavi se.“). Dřív po smrtelné ráně zmizel v obláčku a za 1,4 s stál u oltáře.
+  - **Pád:** rána zepředu ho srazí na záda, rána zezadu na obličej (nový zachycený pád `DeathForward`). Oba pády jsou přečasované (`HeroMocap.DeathClipTime`): zachycené klipy první vteřinu jen vrávorají, teď leží na zemi do 1,2 s. Zabitý ve vzduchu nejdřív dopadne.
+  - **Rubáš:** tělo zůstane ležet, šála z něj vyprchá, ovine ho jako nízký rubáš a odnese pryč. Obraz přitom na okamžik potemní do vínové (`DeathCurtain` na HUD).
+  - **Kokon:** tam, kde naposledy odpočíval, se od země navine kokon ze šály (`VeilCocoon`: 15 pásů na zvonovitém tvaru s širokou patou). Hrdina v něm klečí na jednom koleni, se skloněnou hlavou a zkříženýma rukama.
+  - **Vstání:** kokon se shora rozvine do šály u krku a hrdina vstane, hlava jde nahoru první (`HeroPoseSolver.KneelPose`, `HalfRisenPose`, `RisePose`).
+  - **Bezmoc:** po celou dobu ho hráč neovládá, nic nesešle, nejde zranit a neaktivuje oltář (`PlayerController.Helpless`, `PlayerHealth.Reviving`).
+  - **Délka:** od rány do ovládání asi 3,3 s herního času a 0,2 s zastavení při ráně (pád 1,2 s, rubáš 0,6 s, kokon 0,5 s, rozvinutí a vstání 1 s). Test hlídá, aby celek nepřesáhl 4 s.
+  - **Pád do propasti** zůstává okamžitým návratem jako dřív (není tělo, které by šála ovinula). Jestli má i tam být kokon, je otázka v `Docs/Backlog.md`.
+  - Vzhled ještě neviděl uživatel; kontroloval jsem ho na snímcích po dvou snímcích hry v obou vzhledech (vlastní barvy i tuš).
+### Opraveno
+- **Pásy kokonu byly vidět celé a bledé ještě před navinutím** (první desetinu vteřiny duch celého kokonu) a po navinutí kryly jen z poloviny, takže hrdina prosvítal. Příčina: `Mathf.SmoothStep(a, b, t)` je interpolace mezi a a b, ne shaderový `smoothstep`. Nová `VeilCocoon.Edge` a test, který počítá viditelné vrcholy sítě.
+- **Testy, které načtou scénu hry, po sobě uklidí** (`Tests/PlayMode/TestStage.cs`, sedm tříd). Scéna dřív zůstala načtená a další třídy testů běžely v ní: vedle jejího hrdiny, na jejím terénu, mezi jejími tvory. Proto po milníku `alpha_14` padalo v celém PlayMode deset testů, které samostatně prošly (šála `VeilSmoothness` 3, vlny Smrtky 3, Morový doktor, šachta, tunel se štítem, zvuk seku).
+- **Zastaralé testy srovnané se hrou:** kolena při seku pod nohy (`VeilAimTests`, hluboký výpad od v0.197), tvoření meče za 0,08 s (`VeilMeltTests`), luk mířený nahoru (`LedgeStanceBowTests`, záklon je od v0.210 na kostech) a zvuk seku (`HeroSoundsPlayTests`: mez 0,05 s proti skutečným 0,045 s od rychlého seku v0.195).
+- **17 tříd EditMode testů nemělo kategorii**, takže se při běhu podle kategorií nepustily nikdy. Dostaly ji (`Combat`, `Veil`, `UI`, `World`, `Camera`, `Tools`).
+### Testy
+- **Po milníku `alpha_14` (stav v0.250.2), celé sady:** EditMode 825 z 828 (tři zastaralé testy výše), PlayMode 334 z 344 (deset pádů z neuklizené scény, viz výše).
+- **Teď:** EditMode celý 838 z 838. PlayMode cíleně: 158 testů (sedm tříd, které načítají scény, a `HeroMoveSet`, `HeroSounds`, `PlagueDoctor`, `ReaperWaves`, `Traversal`, `VeilSmoothness`, `Combat`, `Casting`, `Progress`, `HitFeel`, `HudRedraw`), prošlo 157; padl jen zvuk seku na staré mezi a po její úpravě prošel (`HeroSoundsPlayTests` 4 ze 4).
+- **Nové testy:** `HeroRebirthTests` (10, EditMode: poklek, vstání, tvar a navíjení kokonu, síť kokonu, rubáš, délka smrti, zachycené pády, výběr klipu) a pět v `HeroMoveSetPlayTests` na skutečném prefabu hrdiny (pád na záda, pád na obličej, znovuzrození v kokonu, smrt ve vzduchu, smrt nad propastí).
+- Celý PlayMode se po těchto změnách nepouštěl: vzhled ještě neschválil uživatel (plné běhy až po schválení).
+
 ## [0.250.2] – 2026-12-11
 ### Změněno
 - Milník `alpha_14` (uživatel: „Otaguj mi tu verzi a zamerguj ji do mainu. Pak si zaloz novou branch a budeme pracovat nad ni.“).

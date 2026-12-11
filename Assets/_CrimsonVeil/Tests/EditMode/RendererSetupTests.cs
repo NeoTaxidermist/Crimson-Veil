@@ -6,6 +6,7 @@ namespace CrimsonVeil.Tests
 {
     /// <summary>The ink grade over the picture reads the depth: every renderer asks for it itself (v0.205.4). The phone's
     /// pipeline makes no depth texture of its own, and without one the grade laid bare paper over the whole world.</summary>
+    [Category("Camera")]
     public class RendererSetupTests
     {
         [TestCase("Mobile_Renderer")]

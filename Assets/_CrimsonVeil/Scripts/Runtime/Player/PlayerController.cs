@@ -45,6 +45,14 @@ namespace CrimsonVeil.Player
         /// weapons still strike - and each press of jump or dash is a struggle (<see cref="Struggles"/>). Null: free.
         /// </summary>
         public System.Func<Vector3> Holder { get => holder; set { holder = value; Struggles = 0; } }
+        /// <summary>
+        /// Helpless (v0.251.0): dying, and kneeling in the cocoon until he has risen - the keys do nothing, the body is
+        /// still the world's (it is thrown, it falls, it lands). Fallen out of the level so, he is not put back by the
+        /// fall: PlayerHealth takes him to where he last rested.
+        /// </summary>
+        public bool Helpless { get; set; }
+        /// <summary>Below this height he has fallen out of the level.</summary>
+        public float KillY => killY;
         System.Func<Vector3> holder;
         /// <summary>Presses of jump or dash since he was taken hold of.</summary>
         public int Struggles { get; private set; }
@@ -151,6 +159,8 @@ namespace CrimsonVeil.Player
                 input.stand = InputSource.StandHeld;
             }
 
+            if (Helpless) input = new MotorInput();
+
             if (holder != null)
             {
                 if (input.jumpPressed || input.dashPressed) Struggles++;
@@ -215,7 +225,8 @@ namespace CrimsonVeil.Player
                 p.z = planeZ;
                 SetPosition(p);
             }
-            if (p.y < killY) { Fell?.Invoke(); Respawn(); }
+            // (helpless - dying - he is not put back by the fall: PlayerHealth sees him gone and takes him on)
+            if (p.y < killY && !Helpless) { Fell?.Invoke(); Respawn(); }
 
             UpdateFlip(dt);
             UpdateVisual(dt);

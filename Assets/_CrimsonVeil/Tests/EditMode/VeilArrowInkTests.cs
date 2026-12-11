@@ -6,6 +6,7 @@ namespace CrimsonVeil.Tests
 {
     /// <summary>The nocked arrow keeps its width whichever way it is aimed (v0.204, the user: "nějak problikávají
     /// šípy" - its width was laid up and down, so an arrow aimed up thinned to nothing and came and went with the aim).</summary>
+    [Category("Veil")]
     public class VeilArrowInkTests
     {
         [Test]

@@ -7,6 +7,7 @@ using UnityEngine;
 namespace CrimsonVeil.Tests
 {
     /// <summary>v0.114.13: the saved game - what is written is what comes back, nothing in the test room, a bad file is no save.</summary>
+    [Category("UI")]
     public class SaveGameTests
     {
         string path;

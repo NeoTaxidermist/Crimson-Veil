@@ -58,7 +58,7 @@ namespace CrimsonVeil.World
             if (here) Nearby = this;
             else if (Nearby == this) Nearby = null;
             // (not in the frame the altar was closed: the same F would open it again)
-            if (here && player.InputSource != null && player.InputSource.InteractPressed && CrimsonVeil.UI.AltarPanel.ClosedFrame != Time.frameCount)
+            if (here && !player.Helpless && player.InputSource != null && player.InputSource.InteractPressed && CrimsonVeil.UI.AltarPanel.ClosedFrame != Time.frameCount)
                 CrimsonVeil.UI.AltarPanel.Show();
         }
     }

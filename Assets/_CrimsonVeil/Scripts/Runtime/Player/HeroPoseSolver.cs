@@ -135,6 +135,8 @@ namespace CrimsonVeil.Player
         /// <summary>Rolling out of a hard landing; <see cref="rollProgress"/> 0..1 through it.</summary>
         public bool rolling;
         public float rollProgress;
+        /// <summary>(v0.251.0) Reborn: 1 kneeling in the cocoon .. 0 on his feet (PlayerHealth.Kneel).</summary>
+        public float kneel;
     }
 
     /// <summary>
@@ -302,6 +304,9 @@ namespace CrimsonVeil.Player
             else if (s.sliding) target = SlidePose(s.slideProgress);
             else if (s.crouching) target = CrouchPose(s.speed, Phase, time);
             else target = Standing(GroundPose(run), run);
+            // reborn he kneels in the cocoon, and rises out of it
+            bool kneeling = s.kneel > 0f && s.grounded;
+            if (kneeling) target = RisePose(target, 1f - s.kneel, time);
 
             // The weight of a start or a stop: the torso leans into the first steps or carries on over the planted
             // feet, the knees take it, the arms swing through and the head lags; then it all settles.
@@ -364,7 +369,8 @@ namespace CrimsonVeil.Player
             // neck, the toes, turning into a blow.
             target = HeroBodyMotion.Layer(target, s, Phase, run, time, attacking);
 
-            if (!initialised)
+            // (kneeling he is found so: he is not seen folding down into it from the pose he died in)
+            if (!initialised || (kneeling && s.kneel >= 0.999f))
             {
                 Current = target;
                 initialised = true;
@@ -470,6 +476,70 @@ namespace CrimsonVeil.Player
                 toeL = 8f + 26f * pushL, toeR = 8f + 26f * pushR,
                 armL = 32f - 18f * sinA * move, elbowL = 55f, armR = 24f + 18f * sinA * move, elbowR = 50f,
             };
+        }
+
+        /// <summary>How far (m) the hips sink kneeling on one knee.</summary>
+        public const float KneelDrop = 0.55f;
+
+        /// <summary>
+        /// Kneeling on one knee in the cocoon (v0.251.0, the user: "bude se znovuzrozovat v pokleku jakoby obaleny v
+        /// kokonu z saly"): the left foot set flat ahead with its knee up, the right knee and its toes on the ground,
+        /// the trunk curled over the raised knee, the head bowed, the arms crossed on the chest as the bands held them.
+        /// Tucked in: he sits back over the heel of the leg he kneels on (its shin under him, not laid out behind) -
+        /// the cocoon is no wider than a crouching man.
+        /// </summary>
+        public static HeroPose KneelPose(float time)
+        {
+            float breathe = Mathf.Sin(time * 1.6f);
+            float thighL = 100f, kneeL = 102f, thighR = 30f, kneeR = 122f;
+            return new HeroPose
+            {
+                // (the neck is asked for more than it shows: the body's layer keeps the head level over a bent back)
+                spine = 30f + breathe, chest = 20f + 0.5f * breathe, neck = 28f, head = 46f, bob = -KneelDrop,
+                thighL = thighL, kneeL = kneeL, footL = FlatFoot(thighL, kneeL), toeL = 4f,
+                // the knee on the ground, the shin laid back along it, the toes tucked under
+                thighR = thighR, kneeR = kneeR, footR = 2f, toeR = 55f,
+                armL = 30f, elbowL = 128f, armR = 22f, elbowR = 122f,
+                shoulderL = 14f, shoulderR = 14f, armOutL = -16f, armOutR = -16f,
+            };
+        }
+
+        /// <summary>Half way up out of the kneel: the weight thrown over the front foot, the back knee off the ground
+        /// under him and its heel up (not swung out behind into a lunge), the arms come loose, the head lifting.</summary>
+        public static HeroPose HalfRisenPose()
+        {
+            float thighL = 72f, kneeL = 84f, thighR = 6f, kneeR = 72f;
+            return new HeroPose
+            {
+                spine = 28f, chest = 8f, neck = 4f, head = 4f, bob = -0.28f,
+                thighL = thighL, kneeL = kneeL, footL = FlatFoot(thighL, kneeL),
+                thighR = thighR, kneeR = kneeR, footR = -20f, toeR = 40f,
+                armL = 18f, elbowL = 48f, armR = -10f, elbowR = 34f,
+            };
+        }
+
+        /// <summary>How far through the rise he is half risen, and by when his head is up.</summary>
+        public const float RiseMid = 0.5f, RiseHeadUp = 0.35f;
+
+        /// <summary>
+        /// Rising out of the kneel, <paramref name="t"/> 0 kneeling .. 1 standing as <paramref name="stand"/>: first the
+        /// head comes up and the arms let go, then he pushes up over the front foot and brings the back one in.
+        /// </summary>
+        public static HeroPose RisePose(in HeroPose stand, float t, float time)
+        {
+            t = Mathf.Clamp01(t);
+            var kneel = KneelPose(time);
+            if (t <= 0f) return kneel;
+            var half = HalfRisenPose();
+            float up = Mathf.SmoothStep(0f, 1f, (t - RiseMid) / (1f - RiseMid));
+            HeroPose p = t < RiseMid
+                ? HeroPose.Lerp(kneel, half, Mathf.SmoothStep(0f, 1f, t / RiseMid))
+                : HeroPose.Lerp(half, stand, up);
+            // the head leads: lifted in the first third, whatever the rest is doing
+            float look = Mathf.SmoothStep(0f, 1f, t / RiseHeadUp);
+            p.head = Mathf.Lerp(kneel.head, Mathf.Lerp(half.head, stand.head, up), look);
+            p.neck = Mathf.Lerp(kneel.neck, Mathf.Lerp(half.neck, stand.neck, up), look);
+            return p;
         }
 
         /// <summary>The foot angle (+ toes up) that keeps the sole level with the ground for a thigh and knee: the

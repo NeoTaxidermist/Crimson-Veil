@@ -16,6 +16,9 @@ namespace CrimsonVeil.Tests
     {
         [SetUp] public void SetUp() { Time.timeScale = 1f; InputBindings.BuildDefaultsForTests(); CrimsonVeil.Core.GameSettings.BeginTests(); }
 
+        /// <summary>(v0.251.0) The scene a test loaded is not left for the classes run after this one.</summary>
+        [UnityTearDown] public IEnumerator LeaveTheStageClear() { yield return TestStage.Clear(); }
+
         [TearDown]
         public void TearDown()
         {

@@ -9,6 +9,7 @@ namespace CrimsonVeil.Tests
     /// what it drew before: <see cref="VeilRenderer.ClampFolds"/> against the version it replaced, kept here word for word,
     /// on strands of every kind - curls, kinks, steps of no length, weapon parts - to the bit.
     /// </summary>
+    [Category("Veil")]
     public class VeilFoldTests
     {
         [Test]

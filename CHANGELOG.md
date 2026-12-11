@@ -5,6 +5,11 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.247.1] – 2026-12-11
+### Dokumentace
+- Předávka po v0.247.0 (`Docs/Rozpracovano.md`): APK v0.247.0 pro telefon je postavené a ke stažení, co čeká na uživatele a co dál. Hra se nemění; verze v menu příštího buildu bude 0.247.1.
+- Backlog: nová položka „Restart Unity kvůli pomalému načítání skriptů“ (čeká na rozhodnutí uživatele), u vln bossů zapsáno, že hratelnost čeká na posouzení na telefonu, a co se u Entových vln ještě liší od jeho koruny a kmene.
+
 ## [0.247.0] – 2026-12-11
 ### Změněno
 - **Vlny bossů dávají čas uhnout a nejdou proti sobě** (uživatel: „boss fight taky musí být hratelný. Teď mi přijde že věci co padají ze stropu nebo naopak vyskakují ze země mi nedávají moc šanci se jim vyhnout. Někdy dokonce oboje pošle přímo proti sobě. A to je fakt nehratelné“). Pravidla platí pro všech pět bossů s vlnami (Řezník, Morový doktor, Šašek, Kat, Ent) a jsou na jednom místě (`ArenaWaves`, u každého bosse rozvrh `ArenaWaves.Schedule`):

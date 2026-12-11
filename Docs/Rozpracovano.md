@@ -302,7 +302,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
       - Kůra kořenů jsou tahy stínovače, ne textura kmene s hlubokými nepravidelnými rýhami.
       - Kořeny vln jsou štíhlejší a podobnější jeden druhému (jeden trs otočený, zrcadlený a zvětšený) a mají karmínové špičky a trny, které Entovy vlastní kořeny nemají (záměrně: zraňují).
       - Pořád jsou to tvary z kódu; skutečné modely až na pokyn uživatele.
-    - **Dál:** APK v0.247.0 pro telefon, pak vlny Smrtky (podle stejných pravidel hratelnosti), podle uživatele.
+    - **APK v0.247.0** je postavené po commitu (`Builds/Android/CrimsonVeil-0.247.0.apk`, 202 MB, build 8,9 min) a nabízí ho stránka pro telefon. Unity je zpátky na MainMenu, cíl Windows.
+    - **Čeká na uživatele:** vyzkoušet hratelnost bossů na telefonu a říct, jestli výstrahy stačí; restartovat Unity (nebo mi restart povolit).
+    - **v0.247.1:** jen dokumentace (tahle předávka a Backlog: restart Unity, posouzení hratelnosti, rozdíly Entových vln). Hra je stejná jako v APK v0.247.0.
+    - **Dál:** vlny Smrtky (podle stejných pravidel hratelnosti), podle uživatele.
   - **v0.246.0, větev `newBosses` (uživatel: „Nejdřív mi dej zbuildit tuhle verzi pro android. A začni ty verze číslovat ať je vidět co je to za verzi. Ta verze bude propsaná i uvnitř hry v menu. To samé samozřejmě i ve verzi pro PC“):**
     - **Hotovo:** hlavní menu ukazuje vpravo dole verzi („v0.246.0“). Verze je nejvyšší vydaná sekce CHANGELOGu. `VersionStamp` (editor) ji propíše do `PlayerSettings.bundleVersion` a na telefonu i do čísla sestavení (0.246.0 = 246000) při každém buildu (telefon i PC) a při načtení skriptů. Dřív měla všechna APK verzi 0.1.0 a číslo 1.
     - **Snímky** (klip `TempReadmeMedia.M122_MenuVersion`, necommitovat): `scratchpad/readme/menuversion/menu_1920x1080.png` a `menu_2400x1080.png`.

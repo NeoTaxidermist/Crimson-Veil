@@ -57,7 +57,8 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - Šašek je hotový ve v0.242.0: diriguje a pouští popořadě propadla s panáky na péře (dvě sady střídavě), řadu pytlů s mezerou a loutky ve výšce hlavy. Modely jsou zatím tvary z kódu; skutečné modely přes koncept a TRELLIS až na pokyn uživatele.
   - Kat je hotový ve v0.243.0: vyhlásí dekret, zasekne sekeru do podlahy a pouští popořadě tři řady ostří gilotin (každá s mezerou o kus blíž k němu) a kůly z podlahy ve vlně od místa úderu. Ve v0.244.0 dostal skutečné modely z TRELLIS: pět různých ostří a tři druhy kůlů, vedle sebe nikdy stejné.
   - Ent je hotový ve v0.245.0: po tazích běžící kořeny (pod polovinou i zpět od zdí), hřeben vysokých trnitých houštin s mezerou (pod polovinou dvě řady) a větve z koruny ve dvou sadách střídavě. Pod pětinou vždy dvě vlny za sebou. Odchylky od návrhu: větve Ent vymrští z koruny nad celou halu (nepadají jen pod korunou), všechno jsou tvary z kódu a model velkého kořene zůstal jen na místě, kam Ent zaboří paže. Ve v0.247.0 jsou kořeny sukovité a listy na větvích zmačkané jako v koruně.
-  - Hratelnost vln všech pěti bossů je upravená ve v0.247.0 (viz „Hratelnost“ výše).
+    - **Co se od Entovy koruny a kmene ještě liší** (srovnání poslané uživateli 2026-12-11, čeká na jeho posouzení): listy na větvích jsou z rovných plošek s ostrými přehyby, v koruně jsou hladce modelované a skvrnité; v tuši je karmínový záhyb listů jasnější než karmín v koruně; kůra kořenů jsou tahy stínovače, ne textura kmene; kořeny vln jsou štíhlejší a podobnější jeden druhému. Odstranit to půjde jen skutečnými modely (koncept, TRELLIS nebo Meshy), a ty až na pokyn uživatele. Podrobnosti: `Docs/claude/ent-boss.md`.
+  - Hratelnost vln všech pěti bossů je upravená ve v0.247.0 (viz „Hratelnost“ výše). **Čeká na posouzení uživatelem na telefonu** (APK `CrimsonVeil-0.247.0.apk`): ověřená je jen testy, ne hraním. Když budou výstrahy pořád krátké, ladí se čísla na jednom místě (`ArenaWaves`). Celá sada testů se pustí, až uživatel hratelnost a vzhled schválí.
   - Zbývá Smrtka.
 
 ---
@@ -193,6 +194,13 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Stav:** první verze souboje je hotová (v0.122.0) a uživatel ji ještě nehrál.
 
 ## Čeká na rozhodnutí uživatele
+
+### Restart Unity kvůli pomalému načítání skriptů · S  [otázka položená 2026-12-11, čeká na odpověď]
+- **Co:** editor na Lenovu běží od 2026-12-03 bez restartu a každé načtení skriptů (po každé změně kódu, před testy, při přepnutí na Android a zpět) trvá asi 4,3 minuty místo desítek sekund. Pomůže zavřít a znovu otevřít Unity.
+- **Proč čeká:** zavření editoru mi kontrola oprávnění v automatickém režimu nepovolila (`EditorApplication.Exit` blokuje nástroj, zavření okna z PowerShellu zamítla kontrola). Neobcházím to. Uživatel dostal otázku: restartuje Unity sám, nebo mi restart výslovně povolí?
+- **Dopady:** každá změna kódu stojí 4 minuty navíc, build pro telefon trval 9 minut plus přepnutí zpět. Na hru samotnou to vliv nemá. Před restartem nesmí běžet hra ani testy; po něm zkontrolovat, že se připojil MCP (127.0.0.1:8080) a že je otevřené MainMenu.
+- **Stav:** čeká na odpověď uživatele. Příčina růstu (0,4 s na každé načtení) nalezená není; únik modelů terénu opravený ve v0.247.0 ji nevysvětlil.
+- **Odkazy:** `Docs/claude/unity-slow-reloads.md`.
 
 ### Nižší kvalita pro slabší telefony · M  [návrh, čeká na rozhodnutí]
 - **Co:** hra pozná slabší telefon podle čipu a sama sníží náročnost. Úroveň půjde přepnout i v Nastavení. Na silných telefonech (jako ten uživatelův) zůstane všechno beze změny. Možnosti snížení:

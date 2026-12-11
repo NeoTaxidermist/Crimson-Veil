@@ -10,7 +10,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
 - Nepracuj, pokud tu stojí, že druhý počítač má rozdělanou necommitnutou práci. Zeptej se uživatele.
 
 ## Teď pracuje
-**Lenovo** (session „Crimson Veil – Lenovo“) od 2026-12-01, převzalo po v0.172.0 (uživatel: „převezmi práci“). DELL je volný. **Od 2026-12-09 se pracuje na větvi `newBosses`** (uživatel: „pak založ novou branch a v ní se pusť do těchhle úprav“), založené z `main` na v0.237.1 (milník `alpha_13`, `main` posunutý z `newCombat`). Předtím větev `newCombat` (uživatel: „teď potřebujeme novou branch newCombat“), založená z `main` na v0.194.4. 2026-12-03 uživatel: „jdeme všechno zamergovat do mainu, obě branche, a pak už je nebudeme potřebovat“. `main` je posunutý na v0.194.3 (fast-forward, `newVeil` obsahovala i celou `newFeatures`). Větve `newVeil` a `newFeatures` uživatel smaže sám později (mně smazání zamítla kontrola oprávnění).
+**Lenovo** (session „Crimson Veil – Lenovo“) od 2026-12-01, převzalo po v0.172.0 (uživatel: „převezmi práci“). DELL je volný. **Od 2026-12-11 se pracuje na větvi `newPolish`** (uživatel: „Pak si zaloz novou branch a budeme pracovat nad ni“), založené z `main` na v0.250.2 (milník `alpha_14`, `main` posunutý z `newBosses`). Na druhém počítači je před prací potřeba `git fetch` a `git checkout newPolish`. Předtím větev `newBosses` (od 2026-12-09, z `main` na v0.237.1, milník `alpha_13`); je sloučená a smaže ji uživatel. Předtím větev `newCombat` (uživatel: „teď potřebujeme novou branch newCombat“), založená z `main` na v0.194.4. 2026-12-03 uživatel: „jdeme všechno zamergovat do mainu, obě branche, a pak už je nebudeme potřebovat“. `main` je posunutý na v0.194.3 (fast-forward, `newVeil` obsahovala i celou `newFeatures`). Větve `newVeil` a `newFeatures` uživatel smaže sám později (mně smazání zamítla kontrola oprávnění).
 
 ## Poslední session
 
@@ -282,6 +282,14 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.250.2, milník `alpha_14` a nová větev `newPolish`** (uživatel: „Otaguj mi tu verzi a zamerguj ji do mainu. Pak si zaloz novou branch a budeme pracovat nad ni. Chci abys vylepsil animace smrti hrace. A bude se znovuzrozovat v pokleku jakoby obaleny v kokonu z saly a postavi se. A taky chci aby vylepsi textury travy a obecne terenu. Prijde mi to takove ploche. Tim myslim i v te testovaci mistnosti.“):
+    - **Hotovo:** tag `alpha_14` na v0.250.2, `main` posunutý sem (fast-forward z `newBosses`), založená větev `newPolish`. Jméno větve jsem zvolil sám, uživatel ho může změnit.
+    - **Úplné sady testů** pouštím hned po milníku na stejném stavu (uživatel k náhrobkům: „Ano je to dobre“ a sloučení do `main` beru jako schválení vzhledu vln). Výsledek zapíšu do další verze.
+    - **Zadání pro `newPolish`, v tomto pořadí:**
+      1. Lepší animace smrti hrdiny.
+      2. Znovuzrození: hrdina se objeví v pokleku, obalený kokonem ze šály, kokon se rozvine a hrdina vstane.
+      3. Plastičtější tráva a terén, i ve zkušební místnosti („Prijde mi to takove ploche“).
+    - **Stav:** začínám průzkumem, jak dnes smrt a oživení fungují (položky v `Docs/Backlog.md`, sekce „Musí se“).
   - **v0.250.1, větev `newBosses` (jen poznámky, hra se nemění):** uživatel na otázku, jestli má tráva v místnostech bossů zůstat, odpověděl „Zatim nechat“.
     - **Co to znamená (můj výklad):** přepínač v pauze zůstává, jak je, výchozí stav je dál vypnuto. Natrvalo trávu nedělám a neodstraňuji ji. Konečné rozhodnutí řekne uživatel později.
     - **APK:** na stránce pro telefon je v0.250.0, nové se nestavělo (hra se nezměnila).

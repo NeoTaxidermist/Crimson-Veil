@@ -5,6 +5,17 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.250.2] – 2026-12-11
+### Změněno
+- Milník `alpha_14` (uživatel: „Otaguj mi tu verzi a zamerguj ji do mainu. Pak si zaloz novou branch a budeme pracovat nad ni.“).
+  - Vlny všech šesti bossů, které nutí hrdinu do pohybu: nebezpečí z podlahy a ze stropu se společným systémem `ArenaWaves` a s pravidly férovosti (výstraha, mezera, kam uhnout).
+  - Modely těch nebezpečí z TRELLIS: Řezníkova žebra, krysy Morového doktora, Popravčího čepele a kůly, Entovy kořeny a větve, Smrtčiny ruce a náhrobky.
+  - Verze hry v menu a v každém buildu (z CHANGELOGu), uvolňování sítí terénu z paměti.
+  - Zkušební přepínač trávy v místnostech bossů (v pauze).
+  - `main` je posunutý na tuto verzi (fast-forward z `newBosses`). Práce pokračuje na nové větvi `newPolish`: smrt a znovuzrození hrdiny v kokonu ze šály, plastičtější tráva a terén.
+  - Postavy jsou pořád dočasně ve vlastních barvách místo tuše (`TrueColours.On`, od v0.226.0).
+  - Hra se touto verzí nemění. Úplné sady testů se pouštějí hned po milníku na stejném stavu, výsledek bude v další verzi.
+
 ## [0.250.1] – 2026-12-11
 ### Dokumentace
 - Rozhodnutí uživatele k trávě v místnostech bossů (na otázku, jestli má zůstat): „Zatim nechat“. Přepínač v pauze zůstává tak, jak je ve v0.250.0, výchozí stav je dál vypnuto a konečné rozhodnutí přijde později. Zapsáno v `Docs/Backlog.md`, `Docs/Rozpracovano.md` a `Docs/claude/boss-hall-grass.md`. Hra se nemění; verze v menu příštího buildu bude 0.250.1.

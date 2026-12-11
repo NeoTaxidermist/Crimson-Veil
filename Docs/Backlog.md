@@ -14,6 +14,18 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Musí se (rozhodnuto, čeká na práci)
 
+### Smrt a znovuzrození hrdiny v kokonu ze šály · L  [zadáno 2026-12-11, rozpracováno na Lenovu, větev `newPolish`]
+- **Co:** lepší animace smrti hrdiny. Po smrti se hrdina znovu zrodí v pokleku, obalený kokonem ze šály; kokon se rozvine a hrdina vstane.
+- **Proč:** uživatel 2026-12-11: „Chci abys vylepsil animace smrti hrace. A bude se znovuzrozovat v pokleku jakoby obaleny v kokonu z saly a postavi se.“
+- **Dopady:** animace hrdiny (`Hero*`, mocap), šála (`Veil*`), oživení u oltáře a po pádu, kamera, testy `Hero`, `Veil`, `Combat`.
+- **Stav:** průzkum, jak smrt a oživení fungují dnes.
+
+### Plastičtější tráva a terén, i ve zkušební místnosti · L  [zadáno 2026-12-11, na řadě po smrti hrdiny, větev `newPolish`]
+- **Co:** lepší textury trávy a terénu, aby nepůsobily ploše. Týká se úrovní i zkušební místnosti a hal bossů (šedé kvádry).
+- **Proč:** uživatel 2026-12-11: „A taky chci aby vylepsi textury travy a obecne terenu. Prijde mi to takove ploche. Tim myslim i v te testovaci mistnosti.“
+- **Dopady:** `Shaders/Silhouette.shader`, materiály stavebnice (`LevelKitMaterials`), `TerrainBlock`, `ProceduralMeshes`, výkon na telefonu, testy `World`. Souvisí s položkou „Tráva v místnostech bossů“ níže.
+- **Stav:** čeká.
+
 ### 1. Přestavba nepřátel na úroveň hrdiny – hotovo, čeká na posouzení  [rozhodnuto] · L (každý nepřítel M)
 - **Co:** postavit každého nepřítele znovu od nuly s anatomií a detailem jako hrdina. Jeden nepřítel na verzi, každého vyrenderovat a ukázat uživateli. Pořadí: ShieldMonk (`monk_build.py`), HangedMan (`hanged_build.py`), pak tvorové z `creature_kit` (RootCrawler, AshMoth, LanternWisp, PaperKite, Crow). ShadowDouble používá síť hrdiny.
 - **Proč:** uživatel 2026-11-26 zvolil přestavbu od nuly, ne rychlé vyhlazení.

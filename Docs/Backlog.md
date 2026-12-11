@@ -195,13 +195,6 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Čeká na rozhodnutí uživatele
 
-### Restart Unity kvůli pomalému načítání skriptů · S  [otázka položená 2026-12-11, čeká na odpověď]
-- **Co:** editor na Lenovu běží od 2026-12-03 bez restartu a každé načtení skriptů (po každé změně kódu, před testy, při přepnutí na Android a zpět) trvá asi 4,3 minuty místo desítek sekund. Pomůže zavřít a znovu otevřít Unity.
-- **Proč čeká:** zavření editoru mi kontrola oprávnění v automatickém režimu nepovolila (`EditorApplication.Exit` blokuje nástroj, zavření okna z PowerShellu zamítla kontrola). Neobcházím to. Uživatel dostal otázku: restartuje Unity sám, nebo mi restart výslovně povolí?
-- **Dopady:** každá změna kódu stojí 4 minuty navíc, build pro telefon trval 9 minut plus přepnutí zpět. Na hru samotnou to vliv nemá. Před restartem nesmí běžet hra ani testy; po něm zkontrolovat, že se připojil MCP (127.0.0.1:8080) a že je otevřené MainMenu.
-- **Stav:** čeká na odpověď uživatele. Příčina růstu (0,4 s na každé načtení) nalezená není; únik modelů terénu opravený ve v0.247.0 ji nevysvětlil.
-- **Odkazy:** `Docs/claude/unity-slow-reloads.md`.
-
 ### Nižší kvalita pro slabší telefony · M  [návrh, čeká na rozhodnutí]
 - **Co:** hra pozná slabší telefon podle čipu a sama sníží náročnost. Úroveň půjde přepnout i v Nastavení. Na silných telefonech (jako ten uživatelův) zůstane všechno beze změny. Možnosti snížení:
   - nižší rozlišení vykreslování (dnes 0,80);
@@ -628,6 +621,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 ---
 
 ## Hotovo (posledních pár, pak smazat)
+- v0.247.2 – restart Unity na Lenovu kvůli pomalému načítání skriptů (uživatel: „Zrestartuj si ho“): 4 s místo 4,3 minuty. Příčina růstu nalezená není, vrátí se po dnech běhu; viz `Docs/claude/unity-slow-reloads.md`.
 - v0.244.1 – přestavba prefabu bosse už nemění jeho pohyby z Meshy: surové pohyby bossů zůstávají v obecném importu (kromě Řezníkova seku, švihu a chůze), šest bossů hraje zase pohyby jako před 2026-12-09 (uživatel: „2“).
 - v0.116.0 – model řezníka (první boss), 2,99 m, se sekáčkem a hákem.
 - v0.115.1 – body šály a zbraní z playtestů: při vylézání na hranu se hrdina ničeho nedrží nejvýš 1–2 snímky (dřív 0,06 s), prstenec štítu bez zubů. Šála po saltu se už nemuchlá a zbraně jsou ve stylu šály, ověřeno na snímcích.

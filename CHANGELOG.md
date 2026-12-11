@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.247.2] – 2026-12-11
+### Dokumentace
+- Unity na Lenovu je restartované (uživatel: „Zrestartuj si ho“). Načtení skriptů trvá 4 s místo 4,3 minuty. Postup a čísla jsou v `Docs/claude/unity-slow-reloads.md`, položka v Backlogu je uzavřená, předávka doplněná. Hra se nemění.
+
 ## [0.247.1] – 2026-12-11
 ### Dokumentace
 - Předávka po v0.247.0 (`Docs/Rozpracovano.md`): APK v0.247.0 pro telefon je postavené a ke stažení, co čeká na uživatele a co dál. Hra se nemění; verze v menu příštího buildu bude 0.247.1.

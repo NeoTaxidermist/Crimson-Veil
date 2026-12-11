@@ -201,14 +201,14 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Čeká na rozhodnutí uživatele
 
-### Tráva v místnostech bossů: nechat, nebo zrušit? · S  [zkušební přepínač je hotový ve v0.250.0, čeká na rozhodnutí]
+### Tráva v místnostech bossů: nechat, nebo zrušit? · S  [uživatel 2026-12-11: „Zatim nechat“, konečné rozhodnutí později]
 - **Co:** od v0.250.0 jde v pauze v místnosti bosse zapnout trávu na podlaze (tlačítko „Tráva: vypnutá / zapnutá“, i na telefonu). Je to přepínač na zkoušku vzhledu. Po rozhodnutí uživatele se buď tráva v halách nechá natrvalo (bez přepínače, nebo s přepínačem v Nastavení → Obraz), nebo se s přepínačem odstraní.
 - **Proč:** uživatel 2026-12-11: „dej mi volitelnou moznost zapnout travu v mistostech bosu. Potrebuju mit moznost to ted pro testovani designu zapnout a vypnout i ma telefonu.“
 - **Dopady, pokud tráva zůstane:**
   - **Čitelnost v tuši:** Smrtčiny ruce jsou v trávě černé na černé a vidět jsou hlavně jejich karmínové nehty. Totéž je potřeba projít u výstrah ostatních bossů, které leží na podlaze, a u karmínových kapek.
   - **Přední hrana:** přední řada trávy přesahuje přes hranu podlahy (kořeny až 12 cm pod vrškem), stejně jako na blocích v úrovních.
   - **Výkon:** asi 1 480 stébel a 15 tisíc trojúhelníků navíc. Na telefonu neměřeno.
-- **Stav:** přepínač hotový a otestovaný, výchozí stav vypnuto. Uživatel ho zkouší na telefonu (APK v0.250.0).
+- **Stav:** přepínač hotový a otestovaný, výchozí stav vypnuto (APK v0.250.0). Uživatel 2026-12-11 na otázku, jestli má tráva zůstat: „Zatim nechat“. Přepínač tedy zůstává, jak je. Natrvalo se tráva nedělá a neodstraňuje se, dokud uživatel neřekne konečné slovo. Čitelnost výstrah v tuši se bude řešit, až když tráva zůstane natrvalo.
 - **Odkazy:** `Docs/claude/boss-hall-grass.md`, `World/HallGrass.cs`, `PauseMenu.Grass`, `GameSettings.BossGrass`.
 
 ### Nižší kvalita pro slabší telefony · M  [návrh, čeká na rozhodnutí]

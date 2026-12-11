@@ -5,6 +5,10 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.250.1] – 2026-12-11
+### Dokumentace
+- Rozhodnutí uživatele k trávě v místnostech bossů (na otázku, jestli má zůstat): „Zatim nechat“. Přepínač v pauze zůstává tak, jak je ve v0.250.0, výchozí stav je dál vypnuto a konečné rozhodnutí přijde později. Zapsáno v `Docs/Backlog.md`, `Docs/Rozpracovano.md` a `Docs/claude/boss-hall-grass.md`. Hra se nemění; verze v menu příštího buildu bude 0.250.1.
+
 ## [0.250.0] – 2026-12-11
 ### Přidáno
 - **Volitelná tráva v místnostech bossů, na zkoušku vzhledu** (uživatel: „dej mi volitelnou moznost zapnout travu v mistostech bosu“, „zapnout a vypnout i ma telefonu“). V pauze v každé ze šesti zkušeben bossů je nové tlačítko **Tráva: vypnutá / Tráva: zapnutá**, mezi Nastavením a Hlavním menu. Stisk trávu hned vysadí nebo sklidí, ještě v pauze. Volba se uloží a platí pro všechny místnosti bossů i po dalším spuštění hry. Výchozí stav je vypnuto. Tlačítko se mačká i prstem, takže funguje na telefonu.

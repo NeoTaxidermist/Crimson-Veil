@@ -4,6 +4,9 @@ The user, 2026-12-11: "dej mi volitelnou moznost zapnout travu v mistostech bosu
 testovani designu zapnout a vypnout i ma telefonu." It is a **design test**, not a decided look: the user will say
 whether the halls keep the grass. Until then it is off by default.
 
+**2026-12-11, the user, asked whether the grass stays: "Zatim nechat".** The switch stays as it is for now (off by
+default, nothing made permanent, nothing removed); the final word comes later.
+
 ## What there is
 - **The switch:** the pause menu of a boss's room has a sixth button, **Tráva: vypnutá / Tráva: zapnutá**
   (`PauseMenu.Grass`, `ToggleGrass`, `GrassLabel`), between Nastavení and Hlavní menu. A press grows or clears the grass

@@ -282,6 +282,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.250.1, větev `newBosses` (jen poznámky, hra se nemění):** uživatel na otázku, jestli má tráva v místnostech bossů zůstat, odpověděl „Zatim nechat“.
+    - **Co to znamená (můj výklad):** přepínač v pauze zůstává, jak je, výchozí stav je dál vypnuto. Natrvalo trávu nedělám a neodstraňuji ji. Konečné rozhodnutí řekne uživatel později.
+    - **APK:** na stránce pro telefon je v0.250.0, nové se nestavělo (hra se nezměnila).
+    - **Čeká na uživatele:** konečné slovo k trávě (pak buď natrvalo a projít čitelnost výstrah na podlaze v tuši, hlavně Smrtčiny ruce, nebo trávu i tlačítko odstranit), schválení celkového vzhledu rukou a náhrobků a vyzkoušení všech šesti bossů na telefonu.
   - **v0.250.0, větev `newBosses` (uživatel k náhrobkům v0.249.1: „Ano je to dobre“; nové zadání: „dej mi volitelnou moznost zapnout travu v mistostech bosu. Potrebuju mit moznost to ted pro testovani designu zapnout a vypnout i ma telefonu. A zbuildi mi pak verzi pro telefon“):**
     - **Co je hotové:** v pauze v každé ze šesti místností bossů je tlačítko **Tráva: vypnutá / Tráva: zapnutá**. Stisk trávu hned vysadí nebo sklidí, volba se uloží (jedna pro všechny místnosti) a výchozí stav je vypnuto. Na telefonu se do pauzy dostane tlačítkem pauzy v dotykovém ovládání.
     - **Jak je to udělané:**
@@ -297,7 +301,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - **Neměřeno:** výkon na telefonu s trávou (asi 1 480 stébel, 15 tisíc trojúhelníků).
     - **Testy (cílené):** PlayMode `HallGrassPlayTests`, `MenuPlayTests`, `TouchMenuPlayTests`, `SaveGamePlayTests` 18 z 18, EditMode `HallGrassTests`, `GameSettingsTests`, `QualityPresetTests`, `LevelKitTests`, `RelicLevelKitTests`, `DecorationPlacementTests`, `VersionStampTests` 112 ze 112. Úplné sady neběžely (vzhled ještě není schválený).
     - **APK v0.250.0** se staví hned po commitu, stránka pro telefon ho nabídne na `http://192.168.0.221:8765/`.
-    - **Čeká na uživatele:** vyzkoušet trávu na telefonu a říct, jestli v místnostech bossů zůstane (položka v `Docs/Backlog.md`, poznámky v `Docs/claude/boss-hall-grass.md`). Dál schválit celkový vzhled rukou a náhrobků a vyzkoušet všech šest bossů.
+    - **Čeká na uživatele:** vyzkoušet trávu na telefonu a říct, jestli v místnostech bossů zůstane (položka v `Docs/Backlog.md`, poznámky v `Docs/claude/boss-hall-grass.md`). Odpověď je v bloku v0.250.1: „Zatim nechat“. Dál schválit celkový vzhled rukou a náhrobků a vyzkoušet všech šest bossů.
   - **v0.249.1, větev `newBosses` (uživatel ke snímkům v0.249.0: „Ty nahrobky levituji“, „Tak prece vidis kde je pata tech kamenych nahrobku“):**
     - **Příčina:** náhrobek se zarážel do podlahy o `ReaperShapes.StoneRoots` = 15 % výšky. To číslo jsem ve v0.248.1 odhadl ze šířkového profilu. Hlína s kořeny ale tvoří u modelů 22–26 % výšky, takže kámen stál na hroudě hlíny a jeho pata byla 10–20 cm nad podlahou.
     - **Oprava:**

@@ -190,10 +190,57 @@ v0.247.0 hold for him (`ent-boss.md`, "fair play").
 - **Found on the way:** `Reaper.ShowBody(false)` (gone into the dark) puts out every renderer under his visual - it
   would have put out the hidden templates too, and a wave called meanwhile would have copied them unseen.
   `bodyRenderers` leaves out `GraveHand*` and `Gravestone*`.
-- **Still to do** (step by step in `Docs/Rozpracovano.md`, v0.248.1): TRELLIS, `ai_hazards.py -- Reaper …`, his prefab
+- **Done in v0.249.0** (below). What was still to do then (step by step in `Docs/Rozpracovano.md`, v0.248.1): TRELLIS, `ai_hazards.py -- Reaper …`, his prefab
   rebuilt, close-ups from every side (`TempReadmeMedia.M125_ReaperModels`), the test
   `HisHandsAndStones_AreHisModels_NeverTheSameBesideIt_SeenEvenWhileHeIsInTheDark` (written, not committed: it needs the
   models).
+
+## v0.249.0 – his waves' models are in (the user, on the concepts: "Schvaluju")
+- **What is there:** `GraveHand1..3` (4000 triangles each, 1.1 m tall, 0.64 / 0.78 / 0.86 m wide, crimson claws of 101 /
+  132 / 34 triangles) and `Gravestone1..5` (2758 / 2588 / 2630 / 2563 / 2848 triangles, 1.0 m wide, 1.72 / 1.85 / 1.82 /
+  1.64 / 1.93 m tall, what is cut into them a crimson shell of 284 / 96 / 150 / 79 / 383 triangles) in
+  `ArtSource/ReaperAI.blend` and `Art/Enemy/Reaper.fbx`, each with two material slots (ink, crimson), textures
+  `Art/Enemy/ReaperGraveHand<N>Albedo.png` / `ReaperGravestone<N>Albedo.png`, materials `Materials/ReaperGrave…Body[Crimson].mat`.
+  His body, rig and scythe are the same as before (compared FBX to FBX).
+- **How** (`ai-models.md`, section 4, has the flags and why):
+  `blender -b --python ArtSource/ai_hazards.py -- Reaper GraveHand1=gravehand1@1.1:4000:y-90:t0.26
+  GraveHand2=gravehand2@1.1:4000:y180 GraveHand3=gravehand3@1.1:4000:y180:b0.51,0.30,0.88,0.09
+  Gravestone1=gravestone1@w1.0:2500:o:r1.7:f0.1:z0.36:t0.245:b0.66,0.93,0.23,0.05
+  Gravestone2=gravestone2@w1.0:2500:o:r1.7:f0.1:z0.36:t0.245` and `Gravestone3`, `4`, `5` as the second. Then his prefab
+  rebuilt (a model's count of material slots changed, and the prefab keeps each renderer's list of materials).
+- **What went wrong on the way:**
+  - TRELLIS stood the first hand side on (87 degrees) and the other two back to front - mirrored against the concept.
+    Its preview sheet (`_v1_sheet.png`) shows which of the four views is the concept's. `y-90`, `y180`.
+  - Gravestones 4 and 5 came out with no crimson at all and 1-3 with five to eight faces: black in the ink. Three
+    causes at once - the red cut into grey stone is too dull for the thresholds made for blood on black iron; what is
+    cut in lies under the surface, so the nearest face of the model to a point of the fitted skin is the grey rim;
+    and it is narrower than a face of a 2500-triangle skin. `r1.7:f0.1`, a ray down the normal, and the crimson as a
+    shell of its own from a skin twenty times finer (`o`).
+  - A bright red blot on the back of the third hand and a red point behind the first stone's plinth (made of smudges
+    in the concept): painted over (`b`).
+  - The first hand and the stones were darker than their concepts (mean brightness 0.13-0.21 against 0.24-0.26; on the
+    ink too the texture's light and shade lift the ink, so a dark texture reads as a flat black shape): `t`, the
+    texture lightened 1.43 times for the hand, 1.74 / 1.72 / 1.26 / 1.21 / 1.76 times for the stones.
+  - Not a flaw of the models: red points at the stones' feet in the stills are grains of sand and ink from the
+    impact (`CombatFx.Burst`); and the ink still of the stone wave shows the second row behind the first.
+- **Still different from the concepts** (side by side sent to the user 2026-12-11; no claim that they match): faceted
+  low-poly outlines close up; the lichen (a light patch of the texture), the fine tracery and columns of the gothic
+  arch, the deep crack of the skull stone, the single rags of the third hand's shroud and the wrist bones are
+  simplified; the crimson is a flat shell, not a cut with depth, the skull's eyes small and dim in the ink, the stone
+  cross's diamond smaller; roots and earth shorter and coarser (under the floor once a stone stands - 15 % of its
+  height - seen only as it falls); the hands' mounds of earth smaller; in the temporary true colours the lit faces of
+  the stone are lighter than the concept's since the tone was matched, most on the two crosses; the backs are
+  TRELLIS's own; in a wave the hands are mirrored, turned +-28 degrees, leaned +-7 and sized 0.88-1.06 on purpose.
+- **Load, not measured on the phone:** a row of stones is 29-31 copies of about 2700 triangles (some 80 thousand, two
+  rows under half his life 160 thousand); a hand's model is drawn only while it is out of the floor, 17 at once at
+  most (68 thousand). The Backlog says what to do if the phone slows.
+- **Tests:** `ReaperWavesPlayTests.HisHandsAndStones_AreHisModels_NeverTheSameBesideIt_SeenEvenWhileHeIsInTheDark`
+  (3 and 5 models, each with a crimson part of 20 triangles or more, hidden beside him, seen in a wave called while
+  he is in the dark, never the same beside it, hands `HandTall * 0.8 … 1.12` tall, stones 1.5-2.1 m and driven in
+  `Tall * StoneRoots`). `ReaperWavesPlayTests` + `ReaperPlayTests` 22/22; edit mode `WaveFairnessTests`,
+  `ReaperLogicTests`, `LevelKitTests`, `VersionStampTests` 91/91. Shots: `TempReadmeMedia.M125_ReaperModels` (each
+  model from five sides in true colours and two in the ink; it turns the model's holder, not the camera - behind
+  the room's wall the back views were empty; triangles by `GetIndexCount`, an FBX's mesh is not readable).
 
 ## Shared with the other bosses (v0.149)
 - `BossRig` (`Combat/Creatures/BossRig.cs`):

@@ -719,6 +719,72 @@ namespace CrimsonVeil.Tests
         }
 
         /// <summary>
+        /// (v0.249.0, the user: "chci skutecne modely aby to bylo jako u ostatnich") His hands and gravestones are the models
+        /// his own model carries (TRELLIS; hidden there): three hands, five stones, never the same one beside it. A hand is
+        /// as tall as the hero's jump is measured against and stands on the floor; a stone is as wide as it strikes and is
+        /// driven into the floor as deep as its roots reach. And they are seen even when called while he himself is gone
+        /// into the dark.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator HisHandsAndStones_AreHisModels_NeverTheSameBesideIt_SeenEvenWhileHeIsInTheDark()
+        {
+            yield return Hall(-8f, true);
+            Assert.AreEqual(ReaperShapes.HandModelKinds, reaper.HandModels.Length, "his hands ride in his model");
+            Assert.AreEqual(ReaperShapes.StoneModelKinds, reaper.StoneModels.Length, "his gravestones ride in his model");
+            foreach (var m in reaper.HandModels.Concat(reaper.StoneModels))
+            {
+                Assert.IsFalse(m.template.gameObject.activeInHierarchy, m.template.name + " is not seen beside him");
+                // (v0.249.0: the skull's eyes and the wheel cross's arms were too dull a red for the fitting script and
+                // would have been black in the ink)
+                var mesh = m.template.GetComponentInChildren<MeshFilter>(true).sharedMesh;
+                Assert.AreEqual(2, mesh.subMeshCount, m.template.name + ": ink and crimson");
+                Assert.That(mesh.GetIndexCount(1) / 3, Is.GreaterThanOrEqualTo(20u), m.template.name + ": its claws, or what is cut into it, crimson in the ink too");
+            }
+            // gone into the dark, his own body unseen: what his waves copy is seen all the same
+            var show = typeof(Reaper).GetMethod("ShowBody", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            show.Invoke(reaper, new object[] { false });
+            Renderer Model(Component c) => c.GetComponentsInChildren<Renderer>(true).First(r => !(r is LineRenderer));
+            var hands = new List<GraspingHand>();
+            var stones = new List<Tombstone>();
+            for (int i = 0; i < 8; i++)
+            {
+                hands.Add(GraspingHand.Burst(4f + i * Reaper.HandSpacing, 0f, 0f, 0, reaperGo, reaper.CrimsonMaterial));
+                float x = 4f + i * Reaper.StoneSpacing;
+                stones.Add(Tombstone.Drop(x, Top, 0f, 0f, 0, ExecutionerShapes.Pick(x, Reaper.StoneSpacing, 0, reaper.StoneModels.Length), reaperGo, reaper.CrimsonMaterial));
+            }
+            show.Invoke(reaper, new object[] { true });
+            Time.captureFramerate = 60;
+            yield return Until(() => hands.All(h => h != null && h.Sprung && !h.Sinking && h.Top > ReaperShapes.HandTall * 0.8f), 3f);
+            for (int i = 0; i < hands.Count; i++)
+            {
+                var h = hands[i];
+                Assert.IsTrue(h.Modelled, "a hand of his model");
+                var r = Model(h);
+                Assert.IsTrue(r.enabled && r.gameObject.activeInHierarchy, r.name + " is seen");
+                if (i > 0) Assert.AreNotEqual(Model(hands[i - 1]).name, r.name, "never the same hand beside it");
+                var b = r.bounds;
+                Assert.That(b.max.y, Is.InRange(ReaperShapes.HandTall * 0.8f, ReaperShapes.HandTall * 1.12f), r.name + ": as tall as the hand a jump clears");
+                Assert.That(b.min.y, Is.InRange(-0.12f, 0.12f), r.name + ": its earth on the floor");
+                Assert.That(b.size.x, Is.LessThanOrEqualTo(ReaperShapes.HandWidest * 1.06f + 0.2f), r.name + ": within its place in the wave");
+            }
+            Assert.That(hands.Select(h => Model(h).name).Distinct().Count(), Is.EqualTo(ReaperShapes.HandModelKinds), "every kind of hand among eight");
+            yield return Until(() => stones.All(s => s != null && s.Now == Tombstone.Stage.Standing), 3f);
+            for (int i = 0; i < stones.Count; i++)
+            {
+                var s = stones[i];
+                Assert.IsTrue(s.Modelled, "a stone of his model");
+                var r = Model(s);
+                Assert.IsTrue(r.enabled && r.gameObject.activeInHierarchy, r.name + " is seen");
+                Assert.AreEqual(reaper.StoneModels[s.Kind].template.name, r.name);
+                if (i > 0) Assert.AreNotEqual(Model(stones[i - 1]).name, r.name, "never the same stone beside it");
+                Assert.That(s.Tall, Is.InRange(1.5f, 2.1f), r.name + ": a gravestone's height at its strike's width");
+                Assert.AreEqual(-s.Tall * ReaperShapes.StoneRoots, s.Bottom, 0.02f, r.name + ": driven in as deep as its roots");
+                Assert.That(r.bounds.max.y, Is.GreaterThan(1.3f), r.name + ": it stands over the floor");
+            }
+            Assert.That(stones.Select(s => s.Kind).Distinct().Count(), Is.GreaterThanOrEqualTo(4), "nearly every kind of stone among eight");
+        }
+
+        /// <summary>
         /// (the Backlog: "hrdina, který stojí na 8 m a jen střílí, do minuty padne") A hero standing off and doing nothing but
         /// shoot is struck again and again: the Reaper's waves find him wherever he stands.
         /// </summary>

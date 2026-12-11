@@ -5,6 +5,28 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.249.0] – 2026-12-11
+Skutečné modely Smrtčiných rukou a náhrobků (uživatel ke konceptům: „Schvaluju“). Ruce a náhrobky v jejích vlnách už nejsou tvary z kódu, ale modely podle schválených konceptů, stejným postupem jako Katova ostří a kůly. Chování vln se nemění.
+### Přidáno
+- **Tři kostlivé ruce a pět náhrobků** z TRELLIS.2 (`ArtSource/ai/gravehand1..3_v1.glb`, `gravestone1..5_v1.glb`), posazené do Smrtčina souboru (`ArtSource/ReaperAI.blend` → `Art/Enemy/Reaper.fbx`, objekty `GraveHand1..3` a `Gravestone1..5`):
+  - **Ruce:** otevřená s roztaženými prsty, chňapající s menší rukou vedle, ohnutá do strany v cárech rubáše. Každá má 4000 trojúhelníků, výšku 1,1 m a karmínové drápy.
+  - **Náhrobky:** oblý s křížem a uraženým rohem, kamenný kříž s kosočtvercem, gotický oblouk s přesýpacími hodinami, prasklý s lebkou, kruhový kříž s ulomeným kruhem. Mají 2563–2848 trojúhelníků, šířku 1,0 m (jako jejich zásah) a výšku 1,64–1,93 m. Znaky vytesané do kamene jsou karmínové i v tuši.
+  - Ve vlně nikdy nestojí dva stejné vedle sebe. Ruce jsou navíc podle místa zrcadlené, pootočené a různě velké. Náhrobek po dopadu stojí zaražený do hloubky svých kořenů (15 % výšky).
+  - Tělo, kostra a kosa Smrtky se nezměnily (porovnání FBX před a po).
+- **Nové přepínače `ArtSource/ai_hazards.py`** (každý za dvojtečkou, v libovolném pořadí):
+  - `y<stupně>`: předmět se nejdřív otočí kolem svislé osy. TRELLIS postavil první ruku bokem a druhé dvě zády.
+  - `o`: karmín se položí na povrch jako vlastní slupka. Znak vytesaný do kamene je užší než plocha sítě s 2500 trojúhelníky.
+  - `r<poměr>` a `f<práh>`: co se počítá za karmín. Rudá vytesaná do šedého kamene je matnější a tmavší než krev na černém železe (`r1.7:f0.1` místo výchozích 3,0 a 0,16).
+  - `z<podíl>`: pod tímto podílem výšky se za karmín nepočítá nic (pojistka proti rudohnědé hlíně a kořenům).
+  - `t<jas>`: tón textury se dorovná na střední jas konceptu. TRELLIS udělal z pěti stejně šedých kamenů povrchy od 0,13 do 0,21.
+  - `b<x>,<y>,<z>,<poloměr>`: rudá skvrna v tom místě se přemaluje barvou okolí.
+- `Tools/trellis/red_probe.py` (kolik povrchu modelu se počítá za karmín při různých prazích a kde leží karmínové ostrůvky) a `Tools/trellis/tone_probe.py` (střední jas povrchu modelu proti jeho konceptu).
+### Změněno
+- Vlny Smrtky kreslí ruce a náhrobky z modelů (kód z v0.248.1 je teď má odkud brát). Tvary z kódu zůstávají jen jako záloha pro Smrtku bez modelu.
+### Testy
+- Nový PlayMode test `ReaperWavesPlayTests.HisHandsAndStones_AreHisModels_NeverTheSameBesideIt_SeenEvenWhileHeIsInTheDark`: tři ruce a pět náhrobků, každý model má karmínovou část aspoň z 20 trojúhelníků, kopie jsou vidět i ve chvíli, kdy je Smrtka ve tmě, vedle sebe nejsou dva stejné a rozměry odpovídají zásahu.
+- PlayMode `ReaperWavesPlayTests` a `ReaperPlayTests` 22 z 22, EditMode `WaveFairnessTests`, `ReaperLogicTests`, `LevelKitTests` a `VersionStampTests` 91 z 91.
+
 ## [0.248.1] – 2026-12-11
 Příprava na skutečné modely rukou a náhrobků Smrtky (uživatel: „Jasne ze chci skutecne modely aby to bylo jako u ostatnich“). Hra se chová stejně jako v0.248.0: modely ještě nejsou, čeká se na schválení konceptů.
 ### Přidáno

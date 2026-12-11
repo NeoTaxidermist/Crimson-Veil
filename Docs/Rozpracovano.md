@@ -282,21 +282,50 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.249.0, větev `newBosses` (uživatel ke konceptům rukou a náhrobků: „Schvaluju“):**
+    - **Hotovo:** ruce a náhrobky Smrtčiných vln jsou skutečné modely z TRELLIS podle schválených konceptů, stejně jako Katova ostří a kůly.
+      - `GraveHand1..3`: 4000 trojúhelníků, výška 1,1 m, šířka 0,64 / 0,78 / 0,86 m, karmínové drápy (101 / 132 / 34 trojúhelníků).
+      - `Gravestone1..5`: 2758 / 2588 / 2630 / 2563 / 2848 trojúhelníků, šířka 1,0 m, výška 1,72 / 1,85 / 1,82 / 1,64 / 1,93 m, karmínová slupka znaku 284 / 96 / 150 / 79 / 383 trojúhelníků.
+      - Tělo, kostra a kosa Smrtky jsou beze změny (porovnání FBX: `Reaper`, `ReaperRig`, `Scythe` stejné).
+    - **Příkazy, kterými vznikly** (opakovatelné; jeden náhrobek trvá 2,5–4 minuty, ruka podobně):
+      1. `powershell -File Tools\trellis\batch.ps1 -Names gravehand1,gravehand2,gravehand3,gravestone1,gravestone2,gravestone3,gravestone4,gravestone5` → `ArtSource/ai/<jméno>_v1.glb` a náhledy `_v1_sheet.png`.
+      2. `blender -b --python ArtSource/ai_hazards.py -- Reaper GraveHand1=gravehand1@1.1:4000:y-90:t0.26 GraveHand2=gravehand2@1.1:4000:y180 GraveHand3=gravehand3@1.1:4000:y180:b0.51,0.30,0.88,0.09 Gravestone1=gravestone1@w1.0:2500:o:r1.7:f0.1:z0.36:t0.245:b0.66,0.93,0.23,0.05 Gravestone2=gravestone2@w1.0:2500:o:r1.7:f0.1:z0.36:t0.245` a stejně jako druhý i `Gravestone3`, `Gravestone4`, `Gravestone5`. Významy přepínačů jsou v hlavičce skriptu a v `Docs/claude/ai-models.md`, oddíl 4.
+      3. V Unity přestavět prefab Smrtky (`LevelKitCatalog.Find("Reaper").build()` + `PrefabUtility.SaveAsPrefabAsset`). Přestavba znovu zapeče `Art/Enemy/Motion/Reaper/*.asset` se zaokrouhlovacím šumem (největší rozdíl 3e-6): před commitem je vrátit `git checkout --`, necommitovat.
+    - **Co bylo cestou potřeba spravit** (podrobně `Docs/claude/ai-models.md`, oddíl 4, a `Docs/claude/reaper-boss.md`):
+      - TRELLIS postavil první ruku bokem (87°) a druhé dvě zády, tedy zrcadlově proti konceptu → přepínač `y`.
+      - Náhrobky 4 a 5 neměly žádný karmín a 1–3 jen 5–8 ploch. Rudá v kameni je na výchozí prahy moc matná, vytesaný znak leží pod povrchem (nejbližší plocha je šedý okraj) a je užší než plocha sítě → `r1.7:f0.1`, hledání paprskem po normále a karmínová slupka z dvacetkrát jemnější sítě (`o`).
+      - Rudá skvrna na hřbetu třetí ruky a rudý bod vzadu na podstavci prvního náhrobku (TRELLIS je udělal ze šmouh v konceptu) → přemalováno (`b`).
+      - První ruka a náhrobky byly tmavší než koncept (střední jas 0,13–0,21 proti 0,24–0,26) → dorovnáno (`t`; textura zesvětlena 1,43krát u ruky, 1,74 / 1,72 / 1,26 / 1,21 / 1,76krát u náhrobků).
+      - Náhrobky z druhého běhu stály v souboru uvnitř rukou → skript na konci každého běhu řadí všechny modely vln do jedné řady podle jména.
+      - **Není chyba modelu:** rudé tečky u paty náhrobků na snímcích ze hry jsou zrnka písku a tuše z dopadu (`CombatFx.Burst`). Na širokém snímku v tuši stojí za první řadou druhá řada náhrobků (pod polovinou života), proto to vypadá jako překryv.
+    - **Co se od konceptů ještě liší** (srovnání vedle sebe poslané uživateli 2026-12-11; netvrdím, že to sedí):
+      - Modely jsou hranaté (ruce 4000, náhrobky asi 2600–2850 trojúhelníků): zblízka jsou vidět plošky a obrysy jsou zubatější než hladké tvary konceptu.
+      - Drobnosti konceptu jsou zjednodušené: lišejník je jen světlá skvrna v textuře, jemná kružba a sloupky gotického oblouku splývají, hluboká prasklina přes náhrobek s lebkou je mělká a krátká, jednotlivé cáry rubáše u třetí ruky a kůstky zápěstí nejsou rozlišené.
+      - Karmín je plochá slupka na povrchu, ne zářez s hloubkou. Oči lebky jsou malé a v tuši svítí slabě. Kosočtverec v kamenném kříži je menší než na konceptu.
+      - Kořeny a hlína pod náhrobky jsou kratší a hrubší. Ve hře je po dopadu kryje podlaha (zaražení 15 % výšky), vidět jsou jen při pádu.
+      - Hromádka hlíny pod rukama je menší a nižší než na konceptu.
+      - V dočasných vlastních barvách jsou po dorovnání tónu osvětlené plochy kamene světlejší než na konceptu, nejvíc u kamenného a kruhového kříže (hra svítí jedním pevným světlem). V tuši jsou těla černá a z textury zbývá jen náznak světla a stínu.
+      - Zadní strany si TRELLIS domyslel. Kamera hry je nevidí.
+      - Ve vlně jsou ruce záměrně zrcadlené, pootočené o ±28°, nakloněné o ±7° a velké 0,88–1,06 násobku, takže žádná nestojí přesně jako na listu.
+    - **Testy (cílené):** PlayMode `ReaperWavesPlayTests` a `ReaperPlayTests` 22 z 22, EditMode `WaveFairnessTests`, `ReaperLogicTests`, `LevelKitTests`, `VersionStampTests` 91 z 91. Úplné sady až uživatel řekne, že je vzhled hotový.
+    - **Místní, necommitováno:** `TempReadmeMedia.M125_ReaperModels` (každý model z pěti stran v barvách a ze dvou v tuši; otáčí držák modelu, ne kameru; trojúhelníky počítá přes `GetIndexCount`, protože sítě z FBX nejsou čitelné). Výstupy jsou ve `scratchpad/readme/reapermodels`, `reaperwaves` a `reaperwaves_ink`.
+    - **APK v0.249.0** se staví hned po commitu (`AndroidBuild.Release`). Stránka pro telefon ho nabídne na `http://192.168.0.221:8765/`.
+    - **Čeká na uživatele:** posoudit modely ve hře a na telefonu, vyzkoušet všech šest bossů a říct, jestli výstrahy stačí.
   - **v0.248.1, větev `newBosses` (uživatel na otázku, jestli chce skutečné modely rukou a náhrobků: „Jasne ze chci skutecne modely aby to bylo jako u ostatnich“):**
-    - **Stav: čeká se na schválení konceptů uživatelem.** Oba listy jsem mu poslal 2026-12-11 (pravidlo z `Docs/claude/ai-models.md`: každý koncept nejdřív schválit, teprve pak TRELLIS).
+    - **Stav: vyřízeno ve v0.249.0** (uživatel koncepty schválil: „Schvaluju“; modely jsou ve hře, viz blok výše). Oba listy jsem mu poslal 2026-12-11 (pravidlo z `Docs/claude/ai-models.md`: každý koncept nejdřív schválit, teprve pak TRELLIS).
     - **Koncepty:** `ArtSource/ref/weapons/reaper_hands.png` (3 ruce) a `reaper_stones.png` (5 náhrobků). Vznikly v ChatGPT v chatu „Guillotine Blade Sheet“ (tam jsou přiložené stylové reference), zadání je v tom chatu jako třetí a čtvrtá zpráva.
     - **Připraveno:**
       - Výřezy pro TRELLIS: `Tools/trellis/work/gravehand1..3_front.png`, `gravestone1..5_front.png` (`crop_items.py`, mimo git; dají se kdykoli vyrobit znovu).
       - Kód: `Reaper.HandModels` / `StoneModels` (`ExecutionerShapes.Models` s předponami `GraveHand`, `Gravestone`), `GraspingHand.Burst` a `Tombstone.Drop` z nich dělají kopie (`ExecutionerShapes.Copy`), `LevelKitFactory.Reaper` je v prefabu skryje. Bez modelů tvary z kódu (ověřeno: `ReaperWavesPlayTests` 11 z 11).
       - `HF_TOKEN` je na Lenovu nastavený, `ArtSource/ReaperAI.blend` má stejnou stavbu jako Katův soubor (`Reaper`, `ReaperRig`, `Scythe`, materiály `ReaperInk` / `ReaperCrimson`), takže `ai_hazards.py` půjde použít beze změny.
-    - **Necommitováno (schválně):** nový test `ReaperWavesPlayTests.HisHandsAndStones_AreHisModels_NeverTheSameBesideIt_SeenEvenWhileHeIsInTheDark` je jen v pracovní kopii na Lenovu. Bez modelů neprojde, do repozitáře půjde až s nimi. Rozsahy v něm (výška náhrobku 1,3–2,3 m, šířka ruky) se doladí podle skutečných modelů. Snímací klip `TempReadmeMedia.M125_ReaperModels` (každý model z pěti stran, výstup `scratchpad/readme/reapermodels`) je místní jako ostatní.
-    - **Po schválení konceptů:**
+    - **Od v0.249.0 v repozitáři** (do té doby necommitováno schválně): nový test `ReaperWavesPlayTests.HisHandsAndStones_AreHisModels_NeverTheSameBesideIt_SeenEvenWhileHeIsInTheDark` je jen v pracovní kopii na Lenovu. Bez modelů neprojde, do repozitáře půjde až s nimi. Rozsahy v něm (výška náhrobku 1,3–2,3 m, šířka ruky) se doladí podle skutečných modelů. Snímací klip `TempReadmeMedia.M125_ReaperModels` (každý model z pěti stran, výstup `scratchpad/readme/reapermodels`) je místní jako ostatní.
+    - **Po schválení konceptů** (provedeno ve v0.249.0; skutečné příkazy s přepínači jsou v bloku výše):
       1. `powershell -File Tools\trellis\batch.ps1 -Names gravehand1,gravehand2,gravehand3,gravestone1,gravestone2,gravestone3,gravestone4,gravestone5` → `ArtSource/ai/<jméno>_v1.glb`, náhledy `Tools/trellis/sheet.py`.
       2. `blender -b --python ArtSource/ai_hazards.py -- Reaper GraveHand1=gravehand1@1.1:3000 … Gravestone1=gravestone1@w1.0:2500 …` (ruce mají tenké prsty: zkontrolovat, jestli je voxelová síť neroztrhala, případně víc voxelů nebo trojúhelníků). Ověřit porovnáním FBX, že tělo a kostra Smrtky zůstaly stejné.
       3. V Unity přestavět prefab Smrtky (`LevelKitCatalog.Find("Reaper").build()` + `PrefabUtility.SaveAsPrefabAsset`), snímky `M125_ReaperModels` zblízka ze všech stran a `M123_ReaperWaves` ve hře, srovnání s konceptem vedle sebe a seznam rozdílů.
       4. Cílené testy (`ReaperWavesPlayTests` včetně nového, `ReaperPlayTests`, `WaveFairnessTests`, `LevelKitTests`), dokumentace, commit v0.249.0, APK.
     - **APK v0.248.0 je postavené** (`Builds/Android/CrimsonVeil-0.248.0.apk`, 202 MB, build 6,1 min; log buildu uvedl 1313 MB, soubor má 202 MB jako minule) a nabízí ho stránka pro telefon. Unity je na MainMenu, cíl Windows. v0.248.1 hru nemění, nové APK není potřeba.
-    - **Čeká na uživatele:** schválit koncepty (nebo říct, co na nich změnit); vyzkoušet všech šest bossů na telefonu a říct, jestli výstrahy stačí.
+    - **Čeká na uživatele:** (koncepty schválil 2026-12-11: „Schvaluju“) vyzkoušet všech šest bossů na telefonu a říct, jestli výstrahy stačí.
   - **v0.248.0, větev `newBosses` (uživatel na otázku „Mám se teď pustit do vln Smrtky?“: „Ano smrtku“):**
     - **Vlny Smrtky** (`Combat/Creatures/ReaperHazards.cs`, `Reaper.CallWave`): střídá ruce, náhrobky a písek (`ReaperLogic.WaveFor`), první po 2,5 s, další po oddechu haly. Platí pro ně pravidla hratelnosti z v0.247.0.
       - **Ruce** (`GraspingHand`, `ReaperGrasp`): běžící vlna od Smrtky ke zdem 10 m/s, pod polovinou i zpět (`ArenaWaves.Echo`). Chytí toho, kdo stojí na zemi (0,25), drží 1,2 s (`GripTime`) a pak rozdrtí (0,75). Vytrhne dash nebo skluz (`MotorLogic.Held`, `PlayerController` volá `ReaperGrasp.Tend`).

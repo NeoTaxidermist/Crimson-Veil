@@ -75,7 +75,7 @@ pro modely udržet stejný koherentní styl“), proto se zadání píšou podle
 - **Předměty do pěstí:** `ArtSource/ai_weapons.py -- <Jméno> Objekt=předmět`. `!` za předmětem obrátí jeho hlavu (kořeny enta),
   `~` ho otočí o půl kola kolem jeho délky, druhou stranou ven (Řezníkova žebra, `Carcass=ribs~`: bez toho byla vidět
   zadní strana, kterou si TRELLIS domyslel). Po něm u bossů s prsty znovu `boss_fingers.py -- <Jméno>`.
-- **Překážky vln bosse** (v0.244.0, Katova ostří a kůly): `ArtSource/ai_hazards.py -- <Jméno> Objekt=předmět@výška[:trojúhelníky[:voxely]]`
+- **Překážky vln bosse** (v0.244.0, Katova ostří a kůly): `ArtSource/ai_hazards.py -- <Jméno> Objekt=předmět@výška[:trojúhelníky[:voxely]][:přepínače]`
   (`@w0.84` = podle šířky; voxely 250 napříč předmětem). Nic nenahrazuje: každý předmět je nový objekt vedle
   bosse, stojí jako na konceptu (líc k -y), počátek uprostřed spodku. Hra ho v prefabu skryje a vlna z něj dělá kopie.
   - Karmín: plocha výsledné sítě je rudá, když je rudých aspoň 40 % ze sedmi bodů na ní (barva nejbližší plochy modelu
@@ -90,6 +90,31 @@ pro modely udržet stejný koherentní styl“), proto se zadání píšou podle
     i karmínu. Rozpad ukázal až snímek (`TempReadmeMedia.M119_ExecutionerModels`, každý předmět zvlášť ze čtyř stran).
   - Přenos UV (`DATA_TRANSFER`) je pomalý: na síť s 30 tisíci plochami přes 8 minut. Dělá se jen jednou, na výslednou.
   - Kostru ani tělo bosse nemění (ověřeno porovnáním FBX), `boss_fingers.py` znovu netřeba.
+  - **Přepínače** (v0.249.0, Smrtčiny ruce a náhrobky; každý za dvojtečkou, v libovolném pořadí, popis i v hlavičce skriptu):
+    - `y<stupně>`: otočení kolem svislé osy před vším ostatním. **TRELLIS nedrží natočení konceptu:** z osmi modelů
+      postavil jeden bokem a dva zády (zrcadlově). Vždy se podívat na náhled `_v1_sheet.png` (čtyři pohledy: zepředu,
+      z +X, zezadu, šikmo). Když koncept odpovídá druhému pohledu, je to `y-90`, když třetímu, `y180`.
+    - `r<poměr>:f<práh>`: co je karmín (červená nad prahem a nad poměr × silnější ze zelené a modré). Výchozí 3,0 a 0,16
+      platí pro krev na černém železe. Rudá vytesaná do šedého kamene potřebuje `r1.7:f0.1`. Změřit předem:
+      `blender -b --python Tools/trellis/red_probe.py -- <předmět>` vypíše podíl karmínu při různých prazích a ostrůvky.
+    - `o`: karmín jako vlastní slupka nad povrchem. Bez ní vytesaný znak zmizí ze dvou důvodů: leží pod nafouknutým
+      povrchem, takže nejbližší plocha původního modelu je šedý okraj (proto se karmín hledá paprskem po normále),
+      a je užší než plocha výsledné sítě. Slupka se bere ze sítě dvacetkrát jemnější a přitáhne se k povrchu.
+    - `z<podíl>`: pod tímto podílem výšky se za karmín nepočítá nic. Pojistka proti rudohnědé hlíně a kořenům při
+      volnějších prazích (u pěti náhrobků se nakonec nic takového na povrch nedostalo).
+    - `t<jas>`: uložená textura se zesvětlí nebo ztmaví tak, aby střední jas povrchu (bez karmínu) byl `<jas>`.
+      TRELLIS dělá texturu pokaždé jinak tmavou: z pěti stejně šedých kamenů vyšly povrchy 0,13–0,21
+      proti 0,24 na konceptu. Změřit: `blender -b --python Tools/trellis/tone_probe.py -- <Jméno> <předpona objektů>`.
+      Tmavá textura vadí i v tuši: stínovač z ní bere světlo a stín, z příliš tmavé zbude plochý černý tvar.
+      Co je karmín, se dál posuzuje na textuře tak, jak ji TRELLIS vyrobil.
+    - `b<x>,<y>,<z>,<poloměr>`: rudá skvrna v daném místě (v podílech krabice předmětu před otočením) se přemaluje
+      barvou okolí. TRELLIS z nenápadné šmouhy v konceptu udělal jasně rudou skvrnu. Místo vypíše `red_probe.py`.
+  - **Když se změní počet materiálových slotů modelu, musí se přestavět prefab bosse.** Jinak kopie kreslí starým
+    seznamem materiálů. Přestavba znovu zapeče `Art/Enemy/Motion/<Boss>/*.asset` se zaokrouhlovacím šumem (řád 1e-6):
+    před commitem je vrátit `git checkout --`.
+  - Modely vln z více běhů skript na konci řadí v souboru do jedné řady podle jména (dřív stály dva běhy v sobě).
+  - Snímky zblízka dělat v barvách i v tuši (`TrueColours.On = false; TrueColours.Apply()`): chybějící karmín je vidět
+    až v tuši, v barvách ho nahradí textura.
 - **Vzhled ve hře:** textura modelu jde pod tuš (`LevelKitMaterials.CreatureAlbedo`, materiály `<Jméno>Body` a
   `<Jméno>BodyCrimson`, textury `Art/Enemy/<Jméno>[<Předmět>]Albedo.png`). Karmín je jen na souvislých červených místech,
   oči svítí (`WraithEyes`). Z textury se bere jen světlo a stín (`_AlbedoInk` 1, `LevelKitMaterials.AlbedoInk`),

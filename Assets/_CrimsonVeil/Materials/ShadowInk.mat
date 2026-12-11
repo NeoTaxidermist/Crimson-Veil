@@ -56,6 +56,19 @@ Material:
     - _FormShade: 0
     - _GrainScale: 0.6
     - _GrainStrength: 0.25
+    - _Ground: 0
+    - _GroundAll: 0
+    - _GroundBevel: 0.07
+    - _GroundDeep: 0.4
+    - _GroundDeepDepth: 3
+    - _GroundEmboss: 1
+    - _GroundGlint: 0.05
+    - _GroundLip: 0.05
+    - _GroundLipDepth: 0.3
+    - _GroundLipTail: 0.4
+    - _GroundScale: 1
+    - _GroundTopY: 0
+    - _GroundWash: 0.3
     - _HitFlash: 0
     - _InkStreaks: 0
     - _MistStrength: 0.15
@@ -70,6 +83,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 0.006, g: 0.006, b: 0.008, a: 1}
     - _FlashColor: {r: 1, g: 1, b: 1, a: 1}
+    - _GroundBeds: {r: 0.75, g: 1.5, b: 0, a: 0}
     - _RimColor: {r: 0.6, g: 0.6, b: 0.64, a: 1}
     - _StreakDeep: {r: 0.16999996, g: 0.02, b: 0.02, a: 1}
     - _StreakLight: {r: 0.54999995, g: 0.06999998, b: 0.059999965, a: 1}

@@ -50,13 +50,26 @@ Material:
     - _Cracks: 0
     - _Cull: 0
     - _Cutoff: 0.5
-    - _EdgeLight: 0
+    - _EdgeLight: 0.03
     - _FootHeight: 2
     - _FootShade: 0
     - _FormLift: 0
     - _FormShade: 0
     - _GrainScale: 0.6
     - _GrainStrength: 0.2
+    - _Ground: 0
+    - _GroundAll: 0
+    - _GroundBevel: 0.07
+    - _GroundDeep: 0.4
+    - _GroundDeepDepth: 3
+    - _GroundEmboss: 5
+    - _GroundGlint: 0.02
+    - _GroundLip: 0.05
+    - _GroundLipDepth: 0.3
+    - _GroundLipTail: 0.4
+    - _GroundScale: 1
+    - _GroundTopY: 0
+    - _GroundWash: 0.3
     - _HitFlash: 0
     - _InkStreaks: 0
     - _MistStrength: 0.4
@@ -65,12 +78,13 @@ Material:
     - _RimLight: 0
     - _RimWidth: 3
     - _StreakAlong: 0
-    - _VertexTint: 0
+    - _VertexTint: 1
     - _Wind: 1
     - _WindWeight: 1
     m_Colors:
-    - _BaseColor: {r: 0.02, g: 0.02, b: 0.022, a: 1}
+    - _BaseColor: {r: 0.3, g: 0.3, b: 0.312, a: 1}
     - _FlashColor: {r: 1, g: 1, b: 1, a: 1}
+    - _GroundBeds: {r: 0.45, g: 2.2, b: 0, a: 0}
     - _RimColor: {r: 0.62, g: 0.62, b: 0.65999997, a: 1}
     - _StreakDeep: {r: 0.16999996, g: 0.02, b: 0.02, a: 1}
     - _StreakLight: {r: 0.54999995, g: 0.06999998, b: 0.059999965, a: 1}

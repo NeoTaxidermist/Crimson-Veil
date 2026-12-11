@@ -282,6 +282,14 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.252.0, větev `newPolish`: plastičtější terén a tráva** (uživatel: „A taky chci aby vylepsi textury travy a obecne terenu. Prijde mi to takove ploche. Tim myslim i v te testovaci mistnosti.“):
+    - **Hotovo:** skála, kvádry zkušební místnosti a podlahy hal bossů jsou z lícovaných kamenů se spárami a s měsíčním světlem pod horní hranou. Zeď za postavami má velké slabé kameny. Tráva má tmavé kořeny, světlejší špičky, osvětlenou hranu a hladká stébla. Popis a úskalí: `Docs/claude/ground-look.md`.
+    - **Kde se to ladí:** hodnoty v `LevelKitMaterials` (`PlayGround`, `TestGround`, `TestWall`, `GrassTip`), do materiálů je zapíše `LevelKitMaterials.Get(true)`. Scény se neměnily.
+    - **Čeká na uživatele:** posoudit vzhled (poslal jsem srovnání před a po, video ne).
+    - **Neověřeno:** výkon na telefonu (tři čtení textur navíc na zemi, tráva má o 60 % víc trojúhelníků). APK v0.252.0 se staví hned po commitu.
+    - **Odloženo do `Docs/Backlog.md`:** měření na telefonu, kamenný vzhled pro rekvizity a vzdálené vrstvy, vlastní tón každého kamene.
+    - **Testy:** EditMode celý 849 z 849, PlayMode kategorie `World` 18 z 18. **Celý PlayMode pustit, až uživatel vzhled schválí** (platí i pro v0.251.0).
+    - **Snímky před a po** jsou v `C:\_ClaudeAI\unity\shots\` na Lenovu (`teren_*.png`), do repozitáře nepatří. Místní klip `TempReadmeMedia.M140_TerrainLook` je vyfotí znovu.
   - **v0.251.0, větev `newPolish`: smrt a znovuzrození hrdiny v kokonu ze šály** (uživatel: „Chci abys vylepsil animace smrti hrace. A bude se znovuzrozovat v pokleku jakoby obaleny v kokonu z saly a postavi se.“):
     - **Hotovo:** hrdina po smrtelné ráně padne na záda nebo na obličej, šála ho ovine jako rubáš a odnese, obraz potemní; u místa odpočinku se navine kokon, hrdina v něm klečí, kokon se rozvine do šály a hrdina vstane. Popis částí a úskalí: `Docs/claude/hero-death-rebirth.md`.
     - **Čísla:** od rány do ovládání asi 3,5 s (dřív 1,4 s). Konstanty jsou v `PlayerHealth` (`FallTime`, `ShroudTime`, `LiftTime`, `CocoonFormTime`, `CocoonHoldTime`, `CocoonOpenTime`, `RiseTime`).

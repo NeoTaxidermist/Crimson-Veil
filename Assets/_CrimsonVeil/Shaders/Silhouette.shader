@@ -23,6 +23,20 @@ Shader "CrimsonVeil/Silhouette"
         _FormLift ("Moonlit Form (light added on near-black ink)", Range(0, 0.3)) = 0
         _Relief ("Stone Relief (moonlit tops, shaded sides)", Range(0, 1.5)) = 0
         _VertexTint ("Vertex Tone (stones / mortar)", Range(0, 1)) = 0
+        [Toggle(_GROUND_ON)] _Ground ("Ground Look (stone: washes, beds in relief, a moonlit lip, shade with depth)", Float) = 0
+        _GroundAll ("Ground: on every mesh (1: plain blocks) or only where vertex alpha is 0 (terrain bodies)", Range(0, 1)) = 0
+        _GroundScale ("Ground: pattern scale", Float) = 1
+        _GroundBeds ("Ground: the stones' stretch on a face (x along, y across: long flat stones lie like beds)", Vector) = (0.75, 1.5, 0, 0)
+        _GroundWash ("Ground: washes (broad lighter and darker patches)", Range(0, 1)) = 0.3
+        _GroundEmboss ("Ground: the stones' relief (joints, lit and shaded rims)", Range(0, 1.5)) = 1
+        _GroundBevel ("Ground: a stone's bevel (share of a stone)", Range(0.01, 0.3)) = 0.07
+        _GroundGlint ("Ground: light added on the stones' lit rims", Range(0, 0.2)) = 0.05
+        _GroundLip ("Ground: light added under the top edge", Range(0, 0.4)) = 0.05
+        _GroundLipDepth ("Ground: the lip's depth (m)", Float) = 0.3
+        _GroundLipTail ("Ground: the lip's long soft tail (share of the lip, six times as deep)", Range(0, 1)) = 0.4
+        _GroundDeep ("Ground: shade with depth under the top", Range(0, 1)) = 0.4
+        _GroundDeepDepth ("Ground: depth of the full shade (m)", Float) = 3
+        _GroundTopY ("Ground: the top in the mesh's own space", Float) = 0
         _RimLight ("Rim Light", Range(0, 1)) = 0
         _RimColor ("Rim Color", Color) = (0.62, 0.62, 0.66, 1)
         _RimWidth ("Rim Width", Range(0.5, 8)) = 3
@@ -87,6 +101,19 @@ Shader "CrimsonVeil/Silhouette"
             float _FormLift;
             float _Relief;
             float _VertexTint;
+            float _GroundAll;
+            float _GroundScale;
+            float4 _GroundBeds;
+            float _GroundWash;
+            float _GroundEmboss;
+            float _GroundBevel;
+            float _GroundGlint;
+            float _GroundLip;
+            float _GroundLipDepth;
+            float _GroundLipTail;
+            float _GroundDeep;
+            float _GroundDeepDepth;
+            float _GroundTopY;
             float _RimLight;
             half4 _RimColor;
             float _RimWidth;
@@ -153,6 +180,7 @@ Shader "CrimsonVeil/Silhouette"
             #pragma multi_compile_fog
             #pragma shader_feature_local _ALPHACLIP_ON
             #pragma shader_feature_local _ALBEDO_ON
+            #pragma shader_feature_local _GROUND_ON
 
             struct Varyings
             {
@@ -212,6 +240,52 @@ Shader "CrimsonVeil/Silhouette"
                 // Meshes without vertex colours read as white here, i.e. unchanged.
                 col *= lerp(1.0, i.tint.rgb, _VertexTint);
 
+                // The ground's stone (v0.252.0 - the user: the terrain's textures look flat, in the test room too):
+                // broad lighter and darker washes, beds of rock in relief lit from the moon's side, a moonlit lip
+                // under the top edge and shade falling with the depth under it. Only on meshes that flag themselves
+                // (vertex alpha 0: a TerrainBlock's body - the props that wear the same material stay as they were)
+                // or on every face of a plain block (_GroundAll: the test room's and the halls' cubes).
+                half groundTone = 1.0, groundOn = 0.0;
+                #if defined(_GROUND_ON)
+                {
+                    groundOn = saturate(_GroundAll + 1.0 - i.tint.a);
+                    float3 gn = abs(normalize(i.normalWS));
+                    // the pattern lies in the face's own plane (a top read in x-y was streaks: its y does not change)
+                    float2 face = gn.y > 0.7 ? i.positionWS.xz : (gn.x > 0.7 ? i.positionWS.zy : i.positionWS.xy);
+                    float2 gq = face * _GroundScale;
+                    float wash = FbmT(gq * 0.21 + float2(17.3, 4.1));
+                    // Fitted stones: the baked cracks are the joints between them. A stone's face is level and its rim
+                    // bevelled: the joints are read again a little towards the moon (up and to its side) - where the
+                    // stone ends that way its rim is lit, where it begins it lies in its neighbour's shade.
+                    // (First it was the grain read twice, a soft relief: in the test room that looked like water.)
+                    float top = 1.0, bump = 0.0;
+                    if (_GroundEmboss > 0.001)
+                    {
+                        // (a top's stones are even flags; a face's are long and flat, like beds of rock)
+                        float2 cq = gq * (gn.y > 0.7 ? float2(1.0, 1.0) : _GroundBeds.xy) + float2(3.7, 1.9);
+                        float2 toMoon = float2(0.38, 0.92) * _GroundBevel;
+                        float e0 = SAMPLE_TEXTURE2D_LOD(_CVCracks, sampler_CVCracks, cq * (1.0 / CV_CRACK_PERIOD), 0).r * CV_CRACK_RANGE;
+                        float e1 = SAMPLE_TEXTURE2D_LOD(_CVCracks, sampler_CVCracks, (cq + toMoon) * (1.0 / CV_CRACK_PERIOD), 0).r * CV_CRACK_RANGE;
+                        top = smoothstep(0.0, _GroundBevel, e0);
+                        bump = (top - smoothstep(0.0, _GroundBevel, e1)) * _GroundEmboss;
+                    }
+                    float sy = length(float3(UNITY_MATRIX_M._m01, UNITY_MATRIX_M._m11, UNITY_MATRIX_M._m21));
+                    float under = max(0.0, (_GroundTopY - i.positionOS.y) * sy);
+                    float deep = 1.0 - _GroundDeep * smoothstep(0.0, max(0.1, _GroundDeepDepth), under);
+                    // (the lip's lower edge wanders with the stone; a top itself has none - _EdgeLight is its light)
+                    float lip = exp(-under / max(0.02, _GroundLipDepth * (0.6 + 0.8 * wash)));
+                    lip = (lip + _GroundLipTail * exp(-under / max(0.1, _GroundLipDepth * 6.0))) * (1.0 - gn.y);
+                    float joint = (1.0 - top) * _GroundEmboss;
+                    groundTone = (1.0 + (wash - 0.5) * 2.0 * _GroundWash) * (1.0 + bump * 0.5 - joint * 0.45) * deep;
+                    groundTone = lerp(1.0, groundTone, groundOn);
+                    col *= groundTone;
+                    // (the light falls on stone, not on a flat face: its washes, joints and shaded rims cut into it;
+                    // added, not multiplied - on near-black rock a multiply shows nothing)
+                    float stone = saturate(0.55 + (wash - 0.5) * 1.4 + bump * 0.9 - joint * 0.6);
+                    col += groundOn * deep * (lip * _GroundLip * (0.3 + stone) + max(bump, 0.0) * _GroundGlint) * half3(0.92, 0.94, 1.0);
+                }
+                #endif
+
                 // The hero's collar painted like his scarf: broad strokes of deep and bright crimson running round the
                 // neck (in the body's own space, so they stay on the cloth), not one flat red.
                 if (_InkStreaks > 0.001)
@@ -235,12 +309,13 @@ Shader "CrimsonVeil/Silhouette"
                     float edge = SAMPLE_TEXTURE2D_LOD(_CVCracks, sampler_CVCracks, cp * (1.0 / CV_CRACK_PERIOD), 0).r * CV_CRACK_RANGE;
                     float crack = 1.0 - smoothstep(0.0, 0.06, edge);
                     // cracks read as lighter lines on dark stone and darker on light stone
-                    col = lerp(col, col * 0.55 + 0.035, crack * _Cracks);
+                    // (not on the ground's stones: their joints are the cracks there)
+                    col = lerp(col, col * 0.55 + 0.035, crack * _Cracks * (1.0 - groundOn));
                 }
 
                 // Only (near-)level tops get the edge light; chamfers and slopes are left to _Relief.
                 float up = saturate(i.normalWS.y);
-                col += up * up * up * up * _EdgeLight;
+                col += up * up * up * up * _EdgeLight * groundTone;
 
                 // Creatures: modelled by the moon (from above, slightly behind the camera), darker towards the
                 // feet, and a pale rim along the outline so they never melt into a dark background.

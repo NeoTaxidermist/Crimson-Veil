@@ -71,12 +71,15 @@ namespace CrimsonVeil.EditorTools
                 // The walkable rock: dark grey stone with grain, cracks and a moonlit top edge (key art), not a black slab.
                 // Relief: carved stones, voussoirs and strata catch the moon on top and shade on their sides,
                 // strongest up close and fading into the mist with distance.
-                inkPlay = Relief(Edge(Ink("InkPlay", 0.075f, 0.55f, 0.5f, 0.55f), 0.16f), 1.1f),
+                // (v0.252.0) and the ground's stone look on the terrain's bodies: washes, beds in relief, a moonlit lip
+                inkPlay = Ground(Relief(Edge(Ink("InkPlay", 0.075f, 0.55f, 0.5f, 0.55f), 0.16f), 1.1f), PlayGround),
                 inkNear = Relief(Edge(Ink("InkNear", 0.26f, 1.2f, 0.5f, 0.55f), 0.06f), 0.75f),
                 inkMid = Relief(Ink("InkMid", 0.46f, 1.2f, 0.45f, 0.45f), 0.45f),
                 inkFar = Relief(Ink("InkFar", 0.6f, 1.1f, 0.4f, 0.3f), 0.25f),
                 inkSky = Ink("InkSky", 0.7f, 0.6f, 0.3f, 0f),
-                grass = Wind(Sil("GrassInk", sil, new Color(0.02f, 0.02f, 0.022f), 0.4f, 0.2f), 1f, false),
+                // (v0.252.0) the blades' tones come from the mesh (dark root, lighter tip, a lit edge): this is the
+                // palest blade's tip; until then the whole clump was one black (0.02)
+                grass = Tinted(Wind(Sil("GrassInk", sil, GrassTip, 0.4f, 0.2f), 1f, false)),
                 // Cloth tones (folds, hem, woven band, scorched end) and the ink emblem come from the mesh.
                 banner = Tinted(Wind(Sil("BannerCrimson", sil, new Color(0.66f, 0.015f, 0.03f), 0.3f, 0.6f), 1.6f, true)),
                 crimson = Sil("RuinCrimson", sil, new Color(0.7f, 0.02f, 0.035f), 0.25f, 0.6f),
@@ -105,8 +108,11 @@ namespace CrimsonVeil.EditorTools
                 rope = Transparent(Mat("Rope", particles, new Color(1.1f, 0.04f, 0.05f, 1f))),
                 leafParticle = Transparent(Mat("Leaf", particles, new Color(0.9f, 0.03f, 0.05f, 1f))),
                 inkGrade = Mat("InkGrade", Shader.Find("CrimsonVeil/InkGrade"), Color.white),
-                testBlock = Sil("TestBlock", sil, new Color(0.34f, 0.34f, 0.35f), 0f, 0f),
-                testBackdrop = Sil("TestBackdrop", sil, new Color(0.62f, 0.62f, 0.63f), 0f, 0f),
+                // (v0.252.0 - the user: "Prijde mi to takove ploche. Tim myslim i v te testovaci mistnosti") the test
+                // room's and the halls' blocks are stone too - grain, fitted stones, moonlit tops and shaded left sides, the
+                // ground look on every face - and their backdrop a wall with washes and streaks, not one flat grey
+                testBlock = Ground(Relief(Cracks(Sil("TestBlock", sil, new Color(0.34f, 0.34f, 0.35f), 0f, 0.3f), 0f), 0.8f), TestGround),
+                testBackdrop = Ground(Sil("TestBackdrop", sil, new Color(0.62f, 0.62f, 0.63f), 0f, 0.2f), TestWall),
             };
             m.shaft.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
             m.shaft.SetFloat("_DstBlend", (float)BlendMode.One);
@@ -276,6 +282,54 @@ namespace CrimsonVeil.EditorTools
         }
 
         /// <summary>Moonlight catching the upper surfaces (cliff tops, ledges, cornices).</summary>
+        /// <summary>The ground's stone look (Silhouette's _GROUND_ON, v0.252.0).</summary>
+        public struct GroundLook
+        {
+            /// <summary>On every face of whatever wears the material (plain cubes), or only on meshes that flag
+            /// themselves with <see cref="World.ProceduralMeshes.GroundFlag"/> (a TerrainBlock's body).</summary>
+            public bool everyFace;
+            /// <summary>The top in the mesh's own space (a terrain body 0, a unit cube 0.5).</summary>
+            public float topY;
+            public float scale;
+            /// <summary>The stones' stretch on a face: under 1 along x and over 1 across makes them long and flat, like beds of rock.</summary>
+            public Vector2 beds;
+            /// <summary>The stones' relief (0: none, only washes) and their bevel as a share of a stone.</summary>
+            public float emboss, bevel;
+            public float wash, glint, lip, lipDepth, lipTail, deep, deepDepth;
+        }
+
+        /// <summary>The walkable rock: near-black, so its light is added (the lip under the top edge, the beds' lit edges).</summary>
+        public static readonly GroundLook PlayGround = new GroundLook
+        { everyFace = false, topY = 0f, scale = 1f, beds = new Vector2(0.75f, 1.5f), wash = 0.4f, emboss = 1f, bevel = 0.07f, glint = 0.06f, lip = 0.14f, lipDepth = 0.3f, lipTail = 0.4f, deep = 0.45f, deepDepth = 3f };
+        /// <summary>The test room's and the halls' blocks (unit cubes, scaled).</summary>
+        public static readonly GroundLook TestGround = new GroundLook
+        { everyFace = true, topY = 0.5f, scale = 1.2f, beds = new Vector2(0.75f, 1.5f), wash = 0.3f, emboss = 0.9f, bevel = 0.07f, glint = 0.05f, lip = 0.12f, lipDepth = 0.35f, lipTail = 0.3f, deep = 0.35f, deepDepth = 4f };
+        /// <summary>Their backdrop: a wall of great stones, faint - soft washes, no lip and no shade with depth.</summary>
+        public static readonly GroundLook TestWall = new GroundLook
+        { everyFace = true, topY = 0.5f, scale = 0.35f, beds = new Vector2(1f, 1f), wash = 0.25f, emboss = 0.3f, bevel = 0.04f, glint = 0f, lip = 0f, lipDepth = 0.3f, lipTail = 0f, deep = 0f, deepDepth = 3f };
+        /// <summary>The grass: its palest blade's tip (the blades' own tones, all darker, are in the mesh).</summary>
+        public static readonly Color GrassTip = new Color(0.3f, 0.3f, 0.312f);
+
+        static Material Ground(Material m, GroundLook g)
+        {
+            m.SetFloat("_Ground", 1f);
+            m.EnableKeyword("_GROUND_ON"); // (only this variant pays for it: one more read of the baked grain and two of the baked cracks)
+            m.SetFloat("_GroundAll", g.everyFace ? 1f : 0f);
+            m.SetFloat("_GroundTopY", g.topY);
+            m.SetFloat("_GroundScale", g.scale);
+            m.SetVector("_GroundBeds", new Vector4(g.beds.x, g.beds.y, 0f, 0f));
+            m.SetFloat("_GroundWash", g.wash);
+            m.SetFloat("_GroundEmboss", g.emboss);
+            m.SetFloat("_GroundBevel", g.bevel);
+            m.SetFloat("_GroundGlint", g.glint);
+            m.SetFloat("_GroundLip", g.lip);
+            m.SetFloat("_GroundLipDepth", g.lipDepth);
+            m.SetFloat("_GroundLipTail", g.lipTail);
+            m.SetFloat("_GroundDeep", g.deep);
+            m.SetFloat("_GroundDeepDepth", g.deepDepth);
+            return m;
+        }
+
         static Material Edge(Material m, float amount)
         {
             m.SetFloat("_EdgeLight", amount);

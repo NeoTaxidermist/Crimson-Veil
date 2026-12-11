@@ -83,6 +83,9 @@ namespace CrimsonVeil.World
             return pts;
         }
 
+        /// <summary>The vertex alpha by which a terrain body tells the Silhouette shader it is ground.</summary>
+        public const float GroundFlag = 0f;
+
         /// <summary>Extruded terrain block mesh (front, back and side walls) from <see cref="TerrainOutline"/>.</summary>
         public static Mesh Terrain(float width, float height, float depth, TerrainStyle style, float roughness, int seed)
         {
@@ -122,6 +125,10 @@ namespace CrimsonVeil.World
             }
             TerrainRelief(b, outline, width, height, -hz, style, roughness, seed);
             b.tint = Color.white;
+            // (v0.252.0) the body says it is ground: the Silhouette shader lays its stone look (washes, beds, the
+            // moonlit lip, shade with depth) only where a vertex's alpha is GroundFlag - the urns, plinths and
+            // posts that wear the same material have none (alpha 1) and stay as they were
+            for (int i = 0; i < b.col.Count; i++) { var c = b.col[i]; c.a = GroundFlag; b.col[i] = c; }
             return b.ToMesh("Terrain");
         }
 
@@ -260,7 +267,7 @@ namespace CrimsonVeil.World
             var rnd = new System.Random(seed);
             float R(float a, float c) => a + (float)rnd.NextDouble() * (c - a);
             var b = new Builder(1);
-            const int segs = 5;
+            const int segs = 7;
             for (int i = 0; i < strands; i++)
             {
                 float x0 = R(-width * 0.5f, width * 0.5f);
@@ -273,12 +280,17 @@ namespace CrimsonVeil.World
                     float t = (float)s / segs;
                     var c = new Vector3(x0 + curl * t * t, -len * t, R(-0.05f, 0.05f));
                     float half = w * 0.5f * (1f - t * 0.9f);
+                    // (tones, v0.252.0: the grass material now reads them)
+                    float lit = Mathf.Lerp(0.22f, 0.5f, t);
+                    b.tint = new Color(lit * GrassShadedEdge, lit * GrassShadedEdge, lit * GrassShadedEdge, 1f);
                     int l = b.Vert(c + Vector3.left * half, Vector3.back, new Vector2(0f, t), new Vector2(0f, t));
+                    b.tint = new Color(lit, lit, lit, 1f);
                     int r = b.Vert(c + Vector3.right * half, Vector3.back, new Vector2(1f, t), new Vector2(0f, t));
                     if (s > 0) { b.Tri(pl, l, r); b.Tri(pl, r, pr); }
                     pl = l; pr = r;
                 }
             }
+            b.tint = Color.white;
             return b.ToMesh("HangingRoots");
         }
 
@@ -290,6 +302,7 @@ namespace CrimsonVeil.World
         {
             var rnd = new System.Random(seed);
             float R(float a, float c) => a + (float)rnd.NextDouble() * (c - a);
+            var look = new System.Random(seed * 7919 + 13);
             var b = new Builder(1);
             for (int f = 0; f < fronds; f++)
             {
@@ -301,6 +314,8 @@ namespace CrimsonVeil.World
                 Vector2 p2 = p0 + new Vector2(side * len * R(0.8f, 1.1f), len * R(0.15f, 0.45f));
                 float z = R(-0.2f, 0.2f);
                 Vector2 Q(float t) => (1 - t) * (1 - t) * p0 + 2 * (1 - t) * t * p1 + t * t * p2;
+                // (tones, v0.252.0: a frond its own, from a dark root to a lighter tip)
+                float own = 0.55f + 0.45f * (float)look.NextDouble();
 
                 const int segs = 10;
                 int pl = -1, pr = -1;
@@ -312,6 +327,8 @@ namespace CrimsonVeil.World
                     Vector2 n = new Vector2(-tan.y, tan.x);
                     float stem = size * 0.018f * (1f - t * 0.8f);
                     var w = new Vector2(0f, t);
+                    float lit = own * Mathf.Lerp(0.3f, 1f, Mathf.Pow(t, 0.7f));
+                    b.tint = new Color(lit * 0.6f, lit * 0.6f, lit * 0.6f, 1f);   // (the stem: darker than its leaflets)
                     int l = b.Vert(new Vector3(c.x + n.x * stem, c.y + n.y * stem, z), Vector3.back, new Vector2(0f, t), w);
                     int r = b.Vert(new Vector3(c.x - n.x * stem, c.y - n.y * stem, z), Vector3.back, new Vector2(1f, t), w);
                     if (s > 0) { b.Tri(pl, l, r); b.Tri(pl, r, pr); }
@@ -322,15 +339,20 @@ namespace CrimsonVeil.World
                     {
                         float leaf = size * 0.16f * (1f - t) + size * 0.03f;
                         float dir = s % 2 == 0 ? 1f : -1f;
+                        // (a leaflet: darker where it leaves the stem; the one whose tip stands higher catches the moon)
+                        float leafLit = lit * ((n * dir).y > 0f ? 1f : GrassShadedEdge);
+                        b.tint = new Color(leafLit * 0.65f, leafLit * 0.65f, leafLit * 0.65f, 1f);
                         Vector2 baseA = c - tan * leaf * 0.12f, baseB = c + tan * leaf * 0.12f;
                         Vector2 tip = c + (n * dir * 0.85f + tan * 0.5f).normalized * leaf;
                         int a0 = b.Vert(new Vector3(baseA.x, baseA.y, z), Vector3.back, Vector2.zero, w);
                         int a1 = b.Vert(new Vector3(baseB.x, baseB.y, z), Vector3.back, Vector2.zero, w);
+                        b.tint = new Color(leafLit, leafLit, leafLit, 1f);
                         int a2 = b.Vert(new Vector3(tip.x, tip.y, z), Vector3.back, Vector2.one, new Vector2(0f, Mathf.Min(1f, t + 0.15f)));
                         b.Tri(a0, a1, a2);
                     }
                 }
             }
+            b.tint = Color.white;
             return b.ToMesh("Fern");
         }
 

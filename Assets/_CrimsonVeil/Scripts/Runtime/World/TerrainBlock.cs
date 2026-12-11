@@ -92,6 +92,9 @@ namespace CrimsonVeil.World
             }
         }
 
+        /// <summary>The tones of the grass's three rows (see <see cref="ProceduralMeshes.Grass"/>).</summary>
+        public const float GrassFrontTone = 0.62f, GrassMidTone = 0.8f, GrassBackTone = 1f;
+
         /// <summary>
         /// The grass over a top <paramref name="width"/> broad and <paramref name="depth"/> deep, in three rows (the
         /// front lip, the middle, the back), each handed to <paramref name="row"/> with its place from the top's middle.
@@ -105,9 +108,10 @@ namespace CrimsonVeil.World
             int blades = Mathf.Max(4, Mathf.RoundToInt(w * density));
             var h = new Vector2(height * 0.3f, height);
             float taper = Mathf.Min(0.9f, w * 0.25f);
-            row("GrassFront", ProceduralMeshes.Grass(seed * 31 + 1, Mathf.RoundToInt(blades * 1.3f), w, h, 0.05f, taper, 0.12f), new Vector3(0f, 0f, -depth * 0.5f + 0.12f));
-            row("GrassMid", ProceduralMeshes.Grass(seed * 31 + 3, blades, w, h * 1.2f, 0.05f, taper, 0.05f), new Vector3(0f, 0f, -depth * 0.15f));
-            row("GrassBack", ProceduralMeshes.Grass(seed * 31 + 2, Mathf.RoundToInt(blades * 0.8f), w, h * 1.4f, 0.05f, taper, 0.05f), new Vector3(0f, 0f, depth * 0.5f - 0.4f));
+            // (v0.252.0) the rows' tones: the front one darkest, the back one lightest - the rows part in depth
+            row("GrassFront", ProceduralMeshes.Grass(seed * 31 + 1, Mathf.RoundToInt(blades * 1.3f), w, h, 0.05f, taper, 0.12f, GrassFrontTone), new Vector3(0f, 0f, -depth * 0.5f + 0.12f));
+            row("GrassMid", ProceduralMeshes.Grass(seed * 31 + 3, blades, w, h * 1.2f, 0.05f, taper, 0.05f, GrassMidTone), new Vector3(0f, 0f, -depth * 0.15f));
+            row("GrassBack", ProceduralMeshes.Grass(seed * 31 + 2, Mathf.RoundToInt(blades * 0.8f), w, h * 1.4f, 0.05f, taper, 0.05f, GrassBackTone), new Vector3(0f, 0f, depth * 0.5f - 0.4f));
         }
 
         void Part(Transform parent, string name, Mesh mesh, Material mat, Vector3 localPos)

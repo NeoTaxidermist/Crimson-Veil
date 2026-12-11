@@ -5,6 +5,31 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.252.0] – 2026-12-11
+### Změněno
+- **Terén už není plochý: je z kamene** (uživatel: „A taky chci aby vylepsi textury travy a obecne terenu. Prijde mi to takove ploche. Tim myslim i v te testovaci mistnosti.“). Dřív byla pochozí skála téměř černá deska s několika prasklinami. Zkušební místnost a haly bossů byly hladké šedé kvádry před hladkou šedou zdí.
+  - **Lícované kameny:** skála, kvádry zkušební místnosti a podlahy hal jsou složené z kamenů se spárami. Hrana kamene přivrácená k měsíci je světlá, odvrácená leží ve stínu (`_GROUND_ON` v `Shaders/Silhouette.shader`, spáry z upečené textury prasklin `_CVCracks`).
+  - **Osvětlená hrana:** pod horní hranou bloku leží měsíční světlo a směrem dolů blok tmavne do černé. Na téměř černé skále se světlo přičítá, protože násobení tam není vidět.
+  - **Vršky a boky:** vršek má rovnoměrnou dlažbu, boky dlouhé ploché kameny.
+  - **Zeď za postavami** (zkušební místnost a haly) má velké slabé kameny bez světlé hrany, aby postavy zůstaly čitelné.
+  - **Co je terén:** vzhled dostane jen tělo bloku terénu (značka v barvě vrcholu, `ProceduralMeshes.GroundFlag`) a kvádry s materiálem `TestBlock` a `TestBackdrop`. Urny, podstavce, sloupky a prkna nosí stejný materiál jako skála a zůstaly, jak byly.
+  - **Scény se neměnily:** haly bossů nosí materiály zkušební místnosti a sítě terénu se staví za běhu.
+- **Tráva má tóny a hladká stébla.** Dřív byl celý trs jedna černá silueta.
+  - **Tóny:** stéblo jde od tmavého kořene ke světlejší špičce a hrana k měsíci je světlejší. Každé stéblo má vlastní tón, jedno ze šesti je suché a bledé.
+  - **Řady:** tři řady trávy na bloku se liší. Přední je nejtmavší, zadní nejsvětlejší, takže je vidět hloubka.
+  - **Tvar:** stéblo má 8 dílů místo 5 a je vytažené do špičky. Z pěti dílů se nakloněné stéblo lámalo po deseti stupních.
+  - **Kapradí a visící kořeny** nosí stejný materiál, proto dostaly tóny také.
+- **`LevelKitMaterials`:** hodnoty vzhledu jsou v `GroundLook` (`PlayGround`, `TestGround`, `TestWall`), barva špičky trávy je `GrassTip`. Ostatní materiály stavebnice mají v souboru jen nové výchozí hodnoty stínovače a vzhled země vypnutý.
+- **Zamítnuté pokusy:** první dvě kola měnila čísla, ale na obraze nebylo nic vidět (hodnoty pod 0,13 jsou na obrazovce černé). Měkký reliéf ze šumu vypadal na podlaze zkušební místnosti jako voda a na zdi jako závěs. Protažený vzor na vršku vypadal jako dřevo. Podrobnosti: `Docs/claude/ground-look.md`.
+- **Výkon na telefonu není změřený.** Země čte tři textury navíc (v halách i celá zeď). Tráva má o 60 % víc trojúhelníků: v ruinách 294 tisíc místo 183 tisíc v celé úrovni, v záběru je vždy jen část.
+- **Co zůstalo ploché:** rekvizity na zemi (oltář, urny, podstavce, sloupky) a vzdálené vrstvy ruin jsou beze změny. Kámen má uvnitř jednu hodnotu. Kameny jsou nepravidelné mnohoúhelníky, ne opracované kvádry.
+- Vzhled ještě neviděl uživatel. Kontroloval jsem ho na snímcích před a po v plném HD: zkušební místnost, ruiny na pěti místech a hala Řezníka, ve vlastních barvách i v tuši.
+### Testy
+- Nové `GroundLookTests` (EditMode, 11): tóny stébla od kořene ke špičce a jeho dvě hrany, plynulý ohyb stébla (žádný kloub nad 7°), špička, tóny tří řad, značka terénu na těle bloku a ne na rostlinách, tóny kapradí a kořenů, hodnoty materiálů `InkPlay`, `TestBlock`, `TestBackdrop` a `GrassInk`, vypnutý vzhled země u ostatních materiálů, vlastnosti stínovače, materiály ve zkušební místnosti a v šesti halách.
+- Nové `GroundLookPlayTests` (PlayMode, 3) na vykresleném obraze: kvádr se vzhledem země má spáry a světlé hrany, světlejší pruh pod horní hranou a stín dole, bez něj je jedna hodnota; téměř černá skála ukáže kameny díky přičtenému světlu; obyčejná síť ve stejném materiálu (urna, podstavec) se nezmění.
+- EditMode celý 849 z 849. PlayMode kategorie `World` 18 z 18.
+- Celý PlayMode se nepouštěl: vzhled ještě neschválil uživatel (plné běhy až po schválení).
+
 ## [0.251.0] – 2026-12-11
 ### Přidáno
 - **Smrt hrdiny se odehraje a hrdina se znovu zrodí v kokonu ze šály** (uživatel: „Chci abys vylepsil animace smrti hrace. A bude se znovuzrozovat v pokleku jakoby obaleny v kokonu z saly a postavi se.“). Dřív po smrtelné ráně zmizel v obláčku a za 1,4 s stál u oltáře.

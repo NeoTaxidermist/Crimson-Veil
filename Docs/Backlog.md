@@ -21,11 +21,13 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Stav:** hotovo ve v0.251.0 (pád na záda nebo na obličej, rubáš, potemnění, kokon, poklek, vstání). Uživatel ještě neviděl; celý PlayMode se pustí po schválení vzhledu. Poznámky: `Docs/claude/hero-death-rebirth.md`.
 - **Otevřené otázky** jsou níže v sekci „Čeká na rozhodnutí uživatele“: délka smrti a kokon po pádu do propasti.
 
-### Plastičtější tráva a terén, i ve zkušební místnosti · L  [zadáno 2026-12-11, na řadě po smrti hrdiny, větev `newPolish`]
+### Plastičtější tráva a terén, i ve zkušební místnosti · L  [hotovo ve v0.252.0, čeká na posouzení uživatelem]
 - **Co:** lepší textury trávy a terénu, aby nepůsobily ploše. Týká se úrovní i zkušební místnosti a hal bossů (šedé kvádry).
 - **Proč:** uživatel 2026-12-11: „A taky chci aby vylepsi textury travy a obecne terenu. Prijde mi to takove ploche. Tim myslim i v te testovaci mistnosti.“
 - **Dopady:** `Shaders/Silhouette.shader`, materiály stavebnice (`LevelKitMaterials`), `TerrainBlock`, `ProceduralMeshes`, výkon na telefonu, testy `World`. Souvisí s položkou „Tráva v místnostech bossů“ níže.
-- **Stav:** čeká.
+- **Stav:** hotovo ve v0.252.0. Skála, kvádry zkušební místnosti a podlahy hal jsou z lícovaných kamenů s měsíčním světlem pod horní hranou, zeď za postavami má velké slabé kameny, tráva má tóny a hladká stébla. Uživatel ještě neviděl. Celý PlayMode se pustí po schválení vzhledu.
+- **Odloženo:** „Nová země a tráva: změřit cenu na telefonu“ v sekci „Mělo by se“ a „Kamenný vzhled i pro rekvizity a vzdálené vrstvy“ v sekci „Mohlo by se“.
+- **Odkazy:** `Docs/claude/ground-look.md`, `Shaders/Silhouette.shader` (`_GROUND_ON`), `LevelKitMaterials.GroundLook`, `GroundLookTests`, `GroundLookPlayTests`.
 
 ### 1. Přestavba nepřátel na úroveň hrdiny – hotovo, čeká na posouzení  [rozhodnuto] · L (každý nepřítel M)
 - **Co:** postavit každého nepřítele znovu od nuly s anatomií a detailem jako hrdina. Jeden nepřítel na verzi, každého vyrenderovat a ukázat uživateli. Pořadí: ShieldMonk (`monk_build.py`), HangedMan (`hanged_build.py`), pak tvorové z `creature_kit` (RootCrawler, AshMoth, LanternWisp, PaperKite, Crow). ShadowDouble používá síť hrdiny.
@@ -235,6 +237,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - **Čitelnost v tuši:** Smrtčiny ruce jsou v trávě černé na černé a vidět jsou hlavně jejich karmínové nehty. Totéž je potřeba projít u výstrah ostatních bossů, které leží na podlaze, a u karmínových kapek.
   - **Přední hrana:** přední řada trávy přesahuje přes hranu podlahy (kořeny až 12 cm pod vrškem), stejně jako na blocích v úrovních.
   - **Výkon:** asi 1 480 stébel a 15 tisíc trojúhelníků navíc. Na telefonu neměřeno.
+  - **Od v0.252.0:** stéblo má 8 dílů místo 5, tedy asi 24 tisíc trojúhelníků. Tráva už není černá silueta, špičky jsou šedé. Čitelnost výstrah bossů v trávě je proto potřeba projít znovu.
 - **Stav:** přepínač hotový a otestovaný, výchozí stav vypnuto (APK v0.250.0). Uživatel 2026-12-11 na otázku, jestli má tráva zůstat: „Zatim nechat“. Přepínač tedy zůstává, jak je. Natrvalo se tráva nedělá a neodstraňuje se, dokud uživatel neřekne konečné slovo. Čitelnost výstrah v tuši se bude řešit, až když tráva zůstane natrvalo.
 - **Odkazy:** `Docs/claude/boss-hall-grass.md`, `World/HallGrass.cs`, `PauseMenu.Grass`, `GameSettings.BossGrass`.
 
@@ -451,6 +454,16 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Mělo by se (otevřené chyby a dluhy)
 
+### Nová země a tráva: změřit cenu na telefonu · S  [návrh od v0.252.0]
+- **Co:** změřit na telefonu, co stojí kamenný vzhled země a hustší síť trávy z v0.252.0, a podle výsledku ubrat.
+- **Proč:** vzhled jsem ladil jen na počítači. Země čte tři textury navíc (jednou zrno, dvakrát praskliny) a v halách bossů je čte i celá zeď za postavami. Stéblo má 8 dílů místo 5: v ruinách 294 tisíc trojúhelníků trávy místo 183 tisíc v celé úrovni.
+- **Dopady:** kdyby to telefon nestíhal, jde ubrat bez změny vzhledu zblízka:
+  - zeď za postavami bez kamenů (`TestWall`);
+  - stébla zadní řady z méně dílů;
+  - vzhled země vypnutý v nižší kvalitě (souvisí s položkou „Nižší kvalita pro slabší telefony“).
+- **Stav:** neměřeno. APK v0.252.0 je k vyzkoušení.
+- **Odkazy:** `Docs/claude/ground-look.md`, `ProceduralMeshes.GrassSegments`, `LevelKitMaterials.TestWall`.
+
 ### Zadrhnutí při prvním objevení hrdiny · S  [návrh]
 - **Co:** první vytvoření nového hrdiny v editoru trvá ~4,8 s (načtení sítě 176 tisíc vrcholů, kompilace shaderu), každé další ~0,16 s (`Awake`: dvakrát `BakeMesh` celé sítě v `HeroAnimator.SetupContacts` a `SetupBodyPoints`).
 - **Návrh:** jeden společný bake, stupně detailu (LOD) pro nižší úrovně, předehřátí shaderu při načítání. Ve v0.153 už `SetupContacts` bere jen vzorek 30 tisíc vrcholů.
@@ -616,6 +629,16 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Dopady:** falešné pády celého PlayMode.
 
 ## Mohlo by se (nápady a možnosti)
+
+### Kamenný vzhled i pro rekvizity a vzdálené vrstvy · M  [návrh od v0.252.0]
+- **Co:** tři věci, které po v0.252.0 zůstaly ploché:
+  - rekvizity na zemi (oltář, urny, podstavce, sloupky, prkna) jsou pořád téměř černé siluety;
+  - vzdálené vrstvy ruin jsou beze změny;
+  - kámen má uvnitř jednu hodnotu, každý kámen by mohl mít vlastní tón.
+- **Proč:** uživatel 2026-12-11 chtěl méně plochý terén a trávu. Rekvizity a pozadí v zadání nebyly, ale vedle nové země jsou teď nápadněji ploché.
+- **Dopady:** rekvizity nosí materiál skály (`InkPlay`) a vzhled země je u nich vypnutý značkou ve vrcholech. Světlejší rekvizity by ubraly čitelnost postav v tuši, je potřeba to zkusit na snímcích. Vlastní tón kamene chce číslo kamene v upečené textuře prasklin (`NoiseTextureBaker`).
+- **Stav:** návrh, čeká na posouzení v0.252.0 uživatelem.
+- **Odkazy:** `Docs/claude/ground-look.md`.
 
 ### Příběh a svět – nápady uživatele (2026-11-28) · L  [nápad uživatele, nerozhodnuto]
 - **Co (slovy uživatele, zkráceně):**

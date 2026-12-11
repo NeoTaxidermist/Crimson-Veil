@@ -605,17 +605,33 @@ namespace CrimsonVeil.World
 
         // ------------------------------------------------------------------ Grass
 
+        /// <summary>How many pieces a blade of grass is bent from (5 until v0.252.0: its bends showed as kinks).</summary>
+        public const int GrassSegments = 8;
+        /// <summary>A blade's tone at its root, as a share of its tip's (the tones are vertex colours, read by the
+        /// Silhouette shader's _VertexTint): the foot of a clump lies in its own shade.</summary>
+        public const float GrassRootTone = 0.2f;
+        /// <summary>The tone of a blade's edge turned from the moon, against the lit one's.</summary>
+        public const float GrassShadedEdge = 0.55f;
+
+        /// <summary>A blade's tone <paramref name="t"/> of the way up it: dark at the root, lightening fast.</summary>
+        public static float GrassToneAt(float t) => Mathf.Lerp(GrassRootTone, 1f, Mathf.Pow(Mathf.Clamp01(t), 0.75f));
+
         /// <summary>Clump of curved, tapering blades. uv.y = 0 at the root, 1 at the tip (for wind).</summary>
+        /// <param name="tone">The whole clump's tone (rows further from the camera are lighter). Every blade has
+        /// its own under it, runs from a dark root to a lighter tip, and its edge towards the moon (+x) is lighter
+        /// than the other - so a clump reads as blades in the round, not as one black cut-out (v0.252.0).</param>
         /// <param name="edgeTaper">Distance over which blades shrink towards both ends of the clump (0 = hard ends),
         /// so grass thins out naturally at a platform's corners instead of stopping in a straight cut.</param>
         /// <param name="rootDepth">Roots start up to this far below y = 0, so the clump's base is ragged and
         /// overlaps the edge it grows from instead of sitting on it in one straight line.</param>
-        public static Mesh Grass(int seed, int blades, float width, Vector2 heightRange, float bladeWidth = 0.05f, float edgeTaper = 0f, float rootDepth = 0f)
+        public static Mesh Grass(int seed, int blades, float width, Vector2 heightRange, float bladeWidth = 0.05f, float edgeTaper = 0f, float rootDepth = 0f, float tone = 1f)
         {
             var rnd = new System.Random(seed);
             float R(float a, float c) => a + (float)rnd.NextDouble() * (c - a);
+            // (the tones are drawn from their own sequence: the blades stand where they stood before v0.252.0)
+            var look = new System.Random(seed * 7919 + 13);
             var b = new Builder(1);
-            const int segs = 5;
+            const int segs = GrassSegments;
 
             for (int i = 0; i < blades; i++)
             {
@@ -633,13 +649,20 @@ namespace CrimsonVeil.World
                 // Blades may lean, but never past the clump's edges (a clump on a platform must not overhang it).
                 x0 = Mathf.Clamp(x0, -width * 0.5f + w, width * 0.5f - w);
                 float lean = Mathf.Clamp(R(-0.45f, 0.45f) * h, -width * 0.5f - x0 + w, width * 0.5f - x0 - w);
+                // one blade in six is dry and pale, the rest darker, each its own
+                float own = look.NextDouble() < 0.17 ? 0.88f + 0.12f * (float)look.NextDouble() : 0.5f + 0.34f * (float)look.NextDouble();
+                own *= tone;
                 int prevL = -1, prevR = -1;
                 for (int s = 0; s <= segs; s++)
                 {
                     float t = (float)s / segs;
                     var center = new Vector3(x0 + lean * t * t, root + h * t, z);
-                    float half = w * 0.5f * (1f - t * 0.95f);
+                    // (full in its lower half, then drawn to a point: a straight taper made short blades wedges)
+                    float half = w * 0.5f * (1f - Mathf.Pow(t, 1.3f) * 0.97f);
+                    float lit = own * GrassToneAt(t);
+                    b.tint = new Color(lit * GrassShadedEdge, lit * GrassShadedEdge, lit * GrassShadedEdge, 1f);
                     int l = b.Vert(center + Vector3.left * half, Vector3.back, new Vector2(0f, t));
+                    b.tint = new Color(lit, lit, lit, 1f);
                     int r = b.Vert(center + Vector3.right * half, Vector3.back, new Vector2(1f, t));
                     if (s > 0)
                     {
@@ -649,6 +672,7 @@ namespace CrimsonVeil.World
                     prevL = l; prevR = r;
                 }
             }
+            b.tint = Color.white;
             return b.ToMesh("Grass");
         }
 

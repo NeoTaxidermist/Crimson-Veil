@@ -135,3 +135,25 @@ In the first roar of rage (phase 2, `RipAt` 0.3 s into the Roar) the hook arm go
 - **In-game shots with the HUD**: make the root HUD canvas `ScreenSpaceCamera` on the shot camera and render to 1920×1080.
 - **Poise in tests**: hits in one frame do not count (0.12 s invulnerability). Space them out.
 - **Phase in tests**: lower his life with `Health.TryDamage` (no poise). The phase is checked every frame.
+
+## v0.247.0 – fair play (the user: "boss fight taky musí být hratelný. Teď mi přijde že věci co padají ze stropu nebo naopak vyskakují ze země mi nedávají moc šanci se jim vyhnout. Někdy dokonce oboje pošle přímo proti sobě. A to je fakt nehratelné")
+The rules are central in `ArenaWaves` (class doc, "Fair play") and every boss keeps them through its own
+`ArenaWaves.Schedule` (`Waves`): every cell it lets loose, with when it strikes and when it is over.
+- **Warnings:** every cell `ArenaWaves.Warning` 1.0 s (0.7 till then), a comb whose gap has to be run to
+  `CombWarning` 1.3 s.
+- **One thing at a time:** the second part of a call is given the first's end (`Schedule.Add` returns it) plus
+  `Breather` 0.8 s for its delay. Never floor and ceiling against each other.
+- **The hall rests:** the count to the next wave runs only while `!Waves.Live`; `ArenaWaves.Rest(phase)` 6 / 4.5 / 3.5 s
+  after the wave is over (till then counted from the call, so at low life waves overlapped).
+- **Nothing else meanwhile:** in Walk the boss starts no blow while `Waves.Presses(heroX)` (a cell within 3.5 m of the
+  hero striking within 1.3 s, or striking); what it drops on the hero of its own waits for `Waves.Quiet >= AloneAfter` 1.2 s.
+- **Measured:** EditMode `WaveFairnessTests` (the hero's own `MotorLogic`, a jump held from a standstill: 0.75 s in the
+  air, 3.45 m; `JumpWindow` 0.3 s to press it in for every floor run; a comb's gap reached within its warning less 0.6 s
+  to read it; `RowRoom` 0.9 s between rows; beats leave 0.3 s over the step across). PlayMode: one test per boss with
+  `WaveWatch` (Tests/PlayMode/WaveWatch.cs) through a double call.
+- **Butcher:** the blood strikes only as it bursts (`BloodGeyser.StrikeFor` 0.08 s after it has risen; till then all
+  the 0.3 s it stood, which left a 0.1 s window for the jump), 1.3 m tall, 0.45 m each way. Raging, the blood's first
+  warning comes 0.8 s after the meat is hoisted (`HangingCarcass.Lasts`; `BloodAfterMeat` is gone). Frenzy:
+  `FrenzyBeat` = `Warning + BeatAfter` 1.5 s, `FrenzyBeats` 4. `WaveEvery` / `RageWaveEvery` / `FrenzyWaveEvery` =
+  6 / 4.5 / 3.5 s after the wave. The hook rain (`RainEvery` 3.6, frenzy 3 s) counts only while the hall has been
+  quiet 1.2 s. PlayMode `ButcherWavesPlayTests.Raging_HisBloodComesOnlyOnceTheMeatIsHoisted_AndNothingElseOfHisMeanwhile`.

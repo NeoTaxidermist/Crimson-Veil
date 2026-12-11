@@ -11,12 +11,20 @@ namespace CrimsonVeil.Combat
     /// </summary>
     public sealed class BloodGeyser : MonoBehaviour
     {
-        public const float Rise = 0.07f, Stand = 0.3f, Sink = 0.22f, HalfWidth = 0.5f, Height = 1.5f, Damage = 0.5f;
+        public const float Rise = 0.07f, Stand = 0.3f, Sink = 0.22f, HalfWidth = 0.45f, Height = 1.3f, Damage = 0.5f;
+        /// <summary>(v0.247.0, the user: "nedávají moc šanci se jim vyhnout") It strikes only as it bursts - this long
+        /// after it has risen; standing, it only stands (till then it struck all the while it stood: a jump cleared the
+        /// wave only if pressed within a tenth of a second).</summary>
+        public const float StrikeFor = 0.08f;
+        /// <summary>How long it strikes (<see cref="Live"/>) and how long it is in the hall once burst (<see cref="Lasts"/>).</summary>
+        public const float Live = Rise * 0.6f + StrikeFor, Lasts = Rise + Stand + Sink;
         static readonly List<BloodGeyser> all = new List<BloodGeyser>();
         public static IReadOnlyList<BloodGeyser> All => all;
         static Mesh column;
 
         public float X => x;
+        /// <summary>(v0.247.0) When it strikes, s after it was called.</summary>
+        public float StrikesAt => delay + ArenaWaves.Warning;
         public bool Burst { get; private set; }
         public bool Struck { get; private set; }
 
@@ -179,7 +187,7 @@ namespace CrimsonVeil.Combat
             if (u > Rise && u < Rise + Stand && Random.value < dt * 10f)
                 CombatFx.Burst(new Vector3(x + (Random.value - 0.5f) * 0.4f, floorY + Height * h, transform.position.z), Vector2.up, CombatFx.Crimson, 3, 3.5f);
             crack.widthMultiplier = 0.075f * (1f - Mathf.Clamp01((u - Rise - Stand) / Sink));
-            if (!Struck && h > 0.4f && u < Rise + Stand)
+            if (!Struck && h > 0.4f && u < Rise + StrikeFor)
             {
                 HitZones.Rect(new Vector3(x - HalfWidth, floorY - 0.3f, 0f), new Vector3(x + HalfWidth, floorY + Height * h, 0f), HitZones.Foe);
                 if (ArenaWaves.HeroIn(x - HalfWidth, x + HalfWidth, floorY - 0.3f, floorY + Height * h))
@@ -203,8 +211,10 @@ namespace CrimsonVeil.Combat
     /// </summary>
     public sealed class HangingCarcass : MonoBehaviour
     {
-        public const float Warning = 0.8f, DropSpeed = 24f, HangBottom = 1.4f, HangFor = 3.6f, HoistSpeed = 7f,
+        public const float Warning = ArenaWaves.CombWarning, DropSpeed = 24f, HangBottom = 1.4f, HangFor = 2.6f, HoistSpeed = 7f,
                            HalfWidth = 0.4f, DropDamage = 0.75f, BumpDamage = 0.35f, BumpEvery = 0.8f, PushReach = 1.1f, PushSwing = 38f;
+        /// <summary>(v0.247.0) How long it is in the hall once let go: its fall, its hanging, hoisted out of a man's way.</summary>
+        public const float Lasts = 0.3f + HangFor + 0.4f;
         /// <summary>(v0.241.0) Within this of a side of meat hanging in the hall (x), it hangs this far in front of it (z).</summary>
         public const float HallClear = 0.85f, HallFront = 0.5f;
         /// <summary>Its depth (the wave's own row is at the Butcher's).</summary>
@@ -215,6 +225,8 @@ namespace CrimsonVeil.Combat
         public enum Stage { Waiting, Warning, Falling, Hanging, Hoisting }
         public Stage Now { get; private set; }
         public float X => x;
+        /// <summary>(v0.247.0) When it strikes, s after it was called.</summary>
+        public float StrikesAt => delay + Warning;
         /// <summary>The lowest point of the meat.</summary>
         public float Bottom => hookY - length;
         public bool Struck { get; private set; }

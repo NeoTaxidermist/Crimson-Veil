@@ -54,14 +54,23 @@ namespace CrimsonVeil.Combat
         // víceméně můžu útočit na nepřátele lukem nebo bičem a nic moc se mi nestane"): his stage's waves over the whole
         // hall, once the fight is on - trapdoors springing jacks in two sets by turns, sandbags falling in a row but for a
         // gap, puppets let down to head height running out from him to both walls
-        public const float WaveFirst = 4f, ConductTime = 1.0f, ConductAt = 0.35f, BagsFirst = 1.7f, PuppetsFirst = 1.6f;
-        public const float TrapSpacing = 1.7f, TrapBeat = 1.3f, TrapClear = 0.9f;
+        // (v0.247.0, the user: "boss fight taky musí být hratelný ... někdy dokonce oboje pošle přímo proti sobě") fair play
+        // (ArenaWaves): what follows comes once what went before has left the stage, never against it; the trapdoors'
+        // beat leaves time to step across
+        public const float WaveFirst = 4f, ConductTime = 1.0f, ConductAt = 0.35f;
+        public const float TrapSpacing = 1.7f, TrapBeat = ArenaWaves.Warning + ArenaWaves.BeatAfter, TrapClear = 0.9f;
         public const int TrapBeats = 4;
         public const float BagSpacing = 1.0f, BagGapHalf = 1.6f, BagGapReach = 3.4f, BagClear = 1.2f;
         public const float PuppetSpacing = 1.3f, PuppetSpeed = 7f, PuppetClear = 1.0f;
         float waveTimer = WaveFirst;
         int waveTurn;
         bool fightOn;
+        readonly ArenaWaves.Schedule waves = new ArenaWaves.Schedule();
+        /// <summary>(v0.247.0) What his waves hold the stage with: nothing of his comes against them (his decoys keep
+        /// to his, the one who conducts: <see cref="Stage"/>).</summary>
+        public ArenaWaves.Schedule Waves => waves;
+        static Jester conductor;
+        ArenaWaves.Schedule Stage => IsDecoy && conductor != null ? conductor.waves : waves;
         /// <summary>The wave his last conducting let loose.</summary>
         public Wave LastWave { get; private set; }
 
@@ -237,6 +246,8 @@ namespace CrimsonVeil.Combat
                     if (pendingMock) { pendingMock = false; Enter(State.Mock); break; }
                     if (!IsDecoy && fightOn && waveTimer <= 0f && HasTarget) { Enter(State.Conduct); break; }
                     var next = JesterLogic.Choose(s, out int step);
+                    // (v0.247.0) while his wave is at the hero neither he nor his decoys start anything else at him
+                    if (HasTarget && Stage.Presses(target.Position.x)) next = State.Walk;
                     if (next != State.Walk) { quickStab = false; Enter(next); break; }
                     if (turnTimer <= 0f && step != 0) vx = step * Facing * WalkSpeed * (Taunted ? TauntSpeed : 1f);
                     break;
@@ -334,7 +345,9 @@ namespace CrimsonVeil.Combat
                     break;
             }
             if (!IsDecoy && EngagedWithHero) fightOn = true;
-            if (!IsDecoy && fightOn && Current != State.Conduct) waveTimer -= dt;
+            // (v0.247.0) the stage rests between his waves: the count to the next runs once the last is over
+            if (!IsDecoy) { conductor = this; waves.Tick(dt); }
+            if (!IsDecoy && fightOn && Current != State.Conduct && !waves.Live) waveTimer -= dt;
 
             // in the air or on his feet his whole body stops at stone: no flipping through a ledge or a ceiling
             if (flying) air = Mathf.Min(air, ceiling);
@@ -446,6 +459,7 @@ namespace CrimsonVeil.Combat
                 TrapdoorJack.Calm(gameObject);
                 Sandbag.Calm(gameObject);
                 Marionette.Calm(gameObject);
+                waves.Clear();
             }
             base.OnDeath();
         }
@@ -473,45 +487,51 @@ namespace CrimsonVeil.Combat
                 case Wave.Trapdoors: Trapdoors(pos.x, left, right, floor, 0f); break;
                 case Wave.Sandbags: Sandbags(pos.x, left, right, floor, 0f); break;
                 case Wave.Puppets: Puppets(pos.x, left, right, floor, 0f); break;
-                case Wave.SandbagsThenPuppets: Sandbags(pos.x, left, right, floor, 0f); Puppets(pos.x, left, right, floor, BagsFirst); break;
-                case Wave.PuppetsThenTrapdoors: Puppets(pos.x, left, right, floor, 0f); Trapdoors(pos.x, left, right, floor, PuppetsFirst); break;
-                case Wave.SandbagsThenTrapdoors: Sandbags(pos.x, left, right, floor, 0f); Trapdoors(pos.x, left, right, floor, BagsFirst); break;
+                // (v0.247.0) the second sets off once the first has left the stage - never jacks under the sandbags
+                case Wave.SandbagsThenPuppets: Puppets(pos.x, left, right, floor, Sandbags(pos.x, left, right, floor, 0f) + ArenaWaves.Breather); break;
+                case Wave.PuppetsThenTrapdoors: Trapdoors(pos.x, left, right, floor, Puppets(pos.x, left, right, floor, 0f) + ArenaWaves.Breather); break;
+                case Wave.SandbagsThenTrapdoors: Trapdoors(pos.x, left, right, floor, Sandbags(pos.x, left, right, floor, 0f) + ArenaWaves.Breather); break;
             }
         }
 
-        /// <summary>Trapdoors the length of his stage, every other one springing, then the rest, in a beat.</summary>
-        void Trapdoors(float x, float left, float right, float floor, float delay)
+        /// <summary>Trapdoors the length of his stage, every other one springing, then the rest, in a beat. Gives when
+        /// the last of them is shut again, s from now (as the others here).</summary>
+        float Trapdoors(float x, float left, float right, float floor, float delay)
         {
-            foreach (var c in ArenaWaves.Alternate(left, right, TrapSpacing, TrapBeat, TrapBeats, delay))
-            {
-                if (Mathf.Abs(c.x - x) < TrapClear) continue;   // (not up through his own feet)
+            var cells = ArenaWaves.Alternate(left, right, TrapSpacing, TrapBeat, TrapBeats, delay);
+            cells.RemoveAll(c => Mathf.Abs(c.x - x) < TrapClear);   // (not up through his own feet)
+            foreach (var c in cells)
                 TrapdoorJack.Open(c.x, ArenaWaves.FloorAt(c.x, floor + 1f, floor), c.delay, gameObject, ink, crimson, knife);
-            }
+            return waves.Add(cells, TrapdoorJack.HalfWidth, ArenaWaves.Warning, TrapdoorJack.Lasts);
         }
 
         /// <summary>A row of sandbags from the flies, a gap some way from the hero, away from him.</summary>
-        void Sandbags(float x, float left, float right, float floor, float delay)
+        float Sandbags(float x, float left, float right, float floor, float delay)
         {
             float gap = ArenaWaves.GapFor(target.Position.x, left, right, BagGapHalf, BagGapReach, x);
-            foreach (var c in ArenaWaves.Comb(left, right, BagSpacing, gap, BagGapHalf, delay))
+            var cells = ArenaWaves.Comb(left, right, BagSpacing, gap, BagGapHalf, delay);
+            cells.RemoveAll(c => Mathf.Abs(c.x - x) < BagClear);   // (not down on his own head)
+            foreach (var c in cells)
             {
-                if (Mathf.Abs(c.x - x) < BagClear) continue;   // (not down on his own head)
                 float y = ArenaWaves.FloorAt(c.x, floor + 1f, floor);
                 float ceiling = Mathf.Min(ArenaWaves.CeilingAt(c.x, y + 1f, y + 9f), y + 9f) - 0.1f;
                 Sandbag.Drop(c.x, ceiling, y, c.delay, gameObject, ink, crimson);
             }
+            return waves.Add(cells, Sandbag.HalfWidth, Sandbag.Warning, Sandbag.Lasts);
         }
 
         /// <summary>His puppets let down one after another, out from him to both walls.</summary>
-        void Puppets(float x, float left, float right, float floor, float delay)
+        float Puppets(float x, float left, float right, float floor, float delay)
         {
-            foreach (var c in ArenaWaves.Run(left, right, x, PuppetSpacing, PuppetSpeed, delay))
+            var cells = ArenaWaves.Run(left, right, x, PuppetSpacing, PuppetSpeed, delay);
+            cells.RemoveAll(c => Mathf.Abs(c.x - x) < PuppetClear);   // (not into his own face)
+            foreach (var c in cells)
             {
-                if (Mathf.Abs(c.x - x) < PuppetClear) continue;   // (not into his own face)
                 float y = ArenaWaves.FloorAt(c.x, floor + 1f, floor);
                 float ceiling = Mathf.Min(ArenaWaves.CeilingAt(c.x, y + 1f, y + 9f), y + 9f) - 0.1f;
                 Marionette.Lower(c.x, ceiling, y, c.delay, gameObject, ink, crimson);
             }
+            return waves.Add(cells, Marionette.HalfWidth, ArenaWaves.Warning, Marionette.Lasts);
         }
 
         int DecoysAlive()
@@ -881,8 +901,9 @@ namespace CrimsonVeil.Combat
         /// <summary>His phase at <paramref name="life"/> (share of his health).</summary>
         public static int PhaseAt(float life) => life <= Jester.FrenzyAt ? 3 : life <= Jester.RageAt ? 2 : 1;
 
-        /// <summary>(v0.242.0) How long between his conductings in each phase.</summary>
-        public static float WaveEvery(int phase) => phase >= 3 ? 5f : phase >= 2 ? 6.5f : 8.5f;
+        /// <summary>(v0.242.0) How long between his conductings in each phase - (v0.247.0) counted once his last wave has
+        /// left the stage (<see cref="ArenaWaves.Rest"/>).</summary>
+        public static float WaveEvery(int phase) => ArenaWaves.Rest(phase);
 
         /// <summary>
         /// (v0.242.0) What his <paramref name="turn"/>-th conducting lets loose: trapdoors, sandbags and puppets by turns;

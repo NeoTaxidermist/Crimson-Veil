@@ -5,6 +5,32 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.247.0] – 2026-12-11
+### Změněno
+- **Vlny bossů dávají čas uhnout a nejdou proti sobě** (uživatel: „boss fight taky musí být hratelný. Teď mi přijde že věci co padají ze stropu nebo naopak vyskakují ze země mi nedávají moc šanci se jim vyhnout. Někdy dokonce oboje pošle přímo proti sobě. A to je fakt nehratelné“). Pravidla platí pro všech pět bossů s vlnami (Řezník, Morový doktor, Šašek, Kat, Ent) a jsou na jednom místě (`ArenaWaves`, u každého bosse rozvrh `ArenaWaves.Schedule`):
+  - **Delší výstraha:** každé místo se ohlásí 1,0 s předem (dřív 0,7 s). Hřeben, u kterého se musí doběhnout k mezeře, 1,3 s.
+  - **Vždy jen jedna věc:** druhá vlna téhož povelu se začne ohlašovat až 0,8 s poté, co první úplně skončila. Podlaha a strop už nikdy nejdou zároveň.
+  - **Hala si oddechne:** čas do další vlny běží až od konce té předchozí (6 / 4,5 / 3,5 s podle fáze). Dřív se počítal od povelu, takže se vlny při nízkém životě bosse překrývaly.
+  - **Boss mezitím neútočí:** dokud vlna ohrožuje místo, kde hrdina stojí (do 3,5 m od něj, 1,3 s předem), boss nezačne žádný vlastní úder. Co shazuje na hrdinu sám od sebe (hák Řezníka, ostří Kata, oprátka Enta), počká 1,2 s po vlně.
+  - **Skok má okno:** co běží po zemi (krev, kůly, nízké kořeny), zraňuje jen ve chvíli, kdy vyráží (0,08 s). Skok stačí zmáčknout kdykoli během nejméně 0,3 s. Dřív krev zraňovala celou dobu, co stála, a okno bylo 0,1 s.
+  - **Řezník:** krev po mase přijde až po vytažení masa, nikdy pod ním. Střídavá krev v zuřivosti má takt 1,5 s.
+  - **Morový doktor:** krysy a vrány jdou po sobě, druhé vyrazí, až když první doběhly ke zdem. Příboj střídá pruhy po 2,05 s (další pruhy se ohlásí 0,9 s po opadnutí předchozích).
+  - **Šašek:** propadla střídají sady po 1,5 s, pytle mají výstrahu 1,3 s. Jeho dvojníci neútočí, dokud jeho vlna ohrožuje hrdinu.
+  - **Kat:** řady ostří po 2,0 s (dřív 1,5), druhá vlna kůlů 1,4 s po první (dřív 0,6: hrdina mezitím dopadne), zámek rozsudku 0,85 s (dřív 0,6).
+  - **Ent:** řady houštin po 2,4 s (dřív 1,9), větve po 1,5 s (dřív 1,1) a v zuřivosti 5 dob místo 6, oprátka padá 1,0 s (dřív 0,55).
+- **Ent, vzhled vln** (dodělávka z v0.245.0):
+  - **Kořeny** jsou sukovité jako Entovy vlastní: kroutí se kolem své osy, mají dva suky, v horním se lomí a z dolního suku roste postranní výhon s karmínovou špičkou. Rýhy kůry běží podél kořene jako na Entově kmeni (`HazardPaint.RootBark`, nová volba stínovače `_StreakAlong`); dřív šly napříč jako pruhy. Dřív to byly hladké bodce s trny.
+  - **Listy na větvích** jsou zmačkané a kulaté se zuby jako v koruně, každý jiný. V tuši jsou skoro černé s karmínovým záhybem u okraje, v dočasných vlastních barvách rezavé jako v koruně. Dřív to byly ploché pěticípé hvězdy.
+  - V dočasných vlastních barvách mají kořeny a větve šeď Entovy kůry místo tušové černi.
+### Opraveno
+- **Paměť po opuštění úrovně:** bloky terénu po sobě nechávaly v paměti modely země, trávy a kořínků. Jsou chráněné před automatickým uvolněním a nikdo je nerušil, takže každé načtení úrovně (nová hra, další kapitola, restart kapitoly, načtení uložené hry) je přidalo znovu. V editoru se jich za osm dní nasbíralo 51 tisíc (4,6 GB, v průměru 90 kB na model). Stejně by paměť přibývala i v telefonu, tam to změřené není. Blok je teď ruší sám (`TerrainBlock.OnDestroy`).
+- **Editor:** po každé hře spuštěné v editoru nezůstává skrytý objekt obrysů zásahů (`HitZones`) ani textura lístků životů. Nátěry vln bossů (`HazardPaint`) se ruší s materiálem, pro který vznikly.
+### Testy
+- Nové EditMode `WaveFairnessTests` (12 testů). Měří pohybem hrdiny (`MotorLogic`, podržený skok z místa: 0,75 s ve vzduchu, 3,45 m), že každou vlnu jde přežít: délku výstrah, okno pro skok přes vše, co běží po zemi, doběhnutí k mezeře hřebene během výstrahy s 0,6 s na přečtení, čas mezi řadami hřebene, čas na přestoupení mezi střídavými dobami, oddech haly a rozvrh.
+- Nové PlayMode, jeden test na bosse s hlídačem `WaveWatch` přes dvojitý povel: `ButcherWavesPlayTests.Raging_HisBloodComesOnlyOnceTheMeatIsHoisted_AndNothingElseOfHisMeanwhile`, `PlagueWavesPlayTests.UnderHalf_HisCrowsSetOffOnlyOnceHisRatsAreAtTheWalls_AndTheOtherWayRound`, `JesterWavesPlayTests.UnderHalf_WhatHeConductsComesOneAfterTheOther_NeverTogether`, `ExecutionerWavesPlayTests.UnderHalf_HisBladesComeOnlyOnceHisStakesAreBackInTheFloor_AndNothingElseOfHisMeanwhile`, `EntWavesPlayTests.TornFromTheEarth_ItsRootsComeOnlyOnceItsThicketsOrItsBoughsAreDown_AndNothingElseOfItsMeanwhile`.
+- Nový EditMode `LevelKitTests.ABlockDestroyed_TakesItsMeshesWithIt_AndRebuilt_ItsOldOnes`.
+- Upravené: `ArenaWavesTests` (šířka krve), starší testy vln Enta a Kata (délka výstrahy z konstant), `ButcherWavesPlayTests.HisBellow_…` (druhý řev až po oddechu haly).
+
 ## [0.246.1] – 2026-12-10
 ### Změněno
 - **APK pro telefon nese verzi v názvu:** `CrimsonVeil-0.246.1.apk`, vývojový `CrimsonVeil-0.246.1-dev.apk`. Na stránce ke stažení v telefonu je tak vidět, o kterou verzi jde. Po úspěšném buildu se starší APK stejného druhu i se složkou symbolů (asi 700 MB) smažou, aby verze nezaplnily disk.

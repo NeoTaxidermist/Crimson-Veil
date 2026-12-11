@@ -268,5 +268,52 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(0, TrapdoorJack.All.Count, "none of them sprang");
             Assert.AreEqual(0, hits, "nothing struck the hero after the Jester fell");
         }
+
+        float Get(string field) =>
+            (float)typeof(Jester).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(jester);
+
+        /// <summary>(v0.247.0, the user: "někdy dokonce oboje pošle přímo proti sobě. A to je fakt nehratelné") Under half
+        /// his life what he conducts comes one after the other: his puppets only once his sandbags are hauled out of the
+        /// way, his trapdoors only once his puppets are lifted - never jacks underfoot and bags overhead together; while
+        /// his stage is going his count to the next waits, and he begins nothing else with his wave at the hero.</summary>
+        [UnityTest]
+        public IEnumerator UnderHalf_WhatHeConductsComesOneAfterTheOther_NeverTogether()
+        {
+            yield return Hall(7f, true);
+            health.Model.GrantInvulnerability(120f);   // (what is looked at is what he lets loose, not what it does)
+            input.moveX = -0.01f;
+            jester.Health.TryDamage(new DamageInfo { amount = jester.Health.Current - Jester.MaxHealth * 0.4f });
+            yield return Until(() => jester.Phase == 2 && jester.Current == Jester.State.Walk, 8f);
+            Assert.AreEqual(2, jester.Phase, "under half his life");
+            for (int turn = 0; turn < 2; turn++)
+            {
+                Set("fightOn", true); Set("waveTurn", turn); Set("waveTimer", 0f);
+                yield return Until(() => Marionette.All.Count > 0 && (turn == 0 ? Sandbag.All.Count > 0 : TrapdoorJack.All.Count > 0), 8f);
+                float firstOver, nextSays;
+                if (turn == 0)
+                {
+                    Assert.AreEqual(Jester.Wave.SandbagsThenPuppets, jester.LastWave);
+                    firstOver = Sandbag.All.Max(s => s.StrikesAt) + Sandbag.Lasts;
+                    nextSays = Marionette.All.Min(m => m.StrikesAt) - ArenaWaves.Warning;
+                }
+                else
+                {
+                    Assert.AreEqual(Jester.Wave.PuppetsThenTrapdoors, jester.LastWave);
+                    firstOver = Marionette.All.Max(m => m.StrikesAt) + Marionette.Lasts;
+                    nextSays = TrapdoorJack.All.Min(t => t.StrikesAt) - ArenaWaves.Warning;
+                }
+                Assert.That(nextSays, Is.GreaterThanOrEqualTo(firstOver + ArenaWaves.Breather - 0.01f),
+                            $"turn {turn}: the second's first warning {nextSays:0.00} s after his conducting, the first over at {firstOver:0.00} s");
+                var watch = new WaveWatch();
+                Time.timeScale = 2f;
+                yield return watch.Through(jester.Waves, () => jester.Current.ToString(), () => Get("waveTimer"), () => 0, () => HeroX);
+                Time.timeScale = 1f;
+                Assert.IsEmpty(watch.Faults, $"turn {turn}: {watch}");
+                foreach (var m in Marionette.All.ToArray()) Object.Destroy(m.gameObject);
+                foreach (var s in Sandbag.All.ToArray()) Object.Destroy(s.gameObject);
+                foreach (var t in TrapdoorJack.All.ToArray()) Object.Destroy(t.gameObject);
+                yield return Until(() => jester.Current == Jester.State.Walk, 6f);
+            }
+        }
     }
 }

@@ -35,6 +35,10 @@ namespace CrimsonVeil.World
 
         const string GeneratedName = "__Generated";
 
+        /// <summary>(v0.247.0) The meshes it has made. They are kept from unloading (DontSave), so nothing frees them but
+        /// the block itself: see <see cref="OnDestroy"/>.</summary>
+        readonly System.Collections.Generic.List<Mesh> made = new System.Collections.Generic.List<Mesh>();
+
         public Bounds TopBounds => new Bounds(transform.position + Vector3.down * height * 0.5f, new Vector3(width, height, depth));
         public float TopY => transform.position.y;
         public float LeftX => transform.position.x - width * 0.5f;
@@ -73,6 +77,7 @@ namespace CrimsonVeil.World
             }
             gen.gameObject.hideFlags = HideFlags.DontSave | HideFlags.NotEditable;
             for (int i = gen.childCount - 1; i >= 0; i--) DestroySafe(gen.GetChild(i).gameObject);
+            made.Clear();
 
             Part(gen, "Body", ProceduralMeshes.Terrain(width, height, depth, style, roughness, seed), bodyMaterial, Vector3.zero);
 
@@ -97,8 +102,9 @@ namespace CrimsonVeil.World
             }
         }
 
-        static void Part(Transform parent, string name, Mesh mesh, Material mat, Vector3 localPos)
+        void Part(Transform parent, string name, Mesh mesh, Material mat, Vector3 localPos)
         {
+            made.Add(mesh);
             var go = new GameObject(name);
             go.hideFlags = HideFlags.DontSave | HideFlags.NotEditable;
             go.transform.SetParent(parent, false);
@@ -116,6 +122,19 @@ namespace CrimsonVeil.World
             var mesh = mf != null ? mf.sharedMesh : null;
             if (Application.isPlaying) { Destroy(go); if (mesh != null) Destroy(mesh); }
             else { DestroyImmediate(go); if (mesh != null) DestroyImmediate(mesh); }
+        }
+
+        /// <summary>
+        /// (v0.247.0) Its ground, grass and roots go with it. Left behind they stayed in memory for good - they are kept
+        /// from unloading, and the scene takes only their objects with it: every level loaded, and every retry of one,
+        /// added all its ground and grass again (4.6 GB of them after a long day in the editor, each reload of the
+        /// scripts over four minutes; on a phone the game would run out of memory after enough retries).
+        /// </summary>
+        void OnDestroy()
+        {
+            foreach (var m in made)
+                if (m != null) { if (Application.isPlaying) Destroy(m); else DestroyImmediate(m); }
+            made.Clear();
         }
 
         void OnDrawGizmosSelected()

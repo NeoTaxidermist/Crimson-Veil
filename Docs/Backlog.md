@@ -34,12 +34,13 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Proč teď jde stát a střílet:** skoro všechny útoky jdou nízko (přeskočit) nebo shora na místo (ustoupit), nic ve výšce hlavy, takže skrčení a podklouznutí nejsou potřeba. Dash nemá nezranitelnost (rychlý krok asi 3 m). Z dálky má každý boss nejvýš jeden pomalý útok s dlouhým čekáním.
 - **Hala:** všichni bossové bojují ve stejné hale 40 m (zdi na koncích, trám ve 8,8 m, u Enta otevřená nahoru). Plošiny v ní nejsou (uživatel je nechal odstranit, bossové se o ně zasekávali).
 - **Společný systém vln:**
-  - **Varování asi 0,7 s předem:** podlaha praskne a rozsvítí se karmínově; před pádem ze stropu se sype prach a na zemi je stín. Je to i slyšet.
+  - **Varování 1,0 s předem, u hřebene s mezerou 1,3 s** (do v0.247.0 asi 0,7 s): podlaha praskne a rozsvítí se karmínově; před pádem ze stropu se sype prach a na zemi je stín. Je to i slyšet.
   - **Vzory:** běžící vlna rychlejší než běh (přeskočit nebo projet dashem); hřeben s mezerou (celá řada kromě jedné či dvou mezer); střídání dvou sad v rytmu; kombinace (shora visí věc ve výšce hlavy, pod ní podklouznout, zespodu vyrazí podlaha, přeskočit).
   - Vlny přicházejí mezi útoky bosse, ve 2. a 3. fázi častěji a v kombinacích. Dojdou až ke zdem.
   - Během velké vlny je boss otevřený: kdo se vyhne, může ho trefit.
 - **Společná pravidla:** každý útok má jednu odpověď z pohybů hrdiny (nízký: skok; ve výšce hlavy: skrčení nebo podklouznutí; rychlý přes celou šíři: dash, s krátkou nezranitelností asi 0,1 s; chycení: kotoul). Žádná bezpečná vzdálenost. Šípy zepředu boss kryje nebo na ně odpoví.
-- **Kontrola testem u každého bosse:** hrdina, který stojí na 8 m a jen střílí, do minuty padne; každá vlna má bezpečnou odpověď pohybem.
+- **Hratelnost (v0.247.0, uživatel: „boss fight taky musí být hratelný … někdy dokonce oboje pošle přímo proti sobě“):** vždy jen jedna věc najednou (druhá vlna povelu až 0,8 s po konci první, podlaha a strop nikdy zároveň); čas do další vlny běží až od konce předchozí (6 / 4,5 / 3,5 s podle fáze); boss nezačne vlastní úder, dokud vlna ohrožuje místo hrdiny; co běží po zemi, zraňuje jen ve chvíli, kdy vyráží, a na skok je okno nejméně 0,3 s. Platí i pro vlny Smrtky, až budou.
+- **Kontrola testem u každého bosse:** hrdina, který stojí na 8 m a jen střílí, do minuty padne; každá vlna má bezpečnou odpověď pohybem. Od v0.247.0 navíc `WaveFairnessTests` (časy měřené pohybem hrdiny) a u každého bosse test s hlídačem `WaveWatch`.
 - **Bossové (modely z Meshy, cenu hlásit):**
   - **Řezník:** ze stropu padají háky s půlkami masa v řadě s mezerou a zůstanou viset ve výšce hlavy (podklouznout); z odtokových mříží v podlaze stříká vařící krev v běžící vlně.
   - **Morový doktor:** z děr v podlaze vyběhnou krysy ve vlně; miasma zaplaví podlahu; ze stropu se v řadě snášejí vrány.
@@ -55,7 +56,8 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
   - Maso Řezníka jsou žebra z TRELLIS (v0.241.0). Mříž v podlaze uživatel zatím nechce (koncept je v `ArtSource/ref/weapons/butcher_props_hams.png`).
   - Šašek je hotový ve v0.242.0: diriguje a pouští popořadě propadla s panáky na péře (dvě sady střídavě), řadu pytlů s mezerou a loutky ve výšce hlavy. Modely jsou zatím tvary z kódu; skutečné modely přes koncept a TRELLIS až na pokyn uživatele.
   - Kat je hotový ve v0.243.0: vyhlásí dekret, zasekne sekeru do podlahy a pouští popořadě tři řady ostří gilotin (každá s mezerou o kus blíž k němu) a kůly z podlahy ve vlně od místa úderu. Ve v0.244.0 dostal skutečné modely z TRELLIS: pět různých ostří a tři druhy kůlů, vedle sebe nikdy stejné.
-  - Ent je hotový ve v0.245.0: po tazích běžící kořeny (pod polovinou i zpět od zdí), hřeben vysokých trnitých houštin s mezerou (pod polovinou dvě řady) a větve z koruny ve dvou sadách střídavě. Pod pětinou vždy dvě vlny za sebou. Odchylky od návrhu: větve Ent vymrští z koruny nad celou halu (nepadají jen pod korunou), všechno jsou tvary z kódu a model velkého kořene zůstal jen na místě, kam Ent zaboří paže.
+  - Ent je hotový ve v0.245.0: po tazích běžící kořeny (pod polovinou i zpět od zdí), hřeben vysokých trnitých houštin s mezerou (pod polovinou dvě řady) a větve z koruny ve dvou sadách střídavě. Pod pětinou vždy dvě vlny za sebou. Odchylky od návrhu: větve Ent vymrští z koruny nad celou halu (nepadají jen pod korunou), všechno jsou tvary z kódu a model velkého kořene zůstal jen na místě, kam Ent zaboří paže. Ve v0.247.0 jsou kořeny sukovité a listy na větvích zmačkané jako v koruně.
+  - Hratelnost vln všech pěti bossů je upravená ve v0.247.0 (viz „Hratelnost“ výše).
   - Zbývá Smrtka.
 
 ---

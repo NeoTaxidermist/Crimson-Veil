@@ -65,6 +65,7 @@ Material:
     - _Relief: 0
     - _RimLight: 0
     - _RimWidth: 3
+    - _StreakAlong: 0
     - _VertexTint: 1
     - _Wind: 1
     - _WindWeight: 1.6

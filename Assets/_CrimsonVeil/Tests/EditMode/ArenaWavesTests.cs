@@ -24,7 +24,7 @@ namespace CrimsonVeil.Tests
             foreach (var c in cells) Assert.AreEqual(Mathf.Abs(c.x - 3f) / Butcher.BloodSpeed, c.delay, 1e-4f);
             // no gap a hero could stand in between two bursts
             var xs = cells.Select(c => c.x).OrderBy(x => x).ToArray();
-            for (int i = 1; i < xs.Length; i++) Assert.That(xs[i] - xs[i - 1], Is.LessThanOrEqualTo(2f * BloodGeyser.HalfWidth - 0.05f));
+            for (int i = 1; i < xs.Length; i++) Assert.That(xs[i] - xs[i - 1] - 2f * BloodGeyser.HalfWidth, Is.LessThan(2f * 0.28f - 0.3f));
             // it cannot be outrun: a jump or a dash it is
             Assert.That(Butcher.BloodSpeed, Is.GreaterThan(new MotorSettings().maxRunSpeed));
         }

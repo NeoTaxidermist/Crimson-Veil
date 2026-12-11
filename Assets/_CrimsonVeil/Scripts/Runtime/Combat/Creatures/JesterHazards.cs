@@ -11,7 +11,8 @@ namespace CrimsonVeil.Combat
     public sealed class HazardMesh
     {
         readonly List<Vector3> verts = new List<Vector3>();
-        readonly List<int>[] subs = { new List<int>(), new List<int>(), new List<int>() };
+        // (0 dark, 1 crimson, 2 a second dark - earth, leaves; v0.247.0: 3 a second crimson - what is crimson only in ink)
+        readonly List<int>[] subs = { new List<int>(), new List<int>(), new List<int>(), new List<int>() };
 
         /// <summary>A solid turned about its own up (<paramref name="profile"/>: radius, height - bottom to top),
         /// at <paramref name="at"/> turned by <paramref name="rot"/>; flattened by <paramref name="sx"/>/<paramref name="sz"/>,
@@ -117,11 +118,36 @@ namespace CrimsonVeil.Combat
             }
         }
 
+        /// <summary>(v0.247.0) A crumpled leaf: flat faces from its <paramref name="middle"/> out to an
+        /// <paramref name="inner"/> ring and on to its <paramref name="rim"/> (as many points each, every point where it is
+        /// given: folded, not flat; each face its own, so the folds show). The <paramref name="patch"/> outer faces from
+        /// <paramref name="patchFrom"/> on are of <paramref name="patchSub"/> - the Ent's leaves, dark, crimson in a fold
+        /// at their edge.</summary>
+        public void Crumpled(int sub, int patchSub, Vector3 middle, Vector3[] inner, Vector3[] rim, int patchFrom, int patch)
+        {
+            int n = rim.Length;
+            for (int i = 0; i < n; i++)
+            {
+                int j = (i + 1) % n;
+                Tri(subs[sub], middle, inner[i], inner[j]);
+                var t = subs[((i - patchFrom) % n + n) % n < patch ? patchSub : sub];
+                Tri(t, inner[i], rim[i], rim[j]);
+                Tri(t, inner[i], rim[j], inner[j]);
+            }
+        }
+
+        void Tri(List<int> t, Vector3 a, Vector3 b, Vector3 c)
+        {
+            int at = verts.Count;
+            verts.Add(a); verts.Add(b); verts.Add(c);
+            t.Add(at); t.Add(at + 1); t.Add(at + 2);
+        }
+
         public Mesh Build(string name)
         {
             var m = new Mesh { name = name };
             m.SetVertices(verts);
-            m.subMeshCount = subs[2].Count > 0 ? 3 : 2;
+            m.subMeshCount = subs[3].Count > 0 ? 4 : subs[2].Count > 0 ? 3 : 2;
             for (int i = 0; i < m.subMeshCount; i++) m.SetTriangles(subs[i], i);
             m.RecalculateNormals();
             m.RecalculateBounds();
@@ -266,13 +292,14 @@ namespace CrimsonVeil.Combat
         }
 
         /// <summary>A mesh of these shapes under <paramref name="parent"/>, painted ink and crimson.</summary>
-        public static Transform Shape(string name, Transform parent, Mesh mesh, Material ink, Material crimson, Material third = null)
+        public static Transform Shape(string name, Transform parent, Mesh mesh, Material ink, Material crimson, Material third = null, Material fourth = null)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterials = mesh.subMeshCount > 2 ? new[] { ink, crimson, third ?? ink } : new[] { ink, crimson };
+            mr.sharedMaterials = mesh.subMeshCount > 3 ? new[] { ink, crimson, third ?? ink, fourth ?? crimson }
+                : mesh.subMeshCount > 2 ? new[] { ink, crimson, third ?? ink } : new[] { ink, crimson };
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return go.transform;
         }
@@ -333,12 +360,16 @@ namespace CrimsonVeil.Combat
     public sealed class TrapdoorJack : MonoBehaviour
     {
         public const float Rise = 0.08f, Stand = 0.3f, Sink = 0.3f, HalfWidth = 0.55f, Height = 1.5f, Damage = 0.5f, Door = 1.0f, DoorDeep = 0.7f;
+        /// <summary>(v0.247.0) How long it is in the way once sprung.</summary>
+        public const float Lasts = Rise + Stand + Sink;
         const int CoilPoints = 126;   // (18 to a coil: round, not a zigzag)
         const float Coils = 7f, CoilRadius = 0.1f;
         static readonly List<TrapdoorJack> all = new List<TrapdoorJack>();
         public static IReadOnlyList<TrapdoorJack> All => all;
 
         public float X => x;
+        /// <summary>(v0.247.0) When it strikes, s after it was called.</summary>
+        public float StrikesAt => delay + ArenaWaves.Warning;
         public bool Sprung { get; private set; }
         public bool Struck { get; private set; }
         /// <summary>The top of the jack over the floor now.</summary>
@@ -487,13 +518,17 @@ namespace CrimsonVeil.Combat
     /// </summary>
     public sealed class Sandbag : MonoBehaviour
     {
-        public const float Warning = 0.8f, DropSpeed = 22f, Lie = 0.45f, HoistSpeed = 9f, HalfWidth = 0.42f, Damage = 0.75f;
+        public const float Warning = ArenaWaves.CombWarning, DropSpeed = 22f, Lie = 0.45f, HoistSpeed = 9f, HalfWidth = 0.42f, Damage = 0.75f;
+        /// <summary>(v0.247.0) How long it is in the way once let go: its fall, its lying, hauled out of a man's way.</summary>
+        public const float Lasts = 0.4f + Lie + 0.3f;
         static readonly List<Sandbag> all = new List<Sandbag>();
         public static IReadOnlyList<Sandbag> All => all;
 
         public enum Stage { Waiting, Warning, Falling, Lying, Hoisting }
         public Stage Now { get; private set; }
         public float X => x;
+        /// <summary>(v0.247.0) When it strikes, s after it was called.</summary>
+        public float StrikesAt => delay + Warning;
         /// <summary>Its bottom.</summary>
         public float Bottom => bottomY;
         public bool Struck { get; private set; }
@@ -617,12 +652,16 @@ namespace CrimsonVeil.Combat
     public sealed class Marionette : MonoBehaviour
     {
         public const float Dance = 0.6f, Lift = 0.5f, Low = 1.35f, High = 2.1f, HalfWidth = 0.38f, Damage = 0.5f;
+        /// <summary>(v0.247.0) How long it is in the way once it dances.</summary>
+        public const float Lasts = Dance + Lift * 0.6f;
         static readonly List<Marionette> all = new List<Marionette>();
         public static IReadOnlyList<Marionette> All => all;
 
         public enum Stage { Waiting, Lowering, Dancing, Lifting }
         public Stage Now { get; private set; }
         public float X => x;
+        /// <summary>(v0.247.0) When it strikes, s after it was called.</summary>
+        public float StrikesAt => delay + ArenaWaves.Warning;
         /// <summary>Its feet over the floor.</summary>
         public float Bottom => bottomY - floorY;
         public bool Struck { get; private set; }

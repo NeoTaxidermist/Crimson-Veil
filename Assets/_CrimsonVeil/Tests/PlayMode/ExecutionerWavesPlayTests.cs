@@ -128,7 +128,7 @@ namespace CrimsonVeil.Tests
             yield return Hall(0f, false);
             Time.captureFramerate = 60;
             GuillotineBlade.Release(HeroX, 8.4f, 0f, 0f, 0, null, null);
-            yield return Wait(ArenaWaves.Warning + Fall + 0.15f);
+            yield return Wait(GuillotineBlade.Warning + Fall + 0.15f);
             Assert.AreEqual(1, hits, "it comes down on his head");
 
             foreach (var g in GuillotineBlade.All.ToArray()) Object.Destroy(g.gameObject);
@@ -138,7 +138,7 @@ namespace CrimsonVeil.Tests
             yield return Wait(0.2f);
             Assert.IsTrue(controller.IsLow, "crouched");
             GuillotineBlade.Release(HeroX, 8.4f, 0f, 0f, 0, null, null);
-            yield return Wait(ArenaWaves.Warning + Fall + 0.15f);
+            yield return Wait(GuillotineBlade.Warning + Fall + 0.15f);
             Assert.AreEqual(1, hits, "crouched, it still comes down on him - into the floor");
 
             foreach (var g in GuillotineBlade.All.ToArray()) Object.Destroy(g.gameObject);
@@ -146,7 +146,7 @@ namespace CrimsonVeil.Tests
             hits = 0;
             input.aimY = 0f;
             var beside = GuillotineBlade.Release(HeroX + GuillotineBlade.HalfWidth + 0.6f, 8.4f, 0f, 0f, 0, null, null);
-            yield return Wait(ArenaWaves.Warning + Fall + 0.1f);
+            yield return Wait(GuillotineBlade.Warning + Fall + 0.1f);
             Assert.AreEqual(GuillotineBlade.Stage.Bitten, beside.Now, $"it bit the floor ({beside.Bottom:0.00} m)");
             Assert.That(beside.Bottom, Is.LessThan(0f), "into it");
             Assert.AreEqual(0, hits, "one beside him misses him");
@@ -172,7 +172,7 @@ namespace CrimsonVeil.Tests
             var blades = Rows(gaps);
             // he runs to each gap as the row before it has bitten
             int aim = 0;
-            float end = Time.time + Executioner.Rows * Executioner.RowEvery + ArenaWaves.Warning + Fall + 0.6f;
+            float end = Time.time + Executioner.Rows * Executioner.RowEvery + GuillotineBlade.Warning + Fall + 0.6f;
             while (Time.time < end)
             {
                 if (aim < gaps.Length - 1 && blades.Where(b => b != null && b.Row == aim).All(b => b.Now == GuillotineBlade.Stage.Bitten || b.Now == GuillotineBlade.Stage.Hoisting)) aim++;
@@ -194,7 +194,7 @@ namespace CrimsonVeil.Tests
             yield return Wait(0.5f);
             hits = 0;
             Rows(again);
-            yield return Wait(ArenaWaves.Warning + Fall + 0.2f);
+            yield return Wait(GuillotineBlade.Warning + Fall + 0.2f);
             Assert.AreEqual(0, hits, "in the first gap the first row misses him");
             yield return Wait(Executioner.RowEvery);
             Assert.That(hits, Is.GreaterThanOrEqualTo(1), "staying there, the next row strikes him");
@@ -296,6 +296,53 @@ namespace CrimsonVeil.Tests
             yield return Wait(4f);
             Assert.That(GuillotineBlade.All.All(b => b.Now == GuillotineBlade.Stage.Hoisting), "none fell after him");
             Assert.AreEqual(0, hits, "nothing struck the hero after the Executioner fell");
+        }
+
+        float Get(string field) =>
+            (float)typeof(Executioner).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(exec);
+
+        /// <summary>(v0.247.0, the user: "někdy dokonce oboje pošle přímo proti sobě. A to je fakt nehratelné") Under half
+        /// his life his blades say so only once his stakes are back in the floor - never blades over the stakes; his
+        /// second wave of stakes comes when the hero has landed from the first; while his decree is in the hall his count
+        /// to the next waits, no blade of his own follows the hero, and he begins no blow with his decree at him; the
+        /// following blade comes again only a while after the hall is clear.</summary>
+        [UnityTest]
+        public IEnumerator UnderHalf_HisBladesComeOnlyOnceHisStakesAreBackInTheFloor_AndNothingElseOfHisMeanwhile()
+        {
+            yield return Hall(-9f, true);
+            health.Model.GrantInvulnerability(120f);   // (what is looked at is what he lets loose, not what it does)
+            yield return Wait(1.3f);   // (he turns to the hero)
+            exec.Health.TryDamage(new DamageInfo { amount = exec.Health.Current - Executioner.MaxHealth * 0.4f });
+            yield return Until(() => exec.Phase == 2 && exec.Current == Executioner.State.Walk, 10f);
+            Assert.AreEqual(2, exec.Phase, "under half his life");
+            HoldHim();   // (his own sentence held: what is looked for is the blade that follows the hero of itself)
+            Set("fightOn", true); Set("waveTurn", 0); Set("waveTimer", 0f);
+            yield return Until(() => GuillotineBlade.All.Count > 0 && Stake.All.Count > 0, 8f);
+            Assert.AreEqual(Executioner.Wave.StakesThenGuillotines, exec.LastWave);
+            float stakesOver = Stake.All.Max(s => s.BurstsAt) + Stake.Lasts;
+            float bladesSay = GuillotineBlade.All.Min(b => b.StrikesAt) - GuillotineBlade.Warning;
+            Assert.That(bladesSay, Is.GreaterThanOrEqualTo(stakesOver + ArenaWaves.Breather - 0.01f),
+                        $"the blades' first warning {bladesSay:0.00} s after his decree, the stakes back in the floor at {stakesOver:0.00} s");
+            // his two waves of stakes: at any place the second a jump and a landing after the first
+            var first = Stake.All.OrderBy(s => s.BurstsAt).First();
+            var again = Stake.All.Where(s => Mathf.Abs(s.X - first.X) < 0.01f).OrderBy(s => s.BurstsAt).ToArray();
+            Assert.AreEqual(2, again.Length, "two waves of stakes under half his life");
+            Assert.AreEqual(Executioner.StakeSecond, again[1].BurstsAt - again[0].BurstsAt, 0.01f);
+            for (int row = 1; row < Executioner.Rows; row++)
+            {
+                float last = GuillotineBlade.All.Where(b => b.Row == row - 1).Max(b => b.StrikesAt), next = GuillotineBlade.All.Where(b => b.Row == row).Min(b => b.StrikesAt);
+                Assert.That(next - GuillotineBlade.Warning, Is.GreaterThanOrEqualTo(last + GuillotineBlade.Fall - 0.01f), $"row {row} says so only once the row before has fallen");
+            }
+
+            Set("bladeTimer", 0f);
+            var watch = new WaveWatch();
+            Time.timeScale = 2f;
+            yield return watch.Through(exec.Waves, () => exec.Current.ToString(), () => Get("waveTimer"), () => SentenceMark.All.Count, () => HeroX);
+            Assert.IsEmpty(watch.Faults, watch.ToString());
+            yield return Until(() => SentenceMark.All.Count > 0, 6f);
+            Time.timeScale = 1f;
+            Assert.That(SentenceMark.All.Count, Is.GreaterThan(0), "the hall clear, his blade follows the hero again");
+            Assert.That(Time.time - watch.Over, Is.GreaterThanOrEqualTo(ArenaWaves.AloneAfter - 0.15f), "but only a while after his decree was over");
         }
     }
 }

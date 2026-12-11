@@ -71,12 +71,18 @@ namespace CrimsonVeil.Combat
         bool pendingCough;
         // v0.239.0 (the user: "ty mechaniky musí vynucovat pohyb po aréně ... teď víceméně můžu útočit na nepřátele lukem
         // nebo bičem a nic moc se mi nestane"): his waves over the whole hall, once the fight is on
-        public const float WaveFirst = 4f, CallTime = 1.0f, CallAt = 0.35f, SecondAfter = 1.3f;
-        public const float TideSpacing = 3.2f, TideBeat = 1.6f, TideStand = 1.0f;
+        // (v0.247.0, the user: "boss fight taky musí být hratelný ... někdy dokonce oboje pošle přímo proti sobě") fair play
+        // (ArenaWaves): what follows comes once what went before has left the hall, never against it; the tide's next
+        // strips well up only when the last have sunk and there has been time to step across
+        public const float WaveFirst = 4f, CallTime = 1.0f, CallAt = 0.35f;
+        public const float TideSpacing = 3.2f, TideStand = 1.0f, TideBeat = MiasmaTide.RiseTime + TideStand + ArenaWaves.Breather;
         public const int TideBeats = 4;
         float waveTimer = WaveFirst;
         int waveTurn;
         bool waveCalled, fightOn;
+        readonly ArenaWaves.Schedule waves = new ArenaWaves.Schedule();
+        /// <summary>(v0.247.0) What his waves hold the hall with: nothing of his comes against them.</summary>
+        public ArenaWaves.Schedule Waves => waves;
         /// <summary>The wave his last call let loose.</summary>
         public Wave LastWave { get; private set; }
 
@@ -237,6 +243,8 @@ namespace CrimsonVeil.Combat
                         crowsReady = crowTimer <= 0f && crowSwarm != null && Swarm == null,
                     };
                     var next = PlagueLogic.Choose(s, out int step);
+                    // (v0.247.0) while his wave is at the hero he starts nothing else at him: one thing to answer at a time
+                    if (HasTarget && waves.Presses(target.Position.x)) next = State.Walk;
                     if (next != State.Walk) { quickCane = false; Enter(next); break; }
                     if (turnTimer <= 0f && step != 0) vx = step * Facing * WalkSpeed * (Phase >= 2 ? 1.25f : 1f);   // (backing off, he keeps facing the hero)
                     break;
@@ -318,7 +326,9 @@ namespace CrimsonVeil.Combat
                     break;
             }
             if (EngagedWithHero) fightOn = true;
-            if (fightOn && Current != State.Call && Current != State.Cough && !Hidden) waveTimer -= dt;
+            // (v0.247.0) the hall rests between his waves: the count to the next runs once the last is over
+            waves.Tick(dt);
+            if (fightOn && Current != State.Call && Current != State.Cough && !Hidden && !waves.Live) waveTimer -= dt;
             // his mask cracked, his plague leaks out of it: a crimson drip, and a puff of miasma left where he stands
             if (Phase >= 2 && !Hidden)
             {
@@ -410,28 +420,40 @@ namespace CrimsonVeil.Combat
             {
                 case Wave.Rats: LooseRats(pos.x, left, right, floor, 0f); break;
                 case Wave.Crows: SendCrows(pos.x, left, right, floor, 0f); break;
-                case Wave.RatsThenCrows: LooseRats(pos.x, left, right, floor, 0f); SendCrows(pos.x, left, right, floor, SecondAfter); break;
-                case Wave.CrowsThenRats: SendCrows(pos.x, left, right, floor, 0f); LooseRats(pos.x, left, right, floor, SecondAfter); break;
+                // (v0.247.0) the second sets off once the first has left the hall - never crows over the rats
+                case Wave.RatsThenCrows: SendCrows(pos.x, left, right, floor, LooseRats(pos.x, left, right, floor, 0f) + ArenaWaves.Breather); break;
+                case Wave.CrowsThenRats: LooseRats(pos.x, left, right, floor, SendCrows(pos.x, left, right, floor, 0f) + ArenaWaves.Breather); break;
                 case Wave.Tide:
-                    foreach (var c in ArenaWaves.Alternate(left, right, TideSpacing, TideBeat, TideBeats))
+                {
+                    var strips = ArenaWaves.Alternate(left, right, TideSpacing, TideBeat, TideBeats);
+                    foreach (var c in strips)
                         MiasmaTide.Rise(c.x, TideSpacing * 0.5f, ArenaWaves.FloorAt(c.x, floor + 1f, floor), c.delay, TideStand, gameObject, crimson);
+                    waves.Add(strips, TideSpacing * 0.5f, ArenaWaves.Warning, MiasmaTide.RiseTime + TideStand + MiasmaTide.Sink);
                     break;
+                }
             }
         }
 
-        /// <summary>Two packs out from under his coat, one to each wall.</summary>
-        void LooseRats(float x, float left, float right, float floor, float delay)
+        /// <summary>Two packs out from under his coat, one to each wall. Gives when the last of them is at its wall, s from now.</summary>
+        float LooseRats(float x, float left, float right, float floor, float delay)
         {
             var rat = ratPrefab != null ? ratPrefab.transform : null;
-            if (x - left > 0.5f) RatRun.Loose(x, left, floor, delay, gameObject, crimson, rat);
-            if (right - x > 0.5f) RatRun.Loose(x, right, floor, delay, gameObject, crimson, rat);
+            float end = delay;
+            foreach (float wall in new[] { left, right })
+            {
+                if (Mathf.Abs(wall - x) <= 0.5f) continue;
+                RatRun.Loose(x, wall, floor, delay, gameObject, crimson, rat);
+                end = Mathf.Max(end, waves.AddSweep(x, wall, RatRun.Speed, RatRun.HalfLength, delay + ArenaWaves.Warning));
+            }
+            return end;
         }
 
-        /// <summary>A row from the wall behind him over the whole hall.</summary>
-        void SendCrows(float x, float left, float right, float floor, float delay)
+        /// <summary>A row from the wall behind him over the whole hall. Gives when it is at the far wall, s from now.</summary>
+        float SendCrows(float x, float left, float right, float floor, float delay)
         {
-            float from = PlagueLogic.CrowsFrom(x, target.Position.x, left, right);
-            CrowSweep.Send(from, from <= left + 0.01f ? right : left, floor, delay, gameObject, crowSwarm, HazardPaint.Ink(crimson), HazardPaint.Blood(crimson));
+            float from = PlagueLogic.CrowsFrom(x, target.Position.x, left, right), to = from <= left + 0.01f ? right : left;
+            CrowSweep.Send(from, to, floor, delay, gameObject, crowSwarm, HazardPaint.Ink(crimson), HazardPaint.Blood(crimson));
+            return waves.AddSweep(from, to, CrowSweep.Speed, CrowSweep.HalfLength, delay + CrowSweep.Gather);
         }
 
         /// <summary>Where he rises: behind the hero (the side he does not face), or before him if a wall is in the way.</summary>
@@ -486,6 +508,7 @@ namespace CrimsonVeil.Combat
             RatRun.Calm(gameObject);
             CrowSweep.Calm(gameObject);
             MiasmaTide.Calm(gameObject);
+            waves.Clear();
             base.OnDeath();
         }
 
@@ -939,8 +962,9 @@ namespace CrimsonVeil.Combat
         /// <summary>His phase at a share <paramref name="life"/> of his life: 1, 2 the mask cracked, 3 the hall drowned.</summary>
         public static int PhaseAt(float life) => life <= PlagueDoctor.FrenzyAt ? 3 : life <= PlagueDoctor.RageAt ? 2 : 1;
 
-        /// <summary>(v0.239.0) How long between his calls in <paramref name="phase"/>.</summary>
-        public static float WaveEvery(int phase) => phase >= 3 ? 5f : phase >= 2 ? 6.5f : 8.5f;
+        /// <summary>(v0.239.0) How long between his calls in <paramref name="phase"/> - (v0.247.0) counted once his last
+        /// wave has left the hall (<see cref="ArenaWaves.Rest"/>).</summary>
+        public static float WaveEvery(int phase) => ArenaWaves.Rest(phase);
 
         /// <summary>
         /// (v0.239.0) What his call number <paramref name="turn"/> lets loose in <paramref name="phase"/>: rats and crows by

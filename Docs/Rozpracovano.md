@@ -282,12 +282,33 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.247.0, větev `newBosses` (uživatel: „Dodělej co je potřeba. A optimalizuj co není dokonalé. A taky chci upozornit, že boss fight taky musí být hratelný. Teď mi přijde že věci co padají ze stropu nebo naopak vyskakují ze země mi nedávají moc šanci se jim vyhnout. Někdy dokonce oboje pošle přímo proti sobě. A to je fakt nehratelné“):**
+    - **Hratelnost vln (všech pět bossů):** pravidla jsou na jednom místě v `ArenaWaves` (popis u třídy, „Fair play“) a každý boss je drží přes svůj rozvrh `ArenaWaves.Schedule` (`Waves`).
+      - Výstraha 1,0 s (`Warning`), hřeben 1,3 s (`CombWarning`).
+      - Druhá vlna povelu až 0,8 s po konci první (`Breather`); podlaha a strop nikdy zároveň.
+      - Čas do další vlny běží, jen když v hale žádná není (`Rest(phase)` 6 / 4,5 / 3,5 s).
+      - Boss nezačne úder, dokud `Waves.Presses(heroX)`. Hák, ostří a oprátka čekají na `Waves.Quiet >= AloneAfter` (1,2 s).
+      - Co běží po zemi, zraňuje jen 0,08 s po vyražení (`StrikeFor`), takže okno pro skok je nejméně 0,3 s (`JumpWindow`).
+      - Čísla jednotlivých bossů jsou v CHANGELOGu a v `Docs/claude/*-boss.md` (oddíl „v0.247.0 – fair play“).
+    - **Ent, vzhled vln:** kořeny sukovité (kroucení, dva suky, lom, postranní výhon), listy na větvích zmačkané a kulaté se zuby (`HazardMesh.Crumpled`, čtvrtá část sítě pro karmínový záhyb). Nátěry kůry a listů se řídí `TrueColours` (v tuši uhlová čerň a skoro černé listy s karmínovým záhybem, v dočasných barvách šeď kůry a rezavé listy).
+    - **Paměť:** `TerrainBlock` po sobě neuvolňoval modely země a trávy (v editoru 51 tisíc, 4,6 GB). Teď je ruší v `OnDestroy`. `HitZones` a textura lístků životů už v editoru nezůstávají po každé hře.
+    - **Editor je pomalý:** každé načtení skriptů trvá 4,3 minuty, protože editor běží od 3. 12. bez restartu (viz `Docs/claude/unity-slow-reloads.md`). Restart mi v automatickém režimu kontrola oprávnění nepovolila. **Uživatel má editor restartovat, nebo mi to povolit.**
+    - **Snímky** (klipy `TempReadmeMedia.M120_EntWaves` a `M121_EntWavesInk`, necommitovat): `scratchpad/readme/entwaves` a `entwaves_ink`, stav před úpravou v `entwaves_before` a `entwaves_ink_before`.
+    - **Testy (cílené, po poslední úpravě):** EditMode 149 ze 149 (`WaveFairnessTests`, `ArenaWavesTests`, logika pěti bossů, `LevelKitTests`, `DecorationPlacementTests`, `HitZonesTests`, `ScarfHudTests`, `ProceduralMeshesTests`). PlayMode 120 ze 120 (pět bossů a jejich vlny, `HudRedrawPlayTests`, `HitFeelPlayTests`), včetně testů „stát opodál a střílet“. Celá sada neběžela: pustit ji, až uživatel vzhled a hratelnost schválí.
+    - **Srovnání před a po** (poslané uživateli): `scratchpad/readme/ent_koreny_v0246_v0247.png` a `ent_vetve_v0246_v0247.png`.
+    - **Co se od Entovy koruny a kmene ještě liší:**
+      - Listy na větvích jsou z rovných plošek s ostrými přehyby a ostřejšími zuby. Listy v koruně jsou modelované, hladce stínované a v barvách mají skvrnitou texturu.
+      - V tuši je karmínový záhyb listů na větvích jasnější než karmín v koruně.
+      - Kůra kořenů jsou tahy stínovače, ne textura kmene s hlubokými nepravidelnými rýhami.
+      - Kořeny vln jsou štíhlejší a podobnější jeden druhému (jeden trs otočený, zrcadlený a zvětšený) a mají karmínové špičky a trny, které Entovy vlastní kořeny nemají (záměrně: zraňují).
+      - Pořád jsou to tvary z kódu; skutečné modely až na pokyn uživatele.
+    - **Dál:** APK v0.247.0 pro telefon, pak vlny Smrtky (podle stejných pravidel hratelnosti), podle uživatele.
   - **v0.246.0, větev `newBosses` (uživatel: „Nejdřív mi dej zbuildit tuhle verzi pro android. A začni ty verze číslovat ať je vidět co je to za verzi. Ta verze bude propsaná i uvnitř hry v menu. To samé samozřejmě i ve verzi pro PC“):**
     - **Hotovo:** hlavní menu ukazuje vpravo dole verzi („v0.246.0“). Verze je nejvyšší vydaná sekce CHANGELOGu. `VersionStamp` (editor) ji propíše do `PlayerSettings.bundleVersion` a na telefonu i do čísla sestavení (0.246.0 = 246000) při každém buildu (telefon i PC) a při načtení skriptů. Dřív měla všechna APK verzi 0.1.0 a číslo 1.
     - **Snímky** (klip `TempReadmeMedia.M122_MenuVersion`, necommitovat): `scratchpad/readme/menuversion/menu_1920x1080.png` a `menu_2400x1080.png`.
     - **Testy:** EditMode `VersionStampTests` 3 z 3, PlayMode `MenuPlayTests` a `TouchMenuPlayTests` 14 z 14.
     - **v0.246.1:** APK nese verzi v názvu (`CrimsonVeil-0.246.1.apk`, `AndroidBuild.ApkName`), aby ji uživatel viděl na stránce ke stažení. Po úspěšném buildu se starší APK stejného druhu i se složkou symbolů (asi 700 MB) smažou. EditMode `VersionStampTests` 4 z 4.
-    - **Dál:** APK v0.246.1 pro telefon (`AndroidBuild.Release`), pak doladit Enta, nebo vlny Smrtky, podle uživatele.
+    - **APK v0.246.1** uživatel dostal (`CrimsonVeil-0.246.1.apk`).
   - **v0.245.0, větev `newBosses` (uživatel: „2 a pak hned 1“, 1 = vlny Enta; backlog: „kořeny jako běžící vlna a hřeben místo jednotlivých bodců; z koruny padají větve“):**
     - **Hotovo:** Ent střídá tři vlny (běžící kořeny, hřeben vysokých houštin s mezerou, větve vymrštěné z koruny). Pod polovinou se kořeny vracejí od zdí a jsou dvě řady hřebene, pod pětinou jdou vždy dvě vlny za sebou. Podrobnosti jsou v CHANGELOGu a v `Docs/claude/ent-boss.md` (oddíl Waves).
     - **Opraveno během práce:**

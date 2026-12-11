@@ -309,6 +309,12 @@ namespace CrimsonVeil.UI
 
         static Texture2D Paint()
         {
+#if UNITY_EDITOR
+            // (v0.247.0) in the editor the last one is forgotten with every reload of the scripts, and it is kept from
+            // unloading: it would stay in memory for good, one more with each reload
+            foreach (var old in Resources.FindObjectsOfTypeAll<Texture2D>())
+                if (old.name == "LifeLeaves" && old.hideFlags == HideFlags.DontSave && !UnityEditor.EditorUtility.IsPersistent(old)) Object.DestroyImmediate(old);
+#endif
             var px = new Color32[Size * Size];
             var deep = new Color(0.27f, 0.015f, 0.035f);
             var crimson = new Color(0.62f, 0.06f, 0.085f);

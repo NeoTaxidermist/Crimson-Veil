@@ -101,3 +101,24 @@ The idea, against the Butcher: distance and space, not weight. He keeps the hero
   - Fix in `PlayerController`: no ledge probing while `Motor.IsStunned`.
   - The Butcher also no longer shoves with his bulk during HookPull or the pulled chop windup.
 - **Ledges catch vials:** a vial thrown over the ledge breaks on it, with its pool on the ledge. That is intended and part of the room.
+
+## v0.247.0 – fair play (the user: "boss fight taky musí být hratelný. Teď mi přijde že věci co padají ze stropu nebo naopak vyskakují ze země mi nedávají moc šanci se jim vyhnout. Někdy dokonce oboje pošle přímo proti sobě. A to je fakt nehratelné")
+The rules are central in `ArenaWaves` (class doc, "Fair play") and every boss keeps them through its own
+`ArenaWaves.Schedule` (`Waves`): every cell it lets loose, with when it strikes and when it is over.
+- **Warnings:** every cell `ArenaWaves.Warning` 1.0 s (0.7 till then), a comb whose gap has to be run to
+  `CombWarning` 1.3 s.
+- **One thing at a time:** the second part of a call is given the first's end (`Schedule.Add` returns it) plus
+  `Breather` 0.8 s for its delay. Never floor and ceiling against each other.
+- **The hall rests:** the count to the next wave runs only while `!Waves.Live`; `ArenaWaves.Rest(phase)` 6 / 4.5 / 3.5 s
+  after the wave is over (till then counted from the call, so at low life waves overlapped).
+- **Nothing else meanwhile:** in Walk the boss starts no blow while `Waves.Presses(heroX)` (a cell within 3.5 m of the
+  hero striking within 1.3 s, or striking); what it drops on the hero of its own waits for `Waves.Quiet >= AloneAfter` 1.2 s.
+- **Measured:** EditMode `WaveFairnessTests` (the hero's own `MotorLogic`, a jump held from a standstill: 0.75 s in the
+  air, 3.45 m; `JumpWindow` 0.3 s to press it in for every floor run; a comb's gap reached within its warning less 0.6 s
+  to read it; `RowRoom` 0.9 s between rows; beats leave 0.3 s over the step across). PlayMode: one test per boss with
+  `WaveWatch` (Tests/PlayMode/WaveWatch.cs) through a double call.
+- **Plague Doctor:** `LooseRats` and `SendCrows` return when they are at the wall (`Schedule.AddSweep`), so
+  rats-then-crows and crows-then-rats never share the hall (`SecondAfter` is gone); `CrowSweep.Gather` = `Warning`.
+  The tide: `TideBeat` = rise 0.25 + `TideStand` 1.0 + `Breather` 0.8 = 2.05 s, so the next strips well up 0.9 s after
+  the last sank. `PlagueLogic.WaveEvery` = `ArenaWaves.Rest`. PlayMode
+  `PlagueWavesPlayTests.UnderHalf_HisCrowsSetOffOnlyOnceHisRatsAreAtTheWalls_AndTheOtherWayRound`.

@@ -46,7 +46,7 @@ namespace CrimsonVeil.Combat
         public const float WalkSpeed = 1.1f, SightRange = 13f, TurnTime = 0.9f;
         public const float VerdictWindupTime = 1.05f, VerdictTime = 0.24f, StuckTime = 1.2f, VerdictReach = 3.6f, VerdictDamage = 1.5f;
         public const float SweepWindupTime = 0.65f, SweepTime = 0.34f, SweepReach = 3.3f, SweepDamage = 1f;
-        public const float SentenceWindupTime = 0.6f, SentenceFollow = 1.5f, SentenceLock = 0.6f, SentenceDamage = 1.5f, SentenceCooldown = 7f;
+        public const float SentenceWindupTime = 0.6f, SentenceFollow = 1.5f, SentenceLock = 0.85f, SentenceDamage = 1.5f, SentenceCooldown = 7f;
         public const float ChargeWindupTime = 0.7f, ChargeSpeed = 7.5f, ChargeTime = 1.8f, ChargeDamage = 1f, StunTime = 1.8f, ChargeCooldown = 8f;
         public const float RecoverTime = 0.6f, RoarTime = 1.1f;
         public const float WrathMax = 6f, RageTime = 5f, RageFeed = 0.6f, RageLongest = 9f, RageTempo = 1.4f, SpentTime = 2.4f;
@@ -57,13 +57,20 @@ namespace CrimsonVeil.Combat
         // the fight is on - he raises the axe, a bell tolls, and he drives it into the floor (open while it sticks there):
         // rows of guillotine blades from the ceiling, each row's gap further on (run from gap to gap), or stakes bursting
         // from the floor in a wave from where the axe bit (jump them or dash through)
-        public const float WaveFirst = 4f, DecreeLift = 0.45f, DecreeAt = 0.67f, DecreeTime = 1.6f, DecreeBite = 2.45f, SecondAfter = 1.6f;
-        public const float BladeSpacing = 1.0f, GapHalf = 1.5f, GapReach = 3.0f, GapStep = 3.2f, GapNearHim = 4.5f, RowEvery = 1.5f, BladeClear = 1.3f;
+        // (v0.247.0, the user: "boss fight taky musí být hratelný ... někdy dokonce oboje pošle přímo proti sobě") fair play
+        // (ArenaWaves): what follows comes once what went before is out of the hall, never blades over the stakes; a row
+        // of blades shows only when the last has fallen (RowEvery), so there is one gap to run to at a time; the second
+        // wave of stakes comes when the hero has landed from the first and can jump again (StakeSecond)
+        public const float WaveFirst = 4f, DecreeLift = 0.45f, DecreeAt = 0.67f, DecreeTime = 1.6f, DecreeBite = 2.45f;
+        public const float BladeSpacing = 1.0f, GapHalf = 1.5f, GapReach = 3.0f, GapStep = 3.2f, GapNearHim = 4.5f, RowEvery = 2.0f, BladeClear = 1.3f;
         public const int Rows = 3;
-        public const float StakeSpacing = 0.9f, StakeSpeed = 11f, StakeClear = 1.2f, StakeSecond = 0.6f;
+        public const float StakeSpacing = 0.9f, StakeSpeed = 11f, StakeClear = 1.2f, StakeSecond = 1.4f;
         float waveTimer = WaveFirst;
         int waveTurn;
         bool fightOn, decreed;
+        readonly ArenaWaves.Schedule waves = new ArenaWaves.Schedule();
+        /// <summary>(v0.247.0) What his waves hold the hall with: nothing of his comes against them.</summary>
+        public ArenaWaves.Schedule Waves => waves;
         Vector3 bitHaft;   // (the way his axe struck the floor in his decree or verdict, kept while it sticks)
         /// <summary>The wave his last decree let loose.</summary>
         public Wave LastWave { get; private set; }
@@ -266,8 +273,10 @@ namespace CrimsonVeil.Combat
             }
             else turnTimer = 0f;
 
-            // under half his life the blades fall on the hero now and then
-            if (Phase >= 2 && EngagedWithHero && Current != State.Roar)
+            // under half his life the blades fall on the hero now and then - (v0.247.0) never while his decree is in the
+            // hall, nor right after it
+            waves.Tick(dt);
+            if (Phase >= 2 && EngagedWithHero && Current != State.Roar && waves.Quiet >= ArenaWaves.AloneAfter)
             {
                 bladeTimer -= dt;
                 if (bladeTimer <= 0f) { bladeTimer = BladeEvery; SentenceMark.Pass(BladeFollow, SentenceLock, SentenceDamage, gameObject, CrimsonMaterial); }
@@ -285,7 +294,8 @@ namespace CrimsonVeil.Combat
                         facesHero = sees && want == Facing, distance = Mathf.Abs(dx), heroAbove = HasTarget ? target.Position.y - pos.y : 0f,
                         sentenceReady = sentenceTimer <= 0f, chargeReady = chargeTimer <= 0f,
                     };
-                    var next = ExecutionerLogic.Choose(sit, ref nextHeavy);
+                    // (v0.247.0) while his decree is at the hero he starts no blow at him: one thing to answer at a time
+                    var next = HasTarget && waves.Presses(target.Position.x) ? State.Walk : ExecutionerLogic.Choose(sit, ref nextHeavy);
                     if (next != State.Walk) Enter(next);
                     else if (turnTimer <= 0f && sees && Mathf.Abs(dx) > 2.4f) vx = Facing * WalkSpeed * (Raging ? 1.4f : 1f);
                     break;
@@ -409,7 +419,8 @@ namespace CrimsonVeil.Combat
                 }
             }
             if (EngagedWithHero) fightOn = true;
-            if (fightOn && Current != State.Decree) waveTimer -= dt;
+            // (v0.247.0) the hall rests between his decrees: the count to the next runs once the last is over
+            if (fightOn && Current != State.Decree && !waves.Live) waveTimer -= dt;
 
             // he walks on the ground, never off a ledge, and his whole body stops at a wall
             if (vx != 0f)
@@ -500,6 +511,7 @@ namespace CrimsonVeil.Combat
             // (v0.243.0) felled, his decree dies with him: nothing he let loose strikes after him
             GuillotineBlade.Calm(gameObject);
             Stake.Calm(gameObject);
+            waves.Clear();
             base.OnDeath();
         }
 
@@ -524,36 +536,48 @@ namespace CrimsonVeil.Combat
             {
                 case Wave.Guillotines: Guillotines(pos.x, left, right, floor, 0f); break;
                 case Wave.Stakes: Stakes(pos.x, bite, left, right, floor, 0f); break;
-                case Wave.StakesThenGuillotines: Stakes(pos.x, bite, left, right, floor, 0f); Guillotines(pos.x, left, right, floor, SecondAfter); break;
-                case Wave.GuillotinesThenStakes: Guillotines(pos.x, left, right, floor, 0f); Stakes(pos.x, bite, left, right, floor, SecondAfter + RowEvery); break;
+                // (v0.247.0) the second sets off once the first is out of the hall - never blades over the stakes
+                case Wave.StakesThenGuillotines: Guillotines(pos.x, left, right, floor, Stakes(pos.x, bite, left, right, floor, 0f) + ArenaWaves.Breather); break;
+                case Wave.GuillotinesThenStakes: Stakes(pos.x, bite, left, right, floor, Guillotines(pos.x, left, right, floor, 0f) + ArenaWaves.Breather); break;
             }
         }
 
-        /// <summary>His rows of blades from the ceiling, each with its gap further on.</summary>
-        void Guillotines(float x, float left, float right, float floor, float delay)
+        /// <summary>His rows of blades from the ceiling, each with its gap further on. Gives when the last of them is
+        /// hauled out of the way, s from now (as his stakes).</summary>
+        float Guillotines(float x, float left, float right, float floor, float delay)
         {
             var gaps = ExecutionerLogic.GuillotineGaps(target.Position.x, left, right, x);
+            float end = delay;
             for (int row = 0; row < gaps.Length; row++)
-                foreach (var c in ArenaWaves.Comb(left, right, BladeSpacing, gaps[row], GapHalf, delay + row * RowEvery))
+            {
+                var cells = ArenaWaves.Comb(left, right, BladeSpacing, gaps[row], GapHalf, delay + row * RowEvery);
+                cells.RemoveAll(c => Spares(c.x, BladeClear, GuillotineBlade.HalfWidth));   // (not down on his own head, nor his axe)
+                foreach (var c in cells)
                 {
-                    if (Spares(c.x, BladeClear, GuillotineBlade.HalfWidth)) continue;   // (not down on his own head, nor his axe)
                     float y = ArenaWaves.FloorAt(c.x, floor + 1f, floor);
                     float ceiling = Mathf.Min(ArenaWaves.CeilingAt(c.x, y + 1f, y + 9f), y + 9f) - 0.1f;
                     GuillotineBlade.Release(c.x, ceiling, y, c.delay, row, gameObject, CrimsonMaterial);
                 }
+                end = Mathf.Max(end, waves.Add(cells, GuillotineBlade.HalfWidth, GuillotineBlade.Warning, GuillotineBlade.Lasts));
+            }
+            return end;
         }
 
         /// <summary>Stakes bursting from the floor in a wave out from <paramref name="bite"/> to both walls (two waves under
         /// half his life).</summary>
-        void Stakes(float x, float bite, float left, float right, float floor, float delay)
+        float Stakes(float x, float bite, float left, float right, float floor, float delay)
         {
-            int waves = Phase >= 2 ? 2 : 1;
-            for (int w = 0; w < waves; w++)
-                foreach (var c in ArenaWaves.Run(left, right, bite, StakeSpacing, StakeSpeed, delay + w * StakeSecond))
-                {
-                    if (Spares(c.x, StakeClear, Stake.HalfWidth)) continue;   // (not up through his own feet, nor his axe)
+            int runs = Phase >= 2 ? 2 : 1;
+            float end = delay;
+            for (int w = 0; w < runs; w++)
+            {
+                var cells = ArenaWaves.Run(left, right, bite, StakeSpacing, StakeSpeed, delay + w * StakeSecond);
+                cells.RemoveAll(c => Spares(c.x, StakeClear, Stake.HalfWidth));   // (not up through his own feet, nor his axe)
+                foreach (var c in cells)
                     Stake.Burst(c.x, ArenaWaves.FloorAt(c.x, floor + 1f, floor), c.delay, gameObject, CrimsonMaterial);
-                }
+                end = Mathf.Max(end, waves.Add(cells, Stake.HalfWidth, ArenaWaves.Warning, Stake.Lasts));
+            }
+            return end;
         }
 
         protected override void OnHurt(in DamageInfo info)
@@ -897,8 +921,9 @@ namespace CrimsonVeil.Combat
 
         public static int PhaseAt(float life) => life <= Executioner.LastAt ? 3 : life <= Executioner.BladesAt ? 2 : 1;
 
-        /// <summary>(v0.243.0) How long between his decrees in each phase.</summary>
-        public static float WaveEvery(int phase) => phase >= 3 ? 5.5f : phase >= 2 ? 7f : 9f;
+        /// <summary>(v0.243.0) How long between his decrees in each phase - (v0.247.0) counted once his last decree is out
+        /// of the hall (<see cref="ArenaWaves.Rest"/>).</summary>
+        public static float WaveEvery(int phase) => ArenaWaves.Rest(phase);
 
         /// <summary>(v0.243.0) What his <paramref name="turn"/>-th decree lets loose: guillotines and stakes by turns; under
         /// half his life also both, one after the other; under a fifth always both.</summary>

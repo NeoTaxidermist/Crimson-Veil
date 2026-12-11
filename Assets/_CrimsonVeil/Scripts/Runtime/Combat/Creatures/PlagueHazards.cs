@@ -24,12 +24,27 @@ namespace CrimsonVeil.Combat
         /// <summary>(v0.245.0) The Ent's bark as the ink draws it: smooth charcoal, a little darker in its furrows (its roots
         /// and boughs).</summary>
         public static Material Bark(Material crimson)
-            => Painted(crimson, barks, "Bark", new Color(0.21f, 0.205f, 0.2f, 1f), new Color(0.1f, 0.095f, 0.09f, 1f), new Color(0.3f, 0.29f, 0.28f, 1f));
+            // (v0.247.0) in its own colours (TrueColours, temporary) the grey of its own limbs, not the ink's charcoal
+            => TrueColours.On ? Painted(crimson, trueBarks, "BarkTrue", new Color(0.34f, 0.33f, 0.32f, 1f), new Color(0.15f, 0.145f, 0.14f, 1f), new Color(0.5f, 0.49f, 0.47f, 1f))
+                : Painted(crimson, barks, "Bark", new Color(0.21f, 0.205f, 0.2f, 1f), new Color(0.1f, 0.095f, 0.09f, 1f), new Color(0.3f, 0.29f, 0.28f, 1f));
 
-        /// <summary>(v0.245.0) The Ent's leaves as the ink draws them: dark, crimson in them.</summary>
+        /// <summary>(v0.247.0) Its bark on what stands up (its roots): the furrows run up along them, as on its own trunk.
+        /// On <see cref="Bark"/> the strokes lie level - right for a bough that lies, bands round a root that stands.</summary>
+        public static Material RootBark(Material crimson)
+            => TrueColours.On ? Painted(crimson, trueRootBarks, "RootBarkTrue", new Color(0.34f, 0.33f, 0.32f, 1f), new Color(0.15f, 0.145f, 0.14f, 1f), new Color(0.5f, 0.49f, 0.47f, 1f), true)
+                : Painted(crimson, rootBarks, "RootBark", new Color(0.21f, 0.205f, 0.2f, 1f), new Color(0.1f, 0.095f, 0.09f, 1f), new Color(0.3f, 0.29f, 0.28f, 1f), true);
+        static readonly Dictionary<Material, Material> rootBarks = new Dictionary<Material, Material>(), trueRootBarks = new Dictionary<Material, Material>();
+
+        /// <summary>(v0.245.0) The Ent's leaves as the ink draws them: (v0.247.0) near black as its own crown's, a breath of crimson in their strokes - their edges are the crimson.</summary>
         public static Material Leaf(Material crimson)
-            => Painted(crimson, leaves, "Leaf", new Color(0.3f, 0.09f, 0.08f, 1f), new Color(0.12f, 0.04f, 0.04f, 1f), new Color(0.45f, 0.1f, 0.08f, 1f));
+            // (in its own colours the dull rust-red of its crown's)
+            => TrueColours.On ? Painted(crimson, trueLeaves, "LeafTrue", new Color(0.47f, 0.22f, 0.18f, 1f), new Color(0.3f, 0.12f, 0.1f, 1f), new Color(0.6f, 0.33f, 0.27f, 1f))
+                : Painted(crimson, leaves, "Leaf", new Color(0.085f, 0.06f, 0.06f, 1f), new Color(0.02f, 0.014f, 0.014f, 1f), new Color(0.26f, 0.09f, 0.08f, 1f));
+
+        /// <summary>(v0.247.0) The fold at a leaf's edge that the ink draws crimson; in its own colours it is the leaf's.</summary>
+        public static Material LeafFold(Material crimson) => TrueColours.On ? Leaf(crimson) : Blood(crimson);
         static readonly Dictionary<Material, Material> barks = new Dictionary<Material, Material>(), leaves = new Dictionary<Material, Material>();
+        static readonly Dictionary<Material, Material> trueBarks = new Dictionary<Material, Material>(), trueLeaves = new Dictionary<Material, Material>();
 
         /// <summary>Crimson blood (the Butcher's geysers, a plague's eyes and seeping floor).</summary>
         public static Material Blood(Material crimson)
@@ -39,10 +54,22 @@ namespace CrimsonVeil.Combat
         public static Material Ink(Material crimson)
             => Painted(crimson, inks, "Ink", new Color(0.07f, 0.065f, 0.07f, 1f), new Color(0.015f, 0.012f, 0.015f, 1f), new Color(0.26f, 0.24f, 0.25f, 1f));
 
-        static Material Painted(Material source, Dictionary<Material, Material> made, string name, Color colour, Color deep, Color light)
+        /// <summary><paramref name="along"/>: its strokes run along what stands up, fine and side by side - bark's furrows
+        /// (v0.247.0; the others' run round it in broad bands, as on the scarf).</summary>
+        static Material Painted(Material source, Dictionary<Material, Material> made, string name, Color colour, Color deep, Color light, bool along = false)
         {
             if (source == null) return null;
             if (made.TryGetValue(source, out var m) && m != null) return m;
+            // (v0.247.0) what was painted for a material that is gone - a hall left behind, its materials unloaded - goes
+            // with it; kept, each visit to a boss left a few more behind for good
+            List<Material> gone = null;
+            foreach (var kv in made)
+                if (kv.Key == null)
+                {
+                    (gone ?? (gone = new List<Material>())).Add(kv.Key);
+                    if (kv.Value != null) { if (Application.isPlaying) Object.Destroy(kv.Value); else Object.DestroyImmediate(kv.Value); }
+                }
+            if (gone != null) foreach (var k in gone) made.Remove(k);
             m = new Material(source) { name = name };
             if (m.HasProperty("_InkStreaks"))
             {
@@ -58,6 +85,7 @@ namespace CrimsonVeil.Combat
                 m.SetFloat("_InkStreaks", 1f);
                 m.SetColor("_StreakDeep", deep);
                 m.SetColor("_StreakLight", light);
+                if (m.HasProperty("_StreakAlong")) m.SetFloat("_StreakAlong", along ? 1f : 0f);
                 m.SetFloat("_Cull", 0f);
             }
             else if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", colour);
@@ -244,7 +272,7 @@ namespace CrimsonVeil.Combat
     /// </summary>
     public sealed class CrowSweep : MonoBehaviour
     {
-        public const float Gather = 0.8f, Speed = 10f, Low = 1.35f, High = 2.05f, HalfLength = 0.9f, Damage = 0.5f;
+        public const float Gather = ArenaWaves.Warning, Speed = 10f, Low = 1.35f, High = 2.05f, HalfLength = 0.9f, Damage = 0.5f;
         public const int Count = 6;
         static readonly List<CrowSweep> all = new List<CrowSweep>();
         public static IReadOnlyList<CrowSweep> All => all;

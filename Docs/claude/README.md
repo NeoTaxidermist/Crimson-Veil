@@ -24,6 +24,7 @@ Poznámky, které si Claude vedl během vývoje: pravidla od uživatele, rozhodn
 - [Hero animation layering](crimson-veil-additive-style-plan.md) – style layer (v0.71), firm footfalls (v0.77), head+trunk follow the blow (v0.78) done; never 100% clips; gait tempo ruling; bone-layer pitfalls
 - [3D scarf state](crimson-veil-3d-veil-plan.md) – v0.74.0 on newFeatures, NOT merged to main until the user says; how to diagnose scarf kinks (harness + target-vs-cloth plots) and pitfalls
 - [Unity memory and restarts](unity-memory-watchdog.md) – garbage test ballooned Unity to 49 GB (fixed v0.57); watchdog for long jobs; restart Unity myself
+- [Unity slow reloads](unity-slow-reloads.md) – reload of the scripts grows 0.4 s with each (4.3 min after 8 days); Domain Reload Profiling in Editor.log; restart the editor, in auto mode the user has to
 - [Test scope](crimson-veil-test-scope.md) – small changes: full EditMode + PlayMode of the touched area only; full PlayMode after bigger parts
 - [Clipping measure + ledge hold](crimson-veil-clipping-measure.md) – vertex-in-stone method, BakeMesh(mesh, true) pitfall, v0.81.0 ledge state and my open decisions
 - [Enemy rebuild](crimson-veil-enemy-rebuild.md) – rebuild each enemy to hero level, one per version, show each; wraith done v0.96; method + pitfalls

@@ -35,6 +35,7 @@ Shader "CrimsonVeil/Silhouette"
         _InkStreaks ("Ink Streaks (the scarf's painted crimson: the hero's collar)", Range(0, 1)) = 0
         _StreakDeep ("Streak Deep", Color) = (0.17, 0.02, 0.02, 1)
         _StreakLight ("Streak Light", Color) = (0.55, 0.07, 0.06, 1)
+        _StreakAlong ("Streaks Along (bark: furrows along its length, not strokes round it)", Range(0, 1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
         [HideInInspector] _HitFlash ("Hit Flash (set by HitFlash)", Range(0, 1)) = 0
         [HideInInspector] _FlashColor ("Hit Flash Color", Color) = (1, 1, 1, 1)
@@ -99,6 +100,7 @@ Shader "CrimsonVeil/Silhouette"
             float _InkStreaks;
             half4 _StreakDeep;
             half4 _StreakLight;
+            float _StreakAlong;
             float _HitFlash;
             half4 _FlashColor;
         CBUFFER_END
@@ -216,8 +218,12 @@ Shader "CrimsonVeil/Silhouette"
                 {
                     float3 q = i.positionOS;
                     float around = atan2(q.z, q.x);
-                    float warp = (CV_Fbm(float2(around * 1.3, q.y * 6.0)) - 0.5) * 1.2;
-                    float s = CV_Fbm(float2(around * 1.6 + warp, q.y * 26.0 + warp * 2.0));
+                    // (v0.247.0) bark: the strokes run along what stands up (the Ent's roots), fine furrows side by side,
+                    // as on its own trunk - not round it in bands
+                    float2 broad = lerp(float2(1.3, 6.0), float2(4.0, 1.1), _StreakAlong);
+                    float2 fine = lerp(float2(1.6, 26.0), float2(9.0, 2.4), _StreakAlong);
+                    float warp = (CV_Fbm(float2(around * broad.x, q.y * broad.y)) - 0.5) * 1.2;
+                    float s = CV_Fbm(float2(around * fine.x + warp, q.y * fine.y + warp * 2.0));
                     half3 ink = lerp(_StreakDeep.rgb, _BaseColor.rgb, smoothstep(0.3, 0.55, s));
                     ink = lerp(ink, _StreakLight.rgb, smoothstep(0.6, 0.85, s) * 0.85);
                     col = lerp(col, ink * (1.0 + (grain - 0.65) * _GrainStrength), _InkStreaks);

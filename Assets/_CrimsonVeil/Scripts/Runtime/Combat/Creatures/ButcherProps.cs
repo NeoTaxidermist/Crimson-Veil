@@ -155,7 +155,7 @@ namespace CrimsonVeil.Combat
     /// </summary>
     public sealed class FallingHook : MonoBehaviour
     {
-        public const float Warning = 0.8f, Speed = 20f, Damage = 0.75f, HitRadius = 0.55f, StuckFor = 1.2f;
+        public const float Warning = ArenaWaves.Warning, Speed = 20f, Damage = 0.75f, HitRadius = 0.55f, StuckFor = 1.2f;
         float top, floor, age, y;
         bool fell, struck;
         GameObject thrower;

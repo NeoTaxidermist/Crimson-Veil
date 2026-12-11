@@ -144,3 +144,25 @@ The Executioner is **wrath and judgement**: slow, deliberate, huge reach, and he
 `SentenceToll` (the mark locks: a deep bell of inharmonic partials, 1.6 s, faded - every cue must end under 2 s with the
 room's tail), `PhantomBlade` (the blade lands), `ExecutionerRage` (the Butcher's roar pitched to 0.78 and faded out: cut
 short it clicked), `SpentGasp` (two low breaths). Steps stay `BossStep`.
+
+## v0.247.0 – fair play (the user: "boss fight taky musí být hratelný. Teď mi přijde že věci co padají ze stropu nebo naopak vyskakují ze země mi nedávají moc šanci se jim vyhnout. Někdy dokonce oboje pošle přímo proti sobě. A to je fakt nehratelné")
+The rules are central in `ArenaWaves` (class doc, "Fair play") and every boss keeps them through its own
+`ArenaWaves.Schedule` (`Waves`): every cell it lets loose, with when it strikes and when it is over.
+- **Warnings:** every cell `ArenaWaves.Warning` 1.0 s (0.7 till then), a comb whose gap has to be run to
+  `CombWarning` 1.3 s.
+- **One thing at a time:** the second part of a call is given the first's end (`Schedule.Add` returns it) plus
+  `Breather` 0.8 s for its delay. Never floor and ceiling against each other.
+- **The hall rests:** the count to the next wave runs only while `!Waves.Live`; `ArenaWaves.Rest(phase)` 6 / 4.5 / 3.5 s
+  after the wave is over (till then counted from the call, so at low life waves overlapped).
+- **Nothing else meanwhile:** in Walk the boss starts no blow while `Waves.Presses(heroX)` (a cell within 3.5 m of the
+  hero striking within 1.3 s, or striking); what it drops on the hero of its own waits for `Waves.Quiet >= AloneAfter` 1.2 s.
+- **Measured:** EditMode `WaveFairnessTests` (the hero's own `MotorLogic`, a jump held from a standstill: 0.75 s in the
+  air, 3.45 m; `JumpWindow` 0.3 s to press it in for every floor run; a comb's gap reached within its warning less 0.6 s
+  to read it; `RowRoom` 0.9 s between rows; beats leave 0.3 s over the step across). PlayMode: one test per boss with
+  `WaveWatch` (Tests/PlayMode/WaveWatch.cs) through a double call.
+- **Executioner:** `GuillotineBlade.Warning` = `CombWarning`; `RowEvery` 2.0 s (1.5 till then), so a row shows only
+  when the one before has fallen; `StakeSecond` 1.4 s (0.6): the hero has landed from the first wave of stakes and has
+  the same window for the second; `Stake.StrikeFor` 0.08 s. His doubles are sequential (`SecondAfter` is gone). The
+  blade that follows the hero of itself (`BladeEvery` 4 s) counts only while the hall has been quiet 1.2 s, and every
+  locked mark gives `SentenceLock` 0.85 s (0.6). `ExecutionerLogic.WaveEvery` = `ArenaWaves.Rest`. PlayMode
+  `ExecutionerWavesPlayTests.UnderHalf_HisBladesComeOnlyOnceHisStakesAreBackInTheFloor_AndNothingElseOfHisMeanwhile`.

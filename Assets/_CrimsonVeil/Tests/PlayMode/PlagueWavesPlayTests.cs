@@ -276,5 +276,46 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(0, RatRun.All.Count, "scattered");
             Assert.AreEqual(0, hits, "nothing bit the hero after the doctor fell");
         }
+
+        float Get(string field) =>
+            (float)typeof(PlagueDoctor).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(doc);
+
+        /// <summary>(v0.247.0, the user: "někdy dokonce oboje pošle přímo proti sobě. A to je fakt nehratelné") Under half
+        /// his life his crows set off only once his rats are at the walls, and the other way round - never rats underfoot
+        /// and crows overhead together; while his wave is in the hall his count to the next waits, and he begins nothing
+        /// else with his wave at the hero.</summary>
+        [UnityTest]
+        public IEnumerator UnderHalf_HisCrowsSetOffOnlyOnceHisRatsAreAtTheWalls_AndTheOtherWayRound()
+        {
+            yield return Hall(8f, true);
+            health.Model.GrantInvulnerability(120f);   // (what is looked at is what he lets loose, not what it does)
+            doc.Health.TryDamage(new DamageInfo { amount = doc.Health.Current - PlagueDoctor.MaxHealth * 0.4f });
+            yield return Until(() => doc.Phase == 2 && doc.Current == PlagueDoctor.State.Walk, 8f);
+            Assert.AreEqual(2, doc.Phase, "under half his life");
+            for (int turn = 0; turn < 2; turn++)
+            {
+                Set("fightOn", true); Set("waveTurn", turn); Set("waveTimer", 0f);
+                yield return Until(() => RatRun.All.Count > 0 && CrowSweep.All.Count > 0, 8f);
+                Assert.AreEqual(turn == 0 ? PlagueDoctor.Wave.RatsThenCrows : PlagueDoctor.Wave.CrowsThenRats, doc.LastWave);
+                float ratsFrom = -1f, ratsTill = -1f, crowsFrom = -1f, crowsTill = -1f;
+                var watch = new WaveWatch();
+                Time.timeScale = 2f;
+                yield return watch.Through(doc.Waves, () => doc.Current.ToString(), () => Get("waveTimer"), () => 0, () => HeroX, () =>
+                {
+                    bool rats = RatRun.All.Any(r => r.Running), crows = CrowSweep.All.Any(c => c.Sweeping);
+                    if (rats) { if (ratsFrom < 0f) ratsFrom = Time.time; ratsTill = Time.time; }
+                    if (crows) { if (crowsFrom < 0f) crowsFrom = Time.time; crowsTill = Time.time; }
+                    if (rats && crows) watch.Fault("his rats ran and his crows swept together");
+                });
+                Time.timeScale = 1f;
+                Assert.IsEmpty(watch.Faults, $"turn {turn}: {watch}");
+                Assert.That(ratsFrom, Is.GreaterThan(0f), "his rats ran"); Assert.That(crowsFrom, Is.GreaterThan(0f), "his crows swept");
+                if (turn == 0)
+                    Assert.That(crowsFrom - ratsTill, Is.GreaterThanOrEqualTo(ArenaWaves.Breather + CrowSweep.Gather - 0.2f), "the crows gather a breather after the rats are at the walls");
+                else
+                    Assert.That(ratsFrom - crowsTill, Is.GreaterThanOrEqualTo(ArenaWaves.Breather + ArenaWaves.Warning - 0.2f), "the rats pour out a breather after the crows are at the wall");
+                yield return Until(() => doc.Current == PlagueDoctor.State.Walk, 6f);
+            }
+        }
     }
 }

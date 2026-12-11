@@ -148,12 +148,15 @@ namespace CrimsonVeil.Combat
     /// (v0.243.0, the Backlog: "Kat: ze stropu padají ostří gilotin v hřebenu s mezerou") A guillotine blade dropped from
     /// over the Executioner's hall, one cell of one of his rows of blades (<see cref="ArenaWaves.Comb"/>): it shows at the
     /// ceiling on its chain, trembling, dust sifting from it and its shadow darkening below, for
-    /// <see cref="ArenaWaves.Warning"/> s; then it drops and bites into the floor - no crouching under it - and is hauled
+    /// <see cref="Warning"/> s; then it drops and bites into the floor - no crouching under it - and is hauled
     /// up again. Each of his rows leaves its gap further on: run from gap to gap.
     /// </summary>
     public sealed class GuillotineBlade : MonoBehaviour
     {
         public const float DropSpeed = 26f, Bite = 0.35f, Sunk = 0.1f, HoistSpeed = 12f, HalfWidth = ExecutionerShapes.BladeHalf, Damage = 0.75f;
+        /// <summary>(v0.247.0) How long it says so before it drops (a comb: its gap has to be run to); how long its fall
+        /// takes at most; how long it is in the way once let go - its fall, its bite, hauled out of a man's way.</summary>
+        public const float Warning = ArenaWaves.CombWarning, Fall = 9f / DropSpeed, Lasts = Fall + Bite + 0.25f;
         static readonly List<GuillotineBlade> all = new List<GuillotineBlade>();
         public static IReadOnlyList<GuillotineBlade> All => all;
         static float lastChain, lastBite;
@@ -161,6 +164,8 @@ namespace CrimsonVeil.Combat
         public enum Stage { Waiting, Warning, Falling, Bitten, Hoisting }
         public Stage Now { get; private set; }
         public float X => x;
+        /// <summary>(v0.247.0) When it strikes, s after it was called.</summary>
+        public float StrikesAt => delay + Warning;
         /// <summary>The lowest point of its edge.</summary>
         public float Bottom => bottomY;
         /// <summary>Which of his rows it is in (0 the first).</summary>
@@ -249,11 +254,11 @@ namespace CrimsonVeil.Combat
                 case Stage.Warning:
                 {
                     // trembling on its chain at the top, dust sifting off it, its shadow darkening on the floor
-                    float w = stageTime / ArenaWaves.Warning;
+                    float w = stageTime / Warning;
                     shadow.widthMultiplier = 0.08f + 0.22f * w;
                     tremble = Mathf.Sin(stageTime * 47f + x * 3f) * 0.012f * w;
                     if (Random.value < dt * 6f) CombatFx.Burst(new Vector3(x + (Random.value - 0.5f) * 0.6f, bottomY + 0.3f, z), Vector2.down, JesterShapes.Sand, 2, 1.2f);
-                    if (stageTime >= ArenaWaves.Warning)
+                    if (stageTime >= Warning)
                     {
                         // (he stepped in under it meanwhile: it is hauled back up)
                         if (SparesHim) { Go(Stage.Hoisting); shadow.enabled = false; }
@@ -308,7 +313,9 @@ namespace CrimsonVeil.Combat
     {
         /// <summary>How long they rise, stand and sink; how long after bursting they still strike (then they stand
         /// harmless); how wide and how high they strike.</summary>
-        public const float Rise = 0.07f, Stand = 0.3f, Sink = 0.3f, StrikeFor = 0.12f, HalfWidth = 0.3f, Damage = 0.75f;
+        public const float Rise = 0.07f, Stand = 0.3f, Sink = 0.3f, StrikeFor = 0.08f, HalfWidth = 0.3f, Damage = 0.75f;
+        /// <summary>(v0.247.0) How long it strikes (<see cref="Live"/>) and how long it is in the way once burst (<see cref="Lasts"/>).</summary>
+        public const float Live = Rise * 0.6f + StrikeFor, Lasts = Rise + Stand + Sink;
         static readonly List<Stake> all = new List<Stake>();
         public static IReadOnlyList<Stake> All => all;
         static float lastBurst;

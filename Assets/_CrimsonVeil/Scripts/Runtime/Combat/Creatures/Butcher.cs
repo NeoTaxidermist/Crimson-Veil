@@ -72,12 +72,16 @@ namespace CrimsonVeil.Combat
         public const float MeatWindupTime = 0.7f, MeatThrowTime = 0.3f, MeatRange = 16f, MeatCooldown = 5f;
         public const float GuardTime = 1.4f, GuardCooldown = 3.5f, GuardWalk = 1.3f;
         public const float FeedBelow = 0.6f, FeedCooldown = 12f, FeedRate = 1.6f, FeedTime = 3.5f, FeedReach = 1.3f, FeedSeek = 14f;
-        public const float RoarTime = 1.3f, RageAt = 0.5f, FrenzyAt = 0.2f, RageTempo = 1.25f, RainEvery = 3.2f, FrenzyRainEvery = 2.4f;
+        public const float RoarTime = 1.3f, RageAt = 0.5f, FrenzyAt = 0.2f, RageTempo = 1.25f, RainEvery = 3.6f, FrenzyRainEvery = 3f;
         // (v0.238.0) the shambles' waves: his bellow lets down a row of meat from the rail (a gap away from the hero) or sends
         // boiling blood out along the floor from his feet - by turns; raging, the blood follows the meat; in a frenzy the
         // blood that comes alone bursts every other cell in a beat
-        public const float WaveFirst = 4f, WaveEvery = 8.5f, RageWaveEvery = 6.5f, FrenzyWaveEvery = 5f, BellowTime = 1.2f, BellowCall = 0.35f;
-        public const float BloodSpeed = 11f, BloodSpacing = 0.9f, FrenzySpacing = 1.6f, FrenzyBeat = 0.9f, BloodAfterMeat = 1.5f, BloodClear = 0.9f;
+        // (v0.247.0, the user: "boss fight taky musí být hratelný ... někdy dokonce oboje pošle přímo proti sobě") fair play
+        // (ArenaWaves): the hall rests between his waves - the count runs once the last is over; the blood that follows
+        // the meat comes once the meat is hoisted again, never under it; the frenzy's beats leave time to step across
+        public const float WaveFirst = 4f, WaveEvery = 6f, RageWaveEvery = 4.5f, FrenzyWaveEvery = 3.5f, BellowTime = 1.2f, BellowCall = 0.35f;
+        public const float BloodSpeed = 11f, BloodSpacing = 0.9f, FrenzySpacing = 1.6f, FrenzyBeat = ArenaWaves.Warning + ArenaWaves.BeatAfter, BloodClear = 0.9f;
+        public const int FrenzyBeats = 4;
         // (the meat a curtain: side by side closer than the hero is broad, so nowhere under the row but the gap stands clear)
         public const float MeatSpacing = 1.05f, MeatGapHalf = 1.6f, MeatGapReach = 3.4f, MeatClear = 1.4f;
         public const float SpinWindupTime = 0.55f, SpinTime = 2.2f, SpinReach = 2.9f, SpinDamage = 1f, SpinSpeed = 2.2f, DizzyTime = 1.6f, SpinCooldown = 6f;
@@ -122,6 +126,9 @@ namespace CrimsonVeil.Combat
         float waveTimer = WaveFirst;
         int waveTurn;
         bool waveCalled, fightOn;
+        readonly ArenaWaves.Schedule waves = new ArenaWaves.Schedule();
+        /// <summary>(v0.247.0) What his waves hold the hall with: nothing of his comes against them.</summary>
+        public ArenaWaves.Schedule Waves => waves;
         int nextHeavy;   // alternates chop / sweep at close range
         float grabTimer, meatTimer, guardTimer, feedTimer, spinTimer, rainTimer, arrowScan, spinAngle, spinSide;
         bool pendingRoar;
@@ -316,7 +323,8 @@ namespace CrimsonVeil.Combat
                         hookReady = hookTimer <= 0f && hook != null, grabReady = grabTimer <= 0f, meatReady = meatTimer <= 0f,
                         spinReady = spinTimer <= 0f, phase = Phase,
                     };
-                    var next = ButcherLogic.Choose(sit, ref nextHeavy);
+                    // (v0.247.0) while his wave is at the hero he starts no blow at him: one thing to answer at a time
+                    var next = HasTarget && waves.Presses(target.Position.x) ? State.Walk : ButcherLogic.Choose(sit, ref nextHeavy);
                     if (next != State.Walk) Enter(next);
                     else if (turnTimer <= 0f && sees && Mathf.Abs(dx) > 1.9f) vx = Facing * WalkSpeed * (Phase >= 2 ? 1.3f : 1f);
                     break;
@@ -505,8 +513,11 @@ namespace CrimsonVeil.Combat
                     break;
             }
             if (EngagedWithHero) fightOn = true;
-            if (fightOn && Current != State.Bellow && Current != State.Roar) waveTimer -= dt;
-            if (Phase >= 2 && EngagedWithHero && Current != State.Roar && Current != State.Staggered)
+            // (v0.247.0) the hall rests between his waves: the count to the next runs once the last is over; and no hook
+            // falls on the hero while a wave is in the hall, nor right after it
+            waves.Tick(dt);
+            if (fightOn && Current != State.Bellow && Current != State.Roar && !waves.Live) waveTimer -= dt;
+            if (Phase >= 2 && EngagedWithHero && Current != State.Roar && Current != State.Staggered && waves.Quiet >= ArenaWaves.AloneAfter)
             {
                 rainTimer -= dt;
                 if (rainTimer <= 0f) { rainTimer = Phase >= 3 ? FrenzyRainEvery : RainEvery; RainHook(); }
@@ -717,7 +728,8 @@ namespace CrimsonVeil.Combat
         /// over the whole hall but for a gap some way from the hero (<see cref="HangingCarcass"/>: run to the gap, or crouch
         /// under; then it hangs at head height - slide under it), or boiling blood bursting out along the floor from his feet
         /// to both walls, quicker than a run (<see cref="BloodGeyser"/>: jump it, dash through it). Raging, the blood follows
-        /// the meat; in a frenzy the blood that comes alone bursts every other cell in a beat.
+        /// the meat - (v0.247.0) once the meat is hoisted again, never along the floor under it; in a frenzy the blood that
+        /// comes alone bursts every other cell in a beat.
         /// </summary>
         void CallWave()
         {
@@ -732,23 +744,24 @@ namespace CrimsonVeil.Combat
             if (meat)
             {
                 float gap = ArenaWaves.GapFor(target.Position.x, left, right, MeatGapHalf, MeatGapReach, pos.x);
-                foreach (var c in ArenaWaves.Comb(left, right, MeatSpacing, gap, MeatGapHalf))
+                var row = ArenaWaves.Comb(left, right, MeatSpacing, gap, MeatGapHalf);
+                row.RemoveAll(c => Mathf.Abs(c.x - pos.x) < MeatClear);   // (not down on his own head)
+                foreach (var c in row)
                 {
-                    if (Mathf.Abs(c.x - pos.x) < MeatClear) continue;   // (not down on his own head)
                     float y = ArenaWaves.FloorAt(c.x, floor + 1f, floor);
                     float ceiling = Mathf.Min(ArenaWaves.CeilingAt(c.x, y + 1f, y + 9f), y + 9f) - 0.1f;
                     HangingCarcass.Drop(c.x, ceiling, y, c.delay, CarcassTemplate, InkMaterial, gameObject);
                 }
-                bloodAt = HangingCarcass.Warning + BloodAfterMeat;
+                // (v0.247.0) the blood that follows comes once the meat is hoisted again - never along the floor under it
+                bloodAt = waves.Add(row, HangingCarcass.HalfWidth, HangingCarcass.Warning, HangingCarcass.Lasts) + ArenaWaves.Breather;
             }
             if (!blood) return;
-            var cells = Phase >= 3 && !meat ? ArenaWaves.Alternate(left, right, FrenzySpacing, FrenzyBeat, 4)
+            var cells = Phase >= 3 && !meat ? ArenaWaves.Alternate(left, right, FrenzySpacing, FrenzyBeat, FrenzyBeats)
                                             : ArenaWaves.Run(left, right, pos.x, BloodSpacing, BloodSpeed, bloodAt);
+            cells.RemoveAll(c => Mathf.Abs(c.x - pos.x) < BloodClear);   // (out from under his boots, not up through him)
             foreach (var c in cells)
-            {
-                if (Mathf.Abs(c.x - pos.x) < BloodClear) continue;   // (out from under his boots, not up through him)
                 BloodGeyser.Raise(c.x, ArenaWaves.FloorAt(c.x, floor + 1f, floor), c.delay, gameObject, CrimsonMaterial);
-            }
+            waves.Add(cells, BloodGeyser.HalfWidth, ArenaWaves.Warning, BloodGeyser.Lasts);
         }
 
         /// <summary>Raging, he lets a hook fall from the rail above where the hero stands.</summary>
@@ -844,6 +857,7 @@ namespace CrimsonVeil.Combat
         {
             BloodGeyser.Calm(gameObject);
             HangingCarcass.Calm(gameObject);
+            waves.Clear();
             FallingHook.Calm(gameObject);
             base.OnDeath();
         }

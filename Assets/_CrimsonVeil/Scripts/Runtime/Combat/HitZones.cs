@@ -69,7 +69,8 @@ namespace CrimsonVeil.Combat
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
         {
-            var go = new GameObject("HitZones") { hideFlags = HideFlags.HideAndDontSave };
+            // (v0.247.0: hidden, but not kept: kept, one stayed behind in the editor after every game played in it)
+            var go = new GameObject("HitZones") { hideFlags = HideFlags.HideInHierarchy };
             Object.DontDestroyOnLoad(go);
             go.AddComponent<Toggle>();
             RenderPipelineManager.endCameraRendering -= Draw;

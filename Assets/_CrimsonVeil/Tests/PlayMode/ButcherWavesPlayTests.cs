@@ -260,7 +260,8 @@ namespace CrimsonVeil.Tests
             // the next bellow sends the blood along the floor to both walls
             foreach (var k in HangingCarcass.All.ToArray()) Object.Destroy(k.gameObject);
             yield return Until(() => butcher.Current != Butcher.State.Bellow, 3f);
-            yield return Until(() => butcher.Current == Butcher.State.Bellow, Butcher.WaveEvery + 6f);
+            // (v0.247.0: the hall rests WaveEvery s once the meat is hoisted again, not from his last bellow)
+            yield return Until(() => butcher.Current == Butcher.State.Bellow, HangingCarcass.Warning + HangingCarcass.Lasts + Butcher.WaveEvery + 6f);
             yield return Wait(Butcher.BellowCall + 0.1f);
             var blood = BloodGeyser.All.Select(b => b.X).ToArray();
             Assert.That(blood.Length, Is.GreaterThan(30), "blood the length of the hall");
@@ -283,6 +284,46 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(0, HangingCarcass.All.Count, "none of it came down");
             Assert.AreEqual(0, BloodGeyser.All.Count);
             Assert.AreEqual(0, hits, "nothing struck the hero after the Butcher fell");
+        }
+
+        void Set(string field, object value) =>
+            typeof(Butcher).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(butcher, value);
+
+        float Get(string field) =>
+            (float)typeof(Butcher).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(butcher);
+
+        static int Hooks => Object.FindObjectsByType<FallingHook>(FindObjectsSortMode.None).Length;
+
+        /// <summary>(v0.247.0, the user: "někdy dokonce oboje pošle přímo proti sobě. A to je fakt nehratelné") Raging, his
+        /// blood says so only once the meat is hoisted again - never along the floor under it; while his wave is in the
+        /// hall his count to the next waits and no hook falls on the hero, and he begins no blow with his wave at him;
+        /// his hook comes again only a while after the hall is clear.</summary>
+        [UnityTest]
+        public IEnumerator Raging_HisBloodComesOnlyOnceTheMeatIsHoisted_AndNothingElseOfHisMeanwhile()
+        {
+            yield return Hall(7f, true);
+            health.Model.GrantInvulnerability(120f);   // (what is looked at is what he lets loose, not what it does)
+            butcher.Health.TryDamage(new DamageInfo { amount = Butcher.MaxHealth * 0.55f });
+            yield return Until(() => butcher.Phase == 2 && butcher.Current == Butcher.State.Walk, 10f);
+            Assert.AreEqual(2, butcher.Phase, "raging");
+            Set("fightOn", true); Set("waveTurn", 0); Set("waveTimer", 0f);
+            yield return Until(() => BloodGeyser.All.Count > 0, 8f);
+            Assert.That(HangingCarcass.All.Count, Is.GreaterThan(6), "his meat called");
+            Assert.That(BloodGeyser.All.Count, Is.GreaterThan(30), "and his blood with the same bellow");
+            float meatOver = HangingCarcass.All.Max(k => k.StrikesAt) + HangingCarcass.Lasts;
+            float bloodSays = BloodGeyser.All.Min(b => b.StrikesAt) - ArenaWaves.Warning;
+            Assert.That(bloodSays, Is.GreaterThanOrEqualTo(meatOver + ArenaWaves.Breather - 0.01f),
+                        $"the blood's first warning {bloodSays:0.00} s after the bellow, the meat hoisted at {meatOver:0.00} s");
+
+            Set("rainTimer", 0f);
+            var watch = new WaveWatch();
+            Time.timeScale = 2f;
+            yield return watch.Through(butcher.Waves, () => butcher.Current.ToString(), () => Get("waveTimer"), () => Hooks, () => HeroX);
+            Assert.IsEmpty(watch.Faults, watch.ToString());
+            yield return Until(() => Hooks > 0, 6f);
+            Time.timeScale = 1f;
+            Assert.That(Hooks, Is.GreaterThan(0), "the hall clear, his hook falls again");
+            Assert.That(Time.time - watch.Over, Is.GreaterThanOrEqualTo(ArenaWaves.AloneAfter - 0.15f), "but only a while after his wave was over");
         }
     }
 }

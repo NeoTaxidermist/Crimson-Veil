@@ -145,3 +145,47 @@ Built on the shared `ArenaWaves` (`Combat/ArenaWaves.cs`, its summary lists the 
 
 ## Not done yet
 - Balance by play.
+
+## v0.247.0 – fair play (the user: "boss fight taky musí být hratelný. Teď mi přijde že věci co padají ze stropu nebo naopak vyskakují ze země mi nedávají moc šanci se jim vyhnout. Někdy dokonce oboje pošle přímo proti sobě. A to je fakt nehratelné")
+The rules are central in `ArenaWaves` (class doc, "Fair play") and every boss keeps them through its own
+`ArenaWaves.Schedule` (`Waves`): every cell it lets loose, with when it strikes and when it is over.
+- **Warnings:** every cell `ArenaWaves.Warning` 1.0 s (0.7 till then), a comb whose gap has to be run to
+  `CombWarning` 1.3 s.
+- **One thing at a time:** the second part of a call is given the first's end (`Schedule.Add` returns it) plus
+  `Breather` 0.8 s for its delay. Never floor and ceiling against each other.
+- **The hall rests:** the count to the next wave runs only while `!Waves.Live`; `ArenaWaves.Rest(phase)` 6 / 4.5 / 3.5 s
+  after the wave is over (till then counted from the call, so at low life waves overlapped).
+- **Nothing else meanwhile:** in Walk the boss starts no blow while `Waves.Presses(heroX)` (a cell within 3.5 m of the
+  hero striking within 1.3 s, or striking); what it drops on the hero of its own waits for `Waves.Quiet >= AloneAfter` 1.2 s.
+- **Measured:** EditMode `WaveFairnessTests` (the hero's own `MotorLogic`, a jump held from a standstill: 0.75 s in the
+  air, 3.45 m; `JumpWindow` 0.3 s to press it in for every floor run; a comb's gap reached within its warning less 0.6 s
+  to read it; `RowRoom` 0.9 s between rows; beats leave 0.3 s over the step across). PlayMode: one test per boss with
+  `WaveWatch` (Tests/PlayMode/WaveWatch.cs) through a double call.
+- **Ent:** the thickets warn `RootSurge.WarningFor(true)` = `CombWarning`; `RowEvery` 2.4 s (1.9): the next row's
+  cracks show as the last strikes no more; `BoughBeat` = `Warning + BeatAfter` 1.5 s (1.1), `RagingBoughBeats` 5 (6);
+  low roots strike 0.08 s after rising (`StrikeFor`). Comb-then-run and boughs-then-run are sequential (`SecondAfter`
+  is gone). The noose comes down in `DroppedNoose.FallTime` 1.0 s (0.55) and is not chosen while a wave is in the hall
+  nor 1.2 s after. `EntLogic.WaveEvery` = `ArenaWaves.Rest`; the count does not run during its own wave states.
+  PlayMode `EntWavesPlayTests.TornFromTheEarth_ItsRootsComeOnlyOnceItsThicketsOrItsBoughsAreDown_AndNothingElseOfItsMeanwhile`.
+
+## v0.247.0 – the waves' shapes (the hand-over: "listy na větvích jsou ploché pěticípé, Entovy jsou zmačkané … kořeny jsou hladké trubky s trny, Entovy kořeny jsou sukovitější")
+Still shapes from code (`EntShapes` in `EntHazards.cs`); real models only on the user's word.
+- **Roots** (`EntShapes.Root`, 14 points): wind about their own line (most half way up, none at the foot and the tip, so
+  the hooked tip stays where it was), swell at two knots (`Knot`), kink at the upper one, a shoot forks off the lower
+  one (0.32 of the root's height, no further out than the clump's own breadth - the hit box is `LowHalf` 0.34 /
+  `HighHalf` 0.55), thorns every third point. `LowTall` / `HighTall` are unchanged (the tests measure by them).
+- **Bark** (`HazardPaint.RootBark`): the shader's ink streaks ran round what stands up - bands across a root. The new
+  `_StreakAlong` (Silhouette.shader, 0 by default: nothing else changes) runs them along it, fine furrows side by side.
+  The boughs keep `HazardPaint.Bark` (they lie: level strokes are along them).
+- **Leaves** (`EntShapes.Leaf`, `HazardMesh.Crumpled`): ten points round, a point and a notch by turns, an inner ring
+  folded the other way, each face its own (flat shading shows the folds), turned its own way; two outer faces side by
+  side are submesh 3 (`HazardMesh` has four now; `JesterShapes.Shape(..., fourth)`).
+- **TrueColours:** `HazardPaint.Bark` / `RootBark` / `Leaf` pick their colours by `TrueColours.On` when the hazard is
+  made: ink - charcoal bark, near-black leaves with the fold crimson (`LeafFold` = `Blood`); own colours - the grey of
+  its limbs, rust-red leaves with the fold the leaf's own.
+- **Compared with its crown and trunk** (stills `scratchpad/readme/ent_koreny_v0246_v0247.png`,
+  `ent_vetve_v0246_v0247.png`), what still differs: the leaves are flat faces with hard folds and sharper teeth, the
+  crown's are a sculpted model, smoothly shaded, mottled by its texture; in ink the bough leaves' crimson is brighter
+  than the crown's; the roots' bark is the shader's strokes, not the trunk's generated texture with its deep irregular
+  furrows; the wave roots are slimmer and more alike than its own (one clump mesh turned, mirrored and scaled) and
+  carry crimson tips and thorns its own roots do not (on purpose: they are what hurts).

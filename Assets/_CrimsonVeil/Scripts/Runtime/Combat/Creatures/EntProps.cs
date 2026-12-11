@@ -185,7 +185,9 @@ namespace CrimsonVeil.Combat
     /// </summary>
     public sealed class DroppedNoose : MonoBehaviour
     {
-        public const float From = 5f, FallTime = 0.55f, Track = 0.2f, HalfWidth = 0.6f, Damage = 0.5f, Hold = 0.4f, Rise = 0.5f;
+        // (v0.247.0, the user: "věci co padají ze stropu ... mi nedávají moc šanci se jim vyhnout") it comes down in 1 s
+        // (0.55 s till then), following him only for the first 0.2 s of it: 0.8 s to step out from under it
+        public const float From = 5f, FallTime = 1.0f, Track = 0.2f, HalfWidth = 0.6f, Damage = 0.5f, Hold = 0.4f, Rise = 0.5f;
         static readonly List<DroppedNoose> all = new List<DroppedNoose>();
         public static IReadOnlyList<DroppedNoose> All => all;
         public bool Caught { get; private set; }

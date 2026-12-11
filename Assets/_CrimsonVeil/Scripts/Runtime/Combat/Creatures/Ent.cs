@@ -63,11 +63,15 @@ namespace CrimsonVeil.Combat
         /// <summary>(v0.245.0) The comb: a thicket every <see cref="CombSpacing"/> m but for the gap, the next row's gap a
         /// step on toward it, never into its reach (a row after the last has stood and begun to sink: room to run between
         /// them); the running roots after it.</summary>
-        public const float CombSpacing = 1.2f, GapHalf = 1.5f, GapReach = 3f, GapStep = 3.2f, GapNearHim = 4.5f, RowEvery = 1.9f, SecondAfter = 1.6f;
+        /// <para>(v0.247.0, the user: "boss fight taky musí být hratelný ... někdy dokonce oboje pošle přímo proti sobě") fair
+        /// play (<see cref="ArenaWaves"/>): a row's cracks show as the last row sinks, with time to run to its gap
+        /// (<see cref="RowEvery"/>); what follows a wave comes once it is out of the hall.</para>
+        public const float CombSpacing = 1.2f, GapHalf = 1.5f, GapReach = 3f, GapStep = 3.2f, GapNearHim = 4.5f, RowEvery = 2.4f;
         /// <summary>(v0.245.0) The boughs: every other place <see cref="BoughSpacing"/> m apart, then the others, a beat
-        /// apart; how many beats, and more under half its life.</summary>
-        public const float BoughSpacing = 1.8f, BoughBeat = 1.1f;
-        public const int BoughBeats = 4, RagingBoughBeats = 6;
+        /// apart (v0.247.0: the next set flung only when the last has fallen, with time to step across); how many beats,
+        /// and more under half its life.</summary>
+        public const float BoughSpacing = 1.8f, BoughBeat = ArenaWaves.Warning + ArenaWaves.BeatAfter;
+        public const int BoughBeats = 4, RagingBoughBeats = 5;
         /// <summary>(v0.245.0) How far about it nothing of its own bursts up or comes down.</summary>
         public const float RootClear = 1.6f, BoughClear = 1.8f;
         public const float ShakeWindupTime = 0.8f, ShakeTime = 1.6f;
@@ -119,6 +123,9 @@ namespace CrimsonVeil.Combat
         float rootsTimer = WaveFirst, sweepTimer, summonTimer = 3f, nooseTimer = 5f;
         int summoned, waveTurn;
         Wave pendingWave;
+        readonly ArenaWaves.Schedule waves = new ArenaWaves.Schedule();
+        /// <summary>(v0.247.0) What its waves hold the hall with: nothing of its comes against them.</summary>
+        public ArenaWaves.Schedule Waves => waves;
         bool pendingGroan, struckThisMove, acted, fightOn;
         int lastStepSign;
         readonly List<HangedMan> hanged = new List<HangedMan>();
@@ -198,7 +205,10 @@ namespace CrimsonVeil.Combat
         {
             if (IsDead) return;
             stateTime += dt;
-            rootsTimer -= dt; sweepTimer -= dt; summonTimer -= dt; nooseTimer -= dt; alertLeft -= dt;
+            // (v0.247.0) the hall rests between its waves: the count to the next runs once the last is over
+            waves.Tick(dt);
+            if (!waves.Live && Current != State.RootsWindup && Current != State.Roots && Current != State.ShakeWindup && Current != State.Shake) rootsTimer -= dt;
+            sweepTimer -= dt; summonTimer -= dt; nooseTimer -= dt; alertLeft -= dt;
             if (bleedLeft > 0f)
             {
                 bleedLeft -= dt;
@@ -228,10 +238,13 @@ namespace CrimsonVeil.Combat
                     var sit = new EntLogic.Situation
                     {
                         sees = sees, facesHero = sees && want == Facing, distance = Mathf.Abs(dx), heroAbove = HasTarget ? target.Position.y - pos.y : 0f,
-                        rootsReady = rootsTimer <= 0f, sweepReady = sweepTimer <= 0f, summonReady = summonTimer <= 0f && StillHanging < MaxSummoned && HangedPrefab != null, nooseReady = nooseTimer <= 0f,
+                        rootsReady = rootsTimer <= 0f, sweepReady = sweepTimer <= 0f, summonReady = summonTimer <= 0f && StillHanging < MaxSummoned && HangedPrefab != null,
+                        // (v0.247.0) no noose on the hero while a wave is in the hall, nor right after it
+                        nooseReady = nooseTimer <= 0f && waves.Quiet >= ArenaWaves.AloneAfter,
                         shakeNext = EntLogic.Shaken(EntLogic.WaveFor(Phase, waveTurn)),
                     };
-                    var next = EntLogic.Choose(sit);
+                    // (v0.247.0) while its wave is at the hero it starts nothing else at him: one thing to answer at a time
+                    var next = HasTarget && waves.Presses(target.Position.x) ? State.Walk : EntLogic.Choose(sit);
                     if (next != State.Walk) Enter(next);
                     else if (turnTimer <= 0f && sees && Mathf.Abs(dx) > KeepDistance) vx = Facing * (Uprooted ? StrideSpeed : WalkSpeed);
                     break;
@@ -378,52 +391,60 @@ namespace CrimsonVeil.Combat
                 case Wave.Run: RootRun(bite, left, right, floor, 0f, false); break;
                 case Wave.RunAndBack: RootRun(bite, left, right, floor, 0f, true); break;
                 case Wave.Comb: RootComb(bite, left, right, floor, 0f, rows); break;
-                case Wave.CombThenRun: RootComb(bite, left, right, floor, 0f, rows); RootRun(bite, left, right, floor, SecondAfter + (rows - 1) * RowEvery, false); break;
+                // (v0.247.0) the second sets off once the first is out of the hall - never its roots under its boughs
+                case Wave.CombThenRun: RootRun(bite, left, right, floor, RootComb(bite, left, right, floor, 0f, rows) + ArenaWaves.Breather, false); break;
                 case Wave.Boughs: Boughs(left, right, floor, 0f, beats); break;
-                case Wave.BoughsThenRun: Boughs(left, right, floor, 0f, beats); RootRun(bite, left, right, floor, beats * BoughBeat + 0.3f, false); break;
+                case Wave.BoughsThenRun: RootRun(bite, left, right, floor, Boughs(left, right, floor, 0f, beats) + ArenaWaves.Breather, false); break;
             }
         }
 
         /// <summary>Low roots bursting in a wave from <paramref name="bite"/> out to both walls (and, with
-        /// <paramref name="back"/>, from the walls in again).</summary>
-        void RootRun(float bite, float left, float right, float floor, float delay, bool back)
+        /// <paramref name="back"/>, from the walls in again). Gives when the last of them has sunk, s from now (as the
+        /// others here).</summary>
+        float RootRun(float bite, float left, float right, float floor, float delay, bool back)
         {
-            void Cells(List<ArenaWaves.Cell> cells, int row)
+            float Cells(List<ArenaWaves.Cell> cells, int row)
             {
+                cells.RemoveAll(c => Mathf.Abs(c.x - bite) < RootSpike.HalfWidth + 0.1f || Spares(c.x, RootClear, RootSurge.LowHalf));   // (the great root; not up through its own feet)
                 foreach (var c in cells)
-                {
-                    if (Mathf.Abs(c.x - bite) < RootSpike.HalfWidth + 0.1f || Spares(c.x, RootClear, RootSurge.LowHalf)) continue;   // (the great root; not up through its own feet)
                     RootSurge.Burst(c.x, ArenaWaves.FloorAt(c.x, floor + 1f, floor), c.delay, false, row, gameObject, CrimsonMaterial);
-                }
+                return waves.Add(cells, RootSurge.LowHalf, RootSurge.WarningFor(false), RootSurge.Lasts(false));
             }
-            Cells(ArenaWaves.Run(left, right, bite, RunSpacing, RunSpeed, delay), 0);
-            if (back) Cells(ArenaWaves.Echo(left, right, bite, RunSpacing, RunSpeed, EchoPause, delay), 1);
+            float end = Cells(ArenaWaves.Run(left, right, bite, RunSpacing, RunSpeed, delay), 0);
+            if (back) end = Mathf.Max(end, Cells(ArenaWaves.Echo(left, right, bite, RunSpacing, RunSpeed, EchoPause, delay), 1));
+            return end;
         }
 
         /// <summary><paramref name="rows"/> combs of tall roots, each with its gap (<see cref="EntLogic.CombGaps"/>).</summary>
-        void RootComb(float bite, float left, float right, float floor, float delay, int rows)
+        float RootComb(float bite, float left, float right, float floor, float delay, int rows)
         {
-            if (!HasTarget) return;
+            if (!HasTarget) return delay;
             var gaps = EntLogic.CombGaps(rows, target.Position.x, left, right, transform.position.x);
+            float end = delay;
             for (int row = 0; row < gaps.Length; row++)
-                foreach (var c in ArenaWaves.Comb(left, right, CombSpacing, gaps[row], GapHalf, delay + row * RowEvery))
-                {
-                    if (Mathf.Abs(c.x - bite) < RootSpike.HalfWidth + 0.1f || Spares(c.x, RootClear, RootSurge.HighHalf)) continue;
+            {
+                var cells = ArenaWaves.Comb(left, right, CombSpacing, gaps[row], GapHalf, delay + row * RowEvery);
+                cells.RemoveAll(c => Mathf.Abs(c.x - bite) < RootSpike.HalfWidth + 0.1f || Spares(c.x, RootClear, RootSurge.HighHalf));
+                foreach (var c in cells)
                     RootSurge.Burst(c.x, ArenaWaves.FloorAt(c.x, floor + 1f, floor), c.delay, true, row, gameObject, CrimsonMaterial);
-                }
+                end = Mathf.Max(end, waves.Add(cells, RootSurge.HighHalf, RootSurge.WarningFor(true), RootSurge.Lasts(true)));
+            }
+            return end;
         }
 
         /// <summary>Dead boughs flung out of its crown, coming down every other place and then the others,
         /// <paramref name="beats"/> beats.</summary>
-        void Boughs(float left, float right, float floor, float delay, int beats)
+        float Boughs(float left, float right, float floor, float delay, int beats)
         {
-            foreach (var c in ArenaWaves.Alternate(left, right, BoughSpacing, BoughBeat, beats, delay))
+            var cells = ArenaWaves.Alternate(left, right, BoughSpacing, BoughBeat, beats, delay);
+            cells.RemoveAll(c => Spares(c.x, BoughClear, FallingBough.HalfWidth));   // (not down on its own crown)
+            foreach (var c in cells)
             {
-                if (Spares(c.x, BoughClear, FallingBough.HalfWidth)) continue;   // (not down on its own crown)
                 float y = ArenaWaves.FloorAt(c.x, floor + 1f, floor);
                 float top = Mathf.Min(ArenaWaves.CeilingAt(c.x, y + 1f, y + FallingBough.Highest), y + FallingBough.Highest) - 0.5f;
                 FallingBough.Drop(c.x, top, y, c.delay, Mathf.RoundToInt((c.delay - delay) / BoughBeat), gameObject, CrimsonMaterial);
             }
+            return waves.Add(cells, FallingBough.HalfWidth, ArenaWaves.Warning, FallingBough.Lasts);
         }
 
         /// <summary>A hanged man let down on his rope out of the dark above, beside the hero (by turns ahead of him,
@@ -490,6 +511,7 @@ namespace CrimsonVeil.Combat
             // (v0.245.0) felled, its waves die with it: nothing it let loose strikes after it
             RootSurge.Calm(gameObject);
             FallingBough.Calm(gameObject);
+            waves.Clear();
             RootSpike.Calm(gameObject);
             base.OnDeath();
             ShakeOffTheHanged();
@@ -586,8 +608,9 @@ namespace CrimsonVeil.Combat
         public static float Share(bool fromFront, bool bleeding, bool open = false)
             => bleeding ? Ent.BleedShare : (fromFront && !open ? Ent.BarkShare : Ent.BackShare);
 
-        /// <summary>(v0.245.0) How long between its waves in each phase.</summary>
-        public static float WaveEvery(int phase) => phase >= 3 ? 4.5f : phase >= 2 ? 5.5f : 7f;
+        /// <summary>(v0.245.0) How long between its waves in each phase - (v0.247.0) counted once its last wave is out of
+        /// the hall (<see cref="ArenaWaves.Rest"/>).</summary>
+        public static float WaveEvery(int phase) => ArenaWaves.Rest(phase);
 
         /// <summary>(v0.245.0) What its <paramref name="turn"/>-th wave is: the running roots, the comb and the boughs by
         /// turns; under half its life the running roots come back from the walls (and the combs and the boughs are more);

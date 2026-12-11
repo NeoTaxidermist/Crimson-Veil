@@ -167,7 +167,7 @@ namespace CrimsonVeil.Tests
             yield return Hall(-8f, false);
             Time.captureFramerate = 60;
             RootSurge.Burst(HeroX, 0f, 0f, true, 0, null, null);
-            yield return Wait(ArenaWaves.Warning + 0.25f);
+            yield return Wait(RootSurge.WarningFor(true) + 0.25f);
             Assert.AreEqual(1, hits, "standing, they strike him");
 
             yield return Wait(1.6f);
@@ -176,14 +176,14 @@ namespace CrimsonVeil.Tests
             yield return Wait(0.2f);
             Assert.IsTrue(controller.IsLow, "crouched");
             RootSurge.Burst(HeroX, 0f, 0f, true, 0, null, null);
-            yield return Wait(ArenaWaves.Warning + 0.25f);
+            yield return Wait(RootSurge.WarningFor(true) + 0.25f);
             Assert.AreEqual(1, hits, "crouched, they still strike him");
             input.aimY = 0f;
 
             yield return Wait(1.6f);
             hits = 0;
             RootSurge.Burst(HeroX, 0f, 0f, true, 0, null, null);
-            yield return Wait(ArenaWaves.Warning - 0.2f);
+            yield return Wait(RootSurge.WarningFor(true) - 0.2f);
             input.jump = true; input.jumpHeld = true;
             yield return Wait(0.6f);
             input.jumpHeld = false;
@@ -201,7 +201,7 @@ namespace CrimsonVeil.Tests
                 foreach (var c in ArenaWaves.Comb(Left, Right, Ent.CombSpacing, gaps[row], Ent.GapHalf, row * Ent.RowEvery))
                     roots.Add(RootSurge.Burst(c.x, 0f, c.delay, true, row, null, null));
             int aim = 0;
-            float clearAt = -1f, end = Time.time + gaps.Length * Ent.RowEvery + ArenaWaves.Warning + 0.6f;
+            float clearAt = -1f, end = Time.time + gaps.Length * Ent.RowEvery + RootSurge.WarningFor(true) + 0.6f;
             while (Time.time < end)
             {
                 // on to the next gap once the comb he is in has burst and stood and strikes no more
@@ -229,7 +229,7 @@ namespace CrimsonVeil.Tests
             for (int row = 0; row < again.Length; row++)
                 foreach (var c in ArenaWaves.Comb(Left, Right, Ent.CombSpacing, again[row], Ent.GapHalf, row * Ent.RowEvery))
                     RootSurge.Burst(c.x, 0f, c.delay, true, row, null, null);
-            yield return Wait(ArenaWaves.Warning + 0.2f);
+            yield return Wait(RootSurge.WarningFor(true) + 0.2f);
             Assert.AreEqual(0, hits, "in the first gap the first comb misses him");
             yield return Wait(Ent.RowEvery);
             Assert.That(hits, Is.GreaterThanOrEqualTo(1), "staying there, the next comb strikes him");
@@ -435,6 +435,55 @@ namespace CrimsonVeil.Tests
                       + $"the Ent lost {itsLife - (ent != null ? ent.Health.Current : 0f):0.0} of {Ent.MaxHealth:0}");
             Assert.That(waves, Is.GreaterThan(0), "its waves came");
             Assert.That(!health.IsAlive, $"standing off and shooting he was struck {hits} times ({taken:0.00} of life) in {lasted:0.0} s and still stood");
+        }
+
+        float Get(string field) =>
+            (float)typeof(Ent).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(ent);
+
+        /// <summary>(v0.247.0, the user: "někdy dokonce oboje pošle přímo proti sobě. A to je fakt nehratelné") Torn from the
+        /// earth, what it lets loose comes one after the other: its running roots say so only once its thickets have
+        /// sunk, and only once its boughs lie on the floor - never roots underfoot and boughs overhead together; each row
+        /// of thickets shows as the one before strikes no more; while its wave is in the hall its count to the next
+        /// waits, no noose comes down on the hero, and it begins nothing else with its wave at him.</summary>
+        [UnityTest]
+        public IEnumerator TornFromTheEarth_ItsRootsComeOnlyOnceItsThicketsOrItsBoughsAreDown_AndNothingElseOfItsMeanwhile()
+        {
+            yield return Hall(-9f, true);
+            health.Model.GrantInvulnerability(180f);   // (what is looked at is what it lets loose, not what it does)
+            ent.Health.TryDamage(new DamageInfo { amount = ent.Health.Current - Ent.MaxHealth * 0.15f });
+            yield return Until(() => ent.Phase == 3 && ent.Current == Ent.State.Walk, 8f);
+            Assert.AreEqual(3, ent.Phase, "torn from the earth");
+            for (int turn = 0; turn < 2; turn++)
+            {
+                Set("sweepTimer", 99f); Set("summonTimer", 99f); Set("nooseTimer", 0f);
+                Set("fightOn", true); Set("waveTurn", turn); Set("rootsTimer", 0f);
+                yield return Until(() => RootSurge.All.Any(r => !r.Tall) && (turn == 0 ? RootSurge.All.Any(r => r.Tall) : FallingBough.All.Count > 0), 8f);
+                float firstOver, runSays = RootSurge.All.Where(r => !r.Tall).Min(r => r.BurstsAt) - RootSurge.WarningFor(false);
+                if (turn == 0)
+                {
+                    Assert.AreEqual(Ent.Wave.CombThenRun, ent.LastWave);
+                    firstOver = RootSurge.All.Where(r => r.Tall).Max(r => r.BurstsAt) + RootSurge.Lasts(true);
+                    float row0 = RootSurge.All.Where(r => r.Tall && r.Row == 0).Max(r => r.BurstsAt), row1 = RootSurge.All.Where(r => r.Tall && r.Row == 1).Min(r => r.BurstsAt);
+                    Assert.That(row1 - RootSurge.WarningFor(true), Is.GreaterThanOrEqualTo(row0 + RootSurge.StrikesFor(true) - 0.01f), "its second row of thickets shows only once the first strikes no more");
+                }
+                else
+                {
+                    Assert.AreEqual(Ent.Wave.BoughsThenRun, ent.LastWave);
+                    firstOver = FallingBough.All.Max(b => b.LandsBy(0f)) + FallingBough.Lie;
+                }
+                Assert.That(runSays, Is.GreaterThanOrEqualTo(firstOver + ArenaWaves.Breather - 0.01f),
+                            $"turn {turn}: its running roots' first warning {runSays:0.00} s after its call, what came before over at {firstOver:0.00} s");
+                var watch = new WaveWatch();
+                Time.timeScale = 2f;
+                yield return watch.Through(ent.Waves, () => ent.Current.ToString(), () => Get("rootsTimer"), () => DroppedNoose.All.Count, () => HeroX);
+                Time.timeScale = 1f;
+                Assert.IsEmpty(watch.Faults, $"turn {turn}: {watch}");
+                foreach (var g in RootSurge.All.ToArray()) Object.Destroy(g.gameObject);
+                foreach (var g in FallingBough.All.ToArray()) Object.Destroy(g.gameObject);
+                foreach (var g in DroppedNoose.All.ToArray()) Object.Destroy(g.gameObject);
+                Set("nooseTimer", 99f);
+                yield return Until(() => ent.Current == Ent.State.Walk, 6f);
+            }
         }
     }
 }

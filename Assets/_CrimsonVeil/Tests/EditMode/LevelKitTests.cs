@@ -67,5 +67,32 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(mats.inkFar, go.GetComponent<Renderer>().sharedMaterial);
             Assert.Greater(go.transform.localScale.x, 1.5f, "far ruins are drawn bigger");
         }
+
+        /// <summary>(v0.247.0) A block takes its ground, grass and roots with it. They are kept from unloading, and a scene
+        /// takes only their objects with it: left behind they stayed in memory for good, all of a level's again with
+        /// every load of it (4.6 GB after a long day in the editor).</summary>
+        [Test]
+        public void ABlockDestroyed_TakesItsMeshesWithIt_AndRebuilt_ItsOldOnes()
+        {
+            var go = new GameObject("Block");
+            var block = go.AddComponent<TerrainBlock>();
+            block.width = 6f; block.height = 2f;
+            block.Rebuild();
+            var first = Meshes(go);
+            Assert.That(first.Length, Is.GreaterThanOrEqualTo(5), "its body, three rows of grass, its roots");
+            block.Rebuild();
+            foreach (var m in first) Assert.That(m == null, "rebuilt, its old meshes are gone");
+            var second = Meshes(go);
+            Assert.That(second.Length, Is.EqualTo(first.Length));
+            Object.DestroyImmediate(go);
+            foreach (var m in second) Assert.That(m == null, "destroyed, none of its meshes is left behind");
+        }
+
+        static Mesh[] Meshes(GameObject go)
+        {
+            var list = new System.Collections.Generic.List<Mesh>();
+            foreach (var f in go.GetComponentsInChildren<MeshFilter>(true)) if (f.sharedMesh != null) list.Add(f.sharedMesh);
+            return list.ToArray();
+        }
     }
 }

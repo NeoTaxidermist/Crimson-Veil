@@ -33619,6 +33619,7 @@ MonoBehaviour:
   solid: 1
   bodyMaterial: {fileID: 2100000, guid: 683bb02e10c43964dbafaf11babc7c15, type: 2}
   grassMaterial: {fileID: 2100000, guid: 5265f58c5c0687548a9226d45477ecc9, type: 2}
+  ivyLeafMaterial: {fileID: 2100000, guid: bf76fc190b7c043429bc9ece3ed490ab, type: 2}
 --- !u!1001 &950764189
 PrefabInstance:
   m_ObjectHideFlags: 0

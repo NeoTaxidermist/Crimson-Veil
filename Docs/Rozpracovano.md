@@ -282,6 +282,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.257.0, větev `newPolish`: oblé listy břečťanu** (uživatel 2026-12-12 k v0.256.0: „Tak to oprav. Nechci aby byli hranate“):
+    - **Hotovo:** list je kartička s vykrojeným oblým tvarem (pět laloků, srdčitá báze, mělké zářezy), s plynulým přechodem světla a jemnými žilkami. Nový materiál `IvyLeafInk`, textura `IvyLeaf.png`, pole `TerrainBlock.ivyLeafMaterial` (zapsané ve čtyřech prefabech a v jednom bloku ve scéně ruin). V ruinách 7 204 listů a 59 tisíc trojúhelníků (dřív 6 248 listů a 79 tisíc).
+    - **Čeká na uživatele:** posoudit vzhled ze snímků (`C:\_ClaudeAI\unity\shots\brectan_obly_1_zblizka_pred_po.png` až `brectan_obly_5_barvy_a_tus.png`) a na telefonu z APK v0.257.0.
+    - **Neověřeno:** výkon na telefonu (vykrojené kartičky jsou pro telefon dražší než plné trojúhelníky). Celý PlayMode po břečťanu neběžel (jen cílené třídy), pustí se po schválení vzhledu.
+    - **Zůstává:** z herní vzdálenosti je břečťan tmavý na tmavém kameni, tedy nenápadný (ztmaví asi 90 % bodů, které zakrývá). Zesvětlit jde přes `IvyLeafLitFront` a `IvyLeafLitBack`, přidat rostliny přes `TerrainBlock.DefaultIvy`.
+    - **Testy:** EditMode celý 873 z 873, PlayMode cíleně 18 z 18 (`GroundLookPlayTests`, `HallGrassPlayTests`, `LevelExtensionPlayTests`).
   - **v0.256.0, větev `newPolish`: břečťan tmavší a hezčí** (uživatel 2026-12-12 k v0.255.0: „Brectan tmavsi a hezci.“):
     - **Hotovo:** list má pět laloků a srdčitou bázi, visí na řapíku špičkou k zemi a je přeložený podle střední žilky (jedna polovina tuš, druhá šedá od měsíce). Stonky jsou tenčí a plynulé. V ruinách 79 tisíc trojúhelníků (dřív 57 tisíc). Popis: `Docs/claude/ivy.md`.
     - **Čeká na uživatele:** posoudit vzhled ze snímků (`C:\_ClaudeAI\unity\shots\brectan_tmavsi_1_pred_po.png`, `brectan_tmavsi_2_hra.png`, `brectan_tmavsi_3_tus.png`) a na telefonu z APK v0.256.0.

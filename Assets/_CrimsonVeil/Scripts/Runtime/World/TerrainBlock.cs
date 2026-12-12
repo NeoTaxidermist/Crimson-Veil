@@ -38,6 +38,10 @@ namespace CrimsonVeil.World
         [Header("Materials")]
         public Material bodyMaterial;
         public Material grassMaterial;
+        /// <summary>(v0.257.0) The ivy's leaves: the grass's ink with a leaf's round shape cut out of each card
+        /// (<see cref="ProceduralMeshes.IvyLeafEdge"/>). A block without it grows no ivy. Like <see cref="ivy"/>, the
+        /// kit's prefabs carry it written down.</summary>
+        public Material ivyLeafMaterial;
 
         const string GeneratedName = "__Generated";
 
@@ -99,11 +103,12 @@ namespace CrimsonVeil.World
                     grassMaterial, new Vector3(0f, 0f, -depth * 0.5f));
             }
 
-            if (ivy > 0f && height > IvyLowest && width > IvyNarrowest)
+            if (ivy > 0f && ivyLeafMaterial != null && height > IvyLowest && width > IvyNarrowest)
             {
                 var face = ProceduralMeshes.TerrainOutline(width, height, style, roughness, seed);
                 var mesh = ProceduralMeshes.Ivy(seed * 29 + 11, face, width, height, IvyLookOf(style, roughness, height, ivy));
-                if (mesh.vertexCount > 0) Part(gen, "Ivy", mesh, grassMaterial, new Vector3(0f, 0f, -depth * 0.5f));
+                // (its stems in the grass's ink, its leaves in their own)
+                if (mesh.vertexCount > 0) Part(gen, "Ivy", mesh, grassMaterial, new Vector3(0f, 0f, -depth * 0.5f), ivyLeafMaterial);
                 else if (Application.isPlaying) Destroy(mesh);
                 else DestroyImmediate(mesh);
             }
@@ -185,7 +190,7 @@ namespace CrimsonVeil.World
             }
         }
 
-        void Part(Transform parent, string name, Mesh mesh, Material mat, Vector3 localPos)
+        void Part(Transform parent, string name, Mesh mesh, Material mat, Vector3 localPos, Material second = null)
         {
             made.Add(mesh);
             var go = new GameObject(name);
@@ -195,7 +200,8 @@ namespace CrimsonVeil.World
             mesh.hideFlags = HideFlags.DontSave;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterial = mat;
+            if (second != null) r.sharedMaterials = new[] { mat, second };
+            else r.sharedMaterial = mat;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 

@@ -216,12 +216,12 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Čeká na rozhodnutí uživatele
 
-### Břečťan na stěnách bloků: posoudit vzhled, karmínové listy? · S  [v0.255.0, ztmavený a zkrášlený ve v0.256.0, čeká na posouzení]
+### Břečťan na stěnách bloků: posoudit vzhled, karmínové listy? · S  [v0.255.0, ztmavený ve v0.256.0, oblé listy ve v0.257.0, čeká na posouzení]
 - **Co:** od v0.255.0 visí z horní hrany kamenných bloků po přední stěně břečťan. Uživatel ho ještě neviděl.
 - **Proč:** uživatel 2026-12-12: „Muzem udwlat u nejake popinave veci na bok tech kamenych bloku? Neco jako brectan?“
-- **Možnosti:** nechat; víc nebo míň rostlin (`TerrainBlock.DefaultIvy`, teď 0,4); delší nebo kratší; ještě tmavší nebo světlejší osvětlená polovina listu (`ProceduralMeshes.IvyLeafLitBack`, `IvyLeafLitFront`); pár karmínových listů (teď je celý v tuši).
-- **Dopady:** `ProceduralMeshes.Ivy`, `TerrainBlock.ivy`, čtyři prefaby stavebnice (pokrytí je v nich zapsané), testy `IvyTests`. Po schválení pustit celý PlayMode.
-- **Stav:** uživatel 2026-12-12 k první verzi (světlé hranaté listy): „Brectan tmavsi a hezci.“ Ve v0.256.0 má list pět laloků, visí na řapíku a je tmavý s jednou polovinou šedou od měsíce. Čeká na uživatele (snímky a APK v0.256.0).
+- **Možnosti:** nechat; víc nebo míň rostlin (`TerrainBlock.DefaultIvy`, teď 0,4); delší nebo kratší; tmavší nebo světlejší osvětlený okraj listu (`ProceduralMeshes.IvyLeafLitBack`, `IvyLeafLitFront`), z herní vzdálenosti je teď břečťan tmavý na tmavém kameni a nenápadný; výraznější nebo žádné žilky (`IvyVeinTone`); pár karmínových listů (teď je celý v tuši).
+- **Dopady:** `ProceduralMeshes.Ivy`, `TerrainBlock.ivy` a `ivyLeafMaterial`, materiál `IvyLeafInk` a textura `IvyLeaf.png` z `LevelKitMaterials`, čtyři prefaby stavebnice (pokrytí i materiál listů jsou v nich zapsané), testy `IvyTests`. Po schválení pustit celý PlayMode.
+- **Stav:** uživatel 2026-12-12 k první verzi (světlé hranaté listy): „Brectan tmavsi a hezci.“ K druhé (v0.256.0, tmavý list z deseti trojúhelníků): „Tak to oprav. Nechci aby byli hranate“. Ve v0.257.0 je list oblý (vykrojený tvar s pěti laloky), plnější, s plynulým přechodem světla a s žilkami. Čeká na uživatele (snímky a APK v0.257.0).
 - **Odkazy:** `Docs/claude/ivy.md`.
 
 ### Smrt hrdiny trvá 3,5 s: zkrátit? · S  [uživatel 2026-12-12: „cas zatim nech“, konečné rozhodnutí později]
@@ -479,13 +479,13 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ### Nová země a tráva: změřit cenu na telefonu · S  [návrh od v0.252.0]
 - **Co:** změřit na telefonu, co stojí kamenný vzhled země a hustší síť trávy z v0.252.0, a podle výsledku ubrat.
-- **Proč:** vzhled jsem ladil jen na počítači. Země čte tři textury navíc (jednou zrno, dvakrát praskliny) a v halách bossů je čte i celá zeď za postavami. Stéblo má 8 dílů místo 5: v ruinách 294 tisíc trojúhelníků trávy místo 183 tisíc v celé úrovni. Od v0.253.0 je tráva pole přes celý vršek (asi 85 stébel na metr šířky místo 37): tráva a rostliny v ruinách mají 374 tisíc trojúhelníků. Od v0.255.0 přibyl břečťan na stěnách bloků, od v0.256.0 má 79 tisíc trojúhelníků (list má 9 trojúhelníků místo 4), dohromady 453 tisíc.
+- **Proč:** vzhled jsem ladil jen na počítači. Země čte tři textury navíc (jednou zrno, dvakrát praskliny) a v halách bossů je čte i celá zeď za postavami. Stéblo má 8 dílů místo 5: v ruinách 294 tisíc trojúhelníků trávy místo 183 tisíc v celé úrovni. Od v0.253.0 je tráva pole přes celý vršek (asi 85 stébel na metr šířky místo 37): tráva a rostliny v ruinách mají 374 tisíc trojúhelníků. Od v0.255.0 přibyl břečťan na stěnách bloků. Od v0.257.0 má 59 tisíc trojúhelníků (ve v0.256.0 jich měl 79 tisíc), dohromady 433 tisíc. Jeho listy jsou ale od v0.257.0 vykrojené kartičky (materiál s `clip`), které jsou pro grafiku telefonu dražší než plné trojúhelníky.
 - **Dopady:** kdyby to telefon nestíhal, jde ubrat bez změny vzhledu zblízka:
   - zeď za postavami bez kamenů (`TestWall`);
   - řidší pole trávy (`TerrainBlock.GrassTuftsPerDensity`) nebo stébla z méně dílů;
-  - méně břečťanu (`TerrainBlock.DefaultIvy`), jednodušší list (tři laloky místo pěti) nebo žádný břečťan v nižší kvalitě;
+  - méně břečťanu (`TerrainBlock.DefaultIvy`), listy bez žilek (o jedno čtení textury méně) nebo žádný břečťan v nižší kvalitě;
   - vzhled země vypnutý v nižší kvalitě (souvisí s položkou „Nižší kvalita pro slabší telefony“).
-- **Stav:** neměřeno. APK v0.256.0 je k vyzkoušení.
+- **Stav:** neměřeno. APK v0.257.0 je k vyzkoušení.
 - **Odkazy:** `Docs/claude/ground-look.md`, `Docs/claude/grass-field.md`, `Docs/claude/ivy.md`, `ProceduralMeshes.GrassSegments`, `TerrainBlock.GrassTuftsPerDensity`, `LevelKitMaterials.TestWall`.
 
 ### Zadrhnutí při prvním objevení hrdiny · S  [návrh]

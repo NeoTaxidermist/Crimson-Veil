@@ -14,6 +14,9 @@ namespace CrimsonVeil.EditorTools
         public const string MatDir = Root + "/Materials";
 
         public Material inkFG, inkPlay, inkNear, inkMid, inkFar, inkSky, grass, banner, leaf, hero, wraith, wraithEyes;
+        /// <summary>(v0.257.0) The ivy's leaves: the grass's ink (the mesh gives the tones) with the leaf's round shape
+        /// cut out of each card.</summary>
+        public Material ivyLeaf;
         /// <summary>Solid crimson for the "Crimson" slot of modelled set pieces (fallen leaves, cloth on ruins).</summary>
         public Material crimson;
         /// <summary>The hero's collar and trim: the scarf's crimson (the ruins' brighter one didn't match the scarf at the neck).</summary>
@@ -65,6 +68,7 @@ namespace CrimsonVeil.EditorTools
                 Cracks(Sil(n, sil, new Color(v, v, v * 1.04f), mistStrength, grain), cracks);
 
             var maple = SpriteTexture("Maple", 128, MapleLeaf);
+            var ivyShape = SpriteTexture("IvyLeaf", 256, ProceduralMeshes.IvyLeafAlpha, ProceduralMeshes.IvyLeafVeins);
             var m = new LevelKitMaterials
             {
                 inkFG = Ink("InkForeground", 0.025f, 0f, 0.3f, 0f),
@@ -80,6 +84,8 @@ namespace CrimsonVeil.EditorTools
                 // (v0.252.0) the blades' tones come from the mesh (dark root, lighter tip, a lit edge): this is the
                 // palest blade's tip; until then the whole clump was one black (0.02)
                 grass = Tinted(Wind(Sil("GrassInk", sil, GrassTip, 0.4f, 0.2f), 1f, false)),
+                // (v0.257.0) the ivy's leaves: the same ink, a round leaf cut out of each card, its veins painted on
+                ivyLeaf = Painted(Clip(Tinted(Wind(Sil("IvyLeafInk", sil, GrassTip, 0.4f, 0.2f), 1f, false)), ivyShape), ivyShape),
                 // Cloth tones (folds, hem, woven band, scorched end) and the ink emblem come from the mesh.
                 banner = Tinted(Wind(Sil("BannerCrimson", sil, new Color(0.66f, 0.015f, 0.03f), 0.3f, 0.6f), 1.6f, true)),
                 crimson = Sil("RuinCrimson", sil, new Color(0.7f, 0.02f, 0.035f), 0.25f, 0.6f),
@@ -357,6 +363,27 @@ namespace CrimsonVeil.EditorTools
             return m;
         }
 
+        /// <summary>A texture's light and shade laid on the ink, none of its colour (Silhouette's _ALBEDO_ON with
+        /// _AlbedoInk 1): the veins of the ivy's leaves.</summary>
+        static Material Painted(Material m, Texture2D tones)
+        {
+            m.SetTexture("_AlbedoMap", tones);
+            m.SetFloat("_AlbedoMix", 1f);
+            m.SetFloat("_AlbedoGain", 1f);
+            m.SetFloat("_AlbedoInk", 1f);
+            m.EnableKeyword("_ALBEDO_ON");
+            return m;
+        }
+
+        /// <summary>What Silhouette makes of a texture laid on the ink (_AlbedoInk 1): the ink times
+        /// lerp(<see cref="InkedDark"/>, <see cref="InkedLight"/>, saturate(luminance * <see cref="InkedGain"/>)).</summary>
+        public const float InkedDark = 0.45f, InkedLight = 1.8f, InkedGain = 1.6f;
+
+        /// <summary>The grey to write into a texture (as it is saved: sRGB) for the ink to come out
+        /// <paramref name="multiple"/> times as light there.</summary>
+        public static float InkedGrey(float multiple) =>
+            Mathf.LinearToGammaSpace(Mathf.Clamp01(Mathf.InverseLerp(InkedDark, InkedLight, multiple) / InkedGain));
+
         static Material Clip(Material m, Texture2D shape)
         {
             m.SetTexture("_MainTex", shape);
@@ -447,7 +474,10 @@ namespace CrimsonVeil.EditorTools
             return Mathf.Max(leafA, stem);
         }
 
-        static Texture2D SpriteTexture(string name, int size, System.Func<float, float, float> alpha)
+        /// <summary>A cut-out shape as a texture: its alpha from <paramref name="alpha"/> over x and y -1..1. Its
+        /// colours are white, or - with <paramref name="tone"/> - the grey that makes the ink so many times as light
+        /// there (<see cref="InkedGrey"/>), for a material that lays the texture on the ink (<see cref="Painted"/>).</summary>
+        static Texture2D SpriteTexture(string name, int size, System.Func<float, float, float> alpha, System.Func<float, float, float> tone = null)
         {
             string path = $"{MatDir}/{name}.png";
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
@@ -455,7 +485,8 @@ namespace CrimsonVeil.EditorTools
             for (int x = 0; x < size; x++)
             {
                 float u = (x + 0.5f) / size * 2f - 1f, v = (y + 0.5f) / size * 2f - 1f;
-                tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha(u, v)));
+                float grey = tone == null ? 1f : InkedGrey(tone(u, v));
+                tex.SetPixel(x, y, new Color(grey, grey, grey, alpha(u, v)));
             }
             System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
             Object.DestroyImmediate(tex);

@@ -5,6 +5,27 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.257.0] – 2026-12-12
+### Změněno
+- **Listy břečťanu jsou oblé** (uživatel k v0.256.0: „Tak to oprav. Nechci aby byli hranate“). Vzhled čeká na posouzení uživatelem.
+  - **Obrys:** list už není mnohoúhelník z deseti trojúhelníků. Je to kartička s vykrojeným tvarem listu, stejně jako javorové listy na stromech. Obrys je hladká křivka s pěti oblými laloky a srdčitou bází, bez jediného rohu.
+  - **Plnější tvar:** zářezy mezi laloky jsou mělké. List vyplní 64 % svého obdélníku, dřív polovinu, a z dálky už nevypadá jako hvězda.
+  - **Tón:** světlo od měsíce přechází přes list plynule od tmavého okraje ke světlejšímu. Dřív měla každá polovina listu vlastní tón a rovná hrana mezi nimi dělala z listu dva střepy.
+  - **Žilky:** list má jemné světlejší žilky od řapíku do každého laloku. Jsou vidět zblízka, z herní vzdálenosti ne.
+  - **Počet a cena:** listů je o 15 % víc (7 204 místo 6 248 v celých ruinách) a rostliny jsou plnější. Trojúhelníků je 59 tisíc místo 79 tisíc, protože list má 5 trojúhelníků místo 9. Na telefonu neměřeno; vykrojené kartičky jsou pro grafiku telefonu dražší než plné trojúhelníky.
+### Přidáno
+- Materiál listů `IvyLeafInk` a textura `IvyLeaf.png` (tvar listu a žilky), obojí vyrábí `LevelKitMaterials`. Blok má nové pole `TerrainBlock.ivyLeafMaterial`. Je zapsané ve čtyřech prefabech stavebnice a v jednom bloku, který je uložený přímo ve scéně ruin.
+### Testy
+- `IvyTests`: čtyři nové testy a dva přepsané.
+  - `TheLeafsOutline_IsRound_FiveLobes_AHeartShapedFoot_AndNoCorner`: obrys má pět laloků, srdčitou bázi, mělké zářezy a nikde se neláme (po jednom stupni se stočí nejvýš o 15°; rohy starého mnohoúhelníku měly 27° až 118°).
+  - `TheLeavesMaterial_IsTheGrasssInk_WithTheLeafCutOut`: materiál listů má tuš trávy, vítr, vykrojený tvar a žilky.
+  - `TheLeafsVeins_RunFromItsFootIntoEachLobe_PaleAndThinning`: žilky vedou od řapíku do každého laloku a slábnou.
+  - `BlocksKeptInAScene_CarryTheLeavesMaterialWrittenDown`: blok uložený přímo ve scéně má materiál listů zapsaný.
+  - Přepsané: `ItsLeaves_AreRoundCardsOnAStalk_LargerNearTheLip_AndOnlyTheyFlutter` a `ItsLeaves_AreDark_TheLightFallsSmoothlyAcrossThem_FromTheMoonsSide` (obě poloviny listu mají na střední žilce stejný tón).
+- EditMode celý 873 z 873. PlayMode cíleně `GroundLookPlayTests`, `HallGrassPlayTests` a `LevelExtensionPlayTests`: 18 z 18. Celý PlayMode se pustí, až uživatel vzhled schválí.
+- Snímky ze hry ve Full HD v pravých barvách i v tuši, vedle snímků z v0.256.0. Pohyb ve větru ověřen pohledem: rozdíl dvou snímků po 0,6 s ukazuje okraje a žilky listů, stonky se nehýbou.
+- Změřeno na snímcích z herní vzdálenosti: břečťan ztmaví asi 90 % bodů, které zakrývá (šedá 33 → 15 z 255). Je to tmavý tvar na kameni, ne světlý.
+
 ## [0.256.0] – 2026-12-12
 ### Změněno
 - **Břečťan je tmavší a hezčí** (uživatel: „Brectan tmavsi a hezci.“). Vzhled čeká na posouzení uživatelem.

@@ -251,6 +251,7 @@ namespace CrimsonVeil.EditorTools
             t.hangingRoots = height < 6f;
             t.bodyMaterial = M.inkPlay;
             t.grassMaterial = M.grass;
+            t.ivyLeafMaterial = M.ivyLeaf;
             t.Rebuild();
             return go;
         }

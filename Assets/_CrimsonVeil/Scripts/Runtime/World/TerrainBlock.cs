@@ -27,6 +27,12 @@ namespace CrimsonVeil.World
         [Range(0f, 30f)] public float grassDensity = 12f;
         [Range(0.1f, 2f)] public float grassHeight = 0.6f;
         public bool hangingRoots = true;
+        /// <summary>(v0.255.0, the user: "Muzem udelat nejake popinave veci na bok tech kamenych bloku? Neco jako
+        /// brectan?") Ivy on its front face: the chance that a stretch of its lip carries a plant (0: none).
+        /// The kit's prefabs carry it written down (<see cref="DefaultIvy"/>): a field a prefab leaves out is filled
+        /// in when the prefab is imported, from what the script says that day, and stays so in the Library.</summary>
+        [Range(0f, 1f)] public float ivy = DefaultIvy;
+        public const float DefaultIvy = 0.4f;
         public bool solid = true;
 
         [Header("Materials")]
@@ -87,10 +93,46 @@ namespace CrimsonVeil.World
             if (hangingRoots && height > 0.6f)
             {
                 int strands = Mathf.Max(3, Mathf.RoundToInt(width * 2.5f));
-                Part(gen, "Roots", ProceduralMeshes.HangingRoots(seed * 17 + 3, strands, width * 0.9f, new Vector2(0.15f, Mathf.Min(1.2f, height * 0.5f))),
+                Part(gen, "Roots", ProceduralMeshes.HangingRoots(seed * 17 + 3, strands, width * 0.9f, new Vector2(0.15f, Mathf.Min(1.2f, height * 0.5f)),
+                        IvyLookOf(style, roughness, height, 0f)),
                     // (from the lip itself: begun 12 cm under it they started in the middle of the stone)
-                    grassMaterial, new Vector3(0f, 0f, -depth * 0.5f - 0.01f));
+                    grassMaterial, new Vector3(0f, 0f, -depth * 0.5f));
             }
+
+            if (ivy > 0f && height > IvyLowest && width > IvyNarrowest)
+            {
+                var face = ProceduralMeshes.TerrainOutline(width, height, style, roughness, seed);
+                var mesh = ProceduralMeshes.Ivy(seed * 29 + 11, face, width, height, IvyLookOf(style, roughness, height, ivy));
+                if (mesh.vertexCount > 0) Part(gen, "Ivy", mesh, grassMaterial, new Vector3(0f, 0f, -depth * 0.5f));
+                else if (Application.isPlaying) Destroy(mesh);
+                else DestroyImmediate(mesh);
+            }
+        }
+
+        /// <summary>The ivy of a front face (v0.255.0): how far down its leaders creep on a block and on a wall (m),
+        /// its largest leaves (m), and the lowest and the narrowest block that carries any (m).</summary>
+        public const float IvyReach = 1.9f, IvyWallReach = 2.8f, IvyLeaf = 0.15f, IvyLowest = 0.8f, IvyNarrowest = 1.2f;
+        /// <summary>A block at least this high is a wall: its ivy creeps further down (m).</summary>
+        public const float IvyWallFrom = 6f;
+        /// <summary>How far before the face the ivy and the roots lie at the lip (m), and how much clear of the
+        /// face's proud stones lower down.</summary>
+        public const float FaceProudAtLip = 0.02f, FaceProudClear = 0.03f;
+
+        /// <summary>How ivy (and the hanging roots) lie on the front face of a block of this make: close to it at the
+        /// lip, over its proud stones lower down.</summary>
+        public static ProceduralMeshes.IvyLook IvyLookOf(TerrainStyle style, float roughness, float height, float cover)
+        {
+            return new ProceduralMeshes.IvyLook
+            {
+                cover = cover,
+                reach = height >= IvyWallFrom ? IvyWallReach : IvyReach,
+                leaf = IvyLeaf,
+                proudAtLip = FaceProudAtLip,
+                proudOverRelief = ProceduralMeshes.ReliefProud(style, roughness) + FaceProudClear,
+                // (a tilted slab's corner stands up to 9 cm over where its band begins)
+                reliefFrom = ProceduralMeshes.ReliefBelowTop - 0.26f,
+                reliefBy = ProceduralMeshes.ReliefBelowTop - 0.1f,
+            };
         }
 
         /// <summary>The tones of the grass at a top's front and at its back (see <see cref="ProceduralMeshes.GrassField"/>):

@@ -5,6 +5,24 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.255.0] – 2026-12-12
+### Přidáno
+- **Břečťan na bocích kamenných bloků** (uživatel: „Muzem udwlat u nejake popinave veci na bok tech kamenych bloku? Neco jako brectan?“). Vzhled čeká na posouzení uživatelem.
+  - **Co je vidět:** z horní hrany bloku visí dolů po přední stěně rostliny: tmavé stonky, které se větví, a světlé trojlaločné listy po obou stranách. U hrany jsou listy větší, dolů a ke koncům stonků menší. Rostliny jsou na stěně v trsech, mezi nimi je holý kámen.
+  - **Kde:** v ruinách na 48 z 66 bloků. Na každém metru a půl hrany je rostlina se šancí 40 %. Sahá asi 1,9 m pod hranu, na vysokých zdech 2,8 m. Bloky nižší než 0,8 m a užší než 1,2 m ho nemají. Haly bossů nemají bloky stavebnice, takže v nich není.
+  - **Hloubka:** leží těsně před stěnou a přes vystouplé kameny stěny, nezajíždí do nich. Stejně teď leží i visící kořínky; dlouhý kořínek dřív končil za prvním vystouplým kamenem.
+  - **Barva:** listy jsou světlejší než kámen, aby na tmavé stěně byly vidět (tráva je naopak tmavá proti světlému pozadí). Stonky jsou tmavé.
+  - **Vítr:** hýbou se jen listy, špička nejvýš o 2 cm. Stonky drží na kameni.
+  - **Cena:** 57 tisíc trojúhelníků v celých ruinách (tráva a rostliny měly 374 tisíc). Na telefonu neměřeno.
+- **Kód:** `ProceduralMeshes.Ivy` (nový soubor `ProceduralMeshes.Ivy.cs`), `TerrainBlock.ivy` (pokrytí 0 až 1, výchozí `DefaultIvy` 0,4), díl `Ivy` v materiálu trávy. Popis: `Docs/claude/ivy.md`.
+### Opraveno
+- **Výchozí hodnota nového pole v prefabech stavebnice.** Pole, které v souboru prefabu chybí, se doplní při importu prefabu podle tehdejšího skriptu a zůstane tak v knihovně projektu. Po změně výchozího pokrytí z 0,35 na 0,4 se proto úroveň nezměnila. Čtyři prefaby bloků (`Cliff`, `Ledge`, `Platform`, `Wall`) teď mají pokrytí zapsané v souboru a hlídá to test.
+### Testy
+- Nová třída `IvyTests` (EditMode, kategorie World, 8 testů): břečťan začíná u hrany a drží se na stěně; leží přes vystouplé kameny; listy mají laloky a tóny a hýbou se jen ony; pokrytí 0 nedá nic a rostliny při změně pokrytí zůstávají na místě; blok nese břečťan na přední stěně; prefaby stavebnice mají pokrytí zapsané; v ruinách ho je mezi 15 a 90 tisíci trojúhelníků.
+- `GrassFieldTests.ABlocksRoots_HangFromItsLip_AndNeverDipIntoItsFrontFace` upravený: kořínky jsou u hrany těsně před stěnou, níž leží přes vystouplé kameny.
+- EditMode celý 868 z 868. PlayMode cíleně `GroundLookPlayTests`, `HallGrassPlayTests` a `LevelExtensionPlayTests`: 18 z 18. Celý PlayMode se pustí, až uživatel vzhled schválí.
+- Snímky ze hry ve Full HD v pravých barvách i v tuši, každý záběr bez břečťanu a s ním.
+
 ## [0.254.0] – 2026-12-12
 ### Změněno
 - **Pád do propasti je smrt** (uživatel: „Ano samozrejme ze i pad je smrt.“). Dřív hra hrdinu po pádu pod úroveň okamžitě vrátila na místo odpočinku, celého a beze ztráty.

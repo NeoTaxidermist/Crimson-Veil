@@ -132,6 +132,12 @@ namespace CrimsonVeil.World
             return b.ToMesh("Terrain");
         }
 
+        /// <summary>The most the stones of a front face stand proud of it (m), and how far under the top the first of
+        /// them begins: what lies on the face (ivy, hanging roots) lies over them. See <see cref="TerrainRelief"/>.</summary>
+        public static float ReliefProud(TerrainStyle style, float roughness)
+            => style == TerrainStyle.Ruin ? 0.11f : 0.16f * (0.5f + Mathf.Clamp01(roughness));
+        public const float ReliefBelowTop = 0.38f;
+
         /// <summary>
         /// Carved front face: rock gets protruding strata slabs (tilted a little, moonlit on top), ruin
         /// masonry gets staggered ashlar courses. Everything stays inside the outline and below the grass line.
@@ -263,8 +269,9 @@ namespace CrimsonVeil.World
 
         /// <summary>Hanging roots / dead grass, growing downward from y = 0 (uv2.y = wind weight, 1 at the tip).
         /// Never behind z = 0: hung before a face they do not dip into it (until v0.253.0 they wandered 5 cm each
-        /// way in depth, and on a block's front face showed as broken dashes).</summary>
-        public static Mesh HangingRoots(int seed, int strands, float width, Vector2 lengthRange)
+        /// way in depth, and on a block's front face showed as broken dashes). With <paramref name="face"/> they lie
+        /// over the face's proud stones as its ivy does (v0.255.0: they ended behind the first slab they met).</summary>
+        public static Mesh HangingRoots(int seed, int strands, float width, Vector2 lengthRange, IvyLook? face = null)
         {
             var rnd = new System.Random(seed);
             float R(float a, float c) => a + (float)rnd.NextDouble() * (c - a);
@@ -281,6 +288,7 @@ namespace CrimsonVeil.World
                 {
                     float t = (float)s / segs;
                     var c = new Vector3(x0 + curl * t * t, -len * t, -R(0f, 0.05f));
+                    if (face.HasValue) c.z = c.z * 0.6f - IvyProud(c.y, face.Value);
                     float half = w * 0.5f * (1f - t * 0.9f);
                     // (tones, v0.252.0: the grass material now reads them)
                     float lit = Mathf.Lerp(0.22f, 0.5f, t);

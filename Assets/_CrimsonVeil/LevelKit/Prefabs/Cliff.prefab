@@ -55,6 +55,7 @@ MonoBehaviour:
   grassDensity: 12
   grassHeight: 0.6
   hangingRoots: 0
+  ivy: 0.4
   solid: 1
   bodyMaterial: {fileID: 2100000, guid: 683bb02e10c43964dbafaf11babc7c15, type: 2}
   grassMaterial: {fileID: 2100000, guid: 5265f58c5c0687548a9226d45477ecc9, type: 2}

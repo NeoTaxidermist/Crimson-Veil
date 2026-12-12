@@ -359,7 +359,8 @@ namespace CrimsonVeil.Tests
             var roots = block.transform.Find("__Generated/Roots");
             Assert.IsNotNull(roots, "a low block has its roots");
             float face = block.transform.position.z - block.depth * 0.5f;
-            int strands = 0;
+            float relief = ProceduralMeshes.ReliefProud(block.style, block.roughness);
+            int strands = 0, lower = 0;
             var m = roots.GetComponent<MeshFilter>().sharedMesh;
             var v = m.vertices;
             var uv = m.uv;
@@ -367,7 +368,11 @@ namespace CrimsonVeil.Tests
             {
                 var w = roots.TransformPoint(v[i]);
                 Assert.Less(w.z, face, "before the front face, every vertex of them");
-                Assert.Greater(w.z, face - 0.08f, "and close to it");
+                // (v0.255.0: close to it at the lip, over its proud stones lower down - a long root ended behind
+                // the first slab it met)
+                if (w.y > block.TopY - 0.1f) Assert.Greater(w.z, face - 0.08f, "and close to it at the lip");
+                else if (w.y < block.TopY - 0.3f) { lower++; Assert.Less(w.z, face - relief, "over the face's proud stones"); }
+                Assert.Greater(w.z, face - relief - 0.09f, "and nowhere far before it");
                 Assert.LessOrEqual(w.y, block.TopY + 1e-4f);
                 // (a strand's first ring: uv.y 0)
                 if (uv[i].y < 1e-4f && uv[i].x < 0.5f)
@@ -377,6 +382,7 @@ namespace CrimsonVeil.Tests
                 }
             }
             Assert.Greater(strands, 10);
+            Assert.Greater(lower, 10, "some reach down among the stones");
         }
     }
 }

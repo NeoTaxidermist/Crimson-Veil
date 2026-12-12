@@ -282,6 +282,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.255.0, větev `newPolish`: břečťan na bocích kamenných bloků** (uživatel 2026-12-12: „Muzem udwlat u nejake popinave veci na bok tech kamenych bloku? Neco jako brectan?“):
+    - **Hotovo:** z horní hrany bloků visí po přední stěně břečťan (tmavé stonky, světlé listy, listy se hýbou ve větru). V ruinách na 48 z 66 bloků, 57 tisíc trojúhelníků. Popis a pasti: `Docs/claude/ivy.md`.
+    - **Čeká na uživatele:** posoudit vzhled ze snímků (`C:\_ClaudeAI\unity\shots\brectan_1_pred_po.png`, `brectan_2_mista.png`, `brectan_3_tus.png`) a na telefonu z APK v0.255.0. Nabídnuto: pár karmínových listů mezi šedými.
+    - **Neověřeno:** výkon na telefonu. Celý PlayMode po břečťanu neběžel (jen cílené třídy), pustí se po schválení vzhledu.
+    - **Testy:** EditMode celý 868 z 868, PlayMode cíleně 18 z 18 (`GroundLookPlayTests`, `HallGrassPlayTests`, `LevelExtensionPlayTests`).
+    - **Pozor:** nové serializované pole s výchozí hodnotou je nutné zapsat do prefabů stavebnice, jinak v knihovně projektu zůstane hodnota z prvního importu.
   - **v0.254.0, větev `newPolish`: pád do propasti je smrt** (uživatel 2026-12-12: „Ano samozrejme ze i pad je smrt.“ a k délce smrti „cas zatim nech“):
     - **Hotovo:** po pádu pod úroveň hrdina zemře, obraz potemní a u místa odpočinku se zrodí v kokonu (asi 1,8 s do ovládání). Karmín zůstane tam, kde naposled stál na zemi. Popis: `Docs/claude/hero-death-rebirth.md`.
     - **Rozhodnuto uživatelem 2026-12-12:** tráva z v0.253.0 „Ano sedi“; čas smrti po ráně zatím nechat (3,5 s).

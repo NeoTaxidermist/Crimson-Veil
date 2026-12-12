@@ -216,6 +216,14 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Čeká na rozhodnutí uživatele
 
+### Břečťan na stěnách bloků: posoudit vzhled, karmínové listy? · S  [hotovo ve v0.255.0, čeká na posouzení]
+- **Co:** od v0.255.0 visí z horní hrany kamenných bloků po přední stěně břečťan. Uživatel ho ještě neviděl.
+- **Proč:** uživatel 2026-12-12: „Muzem udwlat u nejake popinave veci na bok tech kamenych bloku? Neco jako brectan?“
+- **Možnosti:** nechat; víc nebo míň rostlin (`TerrainBlock.DefaultIvy`, teď 0,4); delší nebo kratší; pár karmínových listů mezi šedými (teď je celý v tuši).
+- **Dopady:** `ProceduralMeshes.Ivy`, `TerrainBlock.ivy`, čtyři prefaby stavebnice (pokrytí je v nich zapsané), testy `IvyTests`. Po schválení pustit celý PlayMode.
+- **Stav:** čeká na uživatele (snímky a APK v0.255.0).
+- **Odkazy:** `Docs/claude/ivy.md`.
+
 ### Smrt hrdiny trvá 3,5 s: zkrátit? · S  [uživatel 2026-12-12: „cas zatim nech“, konečné rozhodnutí později]
 - **Co:** od smrtelné rány do chvíle, kdy hráč zase ovládá hrdinu, uplyne asi 3,5 s (pád 1,2 s, rubáš a potemnění 0,6 s, kokon 0,5 s, rozvinutí a vstání 1 s, zastavení při ráně 0,2 s). Před v0.251.0 to bylo 1,4 s.
 - **Proč:** při opakovaných pokusech o bosse může delší čekání vadit. Animace ale potřebuje čas, aby byla čitelná.
@@ -471,13 +479,14 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ### Nová země a tráva: změřit cenu na telefonu · S  [návrh od v0.252.0]
 - **Co:** změřit na telefonu, co stojí kamenný vzhled země a hustší síť trávy z v0.252.0, a podle výsledku ubrat.
-- **Proč:** vzhled jsem ladil jen na počítači. Země čte tři textury navíc (jednou zrno, dvakrát praskliny) a v halách bossů je čte i celá zeď za postavami. Stéblo má 8 dílů místo 5: v ruinách 294 tisíc trojúhelníků trávy místo 183 tisíc v celé úrovni. Od v0.253.0 je tráva pole přes celý vršek (asi 85 stébel na metr šířky místo 37): tráva a rostliny v ruinách mají 374 tisíc trojúhelníků.
+- **Proč:** vzhled jsem ladil jen na počítači. Země čte tři textury navíc (jednou zrno, dvakrát praskliny) a v halách bossů je čte i celá zeď za postavami. Stéblo má 8 dílů místo 5: v ruinách 294 tisíc trojúhelníků trávy místo 183 tisíc v celé úrovni. Od v0.253.0 je tráva pole přes celý vršek (asi 85 stébel na metr šířky místo 37): tráva a rostliny v ruinách mají 374 tisíc trojúhelníků. Od v0.255.0 přibyl břečťan na stěnách bloků: 57 tisíc trojúhelníků, dohromady 431 tisíc.
 - **Dopady:** kdyby to telefon nestíhal, jde ubrat bez změny vzhledu zblízka:
   - zeď za postavami bez kamenů (`TestWall`);
   - řidší pole trávy (`TerrainBlock.GrassTuftsPerDensity`) nebo stébla z méně dílů;
+  - méně břečťanu (`TerrainBlock.DefaultIvy`) nebo žádný v nižší kvalitě;
   - vzhled země vypnutý v nižší kvalitě (souvisí s položkou „Nižší kvalita pro slabší telefony“).
-- **Stav:** neměřeno. APK v0.253.0 je k vyzkoušení.
-- **Odkazy:** `Docs/claude/ground-look.md`, `Docs/claude/grass-field.md`, `ProceduralMeshes.GrassSegments`, `TerrainBlock.GrassTuftsPerDensity`, `LevelKitMaterials.TestWall`.
+- **Stav:** neměřeno. APK v0.255.0 je k vyzkoušení.
+- **Odkazy:** `Docs/claude/ground-look.md`, `Docs/claude/grass-field.md`, `Docs/claude/ivy.md`, `ProceduralMeshes.GrassSegments`, `TerrainBlock.GrassTuftsPerDensity`, `LevelKitMaterials.TestWall`.
 
 ### Zadrhnutí při prvním objevení hrdiny · S  [návrh]
 - **Co:** první vytvoření nového hrdiny v editoru trvá ~4,8 s (načtení sítě 176 tisíc vrcholů, kompilace shaderu), každé další ~0,16 s (`Awake`: dvakrát `BakeMesh` celé sítě v `HeroAnimator.SetupContacts` a `SetupBodyPoints`).

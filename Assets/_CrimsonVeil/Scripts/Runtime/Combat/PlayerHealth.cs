@@ -39,6 +39,11 @@ namespace CrimsonVeil.Combat
         VeilController veil;
         HeroAnimator body;
         float sinceHit = 999f;
+        /// <summary>Where he last stood on the ground, alive (a fall out of the level leaves his crimson there).</summary>
+        Vector3 lastStood;
+        bool hasStood;
+        Vector3 lastSeen;
+        bool wasGrounded;
 
         void Awake()
         {
@@ -54,6 +59,12 @@ namespace CrimsonVeil.Combat
             float dt = Time.deltaTime;
             Model.Tick(dt);
             sinceHit += dt;
+            // (on the ground this frame and the last, not carried far between them: moved by a checkpoint, a door
+            // or a test, his footing is a frame old and he does not stand where he is)
+            bool grounded = Phase == LifePhase.Alive && player.Motor != null && player.IsGrounded;
+            if (grounded && wasGrounded && (transform.position - lastSeen).sqrMagnitude < 1f) { lastStood = transform.position; hasStood = true; }
+            wasGrounded = grounded;
+            lastSeen = transform.position;
             UpdateMending(dt);
             int wanted = Mathf.RoundToInt(maxHealth) + HeroProgress.ExtraLives;
             if (Mathf.RoundToInt(Model.Max) != wanted) Model.SetMax(wanted);
@@ -70,6 +81,25 @@ namespace CrimsonVeil.Combat
         }
 
         void Start() => CrimsonVeil.UI.ScarfHud.Ensure();
+
+        void OnEnable() { if (player != null) player.Fell += OnFell; }
+
+        /// <summary>
+        /// (v0.254.0, the user: "Ano samozrejme ze i pad je smrt.") Alive, he fell out of the level: a death like any
+        /// other. What he carried is left where he last stood, the picture goes dark - there is no body to wind the
+        /// scarf over - and he is reborn in the cocoon where he rested. Until then the fall put him back at once,
+        /// whole, as if nothing had happened.
+        /// </summary>
+        void OnFell()
+        {
+            if (!IsAlive || Reviving) return;
+            Model.Kill();
+            FallDeaths++;
+            Mending = 0f;
+            CrimsonVeil.UI.HurtVignette.Pulse(1f);
+            GameSound.Play(Cue.Hurt);
+            StartCoroutine(DieAndRespawn(Vector2.zero, true));
+        }
 
         /// <summary>Seconds of binding a wound (held still, the scarf wound round him).</summary>
         public const float MendTime = 0.9f;
@@ -276,6 +306,8 @@ namespace CrimsonVeil.Combat
         public bool Reviving => Phase != LifePhase.Alive;
         /// <summary>Deaths seen through to the end (for tests).</summary>
         public int RebirthCount { get; private set; }
+        /// <summary>Deaths by a fall out of the level (v0.254.0; for tests).</summary>
+        public int FallDeaths { get; private set; }
 
         /// <summary>
         /// The death and the rebirth, in seconds (the user: "Chci abys vylepsil animace smrti hrace. A bude se
@@ -345,7 +377,9 @@ namespace CrimsonVeil.Combat
 
         void Show(bool shown) { if (visualRoot != null && visualRoot.gameObject.activeSelf != shown) visualRoot.gameObject.SetActive(shown); }
 
-        IEnumerator DieAndRespawn(Vector2 knockback)
+        /// <param name="fell">He fell out of the level alive: no blow stops the world, and what he carried stays
+        /// where he last stood.</param>
+        IEnumerator DieAndRespawn(Vector2 knockback, bool fell = false)
         {
             int facing = player.Motor != null ? player.Motor.Facing : 1;
             FellForward = knockback.x * facing > 0.5f;
@@ -361,11 +395,16 @@ namespace CrimsonVeil.Combat
             // (held - the Butcher's hook - he is let go; the keys do nothing: the body is thrown, falls and lies)
             player.Holder = null;
             player.Helpless = true;
-            CombatFx.HitStop(DeathHitStop);
-            CombatFx.Shake(0.8f);
-            CombatFx.Burst(transform.position + Vector3.up * 1f, Vector2.up, CombatFx.Crimson, 60, 7f);
-            // the crimson he carried stays where he fell, to be fetched back (dying again first, it is lost)
-            if (HeroProgress.DeathLeavesCrimson) CrimsonCache.Leave(transform.position, HeroProgress.TakeAllCrimson());
+            if (!fell)
+            {
+                CombatFx.HitStop(DeathHitStop);
+                CombatFx.Shake(0.8f);
+                CombatFx.Burst(transform.position + Vector3.up * 1f, Vector2.up, CombatFx.Crimson, 60, 7f);
+            }
+            // the crimson he carried stays where he fell, to be fetched back (dying again first, it is lost);
+            // fallen out of the level, where he last stood (nobody could fetch it from under the level)
+            if (HeroProgress.DeathLeavesCrimson && (!fell || hasStood))
+                CrimsonCache.Leave(fell ? lastStood : transform.position, HeroProgress.TakeAllCrimson());
             Mending = 0f;
 
             // he falls where the blow throws him, and lies
@@ -451,6 +490,7 @@ namespace CrimsonVeil.Combat
 
         void OnDisable()
         {
+            if (player != null) player.Fell -= OnFell;
             // (the scene left in the middle of a death: nothing of it is carried on)
             if (Phase == LifePhase.Alive) return;
             CrimsonVeil.UI.DeathCurtain.Level = 0f;

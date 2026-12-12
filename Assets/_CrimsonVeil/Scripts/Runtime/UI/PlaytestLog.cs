@@ -64,8 +64,9 @@ namespace CrimsonVeil.UI
             hasLastX = false;
             hookedOnce = true;
             health = player.GetComponent<PlayerHealth>();
+            // (a fall out of the level is a death since v0.254.0: a hero with a health tells it as one)
             if (health != null) health.Died += OnDied;
-            player.Fell += OnDied;
+            else player.Fell += OnDied;
             hooked = true;
         }
 

@@ -5,6 +5,25 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.254.0] – 2026-12-12
+### Změněno
+- **Pád do propasti je smrt** (uživatel: „Ano samozrejme ze i pad je smrt.“). Dřív hra hrdinu po pádu pod úroveň okamžitě vrátila na místo odpočinku, celého a beze ztráty.
+  - **Průběh:** obraz potemní a hrdina se u místa odpočinku zrodí v kokonu ze šály, stejně jako po smrtelné ráně. Rubáš se nevine, protože pod úrovní není tělo.
+  - **Čas:** od pádu pod úroveň do ovládání asi 1,8 s. Samotný pád z okraje propasti k hranici úrovně trvá v ruinách 1,6 s jako dřív.
+  - **Karmín:** co hrdina nesl, zůstane tam, kde naposled stál na zemi (na okraji propasti). Pod úrovní by ho nikdo nesebral.
+  - **Životy** se doplní jako po každé smrti. Do záznamu hraní se pád počítá jako jedna smrt.
+  - **Bez zastavení a výbuchu:** pád nemá ránu, takže se svět nezastaví a nevyletí karmínové jiskry. Zazní zvuk zásahu a okraje obrazu zčervenají.
+- **Čas smrti po ráně se neměnil** (uživatel: „cas zatim nech“): od rány do ovládání asi 3,5 s.
+- **Kód:** `PlayerHealth` poslouchá `PlayerController.Fell` (`OnFell`, `FallDeaths`), `HealthModel.Kill()` zabije bez ohledu na nezranitelnost. Ovladač bez `PlayerHealth` se po pádu vrátí okamžitě jako dřív.
+- Ověřeno testem na prefabu hrdiny a nahrávkou pádu do první propasti v ruinách (kokon u místa odpočinku, karmín na okraji propasti).
+### Opraveno
+- **Zpomalení od Smrťáka přežívalo do další hry v editoru.** Editor mezi spuštěními hry nemaže statický stav. Když hra skončila uprostřed zpomalení a čas hry byl daleko, byl hrdina v další hře zpomalený na 0,45 rychlosti, dokud její čas nedoběhl ten starý. Teď se zpomalení při startu hry nuluje (`ReaperTime.ResetOnPlay`) a konec zpomalení vzdálený víc než 60 s se nepočítá (`ReaperTime.Slowed`). V sestavené hře se chyba neprojevovala.
+  - Našel to celý PlayMode: 31 testů selhalo na poloviční rychlost hrdiny. Těsně před ním jsem po 55 minutách zrušil běh, který omylem točil i místní nahrávací klipy, a ten skončil uprostřed zpomalení.
+### Testy
+- Nový `HeroMoveSetPlayTests.FallenOutOfTheLevel_ItIsADeath_HisCrimsonStaysWhereHeLastStood_AndHeIsRebornInTheCocoon` (PlayMode, skutečný prefab hrdiny), `HealthModelTests.Kill_IsADeathAtOnce_WhateverGraceItHad_AndToldOnce` a `ReaperLogicTests.ASlowLeftOverFromAnEarlierPlay_IsNoSlow_AndANewPlayStartsWithNone` (EditMode).
+- EditMode celý 860 z 860.
+- PlayMode celý (353 testů, 49 tříd bez místních klipů): první běh 322 z 353, všech 31 selhání způsobilo zbylé zpomalení od Smrťáka (viz Opraveno). Po opravě znovu těch 9 tříd a obě třídy Smrťáka: 146 ze 147. Padá jen známý `HeroMoveSetPlayTests.InTheLowTunnel_TheShieldsRingDrawsIn_AndABlowUpStaysLow` (kruh štítu v nízkém tunelu 1,52 m proti limitu 1,5 m), který padá od v0.178.0 a s touto změnou nesouvisí.
+
 ## [0.253.0] – 2026-12-12
 ### Opraveno
 - **Tráva roste z vršku, ne z boku** (uživatel: „Ta trava vyrusta divne z boku prostredi. A je si necridka a jen ve trech pruzich.“).

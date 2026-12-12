@@ -10,17 +10,26 @@ namespace CrimsonVeil.Combat
     public static class ReaperTime
     {
         static float until = -1f, pace = 1f;
+        /// <summary>No slow lasts this long (s): an end further ahead is a time left over from an earlier play.</summary>
+        const float Longest = 60f;
 
         /// <summary>How fast the hero moves now (1: time runs as ever).</summary>
-        public static float Pace => Time.time < until ? pace : 1f;
-        public static bool Slowed => Time.time < until;
+        public static float Pace => Slowed ? pace : 1f;
+        /// <summary>(v0.254.0) Not a time left over: the editor keeps statics from one play to the next, and a slow
+        /// whose end lay far ahead of the new play's clock slowed the hero for all of it - 31 tests of a whole PlayMode
+        /// run failed at 0.45 of his speed after a run of clips had been cancelled 55 minutes in.</summary>
+        public static bool Slowed => Time.time < until && until - Time.time < Longest;
+
+        /// <summary>A new play starts with time running as ever.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetOnPlay() => Clear();
 
         /// <summary>(v0.248.0) Slowed already (the hourglass turned, the sand of it poured on him), it runs on as long as
         /// the longer of the two and as slow as the slower.</summary>
         public static void Slow(float seconds, float to)
         {
             to = Mathf.Clamp(to, 0.1f, 1f);
-            bool slowed = Slowed && until - Time.time < 60f;   // (not a time left over from an earlier play)
+            bool slowed = Slowed;
             pace = slowed ? Mathf.Min(pace, to) : to;
             until = slowed ? Mathf.Max(until, Time.time + seconds) : Time.time + seconds;
         }

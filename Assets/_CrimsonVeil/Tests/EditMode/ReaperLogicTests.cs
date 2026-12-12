@@ -112,5 +112,40 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual("0:05", ReaperLogic.Clock(4.2f));
             Assert.AreEqual("0:00", ReaperLogic.Clock(-1f));
         }
+
+        /// <summary>(v0.254.0) The editor keeps statics from one play to the next: a slow left over from an earlier play,
+        /// its end far ahead of the new play's clock, slowed the hero for all of it (31 tests of a whole PlayMode run
+        /// failed at 0.45 of his speed). Such a time is no slow, and a new play starts with none.</summary>
+        [Test]
+        public void ASlowLeftOverFromAnEarlierPlay_IsNoSlow_AndANewPlayStartsWithNone()
+        {
+            const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
+            var until = typeof(ReaperTime).GetField("until", hidden);
+            var pace = typeof(ReaperTime).GetField("pace", hidden);
+            try
+            {
+                ReaperTime.Slow(2.5f, 0.45f);
+                Assert.IsTrue(ReaperTime.Slowed);
+                Assert.AreEqual(0.45f, ReaperTime.Pace, 1e-5f);
+
+                until.SetValue(null, UnityEngine.Time.time + 2900f);   // (the earlier play ended with its clock at 2900 s)
+                pace.SetValue(null, 0.45f);
+                Assert.IsFalse(ReaperTime.Slowed, "no slow lasts that long: a time left over");
+                Assert.AreEqual(1f, ReaperTime.Pace, 1e-5f);
+                ReaperTime.Slow(2.5f, 0.6f);
+                Assert.AreEqual(0.6f, ReaperTime.Pace, 1e-5f, "a slow begun now is its own, not the slower of the two");
+
+                var reset = typeof(ReaperTime).GetMethod("ResetOnPlay", hidden);
+                Assert.IsNotNull(reset);
+                var attr = (UnityEngine.RuntimeInitializeOnLoadMethodAttribute)System.Attribute.GetCustomAttribute(reset, typeof(UnityEngine.RuntimeInitializeOnLoadMethodAttribute));
+                Assert.IsNotNull(attr, "called when a play begins");
+                Assert.AreEqual(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration, attr.loadType);
+                until.SetValue(null, UnityEngine.Time.time + 2f);
+                reset.Invoke(null, null);
+                Assert.IsFalse(ReaperTime.Slowed);
+                Assert.AreEqual(1f, ReaperTime.Pace, 1e-5f);
+            }
+            finally { ReaperTime.Clear(); }
+        }
     }
 }

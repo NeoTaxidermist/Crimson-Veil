@@ -117,6 +117,16 @@ namespace CrimsonVeil.Combat
             return true;
         }
 
+        /// <summary>Dead at once, whatever grace it had (a fall out of the level, v0.254.0).</summary>
+        public void Kill()
+        {
+            if (IsDead) return;
+            var info = new DamageInfo { amount = Current };
+            Current = 0f;
+            Damaged?.Invoke(info);
+            Died?.Invoke();
+        }
+
         public void Tick(float dt) => invulnerableTimer = Mathf.Max(0f, invulnerableTimer - dt);
 
         public void Heal(float amount)

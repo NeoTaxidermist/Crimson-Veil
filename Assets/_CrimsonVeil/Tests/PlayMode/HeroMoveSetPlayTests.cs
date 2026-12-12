@@ -2004,6 +2004,78 @@ namespace CrimsonVeil.Tests
             Assert.IsTrue(controller.IsGrounded);
             Assert.Greater(HeadHeight, 1.45f, "on his feet where he rested");
         }
+
+        /// <summary>
+        /// (v0.254.0, the user: "Ano samozrejme ze i pad je smrt.") Alive, fallen out of the level: it is a death like
+        /// any other - what he carried is left where he last stood, the picture goes dark (no shroud: there is no
+        /// body to wind it over), and he is reborn kneeling in the cocoon where he rested. Until then the fall put
+        /// him back at once, whole.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FallenOutOfTheLevel_ItIsADeath_HisCrimsonStaysWhereHeLastStood_AndHeIsRebornInTheCocoon()
+        {
+            yield return StartAt(new Vector3(-8f, 0.05f, 0f));
+            controller.SetSpawnPoint(Rest);
+            Assert.IsTrue(controller.IsGrounded);
+            bool leaves = HeroProgress.DeathLeavesCrimson;
+            HeroProgress.DeathLeavesCrimson = true;
+            HeroProgress.TakeAllCrimson();
+            HeroProgress.AddCrimson(7);
+            int fell = 0, died = 0, reborn = 0;
+            controller.Fell += () => fell++;
+            health.Died += () => died++;
+            health.Respawned += () => reborn++;
+            int rebirths = health.RebirthCount, falls = health.FallDeaths;
+            try
+            {
+                // (beyond the floor's end, a little over the line under which the level ends)
+                controller.Teleport(new Vector3(80f, controller.KillY + 1.5f, 0f));
+                yield return Until(() => health.Phase != PlayerHealth.LifePhase.Alive, 3f);
+                Assert.AreNotEqual(PlayerHealth.LifePhase.Alive, health.Phase, "under the line he is dead, not put back");
+                float at = Time.time;
+                Assert.AreEqual(1, fell);
+                Assert.AreEqual(1, died, "told as a death");
+                Assert.AreEqual(falls + 1, health.FallDeaths);
+                Assert.IsFalse(health.IsAlive);
+                Assert.IsTrue(controller.Helpless);
+                Assert.Less(Pos.x, 85f); Assert.Greater(Pos.x, 75f, "(not yet put back where he rested)");
+                Assert.AreEqual(0, HeroProgress.Crimson, "what he carried is taken from him");
+                Assert.IsTrue(CrimsonCache.Current != null, "and left to be fetched back");
+                Assert.AreEqual(7, CrimsonCache.Current.Worth);
+                Assert.That(CrimsonCache.Current.transform.position.x, Is.EqualTo(-8f).Within(0.3f), "where he last stood, not under the level");
+                Assert.That(CrimsonCache.Current.transform.position.y, Is.EqualTo(0.05f).Within(0.2f));
+
+                bool shroud = false; float dark = 0f;
+                yield return Until(() => health.Phase == PlayerHealth.LifePhase.Cocooned, 3f, () =>
+                {
+                    shroud |= health.Phase == PlayerHealth.LifePhase.Shrouded && veil.Cocoon.Shown;
+                    dark = Mathf.Max(dark, CrimsonVeil.UI.DeathCurtain.Level);
+                });
+                Assert.AreEqual(PlayerHealth.LifePhase.Cocooned, health.Phase);
+                Assert.IsFalse(shroud, "no shroud is wound over nothing");
+                Assert.Greater(dark, 0.85f, "the picture goes dark");
+                Assert.AreEqual(Rest.x, Pos.x, 0.05f, "he is where he rested");
+
+                bool knelt = false;
+                yield return Until(() => health.Phase == PlayerHealth.LifePhase.Alive, 4f, () => knelt |= health.Kneel > 0.9f && BodyShown);
+                Assert.AreEqual(PlayerHealth.LifePhase.Alive, health.Phase);
+                Assert.IsTrue(knelt, "he kneels in the cocoon as after any death");
+                Assert.Less(Time.time - at, 2.5f, "with no fall to watch and no shroud it is a short death");
+                Assert.AreEqual(rebirths + 1, health.RebirthCount);
+                Assert.AreEqual(1, reborn);
+                Assert.AreEqual(1, fell, "not put back a second time");
+                Assert.IsFalse(controller.Helpless);
+                Assert.AreEqual(health.Model.Max, health.Model.Current, "whole again");
+                Assert.IsTrue(controller.IsGrounded);
+                Assert.Greater(HeadHeight, 1.45f, "on his feet");
+            }
+            finally
+            {
+                HeroProgress.DeathLeavesCrimson = leaves;
+                HeroProgress.TakeAllCrimson();
+                if (CrimsonCache.Current != null) UnityEngine.Object.Destroy(CrimsonCache.Current.gameObject);
+            }
+        }
     }
 
     /// <summary>A thing to strike: counts the blows that land on it and keeps the last one's knock.</summary>

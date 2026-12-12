@@ -282,6 +282,12 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.254.0, větev `newPolish`: pád do propasti je smrt** (uživatel 2026-12-12: „Ano samozrejme ze i pad je smrt.“ a k délce smrti „cas zatim nech“):
+    - **Hotovo:** po pádu pod úroveň hrdina zemře, obraz potemní a u místa odpočinku se zrodí v kokonu (asi 1,8 s do ovládání). Karmín zůstane tam, kde naposled stál na zemi. Popis: `Docs/claude/hero-death-rebirth.md`.
+    - **Rozhodnuto uživatelem 2026-12-12:** tráva z v0.253.0 „Ano sedi“; čas smrti po ráně zatím nechat (3,5 s).
+    - **Opraveno cestou:** zpomalení od Smrťáka (`ReaperTime`) přežívalo v editoru do další hry; teď se při startu hry nuluje. Celý PlayMode se nesmí pouštět se záporným regexem, jinak se točí i místní klipy (`Docs/claude/crimson-veil-test-scope.md`).
+    - **Testy:** EditMode celý 860 z 860. PlayMode celý (353 testů, 49 tříd bez místních klipů): první běh 322 z 353, všech 31 selhání způsobilo zbylé zpomalení od Smrťáka (viz Opraveno). Po opravě znovu těch 9 tříd a obě třídy Smrťáka: 146 ze 147. Padá jen známý `HeroMoveSetPlayTests.InTheLowTunnel_TheShieldsRingDrawsIn_AndABlowUpStaysLow` (kruh štítu v nízkém tunelu 1,52 m proti limitu 1,5 m), který padá od v0.178.0 a s touto změnou nesouvisí.
+    - **Další na řadě:** břečťan na bocích kamenných bloků (uživatel: „Muzem udwlat u nejake popinave veci na bok tech kamenych bloku? Neco jako brectan?“), verze v0.255.0, pak APK.
   - **v0.253.0, větev `newPolish`: tráva jako pole na vršku** (uživatel 2026-12-12: „Ta trava vyrusta divne z boku prostredi. A je si necridka a jen ve trech pruzich.“):
     - **Hotovo:**
       - tráva bloku je jedno pole přes celý vršek (asi 85 stébel na metr šířky místo 37), začíná 15 cm za přední hranou;

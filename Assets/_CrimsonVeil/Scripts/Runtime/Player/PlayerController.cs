@@ -225,8 +225,10 @@ namespace CrimsonVeil.Player
                 p.z = planeZ;
                 SetPosition(p);
             }
-            // (helpless - dying - he is not put back by the fall: PlayerHealth sees him gone and takes him on)
-            if (p.y < killY && !Helpless) { Fell?.Invoke(); Respawn(); }
+            // (helpless - dying - he is not put back by the fall: PlayerHealth sees him gone and takes him on.
+            // Alive, the fall is his death since v0.254.0: PlayerHealth hears Fell and makes him helpless; a bare
+            // controller, with no one to take him on, is put back at once as before)
+            if (p.y < killY && !Helpless) { Fell?.Invoke(); if (!Helpless) Respawn(); }
 
             UpdateFlip(dt);
             UpdateVisual(dt);

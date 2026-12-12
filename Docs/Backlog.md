@@ -14,18 +14,18 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Musí se (rozhodnuto, čeká na práci)
 
-### Smrt a znovuzrození hrdiny v kokonu ze šály · L  [hotovo ve v0.251.0, čeká na posouzení uživatelem]
+### Smrt a znovuzrození hrdiny v kokonu ze šály · L  [hotovo ve v0.251.0, pád do propasti ve v0.254.0]
 - **Co:** lepší animace smrti hrdiny. Po smrti se hrdina znovu zrodí v pokleku, obalený kokonem ze šály; kokon se rozvine a hrdina vstane.
 - **Proč:** uživatel 2026-12-11: „Chci abys vylepsil animace smrti hrace. A bude se znovuzrozovat v pokleku jakoby obaleny v kokonu z saly a postavi se.“
 - **Dopady:** animace hrdiny (`Hero*`, mocap), šála (`Veil*`), oživení u oltáře a po pádu, kamera, testy `Hero`, `Veil`, `Combat`.
-- **Stav:** hotovo ve v0.251.0 (pád na záda nebo na obličej, rubáš, potemnění, kokon, poklek, vstání). Uživatel ještě neviděl; celý PlayMode se pustí po schválení vzhledu. Poznámky: `Docs/claude/hero-death-rebirth.md`.
-- **Otevřené otázky** jsou níže v sekci „Čeká na rozhodnutí uživatele“: délka smrti a kokon po pádu do propasti.
+- **Stav:** hotovo ve v0.251.0 (pád na záda nebo na obličej, rubáš, potemnění, kokon, poklek, vstání). Uživatel 2026-12-12 rozhodl, že i pád do propasti je smrt (hotovo ve v0.254.0), a délku smrti zatím nechal. PlayMode celý (353 testů, 49 tříd bez místních klipů): první běh 322 z 353, všech 31 selhání způsobilo zbylé zpomalení od Smrťáka (viz Opraveno). Po opravě znovu těch 9 tříd a obě třídy Smrťáka: 146 ze 147. Padá jen známý `HeroMoveSetPlayTests.InTheLowTunnel_TheShieldsRingDrawsIn_AndABlowUpStaysLow` (kruh štítu v nízkém tunelu 1,52 m proti limitu 1,5 m), který padá od v0.178.0 a s touto změnou nesouvisí. Poznámky: `Docs/claude/hero-death-rebirth.md`.
+- **Otevřená otázka** je níže v sekci „Čeká na rozhodnutí uživatele“: délka smrti (uživatel: zatím nechat).
 
-### Plastičtější tráva a terén, i ve zkušební místnosti · L  [hotovo ve v0.252.0, tráva opravená ve v0.253.0, čeká na posouzení uživatelem]
+### Plastičtější tráva a terén, i ve zkušební místnosti · L  [hotovo ve v0.252.0, tráva opravená ve v0.253.0 a schválená uživatelem 2026-12-12]
 - **Co:** lepší textury trávy a terénu, aby nepůsobily ploše. Týká se úrovní i zkušební místnosti a hal bossů (šedé kvádry).
 - **Proč:** uživatel 2026-12-11: „A taky chci aby vylepsi textury travy a obecne terenu. Prijde mi to takove ploche. Tim myslim i v te testovaci mistnosti.“
 - **Dopady:** `Shaders/Silhouette.shader`, materiály stavebnice (`LevelKitMaterials`), `TerrainBlock`, `ProceduralMeshes`, výkon na telefonu, testy `World`. Souvisí s položkou „Tráva v místnostech bossů“ níže.
-- **Stav:** hotovo ve v0.252.0. Skála, kvádry zkušební místnosti a podlahy hal jsou z lícovaných kamenů s měsíčním světlem pod horní hranou, zeď za postavami má velké slabé kameny, tráva má tóny a hladká stébla. Uživatel 2026-12-12 k trávě: „Ta trava vyrusta divne z boku prostredi. A je si necridka a jen ve trech pruzich.“ Opraveno ve v0.253.0: tráva je jedno hustší pole na vršku a nic neroste z líce (`Docs/claude/grass-field.md`). Ke kamennému vzhledu se uživatel ještě nevyjádřil. Celý PlayMode se pustí po schválení vzhledu.
+- **Stav:** hotovo ve v0.252.0. Skála, kvádry zkušební místnosti a podlahy hal jsou z lícovaných kamenů s měsíčním světlem pod horní hranou, zeď za postavami má velké slabé kameny, tráva má tóny a hladká stébla. Uživatel 2026-12-12 k trávě: „Ta trava vyrusta divne z boku prostredi. A je si necridka a jen ve trech pruzich.“ Opraveno ve v0.253.0: tráva je jedno hustší pole na vršku a nic neroste z líce (`Docs/claude/grass-field.md`). Uživatel 2026-12-12 k nové trávě: „Ano sedi“. Ke kamennému vzhledu se zvlášť nevyjádřil. PlayMode celý (353 testů, 49 tříd bez místních klipů): první běh 322 z 353, všech 31 selhání způsobilo zbylé zpomalení od Smrťáka (viz Opraveno). Po opravě znovu těch 9 tříd a obě třídy Smrťáka: 146 ze 147. Padá jen známý `HeroMoveSetPlayTests.InTheLowTunnel_TheShieldsRingDrawsIn_AndABlowUpStaysLow` (kruh štítu v nízkém tunelu 1,52 m proti limitu 1,5 m), který padá od v0.178.0 a s touto změnou nesouvisí.
 - **Odloženo:** „Nová země a tráva: změřit cenu na telefonu“ v sekci „Mělo by se“ a „Kamenný vzhled i pro rekvizity a vzdálené vrstvy“ v sekci „Mohlo by se“.
 - **Odkazy:** `Docs/claude/ground-look.md`, `Shaders/Silhouette.shader` (`_GROUND_ON`), `LevelKitMaterials.GroundLook`, `GroundLookTests`, `GroundLookPlayTests`.
 
@@ -216,19 +216,19 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Čeká na rozhodnutí uživatele
 
-### Smrt hrdiny trvá 3,5 s: zkrátit? · S  [otázka od v0.251.0]
+### Smrt hrdiny trvá 3,5 s: zkrátit? · S  [uživatel 2026-12-12: „cas zatim nech“, konečné rozhodnutí později]
 - **Co:** od smrtelné rány do chvíle, kdy hráč zase ovládá hrdinu, uplyne asi 3,5 s (pád 1,2 s, rubáš a potemnění 0,6 s, kokon 0,5 s, rozvinutí a vstání 1 s, zastavení při ráně 0,2 s). Před v0.251.0 to bylo 1,4 s.
 - **Proč:** při opakovaných pokusech o bosse může delší čekání vadit. Animace ale potřebuje čas, aby byla čitelná.
 - **Možnosti:** nechat; zkrátit ležení a kokon (asi na 2,5 s); nebo dovolit stiskem přeskočit rovnou do kokonu.
 - **Dopady:** konstanty v `PlayerHealth`, test `HeroRebirthTests.ADeath_IsNotALongWait`.
-- **Stav:** čeká na uživatele.
+- **Stav:** uživatel 2026-12-12: „cas zatim nech“. Zůstává 3,5 s, dokud neřekne jinak. Smrt pádem do propasti trvá asi 1,8 s (v0.254.0).
 
-### Kokon i po pádu do propasti? · S  [otázka od v0.251.0]
+### Kokon i po pádu do propasti? · S  [rozhodnuto 2026-12-12, hotovo ve v0.254.0]
 - **Co:** po pádu pod úroveň (`PlayerController.Fell`) se hrdina dál vrací okamžitě, bez kokonu. Kokon je jen po smrti zásahem.
 - **Proč:** pod úrovní není tělo, které by šála ovinula, a pád do propasti je častá drobná chyba při skákání; delší návrat by tam zdržoval.
 - **Možnosti:** nechat okamžitý návrat; nebo krátký kokon bez rubáše (asi 1,5 s).
 - **Dopady:** `PlayerController` (`Fell`, `Respawn`), `PlayerHealth`, testy `Motor` a `Hero`.
-- **Stav:** čeká na uživatele.
+- **Stav:** rozhodnuto a hotovo. Uživatel 2026-12-12: „Ano samozrejme ze i pad je smrt.“ Od v0.254.0 pád pod úroveň hrdinu zabije: obraz potemní, hrdina se zrodí v kokonu u místa odpočinku (asi 1,8 s) a karmín zůstane tam, kde naposled stál.
 
 ### Tráva v místnostech bossů: nechat, nebo zrušit? · S  [uživatel 2026-12-11: „Zatim nechat“, konečné rozhodnutí později]
 - **Co:** od v0.250.0 jde v pauze v místnosti bosse zapnout trávu na podlaze (tlačítko „Tráva: vypnutá / zapnutá“, i na telefonu). Je to přepínač na zkoušku vzhledu. Po rozhodnutí uživatele se buď tráva v halách nechá natrvalo (bez přepínače, nebo s přepínačem v Nastavení → Obraz), nebo se s přepínačem odstraní.
@@ -454,6 +454,20 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 ---
 
 ## Mělo by se (otevřené chyby a dluhy)
+
+### Štít v nízkém tunelu sahá do stropu: známý padající test · S  [od v0.178.0, zapsáno 2026-12-12]
+- **Co:** `HeroMoveSetPlayTests.InTheLowTunnel_TheShieldsRingDrawsIn_AndABlowUpStaysLow` padá: kruh štítu v nízkém tunelu sahá 1,50–1,60 m vysoko, limit je 1,5 m (strop tunelu 1,35 m + 0,15 m).
+- **Proč:** je to jediný test, který v celém PlayMode padá (v0.254.0: 1,51 a 1,52 m). Padá od v0.178.0, když běží sám nebo v jiném pořadí; výsledek závisí na tom, co běželo před ním. Kruh štítu je fyzikální látka.
+- **Dopady:** buď kruh štítu v podřepu pod stropem stáhnout víc (`VeilController`, `ShieldLow`), nebo zjistit, který stav látky z předchozího testu se přenáší, a vynulovat ho. Pouhé zvednutí limitu by chybu jen schovalo.
+- **Stav:** neopraveno, dosud bylo jen v předávce.
+- **Odkazy:** `Assets/_CrimsonVeil/Tests/PlayMode/HeroMoveSetPlayTests.cs` (`RingIntoStone`, `TunnelBottom`), `Docs/Rozpracovano.md`.
+
+### Zvuky hazardů bossů mohou v editoru mlčet po další spuštění hry · S  [nalezeno 2026-12-12]
+- **Co:** brzdy zvuků hazardů (`static float lastBurst`, `lastChain`, `lastPour` a podobné v `EntHazards`, `ExecutionerHazards`, `ReaperHazards`) si pamatují čas posledního zvuku i mezi spuštěními hry v editoru.
+- **Proč:** editor mezi spuštěními nemaže statický stav. Když předchozí hra skončila s pozdějším časem, zvuk se v další hře neozve, dokud její čas ten starý nedoběhne. Stejná příčina zpomalila hrdinu (`ReaperTime`, opraveno ve v0.254.0).
+- **Dopady:** jen editor, v sestavené hře se neprojeví. Oprava: vynulovat při startu hry (`RuntimeInitializeOnLoadMethod`) jako u `ReaperTime`, nebo porovnávat s `Mathf.Abs`.
+- **Stav:** neopraveno, nízká priorita.
+- **Odkazy:** `Docs/claude/crimson-veil-test-scope.md`.
 
 ### Nová země a tráva: změřit cenu na telefonu · S  [návrh od v0.252.0]
 - **Co:** změřit na telefonu, co stojí kamenný vzhled země a hustší síť trávy z v0.252.0, a podle výsledku ubrat.

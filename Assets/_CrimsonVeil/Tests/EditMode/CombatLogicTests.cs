@@ -48,6 +48,27 @@ namespace CrimsonVeil.Tests
             Assert.IsFalse(h.TryDamage(Hit(1f)), "dead things take no more hits");
         }
 
+        /// <summary>(v0.254.0) A fall out of the level: dead at once, whatever grace it had, and told once.</summary>
+        [Test]
+        public void Kill_IsADeathAtOnce_WhateverGraceItHad_AndToldOnce()
+        {
+            var h = new HealthModel(5f, 1f);
+            int damaged = 0, died = 0;
+            h.Damaged += _ => damaged++;
+            h.Died += () => died++;
+            Assert.IsTrue(h.TryDamage(Hit(1f)));
+            Assert.IsTrue(h.IsInvulnerable);
+            h.Kill();
+            Assert.IsTrue(h.IsDead);
+            Assert.AreEqual(0f, h.Current);
+            Assert.AreEqual(2, damaged, "the gauge is told that the rest went");
+            Assert.AreEqual(1, died);
+            h.Kill();
+            Assert.AreEqual(1, died, "dead already: nothing more to tell");
+            h.Restore();
+            Assert.AreEqual(5f, h.Current);
+        }
+
         [Test]
         public void Invulnerability_BlocksHitsUntilItExpires()
         {

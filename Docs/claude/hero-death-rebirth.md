@@ -23,7 +23,17 @@ kokonu z saly a postavi se." Before, a death was a burst, a hidden body and a re
    undone from the top down into the scarf at his neck (`Vitality` back up), `Kneel` goes 1 -> 0, then `Alive`.
 
 About 3.3 s of game time from the blow to control, plus the 0.2 s hit-stop (1.4 s before). `ADeath_IsNotALongWait`
-keeps the sum under 4 s. A fall into a pit (`PlayerController.Fell`, under `killY`) is still an instant respawn.
+keeps the sum under 4 s.
+
+**A fall out of the level is a death too (v0.254.0;** the user, 2026-12-12: "Ano samozrejme ze i pad je smrt.").
+`PlayerController` raises `Fell` under `killY`; `PlayerHealth.OnFell` kills him (`HealthModel.Kill`, `FallDeaths`)
+and runs the same routine with `fell = true`: no hit-stop, shake or burst (there was no blow, and no one sees
+where he went), `Lost()` is true at once so there is no shroud, only the dark (0.25 s), then the cocoon and the
+rise - about 1.8 s to control. What he carried is left where he last stood on the ground (`lastStood`: on the
+ground this frame and the last, and not carried over a metre between them - a teleport's stale footing does not
+count), not under the level where no one could fetch it. A bare `PlayerController` with no `PlayerHealth` is
+still put back at once. `PlaytestLog` counts it once (it hears `Fell` only when there is no health).
+In the ruins the fall itself, from a pit's edge to the kill line at -25, takes 1.6 s as before.
 
 ## The parts
 
@@ -58,7 +68,6 @@ keeps the sum under 4 s. A fall into a pit (`PlayerController.Fell`, under `kill
 
 ## Open with the user
 
-- The whole takes about 3.5 s against 1.4 s before: offered to shorten.
-- A fall into a pit stays instant; should it get the cocoon too?
-- The design is not approved yet: only targeted PlayMode runs were made (see `tests-leave-the-stage-clear.md` for
-  what the whole run needs).
+- The whole takes about 3.5 s against 1.4 s before. The user, 2026-12-12: "cas zatim nech" - it stays for now.
+- A fall into a pit: decided 2026-12-12, it is a death (v0.254.0, above).
+- The whole PlayMode ran on 2026-12-12 (v0.254.0, 353 tests): all pass but the long-known `InTheLowTunnel_TheShieldsRingDrawsIn_AndABlowUpStaysLow` (the shield's ring in the low tunnel, not this change). Its first pass failed 31 tests on a slow left over in `ReaperTime` from a cancelled run of clips (fixed, see `crimson-veil-test-scope.md`).

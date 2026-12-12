@@ -87,10 +87,12 @@ v0.251.0 were kept in the session's scratchpad (`readme/terrain_before`).
   said of the stone on 2026-12-12 that its joins with the bricks do not sit right (below). The whole PlayMode ran
   on 2026-12-12 (v0.257.1): 352 of 353, the one failure the placeholder above.
 
-## Stones and bricks: what does not sit (open since 2026-12-12)
+## Stones and bricks: what does not sit (decided 2026-12-12, not begun)
 
 The user: "Ale nejak mi nesedi ty prechody mez kameny a cihlamy. Jak bys to resil? Pouzivat oboje q neprovazovat?
-Vylepsit provazani? Nebo treba v kazdem levelu jine?" Nothing is changed yet; the user decides.
+Vylepsit provazani? Nebo treba v kazdem levelu jine?" On the recommendation below, the same evening: "Udelame to
+co doporucujes, ale az zitra. Ted si to jenom zapis". So: step A, then step B, beginning on 2026-12-13. Nothing
+is changed yet.
 
 What is there, from the code and the stills:
 
@@ -116,9 +118,22 @@ The options, in the user's order, and what was recommended (2026-12-12):
   into the rock.
 - **A different one in each level**: a level's blocks all rock or all masonry. The ruins need both (the ground is
   rock, what was built is masonry), so there it would only hide the question.
-- **Recommended:** the first as step A (the most for the least work: it removes what looks wrong on every face),
-  then the second as step B for the 17 joins; the third as a rule for later levels (each with one leading
-  material), not as the fix.
+- **Decided, as recommended:** the first as step A (the most for the least work: it removes what looks wrong on
+  every face), then the second as step B for the 17 joins; the third as a rule for later levels (each with one
+  leading material), not as the fix.
+- **How to go about it:**
+  - Before anything: stills of the faces as they are, in true colours and in ink, close and at the game's zoom
+    (the local clip `TempReadmeMedia.M144_Ivy` shoots every view without the ivy too). One sheet of today's
+    state is `C:\_ClaudeAI\unity\shots\kameny_a_cihly_ted.png`.
+  - Step A, masonry: the shader's stones off on `TerrainStyle.Ruin` blocks. `groundOn` is `1 - vertex alpha`, so a
+    half value would only fade the whole look: the mesh needs a second flag of its own (another channel) for
+    "ground without stones". The lip's light, the washes and the shade with depth stay; a brick keeps its tone.
+  - Step A, rock: no boxes. Irregular proud stones (or none), their depth still within `ReliefProud`, so that the
+    ivy and the hanging roots keep lying over them.
+  - Then stills before and after to the user, and only after their word step B (teeth of bricks into the rock,
+    bricks missing, rubble at the foot) on the 17 joins.
+  - Look work: targeted tests only (`GroundLookPlayTests`, the terrain's and the ivy's EditMode tests); the whole
+    PlayMode when the user approves the look.
 - What would be touched: the `_GROUND_ON` part of the shader (a way to switch the stones off on a block, e.g. a
   second value of the vertex flag), `TerrainRelief`, `TerrainBlock`, `GroundLookPlayTests` and the terrain's
   EditMode tests; the ivy and the hanging roots lie over the relief (`ReliefProud`) and have to follow it.

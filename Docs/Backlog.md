@@ -14,6 +14,16 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Musí se (rozhodnuto, čeká na práci)
 
+### Přechody mezi kameny a cihlami na terénu: krok A, potom krok B · M  [rozhodnuto 2026-12-12, začít 2026-12-13]
+- **Co:** na stěnách bloků se potkávají dva vzory, které o sobě nevědí. Oprava má dva kroky.
+  - **Krok A, každá stěna jen jeden vzor:** zdivo bez kamenů ze shaderu (kameny jsou cihly samy), skála bez pravoúhlých desek (nepravidelné vystouplé kameny, nebo žádné).
+  - **Krok B, propracované spoje:** kde zdivo navazuje na skálu, končí cihly střídavě delší a kratší, některé chybí a u paty leží suť. V ruinách je takových spojů 17 (10 vedle sebe, 7 na sobě).
+  - **Jeden materiál na level** se nedělá jako oprava. Je to pravidlo pro další levely: každý má jeden hlavní materiál.
+- **Proč:** uživatel 2026-12-12: „Ale nejak mi nesedi ty prechody mez kameny a cihlamy. Jak bys to resil? Pouzivat oboje q neprovazovat? Vylepsit provazani? Nebo treba v kazdem levelu jine?“ Na doporučení (A, potom B) odpověděl: „Udelame to co doporucujes, ale az zitra. Ted si to jenom zapis“.
+- **Dopady:** `Silhouette.shader` (část `_GROUND_ON`), `ProceduralMeshes.Terrain` a `TerrainRelief`, `TerrainBlock`, testy `GroundLookPlayTests` a testy terénu v EditMode. Břečťan a kořeny leží přes vystouplé kameny (`ReliefProud`), po změně reliéfu je potřeba je zkontrolovat.
+- **Stav:** nezačato. Po kroku A poslat uživateli snímky před a po (pravé barvy i tuš) a krok B dělat až po jeho slově. Celý PlayMode až po schválení vzhledu.
+- **Odkazy:** `Docs/claude/ground-look.md` (oddíl „Stones and bricks“, i s postupem), snímek současného stavu `C:\_ClaudeAI\unity\shots\kameny_a_cihly_ted.png`.
+
 ### Smrt a znovuzrození hrdiny v kokonu ze šály · L  [hotovo ve v0.251.0, pád do propasti ve v0.254.0]
 - **Co:** lepší animace smrti hrdiny. Po smrti se hrdina znovu zrodí v pokleku, obalený kokonem ze šály; kokon se rozvine a hrdina vstane.
 - **Proč:** uživatel 2026-12-11: „Chci abys vylepsil animace smrti hrace. A bude se znovuzrozovat v pokleku jakoby obaleny v kokonu z saly a postavi se.“
@@ -215,20 +225,6 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Stav:** první verze souboje je hotová (v0.122.0) a uživatel ji ještě nehrál.
 
 ## Čeká na rozhodnutí uživatele
-
-### Přechody mezi kameny a cihlami na terénu · M  [čeká na rozhodnutí, doporučení odesláno 2026-12-12]
-- **Co:** na stěnách bloků se potkávají dva vzory, které o sobě nevědí.
-  - **Na jedné stěně:** shader kreslí nepravidelné kameny i přes cihly zdiva, takže spáry kamenů běží napříč cihlami. Na skále zase z nepravidelných kamenů trčí pravoúhlé desky.
-  - **Mezi bloky:** v ruinách je 21 skalních bloků a 45 zděných. Na 17 místech se skalní blok dotýká zděného (10krát vedle sebe, 7krát na sobě) a vzor tam končí rovnou čarou.
-- **Proč:** uživatel 2026-12-12: „Ale nejak mi nesedi ty prechody mez kameny a cihlamy. Jak bys to resil? Pouzivat oboje q neprovazovat? Vylepsit provazani? Nebo treba v kazdem levelu jine?“
-- **Možnosti:**
-  - **A, oboje a neprovazovat:** každá stěna má jen jeden vzor. Zdivo bez kamenů ze shaderu (kameny jsou cihly samy), skála bez pravoúhlých desek. Spoje mezi bloky zůstanou rovné.
-  - **B, vylepšit provázání:** krok A a k tomu propracované spoje. Kde zdivo navazuje na skálu, končí cihly střídavě delší a kratší, některé chybí a u paty leží suť.
-  - **C, v každém levelu jiné:** level jen ze skály nebo jen ze zdiva. Ruiny potřebují obojí (zem je skála, stavby jsou zdivo), takže tam by to otázku jen schovalo.
-- **Doporučení:** nejdřív A (nejvíc užitku za nejméně práce), potom B pro těch 17 spojů. C jako pravidlo pro další levely, ne jako oprava.
-- **Dopady:** `Silhouette.shader` (část `_GROUND_ON`), `ProceduralMeshes.Terrain` a `TerrainRelief`, `TerrainBlock`, testy `GroundLookPlayTests` a testy terénu v EditMode. Břečťan a kořeny leží přes vystouplé kameny (`ReliefProud`), po změně reliéfu je potřeba je zkontrolovat. Snímky před a po v pravých barvách i v tuši.
-- **Stav:** čeká na uživatele. Nic se zatím neměnilo.
-- **Odkazy:** `Docs/claude/ground-look.md` (oddíl „Stones and bricks“), snímek současného stavu `C:\_ClaudeAI\unity\shots\kameny_a_cihly_ted.png`.
 
 ### Smrt hrdiny trvá 3,5 s: zkrátit? · S  [uživatel 2026-12-12: „cas zatim nech“, konečné rozhodnutí později]
 - **Co:** od smrtelné rány do chvíle, kdy hráč zase ovládá hrdinu, uplyne asi 3,5 s (pád 1,2 s, rubáš a potemnění 0,6 s, kokon 0,5 s, rozvinutí a vstání 1 s, zastavení při ráně 0,2 s). Před v0.251.0 to bylo 1,4 s.

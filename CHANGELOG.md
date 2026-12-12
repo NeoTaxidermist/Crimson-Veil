@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.257.2] – 2026-12-12
+### Dokumentace
+- **Rozhodnuto o přechodech mezi kameny a cihlami** (uživatel: „Udelame to co doporucujes, ale az zitra. Ted si to jenom zapis“). Nejdřív každé stěně jen jeden vzor (krok A), potom propracované spoje skály se zdivem (krok B). Práce začne 2026-12-13; ve hře se zatím nic nemění.
+- Položka je v `Docs/Backlog.md` přesunutá mezi rozhodnuté, postup je v `Docs/claude/ground-look.md` a v `Docs/Rozpracovano.md`.
+### Testy
+- Žádné: mění se jen dokumentace.
+
 ## [0.257.1] – 2026-12-12
 ### Opraveno
 - **Test vzhledu země padal při prvním běhu po sestavení APK.** Ve hře se nic nemění, chyba byla v testu.

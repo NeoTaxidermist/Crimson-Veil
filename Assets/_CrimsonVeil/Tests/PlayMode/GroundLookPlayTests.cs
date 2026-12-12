@@ -84,6 +84,20 @@ namespace CrimsonVeil.Tests
             return go;
         }
 
+        /// <summary>A frame, and then the block's shader ready for a still. The editor compiles a shader's variant in
+        /// the background the first time it is drawn and draws a plain placeholder until it has it; after a switch of
+        /// platform (an Android build) or an import of the shader every variant is new again. A still taken then shows
+        /// one flat value and no stone: so the block is drawn once and the compiler waited for.
+        /// (<c>ShaderUtil.allowAsyncCompilation = false</c> round <c>Camera.Render</c> does not help under URP.)</summary>
+        IEnumerator Drawn()
+        {
+            yield return null;
+#if UNITY_EDITOR
+            Shoot();
+            for (int i = 0; i < 600 && UnityEditor.ShaderUtil.anythingCompiling; i++) yield return null;
+#endif
+        }
+
         /// <summary>The picture's brightness, row by row from the bottom.</summary>
         float[,] Shoot()
         {
@@ -127,11 +141,11 @@ namespace CrimsonVeil.Tests
         public IEnumerator ABlockOfTheTestRoom_IsFittedStone_WithAMoonlitLip_NotOneFlatValue()
         {
             var flat = Cube(Stone(0.34f, false, false, 0.5f));
-            yield return null;
+            yield return Drawn();
             var before = Shoot();
             flat.SetActive(false);
             Cube(Stone(0.34f, true, true, 0.5f));
-            yield return null;
+            yield return Drawn();
             var after = Shoot();
 
             float flatSpread = Spread(Band(before, 0.8f, 2.4f)), stoneSpread = Spread(Band(after, 0.8f, 2.4f));
@@ -157,10 +171,10 @@ namespace CrimsonVeil.Tests
             body.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = body.AddComponent<MeshRenderer>();
             r.sharedMaterial = Stone(0.075f, false, false, 0f);
-            yield return null;
+            yield return Drawn();
             var before = Shoot();
             r.sharedMaterial = Stone(0.075f, true, false, 0f);
-            yield return null;
+            yield return Drawn();
             var after = Shoot();
 
             float darkLip = Mean(Band(before, 0.1f, 0.35f)), lip = Mean(Band(after, 0.1f, 0.35f)), deep = Mean(Band(after, 2.2f, 2.9f));
@@ -174,11 +188,11 @@ namespace CrimsonVeil.Tests
         public IEnumerator APlainMeshInTheRocksMaterial_IsNotGround()
         {
             var flat = Cube(Stone(0.34f, false, false, 0.5f));
-            yield return null;
+            yield return Drawn();
             var before = Shoot();
             flat.SetActive(false);
             Cube(Stone(0.34f, true, false, 0.5f));   // (the look only for what flags itself: a cube does not)
-            yield return null;
+            yield return Drawn();
             var after = Shoot();
             Assert.AreEqual(Mean(Band(before, 0.03f, 0.25f)), Mean(Band(after, 0.03f, 0.25f)), 0.02f, "no lip");
             Assert.AreEqual(Mean(Band(before, 0.8f, 2.4f)), Mean(Band(after, 0.8f, 2.4f)), 0.02f, "the same value");

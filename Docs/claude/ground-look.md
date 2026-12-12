@@ -56,6 +56,18 @@ without vertex colours would come out the palest grey.
   `Art/Enemy/Motion/*.asset` changed by test runs are still restored, not committed.
 - Play-mode tests cannot see the editor's material kit: `GroundLookPlayTests` builds its materials by hand with the
   same numbers.
+- **A still on a shader's first draw shows the editor's placeholder.** The editor compiles a shader's variant in the
+  background the first time it is drawn (`EditorSettings.asyncShaderCompilation`, on in this project) and draws a
+  plain placeholder until it has it: under the game's grade one flat grey with the paper's grain (a spread of
+  0.02 where the stones give over 0.1). After a switch of platform (an Android build) or an import of the shader
+  every variant is new again. On 2026-12-12 the whole PlayMode, the first run after an APK build, failed in
+  `ABlockOfTheTestRoom_IsFittedStone_...`, the first test to draw `_GROUND_ON`; alone, and in the targeted runs
+  before the build, it passed.
+  - `ShaderUtil.allowAsyncCompilation = false` round `Camera.Render()` does not help under URP (tried).
+  - The tests draw the block once and wait while `ShaderUtil.anythingCompiling` (`GroundLookPlayTests.Drawn`).
+  - To get the failing state back: `AssetDatabase.ImportAsset("Assets/_CrimsonVeil/Shaders/Silhouette.shader",
+    ImportAssetOptions.ForceUpdate)`, then run the class. Before the fix 2 of 3, after it 3 of 3.
+  - A new test that takes a still of a material it has just made needs the same wait.
 
 ## How to look at it
 
@@ -72,4 +84,41 @@ v0.251.0 were kept in the session's scratchpad (`readme/terrain_before`).
   of 183 thousand in the whole level, a part of it in view). Since v0.253.0 (a field instead of three rows):
   374 thousand, see [grass-field.md](grass-field.md).
 - The user saw the grass (2026-12-12: it grew out of the side, sparse, in three strips; fixed in v0.253.0) and has
-  said nothing of the stone yet. The whole PlayMode run waits for the approval of the look.
+  said of the stone on 2026-12-12 that its joins with the bricks do not sit right (below). The whole PlayMode ran
+  on 2026-12-12 (v0.257.1): 352 of 353, the one failure the placeholder above.
+
+## Stones and bricks: what does not sit (open since 2026-12-12)
+
+The user: "Ale nejak mi nesedi ty prechody mez kameny a cihlamy. Jak bys to resil? Pouzivat oboje q neprovazovat?
+Vylepsit provazani? Nebo treba v kazdem levelu jine?" Nothing is changed yet; the user decides.
+
+What is there, from the code and the stills:
+
+- **Two patterns on one face that know nothing of each other.** The shader lays its irregular fitted stones on
+  every vertex flagged as ground, and `ProceduralMeshes.Terrain` flags the whole mesh, the relief included (the
+  loop over `b.col` after `TerrainRelief`).
+  - Masonry (`TerrainStyle.Ruin`): staggered courses of bricks 0.48 m high and 0.7 to 1.3 m long stand proud of a
+    darker mortar bed. The stones' joints run across the bricks' faces and through the bed, at their own angle.
+  - Rock (`TerrainStyle.Rock`): the relief's slabs are boxes with straight edges and right angles (tilted up to 6
+    degrees) on irregular stones: a dressed block stuck on a cliff.
+- **Straight seams between blocks.** In the saved ruins 21 blocks are rock (2,660 square metres of front face:
+  the ground and the large platforms) and 45 masonry (821: the walls and the small platforms). 17 pairs of a rock
+  block and a masonry one touch or overlap, 10 of them side by side, 7 one on or in the other. At each of them one
+  pattern stops on a straight line and the other begins.
+
+The options, in the user's order, and what was recommended (2026-12-12):
+
+- **Both, not interlinked**: a face carries one pattern. Masonry without the shader's stones (the bricks are the
+  stones; the lip's light, the washes and the shade with depth stay), rock without boxes (irregular proud stones,
+  or none). The seams between blocks stay straight.
+- **Better interlinking**: the above, and the joins worked: where masonry meets rock its last bricks stand in
+  teeth (alternately long and short, some missing), with rubble at the foot, so that the wall reads as built
+  into the rock.
+- **A different one in each level**: a level's blocks all rock or all masonry. The ruins need both (the ground is
+  rock, what was built is masonry), so there it would only hide the question.
+- **Recommended:** the first as step A (the most for the least work: it removes what looks wrong on every face),
+  then the second as step B for the 17 joins; the third as a rule for later levels (each with one leading
+  material), not as the fix.
+- What would be touched: the `_GROUND_ON` part of the shader (a way to switch the stones off on a block, e.g. a
+  second value of the vertex flag), `TerrainRelief`, `TerrainBlock`, `GroundLookPlayTests` and the terrain's
+  EditMode tests; the ivy and the hanging roots lie over the relief (`ReliefProud`) and have to follow it.

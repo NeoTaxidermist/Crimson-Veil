@@ -216,13 +216,19 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Čeká na rozhodnutí uživatele
 
-### Břečťan na stěnách bloků: posoudit vzhled, karmínové listy? · S  [v0.255.0, ztmavený ve v0.256.0, oblé listy ve v0.257.0, čeká na posouzení]
-- **Co:** od v0.255.0 visí z horní hrany kamenných bloků po přední stěně břečťan. Uživatel ho ještě neviděl.
-- **Proč:** uživatel 2026-12-12: „Muzem udwlat u nejake popinave veci na bok tech kamenych bloku? Neco jako brectan?“
-- **Možnosti:** nechat; víc nebo míň rostlin (`TerrainBlock.DefaultIvy`, teď 0,4); delší nebo kratší; tmavší nebo světlejší osvětlený okraj listu (`ProceduralMeshes.IvyLeafLitBack`, `IvyLeafLitFront`), z herní vzdálenosti je teď břečťan tmavý na tmavém kameni a nenápadný; výraznější nebo žádné žilky (`IvyVeinTone`); pár karmínových listů (teď je celý v tuši).
-- **Dopady:** `ProceduralMeshes.Ivy`, `TerrainBlock.ivy` a `ivyLeafMaterial`, materiál `IvyLeafInk` a textura `IvyLeaf.png` z `LevelKitMaterials`, čtyři prefaby stavebnice (pokrytí i materiál listů jsou v nich zapsané), testy `IvyTests`. Po schválení pustit celý PlayMode.
-- **Stav:** uživatel 2026-12-12 k první verzi (světlé hranaté listy): „Brectan tmavsi a hezci.“ K druhé (v0.256.0, tmavý list z deseti trojúhelníků): „Tak to oprav. Nechci aby byli hranate“. Ve v0.257.0 je list oblý (vykrojený tvar s pěti laloky), plnější, s plynulým přechodem světla a s žilkami. Čeká na uživatele (snímky a APK v0.257.0).
-- **Odkazy:** `Docs/claude/ivy.md`.
+### Přechody mezi kameny a cihlami na terénu · M  [čeká na rozhodnutí, doporučení odesláno 2026-12-12]
+- **Co:** na stěnách bloků se potkávají dva vzory, které o sobě nevědí.
+  - **Na jedné stěně:** shader kreslí nepravidelné kameny i přes cihly zdiva, takže spáry kamenů běží napříč cihlami. Na skále zase z nepravidelných kamenů trčí pravoúhlé desky.
+  - **Mezi bloky:** v ruinách je 21 skalních bloků a 45 zděných. Na 17 místech se skalní blok dotýká zděného (10krát vedle sebe, 7krát na sobě) a vzor tam končí rovnou čarou.
+- **Proč:** uživatel 2026-12-12: „Ale nejak mi nesedi ty prechody mez kameny a cihlamy. Jak bys to resil? Pouzivat oboje q neprovazovat? Vylepsit provazani? Nebo treba v kazdem levelu jine?“
+- **Možnosti:**
+  - **A, oboje a neprovazovat:** každá stěna má jen jeden vzor. Zdivo bez kamenů ze shaderu (kameny jsou cihly samy), skála bez pravoúhlých desek. Spoje mezi bloky zůstanou rovné.
+  - **B, vylepšit provázání:** krok A a k tomu propracované spoje. Kde zdivo navazuje na skálu, končí cihly střídavě delší a kratší, některé chybí a u paty leží suť.
+  - **C, v každém levelu jiné:** level jen ze skály nebo jen ze zdiva. Ruiny potřebují obojí (zem je skála, stavby jsou zdivo), takže tam by to otázku jen schovalo.
+- **Doporučení:** nejdřív A (nejvíc užitku za nejméně práce), potom B pro těch 17 spojů. C jako pravidlo pro další levely, ne jako oprava.
+- **Dopady:** `Silhouette.shader` (část `_GROUND_ON`), `ProceduralMeshes.Terrain` a `TerrainRelief`, `TerrainBlock`, testy `GroundLookPlayTests` a testy terénu v EditMode. Břečťan a kořeny leží přes vystouplé kameny (`ReliefProud`), po změně reliéfu je potřeba je zkontrolovat. Snímky před a po v pravých barvách i v tuši.
+- **Stav:** čeká na uživatele. Nic se zatím neměnilo.
+- **Odkazy:** `Docs/claude/ground-look.md` (oddíl „Stones and bricks“), snímek současného stavu `C:\_ClaudeAI\unity\shots\kameny_a_cihly_ted.png`.
 
 ### Smrt hrdiny trvá 3,5 s: zkrátit? · S  [uživatel 2026-12-12: „cas zatim nech“, konečné rozhodnutí později]
 - **Co:** od smrtelné rány do chvíle, kdy hráč zase ovládá hrdinu, uplyne asi 3,5 s (pád 1,2 s, rubáš a potemnění 0,6 s, kokon 0,5 s, rozvinutí a vstání 1 s, zastavení při ráně 0,2 s). Před v0.251.0 to bylo 1,4 s.
@@ -712,6 +718,7 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 ---
 
 ## Hotovo (posledních pár, pak smazat)
+- v0.257.0 – břečťan na stěnách bloků: tmavý v tuši, oblé listy s žilkami. Uživatel ho 2026-12-12 schválil („Jo brectan v pohode“). Karmínové listy se nedělaly.
 - v0.247.2 – restart Unity na Lenovu kvůli pomalému načítání skriptů (uživatel: „Zrestartuj si ho“): 4 s místo 4,3 minuty. Příčina růstu nalezená není, vrátí se po dnech běhu; viz `Docs/claude/unity-slow-reloads.md`.
 - v0.244.1 – přestavba prefabu bosse už nemění jeho pohyby z Meshy: surové pohyby bossů zůstávají v obecném importu (kromě Řezníkova seku, švihu a chůze), šest bossů hraje zase pohyby jako před 2026-12-09 (uživatel: „2“).
 - v0.116.0 – model řezníka (první boss), 2,99 m, se sekáčkem a hákem.

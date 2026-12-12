@@ -5,6 +5,20 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.257.1] – 2026-12-12
+### Opraveno
+- **Test vzhledu země padal při prvním běhu po sestavení APK.** Ve hře se nic nemění, chyba byla v testu.
+  - **Co se dělo:** `GroundLookPlayTests.ABlockOfTheTestRoom_IsFittedStone_WithAMoonlitLip_NotOneFlatValue` změřil místo kamenů jednolitou plochu.
+  - **Příčina:** editor překládá variantu shaderu na pozadí, když ji kreslí poprvé, a do té doby kreslí náhradní plochu. Po přepnutí platformy (sestavení APK) jsou všechny varianty znovu nové.
+  - **Oprava:** test blok nejdřív jednou vykreslí a počká, až editor shader dokompiluje (`GroundLookPlayTests.Drawn`).
+### Testy
+- **Celý PlayMode** po schválení břečťanu uživatelem („Jo brectan v pohode“): 49 tříd bez místních klipů, 353 testů, 352 prošlo. Spadl jen test popsaný výše; s břečťanem nesouvisí.
+- **Ověření opravy** ve stavu, který pád vyvolá (nový import shaderu `Silhouette` těsně před během): před opravou prošly 2 ze 3 testů `GroundLookPlayTests`, po opravě 3 ze 3.
+  - První pokus o opravu nepomohl: `ShaderUtil.allowAsyncCompilation = false` kolem `Camera.Render` se pod URP neuplatní (zase 2 ze 3).
+- **Po opravě:** PlayMode kategorie World (`GroundLookPlayTests`, `HallGrassPlayTests`, `LevelExtensionPlayTests`) 18 z 18. EditMode celý 873 z 873.
+### Dokumentace
+- Břečťan je v `Docs/Backlog.md` mezi hotovými. Nová položka k rozhodnutí: přechody mezi kameny a cihlami na terénu (rozbor a doporučení v `Docs/claude/ground-look.md`).
+
 ## [0.257.0] – 2026-12-12
 ### Změněno
 - **Listy břečťanu jsou oblé** (uživatel k v0.256.0: „Tak to oprav. Nechci aby byli hranate“). Vzhled čeká na posouzení uživatelem.

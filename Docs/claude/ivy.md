@@ -5,7 +5,7 @@ The user, 2026-12-12: "Muzem udwlat u nejake popinave veci na bok tech kamenych 
   "Brectan tmavsi a hezci."
 - On the second (v0.256.0: a polygon of five lobes, ten triangles, each half of the leaf its own tone):
   "Tak to oprav. Nechci aby byli hranate"
-- v0.257.0 answers that; its look is not judged by the user yet.
+- v0.257.0 answers that. The user, 2026-12-12: "Jo brectan v pohode." The ivy is approved as it is.
 
 ## What there is
 
@@ -100,10 +100,13 @@ are cut-out (alpha-tested) surfaces, which a phone's GPU likes less than plain t
 
 ## Open
 
-- The user has not seen v0.257.0. From the game's distance the ivy is dark on dark stone and inconspicuous; the
-  levers are `IvyLeafLitFront` / `IvyLeafLitBack` (lighter leaves) and `DefaultIvy` (more plants). Offered earlier:
-  a few crimson leaves (not done, the ivy is all ink).
-- The whole PlayMode has not run since the ivy came (only the targeted classes); it runs when the user approves
-  the look.
+- Nothing waits on the look: the user approved v0.257.0. From the game's distance the ivy is dark on dark stone
+  and inconspicuous; should that be wanted otherwise one day, the levers are `IvyLeafLitFront` / `IvyLeafLitBack`
+  (lighter leaves) and `DefaultIvy` (more plants). Offered earlier: a few crimson leaves (not done, not asked for).
+- The whole PlayMode ran after the approval (v0.257.1): 352 of 353. The one failure was not the ivy's: a still of
+  the ground taken while the editor was still compiling the shader, see [ground-look.md](ground-look.md).
+- Not measured on the phone (the cards are alpha-tested).
+- If the face's relief changes (see the stones and bricks in [ground-look.md](ground-look.md)), the ivy's depth
+  over it (`IvyProud`, `ReliefProud`) has to follow.
 - The bosses' halls have no terrain blocks, so no ivy. The test room has one wall of the kit (2 m broad, 10 m high):
   its one stretch of lip happens to be bare.

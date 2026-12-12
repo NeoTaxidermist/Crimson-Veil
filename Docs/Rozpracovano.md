@@ -282,6 +282,15 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.257.1, větev `newPolish`: břečťan schválen, celý PlayMode, otázka přechodů kámen/cihla** (uživatel 2026-12-12: „Jo brectan v pohode. Ale nejak mi nesedi ty prechody mez kameny a cihlamy. Jak bys to resil? Pouzivat oboje q neprovazovat? Vylepsit provazani? Nebo treba v kazdem levelu jine?“):
+    - **Břečťan:** schválený tak, jak je ve v0.257.0. V backlogu je mezi hotovými.
+    - **Celý PlayMode po schválení:** 352 z 353 (49 tříd bez místních klipů, 23 minut). Spadl jen `GroundLookPlayTests.ABlockOfTheTestRoom_IsFittedStone_WithAMoonlitLip_NotOneFlatValue`; s břečťanem nesouvisí.
+    - **Opraveno (jen test):** editor překládá variantu shaderu na pozadí, když ji kreslí poprvé, a do té doby kreslí náhradní plochu. Po sestavení APK jsou všechny varianty znovu nové, takže první snímek kamenné varianty byl prázdný. Test teď blok jednou vykreslí a počká na překladač. Ověřeno ve stavu, který pád vyvolá: před opravou 2 ze 3, po opravě 3 ze 3. Popis a návod na vyvolání je v `Docs/claude/ground-look.md`.
+    - **Přechody kámen/cihla, rozbor:** na jedné stěně se kreslí dva vzory přes sebe (kameny ze shaderu běží napříč cihlami; na skále trčí pravoúhlé desky z nepravidelných kamenů). Mezi bloky jsou rovné švy: v ruinách 21 skalních a 45 zděných bloků, 17 dotyků skála/zdivo.
+    - **Doporučení odeslané uživateli:** nejdřív každé stěně jen jeden vzor (krok A), potom propracovat 17 spojů (krok B: cihly do zubů, chybějící cihly, suť u paty). Jeden materiál na level jen jako pravidlo pro další levely. Snímek současného stavu: `C:\_ClaudeAI\unity\shots\kameny_a_cihly_ted.png`.
+    - **Čeká na uživatele:** výběr (A a pak B / jen A / jeden materiál na level). Do té doby se na terénu nic nemění.
+    - **Neověřeno:** výkon břečťanu na telefonu.
+    - **Testy:** celý PlayMode 352 z 353 (před opravou testu), po opravě PlayMode kategorie World 18 z 18 a EditMode celý 873 z 873.
   - **v0.257.0, větev `newPolish`: oblé listy břečťanu** (uživatel 2026-12-12 k v0.256.0: „Tak to oprav. Nechci aby byli hranate“):
     - **Hotovo:** list je kartička s vykrojeným oblým tvarem (pět laloků, srdčitá báze, mělké zářezy), s plynulým přechodem světla a jemnými žilkami. Nový materiál `IvyLeafInk`, textura `IvyLeaf.png`, pole `TerrainBlock.ivyLeafMaterial` (zapsané ve čtyřech prefabech a v jednom bloku ve scéně ruin). V ruinách 7 204 listů a 59 tisíc trojúhelníků (dřív 6 248 listů a 79 tisíc).
     - **Čeká na uživatele:** posoudit vzhled ze snímků (`C:\_ClaudeAI\unity\shots\brectan_obly_1_zblizka_pred_po.png` až `brectan_obly_5_barvy_a_tus.png`) a na telefonu z APK v0.257.0.

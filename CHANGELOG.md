@@ -5,6 +5,33 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.253.0] – 2026-12-12
+### Opraveno
+- **Tráva roste z vršku, ne z boku** (uživatel: „Ta trava vyrusta divne z boku prostredi. A je si necridka a jen ve trech pruzich.“).
+  - **Příčina u trávy bloku:** přední řada stála přímo na hraně s kořeny 12 cm pod vrškem a desetina jejích stébel vyrůstala před lícem.
+  - **Příčina u rostlin v popředí:** v ruinách viselo přes líc 80 z 81 trsů a všech 20 kapradin, až 26 cm pod vrškem.
+  - **Proč to bylo vidět až teď:** od v0.252.0 je kámen pod hranou osvětlený a tráva světlejší. Na dřívější černé skále to splývalo.
+  - **Tráva bloku** teď začíná 15 cm za přední hranou a kořeny má 3 cm pod vrškem.
+  - **Rostliny v popředí** stojí celou patou na vršku. `GroundAnchor` je posadí za hranu o hloubku jejich vlastní paty (`FootReach`, měřeno na síti rostliny) a zapustí je 3 cm. V uložené scéně ruin se posunulo 114 rostlin, nejvíc o 18 cm do hloubky a 23 cm nahoru. Pět prefabů stavebnice (`Grass`, `Fern`, `Bramble`, `Weeds`, `LeafPile`) má nové zapuštění.
+  - **Visící kořeny na líci plošin** začínaly 12 cm pod hranou a místy zajížděly do kamene, takže z nich byly vidět odtržené čárky. Teď visí přímo od hrany a do líce nezajíždějí.
+### Změněno
+- **Tráva je jedno pole přes celý vršek místo tří pruhů a je hustší.**
+  - **Pole:** v každé buňce rovnoměrné mřížky stojí trs 2–4 stébel (`ProceduralMeshes.GrassField`), takže nikde nezůstane holé místo ani pruh.
+  - **Hustota:** asi 85 stébel na metr šířky bloku místo 37 (asi 24 stébel na čtvereční metr).
+  - **Hloubka:** vpředu je tráva nižší a tmavší, vzadu o 40 % vyšší a světlejší.
+  - **Kde chodí hrdina:** v pruhu 0,7 m na každou stranu od jeho dráhy je tráva snížená na 60 %, aby mu nezakrývala nohy víc než dřív.
+  - **Stéblo** má jen tolik dílů, kolik potřebuje jeho náklon (4–8, žádný kloub nad 6,5°). Rovné stéblo stojí polovinu nakloněného.
+  - **Dlouhý blok** roste po kusech nejvýš 8 m (`TerrainBlock.GrassOver`, kusy `Grass0`, `Grass1`, …). `TerrainBlock.GrassRows` zanikla.
+  - **Haly bossů** (volitelná tráva v pauze) kreslí stejné pole: `HallGrass.Pieces` místo `Rows`, 3 444 stébel a 30 tisíc trojúhelníků místo 1 480 stébel a 24 tisíc.
+- **Trojúhelníky v ruinách:** tráva bloků má 312 tisíc. S trsy, kapradím a kořeny je to 374 tisíc místo 294 tisíc ve v0.252.0, tedy o 27 % víc při více než dvojnásobku stébel. V záběru je vždy jen část. **Výkon na telefonu není změřený.**
+- **Co zůstává:** trsy v popředí stojí všechny těsně za hranou, takže nejvyšší stébla záběru jsou u hrany. Hustotu a výšky pole jsem zvolil sám (`GrassTuftsPerDensity`, `GrassBackHeight`, `GrassPathHeight`), uživatel je ještě neviděl.
+- Kontroloval jsem na snímcích před a po v plném HD: ruiny na pěti místech zeširoka a zblízka, hrana zblízka, plošina zespodu, tuš a hala Řezníka se zapnutou trávou. Popis: `Docs/claude/grass-field.md`.
+### Testy
+- Nové `GrassFieldTests` (EditMode, 9): tráva stojí na vršku za hranou; pokrývá celý vršek a je hustší než tři řady; vpředu nižší a tmavší, vzadu vyšší a světlejší, nižší v dráze hrdiny; stéblo se ohýbá plynule a nemá víc dílů, než potřebuje; dlouhý vršek roste po kusech, které na sebe navazují; blok terénu nemá žádné stéblo před lícem; rostlina v popředí stojí celou patou za lícem; v uložených ruinách žádná rostlina popředí nevisí přes líc; visící kořeny začínají na hraně a nezajíždějí do líce.
+- Upravené testy, které znaly tři řady: `DecorationPlacementTests`, `LevelKitTests`, `GroundLookTests`, `HallGrassTests`, `HallGrassPlayTests`.
+- EditMode celý 858 z 858. PlayMode kategorie `World` 18 z 18.
+- Celý PlayMode se nepouštěl: vzhled ještě neschválil uživatel (plné běhy až po schválení).
+
 ## [0.252.0] – 2026-12-11
 ### Změněno
 - **Terén už není plochý: je z kamene** (uživatel: „A taky chci aby vylepsi textury travy a obecne terenu. Prijde mi to takove ploche. Tim myslim i v te testovaci mistnosti.“). Dřív byla pochozí skála téměř černá deska s několika prasklinami. Zkušební místnost a haly bossů byly hladké šedé kvádry před hladkou šedou zdí.

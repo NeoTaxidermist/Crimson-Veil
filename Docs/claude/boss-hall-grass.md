@@ -7,6 +7,11 @@ whether the halls keep the grass. Until then it is off by default.
 **2026-12-11, the user, asked whether the grass stays: "Zatim nechat".** The switch stays as it is for now (off by
 default, nothing made permanent, nothing removed); the final word comes later.
 
+**Since v0.253.0 the halls' grass is one field over the whole floor**, not three rows (`TerrainBlock.GrassOver`,
+`HallGrass.Pieces`; five pieces, 3 444 blades, 30 thousand triangles; nothing hangs over the front lip). Where this
+note speaks of rows, of `GrassRows` or of a front row over the lip, read [grass-field.md](grass-field.md) instead.
+Seed 53 no longer matters: a tuft stands in every cell of the grid whatever the seed.
+
 ## What there is
 - **The switch:** the pause menu of a boss's room has a sixth button, **Tráva: vypnutá / Tráva: zapnutá**
   (`PauseMenu.Grass`, `ToggleGrass`, `GrassLabel`), between Nastavení and Hlavní menu. A press grows or clears the grass
@@ -48,4 +53,4 @@ default, nothing made permanent, nothing removed); the final word comes later.
   at the hazards that lie on the floor (the Reaper's hands in the ink, the other bosses' warnings on the floor, the
   crimson drops) and at the phone's frame time with it.
 - **Drop it:** remove `HallGrass`, the button, `BossGrass`, the six scenes' components and the tests;
-  `TerrainBlock.GrassRows` may stay.
+  `TerrainBlock.GrassOver` stays (the levels' blocks grow their grass with it).

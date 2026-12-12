@@ -6,8 +6,8 @@ namespace CrimsonVeil.World
 {
     /// <summary>
     /// (v0.250.0, the user: "dej mi volitelnou moznost zapnout travu v mistostech bosu ... zapnout a vypnout i na
-    /// telefonu") Grass over the floor of a boss's hall, for trying the look: the rows a <see cref="TerrainBlock"/>
-    /// grows on its top (<see cref="TerrainBlock.GrassRows"/>) in the levels' grass material, grown when
+    /// telefonu") Grass over the floor of a boss's hall, for trying the look: the field a <see cref="TerrainBlock"/>
+    /// grows on its top (<see cref="TerrainBlock.GrassOver"/>) in the levels' grass material, grown when
     /// <see cref="GameSettings.BossGrass"/> is on and taken away when it is off - at once, the game paused or not (the
     /// pause menu's switch). Only drawn: nothing collides with it, no hazard and no hero reads it.
     /// </summary>
@@ -21,8 +21,8 @@ namespace CrimsonVeil.World
         public Material grassMaterial;
         [Range(0f, 30f)] public float density = 12f;
         [Range(0.1f, 2f)] public float height = 0.6f;
-        /// <summary>53: of the first sixty seeds the one whose rows are the most even over a floor 40 m long - no metre of a
-        /// row with fewer than five blades (7 left a metre nearly bare, in all three rows at the same place).</summary>
+        /// <summary>(Chosen for the three rows the grass was until v0.253.0; a field has a tuft in every cell of its
+        /// grid whatever the seed.)</summary>
         public int seed = 53;
 
         Transform grown;
@@ -30,8 +30,8 @@ namespace CrimsonVeil.World
 
         /// <summary>The grass is there now.</summary>
         public bool Grown => grown != null;
-        /// <summary>Its rows' parent (null while it is off).</summary>
-        public Transform Rows => grown;
+        /// <summary>Its pieces' parent (null while it is off).</summary>
+        public Transform Pieces => grown;
 
         void OnEnable() { GameSettings.Changed += Sync; Sync(); }
         void OnDisable() { GameSettings.Changed -= Sync; Clear(); }
@@ -51,7 +51,7 @@ namespace CrimsonVeil.World
             grown = new GameObject(GrownName).transform;
             grown.SetParent(transform, false);
             grown.SetPositionAndRotation(floor.position + Vector3.up * (size.y * 0.5f), Quaternion.identity);
-            TerrainBlock.GrassRows(seed, size.x, size.z, density, height, (name, mesh, at) =>
+            TerrainBlock.GrassOver(seed, size.x, size.z, density, height, -floor.position.z, (name, mesh, at) =>
             {
                 made.Add(mesh);
                 var row = new GameObject(name);

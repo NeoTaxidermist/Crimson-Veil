@@ -72,55 +72,58 @@ namespace CrimsonVeil.Tests
             GameSettings.SetBossGrass(true);
             g.Sync();
             Assert.IsTrue(g.Grown, "on: grown");
-            var rows = g.Rows.GetComponentsInChildren<MeshRenderer>();
-            CollectionAssert.AreEquivalent(new[] { "GrassFront", "GrassMid", "GrassBack" }, rows.Select(r => r.name).ToArray(), "the three rows of a level's ground");
-            var meshes = rows.Select(r => r.GetComponent<MeshFilter>().sharedMesh).ToArray();
-            foreach (var r in rows)
+            var pieces = g.Pieces.GetComponentsInChildren<MeshRenderer>();
+            CollectionAssert.AreEquivalent(new[] { "Grass0", "Grass1", "Grass2", "Grass3", "Grass4" }, pieces.Select(r => r.name).ToArray(), "the field of a level's ground: 40 m of it in five pieces");
+            var meshes = pieces.Select(r => r.GetComponent<MeshFilter>().sharedMesh).ToArray();
+            var all = new Bounds(pieces[0].bounds.center, Vector3.zero);
+            foreach (var r in pieces)
             {
                 Assert.AreSame(g.grassMaterial, r.sharedMaterial, r.name + ": the levels' grass");
                 Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, r.shadowCastingMode, r.name);
                 var b = r.bounds;
-                Assert.That(b.min.x, Is.GreaterThanOrEqualTo(-20f) & Is.LessThan(-18.5f), r.name + ": from one wall");
-                Assert.That(b.max.x, Is.LessThanOrEqualTo(20f) & Is.GreaterThan(18.5f), r.name + ": to the other");
-                Assert.That(b.min.y, Is.InRange(-0.13f, 0.001f), r.name + ": rooted in the floor's top");
+                all.Encapsulate(b);
+                Assert.That(b.min.y, Is.InRange(-0.05f, 0.001f), r.name + ": rooted in the floor's top");
                 Assert.That(b.max.y, Is.InRange(0.3f, 0.6f * 1.4f + 0.01f), r.name + ": as tall as a level's grass");
-                Assert.That(b.min.z, Is.GreaterThanOrEqualTo(-2.05f), r.name + ": not over the floor's front lip");
-                Assert.That(b.max.z, Is.LessThanOrEqualTo(2.05f), r.name + ": nor its back");
+                Assert.That(b.min.z, Is.InRange(-2f + TerrainBlock.GrassLipInset - 0.001f, -1.5f), r.name + ": from a step behind the floor's front lip (none over it)");
+                Assert.That(b.max.z, Is.InRange(1.2f, 2f - TerrainBlock.GrassBackInset + 0.001f), r.name + ": to its back");
             }
-            Assert.That(rows.Min(r => r.transform.position.z), Is.LessThan(-1.5f), "a row at the front lip");
-            Assert.That(rows.Max(r => r.transform.position.z), Is.GreaterThan(1.2f), "and one at the back");
-            Assert.IsNull(g.Rows.GetComponentInChildren<Collider>(), "only drawn: nothing to stand on or to be struck");
-            // no bare patch: each metre of each row has its blades (a blade's root: the vertex with uv (0, 0))
-            foreach (var r in rows)
+            Assert.That(all.min.x, Is.GreaterThanOrEqualTo(-20f) & Is.LessThan(-19.5f), "from one wall");
+            Assert.That(all.max.x, Is.LessThanOrEqualTo(20f) & Is.GreaterThan(19.5f), "to the other");
+            Assert.IsNull(g.Pieces.GetComponentInChildren<Collider>(), "only drawn: nothing to stand on or to be struck");
+            // no bare patch: each metre of the floor's length has its blades in the front half and in the back half
+            // (a blade's root: the vertex with uv (0, 0))
+            var perMetre = new int[40, 2];
+            foreach (var r in pieces)
             {
                 var mesh = r.GetComponent<MeshFilter>().sharedMesh;
                 var v = mesh.vertices;
                 var uv = mesh.uv;
-                var perMetre = new int[40];
                 for (int i = 0; i < v.Length; i++)
-                    if (uv[i].y < 0.001f && uv[i].x < 0.5f) perMetre[Mathf.Clamp((int)(v[i].x + 20f), 0, 39)]++;
-                Assert.That(perMetre.Min(), Is.GreaterThanOrEqualTo(4), r.name + ": no metre of it bare (seed 7 left one with a single blade)");
+                    if (uv[i].y < 0.001f && uv[i].x < 0.5f) perMetre[Mathf.Clamp((int)(v[i].x + 20f), 0, 39), v[i].z < 0f ? 0 : 1]++;
             }
+            int fewest = int.MaxValue;
+            foreach (int n in perMetre) fewest = Mathf.Min(fewest, n);
+            Assert.That(fewest, Is.GreaterThanOrEqualTo(12), "no metre of the floor bare, before the hero or behind him (the three rows: 5 blades a metre of a row)");
 
             // as a level's block of the same top grows it
             var block = new GameObject("block").AddComponent<TerrainBlock>();
             try
             {
                 int n = 0;
-                TerrainBlock.GrassRows(g.seed, 40f, 4f, block.grassDensity, block.grassHeight, (name, mesh, at) =>
+                TerrainBlock.GrassOver(g.seed, 40f, 4f, block.grassDensity, block.grassHeight, 0f, (name, mesh, at) =>
                 {
-                    var mine = rows.First(r => r.name == name);
+                    var mine = pieces.First(r => r.name == name);
                     Assert.AreEqual(mesh.vertexCount, mine.GetComponent<MeshFilter>().sharedMesh.vertexCount, name + ": the same blades");
                     Assert.That(Vector3.Distance(at, mine.transform.position), Is.LessThan(0.001f), name + ": in the same place over the top");
                     Object.DestroyImmediate(mesh);
                     n++;
                 });
-                Assert.AreEqual(3, n);
+                Assert.AreEqual(5, n);
             }
             finally { Object.DestroyImmediate(block.gameObject); }
 
             g.Sync();
-            Assert.AreEqual(3, g.Rows.childCount, "asked again: not grown twice");
+            Assert.AreEqual(5, g.Pieces.childCount, "asked again: not grown twice");
 
             GameSettings.SetBossGrass(false);
             g.Sync();
@@ -136,13 +139,14 @@ namespace CrimsonVeil.Tests
             GameSettings.SetBossGrass(true);
             g.Sync();
             Assert.IsTrue(g.Grown);
-            foreach (var r in g.Rows.GetComponentsInChildren<MeshRenderer>())
+            foreach (var r in g.Pieces.GetComponentsInChildren<MeshRenderer>())
             {
                 var b = r.bounds;
                 Assert.That(b.min.x, Is.GreaterThanOrEqualTo(1f), r.name);
                 Assert.That(b.max.x, Is.LessThanOrEqualTo(13f), r.name);
-                Assert.That(b.min.y, Is.InRange(3f - 0.13f, 3.001f), r.name + ": on the floor's top");
-                Assert.That(b.center.z, Is.InRange(-0.5f, 2.5f), r.name);
+                Assert.That(b.min.y, Is.InRange(3f - 0.05f, 3.001f), r.name + ": on the floor's top");
+                Assert.That(b.min.z, Is.GreaterThanOrEqualTo(-0.5f + TerrainBlock.GrassLipInset - 0.001f), r.name + ": behind the floor's front lip");
+                Assert.That(b.max.z, Is.LessThanOrEqualTo(2.5f), r.name + ": before its back");
             }
         }
 

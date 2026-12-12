@@ -652,28 +652,135 @@ namespace CrimsonVeil.World
                 // one blade in six is dry and pale, the rest darker, each its own
                 float own = look.NextDouble() < 0.17 ? 0.88f + 0.12f * (float)look.NextDouble() : 0.5f + 0.34f * (float)look.NextDouble();
                 own *= tone;
-                int prevL = -1, prevR = -1;
-                for (int s = 0; s <= segs; s++)
-                {
-                    float t = (float)s / segs;
-                    var center = new Vector3(x0 + lean * t * t, root + h * t, z);
-                    // (full in its lower half, then drawn to a point: a straight taper made short blades wedges)
-                    float half = w * 0.5f * (1f - Mathf.Pow(t, 1.3f) * 0.97f);
-                    float lit = own * GrassToneAt(t);
-                    b.tint = new Color(lit * GrassShadedEdge, lit * GrassShadedEdge, lit * GrassShadedEdge, 1f);
-                    int l = b.Vert(center + Vector3.left * half, Vector3.back, new Vector2(0f, t));
-                    b.tint = new Color(lit, lit, lit, 1f);
-                    int r = b.Vert(center + Vector3.right * half, Vector3.back, new Vector2(1f, t));
-                    if (s > 0)
-                    {
-                        b.Tri(prevL, l, r);
-                        b.Tri(prevL, r, prevR);
-                    }
-                    prevL = l; prevR = r;
-                }
+                Blade(b, new Vector3(x0, root, z), h, w, lean, own, segs);
             }
             b.tint = Color.white;
             return b.ToMesh("Grass");
+        }
+
+        /// <summary>One blade into <paramref name="b"/>, bent from <paramref name="segs"/> pieces: its foot, its height
+        /// from the foot, its breadth, how far its tip leans along x, its own tone. Two vertices a ring, the left one
+        /// (the edge turned from the moon) first; uv.y runs from 0 at the foot to 1 at the tip.</summary>
+        static void Blade(Builder b, Vector3 foot, float h, float w, float lean, float own, int segs)
+        {
+            int prevL = -1, prevR = -1;
+            for (int s = 0; s <= segs; s++)
+            {
+                float t = (float)s / segs;
+                var center = new Vector3(foot.x + lean * t * t, foot.y + h * t, foot.z);
+                // (full in its lower half, then drawn to a point: a straight taper made short blades wedges)
+                float half = w * 0.5f * (1f - Mathf.Pow(t, 1.3f) * 0.97f);
+                float lit = own * GrassToneAt(t);
+                b.tint = new Color(lit * GrassShadedEdge, lit * GrassShadedEdge, lit * GrassShadedEdge, 1f);
+                int l = b.Vert(center + Vector3.left * half, Vector3.back, new Vector2(0f, t));
+                b.tint = new Color(lit, lit, lit, 1f);
+                int r = b.Vert(center + Vector3.right * half, Vector3.back, new Vector2(1f, t));
+                if (s > 0)
+                {
+                    b.Tri(prevL, l, r);
+                    b.Tri(prevL, r, prevR);
+                }
+                prevL = l; prevR = r;
+            }
+        }
+
+        // ------------------------------------------------------------------ A field of grass
+
+        /// <summary>How deep under the top a field's blades are rooted (m): in the stone, so none stands on a line
+        /// drawn along it. Never seen: a field's blades stand on the top, behind its lip.</summary>
+        public const float GrassRootSink = 0.03f;
+        /// <summary>The most a joint of a field's blade turns (degrees). A blade is bent from as many pieces as its
+        /// lean needs - an upright one from <see cref="GrassFewestSegments"/>, the most leaning from
+        /// <see cref="GrassSegments"/> - so the field's many blades cost no more than they must.</summary>
+        public const float GrassJointTurn = 6.5f;
+        public const int GrassFewestSegments = 4;
+        /// <summary>The blades of a tuft: from two to four (three on average).</summary>
+        public const int GrassTuftFewest = 2, GrassTuftMost = 4;
+
+        /// <summary>What a field of grass is grown from (<see cref="GrassField"/>). Metres; x and z from the top's middle.</summary>
+        public struct GrassPatch
+        {
+            /// <summary>This piece of the field along the top (a long top is grown in pieces).</summary>
+            public float fromX, toX;
+            /// <summary>Half the top's breadth: no blade stands or leans past it.</summary>
+            public float halfWidth;
+            /// <summary>The first and the last roots in depth: behind the front lip, before the back edge.</summary>
+            public float frontZ, backZ;
+            /// <summary>Tufts to a square metre.</summary>
+            public float tufts;
+            /// <summary>A tuft's height at the front (the lowest, the tallest); at the back times <see cref="backHeight"/>.</summary>
+            public Vector2 height;
+            public float backHeight;
+            /// <summary>The tones at the front and at the back (the back lighter: the field parts in depth).</summary>
+            public float frontTone, backTone;
+            /// <summary>Tufts shrink over this distance towards the top's two ends (0 = hard ends).</summary>
+            public float edgeTaper;
+            /// <summary>Where the hero walks (z), how far to each side of it the grass is lower (0 = nowhere), and how
+            /// low (a share of its height): he stands in the grass, his feet not lost in it.</summary>
+            public float pathZ, pathHalf, pathHeight;
+            public float bladeWidth;
+        }
+
+        /// <summary>How many pieces a blade that leans <paramref name="lean"/> over its height <paramref name="h"/>
+        /// is bent from, so that no joint of it turns more than <see cref="GrassJointTurn"/>.</summary>
+        public static int GrassSegmentsFor(float lean, float h)
+        {
+            float a = Mathf.Abs(lean) / Mathf.Max(1e-4f, h);
+            for (int n = GrassFewestSegments; n < GrassSegments; n++)
+                // (the sharpest joint is the first: the blade's curve x = lean * t^2 turns most at its foot)
+                if ((Mathf.Atan(3f * a / n) - Mathf.Atan(a / n)) * Mathf.Rad2Deg <= GrassJointTurn) return n;
+            return GrassSegments;
+        }
+
+        /// <summary>
+        /// (v0.253.0, the user: "Ta trava vyrusta divne z boku prostredi. A je si necridka a jen ve trech pruzich.")
+        /// The grass of a top: tufts scattered over its whole breadth and depth - one to a cell of an even grid,
+        /// anywhere in the cell, so there is no bare patch and no row - each of a few blades that fan out, the outer
+        /// ones shorter. Lower and darker at the front, taller and lighter at the back, lower where the hero walks.
+        /// Every blade is rooted <see cref="GrassRootSink"/> under y = 0 between <see cref="GrassPatch.frontZ"/> and
+        /// <see cref="GrassPatch.backZ"/>: on the top, none out of the front face. The blades as in
+        /// <see cref="Grass"/> (uv.y for the wind, tones as vertex colours).
+        /// </summary>
+        public static Mesh GrassField(int seed, GrassPatch p)
+        {
+            var rnd = new System.Random(seed);
+            float R(float a, float c) => a + (float)rnd.NextDouble() * (c - a);
+            var look = new System.Random(seed * 7919 + 13);
+            var b = new Builder(1);
+            float hw = p.halfWidth;
+            float cell = 1f / Mathf.Sqrt(Mathf.Max(0.01f, p.tufts));
+            int nx = Mathf.Max(1, Mathf.RoundToInt((p.toX - p.fromX) / cell)), nz = Mathf.Max(1, Mathf.RoundToInt((p.backZ - p.frontZ) / cell));
+            float cx = (p.toX - p.fromX) / nx, cz = (p.backZ - p.frontZ) / nz;
+            for (int iz = 0; iz < nz; iz++)
+                for (int ix = 0; ix < nx; ix++)
+                {
+                    float tx = p.fromX + (ix + R(0f, 1f)) * cx, tz = p.frontZ + (iz + R(0f, 1f)) * cz;
+                    float f = Mathf.InverseLerp(p.frontZ, p.backZ, tz);
+                    float tall = Mathf.Lerp(1f, p.backHeight, f);
+                    if (p.pathHalf > 0f) tall *= Mathf.Lerp(p.pathHeight, 1f, Mathf.SmoothStep(0f, 1f, Mathf.Abs(tz - p.pathZ) / p.pathHalf));
+                    if (p.edgeTaper > 0f)
+                    {
+                        float edge = Mathf.Clamp01((hw - Mathf.Abs(tx)) / p.edgeTaper);
+                        tall *= Mathf.Lerp(0.2f, 1f, edge * edge * (3f - 2f * edge));
+                    }
+                    float top = R(p.height.x, p.height.y) * tall;
+                    float tone = Mathf.Lerp(p.frontTone, p.backTone, f);
+                    int blades = GrassTuftFewest + rnd.Next(GrassTuftMost - GrassTuftFewest + 1);
+                    for (int j = 0; j < blades; j++)
+                    {
+                        float u = (j + 0.5f) / blades * 2f - 1f;   // (across the tuft, -1..1: its outer blades lean out and are shorter)
+                        float w = p.bladeWidth * R(0.6f, 1.4f);
+                        float h = top * (1f - 0.3f * Mathf.Abs(u)) * R(0.75f, 1f);
+                        float x0 = Mathf.Clamp(tx + u * 0.07f + R(-0.02f, 0.02f), -hw + w, hw - w);
+                        float z = Mathf.Clamp(tz + R(-0.06f, 0.06f), p.frontZ, p.backZ);
+                        float lean = Mathf.Clamp((u * 0.3f + R(-0.2f, 0.2f)) * h, -hw - x0 + w, hw - x0 - w);
+                        // one blade in six is dry and pale, the rest darker, each its own
+                        float own = look.NextDouble() < 0.17 ? 0.88f + 0.12f * (float)look.NextDouble() : 0.5f + 0.34f * (float)look.NextDouble();
+                        Blade(b, new Vector3(x0, -GrassRootSink, z), h + GrassRootSink, w, lean, own * tone, GrassSegmentsFor(lean, h + GrassRootSink));
+                    }
+                }
+            b.tint = Color.white;
+            return b.ToMesh("GrassField");
         }
 
         // ------------------------------------------------------------------ Banner

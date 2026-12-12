@@ -82,36 +82,65 @@ namespace CrimsonVeil.World
             Part(gen, "Body", ProceduralMeshes.Terrain(width, height, depth, style, roughness, seed), bodyMaterial, Vector3.zero);
 
             if (grassOnTop && grassDensity > 0f && width > 0.8f)
-                GrassRows(seed, width, depth, grassDensity, grassHeight, (name, mesh, at) => Part(gen, name, mesh, grassMaterial, at));
+                GrassOver(seed, width, depth, grassDensity, grassHeight, -transform.position.z, (name, mesh, at) => Part(gen, name, mesh, grassMaterial, at));
 
             if (hangingRoots && height > 0.6f)
             {
                 int strands = Mathf.Max(3, Mathf.RoundToInt(width * 2.5f));
                 Part(gen, "Roots", ProceduralMeshes.HangingRoots(seed * 17 + 3, strands, width * 0.9f, new Vector2(0.15f, Mathf.Min(1.2f, height * 0.5f))),
-                    grassMaterial, new Vector3(0f, -0.12f, -depth * 0.5f - 0.02f));
+                    // (from the lip itself: begun 12 cm under it they started in the middle of the stone)
+                    grassMaterial, new Vector3(0f, 0f, -depth * 0.5f - 0.01f));
             }
         }
 
-        /// <summary>The tones of the grass's three rows (see <see cref="ProceduralMeshes.Grass"/>).</summary>
-        public const float GrassFrontTone = 0.62f, GrassMidTone = 0.8f, GrassBackTone = 1f;
+        /// <summary>The tones of the grass at a top's front and at its back (see <see cref="ProceduralMeshes.GrassField"/>):
+        /// the front darkest, the back lightest - the field parts in depth.</summary>
+        public const float GrassFrontTone = 0.62f, GrassBackTone = 1f;
+        /// <summary>How far behind the front lip the first roots stand, and how far before the back edge the last (m).
+        /// The grass grows on the top: until v0.253.0 its front row stood on the lip itself with its roots sunk 12 cm,
+        /// and a tenth of its blades grew out of the front face.</summary>
+        public const float GrassLipInset = 0.15f, GrassBackInset = 0.2f;
+        /// <summary>Tufts to a square metre for each unit of <see cref="grassDensity"/> (12: about 8 tufts, 24 blades,
+        /// to a square metre; about 85 blades to a metre of a top 4 m deep - the three rows had 37).</summary>
+        public const float GrassTuftsPerDensity = 0.68f;
+        /// <summary>The grass at the back is this much taller than at the front.</summary>
+        public const float GrassBackHeight = 1.4f;
+        /// <summary>Where the hero walks the grass is this share of its height, to this far each side of him (m).</summary>
+        public const float GrassPathHeight = 0.6f, GrassPathHalf = 0.7f;
+        /// <summary>A long top's grass is grown in pieces no broader than this (m): each is drawn only when in view.</summary>
+        public const float GrassPieceWidth = 8f;
 
         /// <summary>
-        /// The grass over a top <paramref name="width"/> broad and <paramref name="depth"/> deep, in three rows (the
-        /// front lip, the middle, the back), each handed to <paramref name="row"/> with its place from the top's middle.
-        /// (A method of its own since v0.250.0: a boss's hall grows the same over its floor, <see cref="HallGrass"/>.)
+        /// The grass over a top <paramref name="width"/> broad and <paramref name="depth"/> deep: one field of tufts
+        /// over all of it (<see cref="ProceduralMeshes.GrassField"/>), in pieces along the top, each handed to
+        /// <paramref name="piece"/> with its place from the top's middle. <paramref name="pathZ"/>: where the hero
+        /// walks, from the top's middle. (Three rows until v0.253.0 - the user: "jen ve trech pruzich".
+        /// A method of its own since v0.250.0: a boss's hall grows the same over its floor, <see cref="HallGrass"/>.)
         /// </summary>
-        public static void GrassRows(int seed, float width, float depth, float density, float height, System.Action<string, Mesh, Vector3> row)
+        public static void GrassOver(int seed, float width, float depth, float density, float height, float pathZ, System.Action<string, Mesh, Vector3> piece)
         {
-            // Grass grows right up to the front lip and over the whole top, so no bare top face shows
-            // between the rows; it thins out towards the (chipped) corners instead of stopping short.
-            float w = width - 0.2f; // never overhang the edges
-            int blades = Mathf.Max(4, Mathf.RoundToInt(w * density));
-            var h = new Vector2(height * 0.3f, height);
-            float taper = Mathf.Min(0.9f, w * 0.25f);
-            // (v0.252.0) the rows' tones: the front one darkest, the back one lightest - the rows part in depth
-            row("GrassFront", ProceduralMeshes.Grass(seed * 31 + 1, Mathf.RoundToInt(blades * 1.3f), w, h, 0.05f, taper, 0.12f, GrassFrontTone), new Vector3(0f, 0f, -depth * 0.5f + 0.12f));
-            row("GrassMid", ProceduralMeshes.Grass(seed * 31 + 3, blades, w, h * 1.2f, 0.05f, taper, 0.05f, GrassMidTone), new Vector3(0f, 0f, -depth * 0.15f));
-            row("GrassBack", ProceduralMeshes.Grass(seed * 31 + 2, Mathf.RoundToInt(blades * 0.8f), w, h * 1.4f, 0.05f, taper, 0.05f, GrassBackTone), new Vector3(0f, 0f, depth * 0.5f - 0.4f));
+            float hw = (width - 0.2f) * 0.5f; // never overhang the ends
+            var p = new ProceduralMeshes.GrassPatch
+            {
+                halfWidth = hw,
+                frontZ = -depth * 0.5f + GrassLipInset,
+                backZ = Mathf.Max(-depth * 0.5f + GrassLipInset + 0.05f, depth * 0.5f - GrassBackInset),
+                tufts = density * GrassTuftsPerDensity,
+                height = new Vector2(height * 0.3f, height),
+                backHeight = GrassBackHeight,
+                frontTone = GrassFrontTone, backTone = GrassBackTone,
+                // it thins out towards the (chipped) corners instead of stopping short
+                edgeTaper = Mathf.Min(0.9f, hw * 0.5f),
+                pathZ = pathZ, pathHalf = GrassPathHalf, pathHeight = GrassPathHeight,
+                bladeWidth = 0.05f,
+            };
+            int pieces = Mathf.Max(1, Mathf.CeilToInt(hw * 2f / GrassPieceWidth));
+            for (int i = 0; i < pieces; i++)
+            {
+                p.fromX = Mathf.Lerp(-hw, hw, (float)i / pieces);
+                p.toX = Mathf.Lerp(-hw, hw, (float)(i + 1) / pieces);
+                piece("Grass" + i, ProceduralMeshes.GrassField(seed * 31 + 1 + i * 7, p), Vector3.zero);
+            }
         }
 
         void Part(Transform parent, string name, Mesh mesh, Material mat, Vector3 localPos)

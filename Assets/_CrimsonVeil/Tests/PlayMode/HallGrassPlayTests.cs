@@ -85,7 +85,7 @@ namespace CrimsonVeil.Tests
             pause.Grass.onClick.Invoke();
             Assert.IsTrue(GameSettings.BossGrass);
             Assert.IsTrue(grass.Grown, "grown at once, the game still standing");
-            Assert.AreEqual(3, grass.Rows.childCount);
+            Assert.AreEqual(5, grass.Pieces.childCount, "the field over a floor 40 m long: five pieces");
             Assert.AreEqual("Tráva: zapnutá", pause.Grass.GetComponentInChildren<Text>().text);
             pause.Close();
             yield return null;
@@ -136,11 +136,16 @@ namespace CrimsonVeil.Tests
             Assert.IsTrue(grass.Grown, "on: grown when the room is entered");
             var floor = grass.transform.Find(HallGrass.FloorName);
             float top = floor.position.y + floor.lossyScale.y * 0.5f;
-            foreach (var r in grass.Rows.GetComponentsInChildren<MeshRenderer>())
+            var pieces = grass.Pieces.GetComponentsInChildren<MeshRenderer>();
+            Assert.Greater(pieces.Length, 0);
+            var all = pieces[0].bounds;
+            foreach (var r in pieces)
             {
-                Assert.That(r.bounds.min.y, Is.InRange(top - 0.13f, top + 0.001f), r.name + ": on the hall's floor");
-                Assert.That(r.bounds.size.x, Is.InRange(37f, 40f), r.name + ": from wall to wall");
+                Assert.That(r.bounds.min.y, Is.InRange(top - 0.05f, top + 0.001f), r.name + ": on the hall's floor");
+                Assert.That(r.bounds.min.z, Is.GreaterThanOrEqualTo(floor.position.z - floor.lossyScale.z * 0.5f + TerrainBlock.GrassLipInset - 0.001f), r.name + ": none of it over the floor's front lip");
+                all.Encapsulate(r.bounds);
             }
+            Assert.That(all.size.x, Is.InRange(37f, 40f), "from wall to wall");
             GameSettings.SetBossGrass(false);
             yield return null;
             Assert.IsFalse(grass.Grown, "off: bare floor as before");

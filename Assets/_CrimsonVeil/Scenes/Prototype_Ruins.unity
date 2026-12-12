@@ -620,7 +620,7 @@ Transform:
   m_GameObject: {fileID: 15831899}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 208.3, y: 14.9, z: -1.9}
+  m_LocalPosition: {x: 208.3, y: 14.97, z: -1.7397845}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -638,7 +638,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.10000038
+  sink: 0.03
 --- !u!114 &15831902
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1978,7 +1978,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 69fd7517bdcf31a4495307ee353d5228, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.9
+      value: -1.8152509
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 69fd7517bdcf31a4495307ee353d5228, type: 3}
       propertyPath: m_LocalRotation.w
@@ -2097,7 +2097,7 @@ Transform:
   m_GameObject: {fileID: 61419258}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 314.6, y: 1.9, z: -1.9}
+  m_LocalPosition: {x: 314.6, y: 1.97, z: -1.770879}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2115,7 +2115,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.100000024
+  sink: 0.03
 --- !u!114 &61419261
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2296,7 +2296,7 @@ Transform:
   m_GameObject: {fileID: 70169223}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 231.50002, y: 37.9, z: -1.9}
+  m_LocalPosition: {x: 231.50002, y: 37.97, z: -1.7989922}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2314,7 +2314,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099998474
+  sink: 0.03
 --- !u!114 &70169226
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2660,7 +2660,7 @@ Transform:
   m_GameObject: {fileID: 80521501}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 47.800003, y: 4.82, z: -1.9}
+  m_LocalPosition: {x: 47.800003, y: 4.97, z: -1.7938378}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2678,7 +2678,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.17999983
+  sink: 0.03
 --- !u!114 &80521504
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3919,7 +3919,7 @@ Transform:
   m_GameObject: {fileID: 109774464}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 150.3, y: 26.4, z: -1.9}
+  m_LocalPosition: {x: 150.3, y: 26.47, z: -1.8069313}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3937,7 +3937,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.10000038
+  sink: 0.03
 --- !u!114 &109774467
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4054,7 +4054,7 @@ Transform:
   m_GameObject: {fileID: 110820495}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 68.100006, y: -0.26, z: -1.9}
+  m_LocalPosition: {x: 68.100006, y: -0.03, z: -1.7844675}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4072,7 +4072,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26
+  sink: 0.03
 --- !u!114 &110820498
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6662,7 +6662,7 @@ Transform:
   m_GameObject: {fileID: 188065984}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1.4000006, y: -0.1, z: -1.9}
+  m_LocalPosition: {x: 1.4000006, y: -0.03, z: -1.7801919}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6680,7 +6680,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1
+  sink: 0.03
 --- !u!114 &188065987
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6968,7 +6968,7 @@ Transform:
   m_GameObject: {fileID: 195721569}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 285.6, y: 35.74, z: -1.9}
+  m_LocalPosition: {x: 285.6, y: 35.97, z: -1.8251599}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6986,7 +6986,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.25999832
+  sink: 0.03
 --- !u!114 &195721572
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8816,7 +8816,7 @@ Transform:
   m_GameObject: {fileID: 240072790}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 312.7, y: 1.9, z: -1.9}
+  m_LocalPosition: {x: 312.7, y: 1.97, z: -1.7298608}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8834,7 +8834,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.100000024
+  sink: 0.03
 --- !u!114 &240072793
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9741,7 +9741,7 @@ Transform:
   m_GameObject: {fileID: 267299285}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 50.7, y: 4.74, z: -1.9}
+  m_LocalPosition: {x: 50.7, y: 4.97, z: -1.7788143}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9759,7 +9759,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26000023
+  sink: 0.03
 --- !u!114 &267299288
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10731,7 +10731,7 @@ Transform:
   m_GameObject: {fileID: 293996126}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 213.1, y: 6.82, z: -1.9}
+  m_LocalPosition: {x: 213.1, y: 6.97, z: -1.7792859}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10749,7 +10749,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.17999983
+  sink: 0.03
 --- !u!114 &293996129
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11457,7 +11457,7 @@ Transform:
   m_GameObject: {fileID: 308458586}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 233.40001, y: 37.74, z: -1.9}
+  m_LocalPosition: {x: 233.40001, y: 37.97, z: -1.8119354}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11475,7 +11475,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.25999832
+  sink: 0.03
 --- !u!114 &308458589
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11594,7 +11594,7 @@ Transform:
   m_GameObject: {fileID: 313588630}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 303, y: -14.26, z: -1.9}
+  m_LocalPosition: {x: 303, y: -14.03, z: -1.7719326}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11612,7 +11612,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26000023
+  sink: 0.03
 --- !u!114 &313588633
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12094,7 +12094,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: dfddce9c4a769204bb766d666e2a4086, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.9
+      value: -1.8765361
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: dfddce9c4a769204bb766d666e2a4086, type: 3}
       propertyPath: m_LocalRotation.w
@@ -12275,7 +12275,7 @@ Transform:
   m_GameObject: {fileID: 323542443}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 18.800001, y: 0.4999999, z: -1.9}
+  m_LocalPosition: {x: 18.800001, y: 0.56999993, z: -1.7713995}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -12293,7 +12293,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099999994
+  sink: 0.03
 --- !u!114 &323542446
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12640,7 +12640,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 69fd7517bdcf31a4495307ee353d5228, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.9
+      value: -1.8152509
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 69fd7517bdcf31a4495307ee353d5228, type: 3}
       propertyPath: m_LocalRotation.w
@@ -13350,7 +13350,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 69fd7517bdcf31a4495307ee353d5228, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.9
+      value: -1.8278207
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 69fd7517bdcf31a4495307ee353d5228, type: 3}
       propertyPath: m_LocalRotation.w
@@ -13802,7 +13802,7 @@ Transform:
   m_GameObject: {fileID: 354358017}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 329.1, y: 1.74, z: -1.9}
+  m_LocalPosition: {x: 329.1, y: 1.97, z: -1.7819736}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13820,7 +13820,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26
+  sink: 0.03
 --- !u!114 &354358020
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14092,7 +14092,7 @@ Transform:
   m_GameObject: {fileID: 359242396}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 236.3, y: 26.9, z: -1.9}
+  m_LocalPosition: {x: 236.3, y: 26.97, z: -1.8114963}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -14110,7 +14110,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.10000038
+  sink: 0.03
 --- !u!114 &359242399
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14530,7 +14530,7 @@ Transform:
   m_GameObject: {fileID: 381452025}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 105.8, y: -0.1, z: -1.9}
+  m_LocalPosition: {x: 105.8, y: -0.03, z: -1.777982}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -14548,7 +14548,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1
+  sink: 0.03
 --- !u!114 &381452028
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15384,7 +15384,7 @@ Transform:
   m_GameObject: {fileID: 394075069}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 103.9, y: -0.1, z: -1.9}
+  m_LocalPosition: {x: 103.9, y: -0.03, z: -1.7497084}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -15402,7 +15402,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1
+  sink: 0.03
 --- !u!114 &394075072
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15927,7 +15927,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 69fd7517bdcf31a4495307ee353d5228, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.9
+      value: -1.8152509
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 69fd7517bdcf31a4495307ee353d5228, type: 3}
       propertyPath: m_LocalRotation.w
@@ -16149,7 +16149,7 @@ Transform:
   m_GameObject: {fileID: 409448086}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 108.700005, y: -0.18, z: -1.9}
+  m_LocalPosition: {x: 108.700005, y: -0.03, z: -1.7873902}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -16167,7 +16167,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.18
+  sink: 0.03
 --- !u!114 &409448089
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16510,7 +16510,7 @@ Transform:
   m_GameObject: {fileID: 427527910}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 138.70001, y: 24.9, z: -1.9}
+  m_LocalPosition: {x: 138.70001, y: 24.97, z: -1.7229047}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -16528,7 +16528,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.10000038
+  sink: 0.03
 --- !u!114 &427527913
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16645,7 +16645,7 @@ Transform:
   m_GameObject: {fileID: 430769666}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -7.2999997, y: -0.1, z: -1.9}
+  m_LocalPosition: {x: -7.2999997, y: -0.03, z: -1.7772775}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -16663,7 +16663,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1
+  sink: 0.03
 --- !u!114 &430769669
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16885,7 +16885,7 @@ Transform:
   m_GameObject: {fileID: 433884794}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 247.90001, y: 37.82, z: -1.9}
+  m_LocalPosition: {x: 247.90001, y: 37.97, z: -1.7771771}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -16903,7 +16903,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1800003
+  sink: 0.03
 --- !u!114 &433884797
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19636,7 +19636,7 @@ Transform:
   m_GameObject: {fileID: 498126739}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 21.7, y: 0.4199999, z: -1.9}
+  m_LocalPosition: {x: 21.7, y: 0.56999993, z: -1.7790649}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -19654,7 +19654,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.18
+  sink: 0.03
 --- !u!114 &498126742
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20019,7 +20019,7 @@ Transform:
   m_GameObject: {fileID: 508776393}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 279.80002, y: 43.9, z: -1.9}
+  m_LocalPosition: {x: 279.80002, y: 43.97, z: -1.7702429}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -20037,7 +20037,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099998474
+  sink: 0.03
 --- !u!114 &508776396
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21139,7 +21139,7 @@ Transform:
   m_GameObject: {fileID: 542162323}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 172.5, y: 24.74, z: -1.9}
+  m_LocalPosition: {x: 172.5, y: 24.97, z: -1.775145}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -21157,7 +21157,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26000023
+  sink: 0.03
 --- !u!114 &542162326
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21276,7 +21276,7 @@ Transform:
   m_GameObject: {fileID: 549878807}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 262.40002, y: 44.9, z: -1.9}
+  m_LocalPosition: {x: 262.40002, y: 44.97, z: -1.7927406}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -21294,7 +21294,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099998474
+  sink: 0.03
 --- !u!114 &549878810
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21683,7 +21683,7 @@ Transform:
   m_GameObject: {fileID: 560219407}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 227.6, y: 37.9, z: -1.9}
+  m_LocalPosition: {x: 227.6, y: 37.97, z: -1.7947955}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -21701,7 +21701,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099998474
+  sink: 0.03
 --- !u!114 &560219410
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22355,7 +22355,7 @@ Transform:
   m_GameObject: {fileID: 586993146}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 15.900002, y: 3.34, z: -1.9}
+  m_LocalPosition: {x: 15.900002, y: 3.57, z: -1.7782118}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -22373,7 +22373,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26
+  sink: 0.03
 --- !u!114 &586993149
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22644,7 +22644,7 @@ Transform:
   m_GameObject: {fileID: 596806468}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 158, y: 23.9, z: -1.9}
+  m_LocalPosition: {x: 158, y: 23.97, z: -1.8174589}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -22662,7 +22662,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.10000038
+  sink: 0.03
 --- !u!114 &596806471
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22934,7 +22934,7 @@ Transform:
   m_GameObject: {fileID: 607607823}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 334.90002, y: 1.82, z: -1.9}
+  m_LocalPosition: {x: 334.90002, y: 1.97, z: -1.7756755}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -22952,7 +22952,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.17999995
+  sink: 0.03
 --- !u!114 &607607826
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23400,7 +23400,7 @@ Transform:
   m_GameObject: {fileID: 611275348}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 271.1, y: 43.9, z: -1.9}
+  m_LocalPosition: {x: 271.1, y: 43.97, z: -1.7700932}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -23418,7 +23418,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099998474
+  sink: 0.03
 --- !u!114 &611275351
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23537,7 +23537,7 @@ Transform:
   m_GameObject: {fileID: 613915985}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 7.200001, y: -0.26, z: -1.9}
+  m_LocalPosition: {x: 7.200001, y: -0.03, z: -1.7767057}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -23555,7 +23555,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26
+  sink: 0.03
 --- !u!114 &613915988
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24303,7 +24303,7 @@ Transform:
   m_GameObject: {fileID: 634171897}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 76.8, y: -0.26, z: -1.9}
+  m_LocalPosition: {x: 76.8, y: -0.03, z: -1.7770674}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -24321,7 +24321,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26
+  sink: 0.03
 --- !u!114 &634171900
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24543,7 +24543,7 @@ Transform:
   m_GameObject: {fileID: 648279325}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 224.70001, y: 37.74, z: -1.9}
+  m_LocalPosition: {x: 224.70001, y: 37.97, z: -1.7985864}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -24561,7 +24561,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.25999832
+  sink: 0.03
 --- !u!114 &648279328
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24680,7 +24680,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 69fd7517bdcf31a4495307ee353d5228, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.9
+      value: -1.8278207
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 69fd7517bdcf31a4495307ee353d5228, type: 3}
       propertyPath: m_LocalRotation.w
@@ -24986,7 +24986,7 @@ Transform:
   m_GameObject: {fileID: 667294667}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 71, y: -0.1, z: -1.9}
+  m_LocalPosition: {x: 71, y: -0.03, z: -1.7741826}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -25004,7 +25004,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1
+  sink: 0.03
 --- !u!114 &667294670
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25245,7 +25245,7 @@ Transform:
   m_GameObject: {fileID: 674497880}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 216, y: 6.74, z: -1.9}
+  m_LocalPosition: {x: 216, y: 6.97, z: -1.7734411}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -25263,7 +25263,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26000023
+  sink: 0.03
 --- !u!114 &674497883
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26064,7 +26064,7 @@ Transform:
   m_GameObject: {fileID: 697936253}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 97.100006, y: 4.5, z: -1.9}
+  m_LocalPosition: {x: 97.100006, y: 4.5699997, z: -1.7709742}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -26082,7 +26082,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099999905
+  sink: 0.03
 --- !u!114 &697936256
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26968,7 +26968,7 @@ Transform:
   m_GameObject: {fileID: 737898773}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 218.90001, y: 6.9, z: -1.9}
+  m_LocalPosition: {x: 218.90001, y: 6.97, z: -1.7729213}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -26986,7 +26986,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099999905
+  sink: 0.03
 --- !u!114 &737898776
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27540,7 +27540,7 @@ Transform:
   m_GameObject: {fileID: 751528465}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 277.90002, y: 43.9, z: -1.9}
+  m_LocalPosition: {x: 277.90002, y: 43.97, z: -1.7565494}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -27558,7 +27558,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099998474
+  sink: 0.03
 --- !u!114 &751528468
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27722,7 +27722,7 @@ Transform:
   m_GameObject: {fileID: 759817536}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 317.5, y: 1.82, z: -1.9}
+  m_LocalPosition: {x: 317.5, y: 1.97, z: -1.7867727}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -27740,7 +27740,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.17999995
+  sink: 0.03
 --- !u!114 &759817539
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28409,7 +28409,7 @@ Transform:
   m_GameObject: {fileID: 771461064}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 33.300003, y: 6.74, z: -1.9}
+  m_LocalPosition: {x: 33.300003, y: 6.97, z: -1.7709343}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -28427,7 +28427,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26000023
+  sink: 0.03
 --- !u!114 &771461067
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28718,7 +28718,7 @@ Transform:
   m_GameObject: {fileID: 780466393}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 146.40001, y: 26.24, z: -1.9}
+  m_LocalPosition: {x: 146.40001, y: 26.47, z: -1.8012047}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -28736,7 +28736,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26000023
+  sink: 0.03
 --- !u!114 &780466396
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28855,7 +28855,7 @@ Transform:
   m_GameObject: {fileID: 783961366}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 239.20001, y: 37.82, z: -1.9}
+  m_LocalPosition: {x: 239.20001, y: 37.97, z: -1.788594}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -28873,7 +28873,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1800003
+  sink: 0.03
 --- !u!114 &783961369
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30069,7 +30069,7 @@ Transform:
   m_GameObject: {fileID: 829277914}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 160.90001, y: 23.82, z: -1.9}
+  m_LocalPosition: {x: 160.90001, y: 23.97, z: -1.7873168}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -30087,7 +30087,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1800003
+  sink: 0.03
 --- !u!114 &829277917
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30913,7 +30913,7 @@ Transform:
   m_GameObject: {fileID: 867657242}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 134.8, y: 24.82, z: -1.9}
+  m_LocalPosition: {x: 134.8, y: 24.97, z: -1.7758677}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -30931,7 +30931,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1800003
+  sink: 0.03
 --- !u!114 &867657245
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -31725,7 +31725,7 @@ Transform:
   m_GameObject: {fileID: 885612490}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 187, y: 9.82, z: -1.9}
+  m_LocalPosition: {x: 187, y: 9.97, z: -1.7864077}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -31743,7 +31743,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1800003
+  sink: 0.03
 --- !u!114 &885612493
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -32391,7 +32391,7 @@ Transform:
   m_GameObject: {fileID: 918877195}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 36.2, y: 6.9, z: -1.9}
+  m_LocalPosition: {x: 36.2, y: 6.97, z: -1.7714303}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -32409,7 +32409,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099999905
+  sink: 0.03
 --- !u!114 &918877198
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -34214,7 +34214,7 @@ Transform:
   m_GameObject: {fileID: 975524215}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 311.7, y: 1.74, z: -1.9}
+  m_LocalPosition: {x: 311.7, y: 1.97, z: -1.7873094}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -34232,7 +34232,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26
+  sink: 0.03
 --- !u!114 &975524218
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -34798,7 +34798,7 @@ Transform:
   m_GameObject: {fileID: 981209733}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 131.90001, y: 24.9, z: -1.9}
+  m_LocalPosition: {x: 131.90001, y: 24.97, z: -1.771975}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -34816,7 +34816,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.10000038
+  sink: 0.03
 --- !u!114 &981209736
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35534,7 +35534,7 @@ Transform:
   m_GameObject: {fileID: 992394869}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 123.200005, y: 24.9, z: -1.9}
+  m_LocalPosition: {x: 123.200005, y: 24.97, z: -1.7765172}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -35552,7 +35552,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.10000038
+  sink: 0.03
 --- !u!114 &992394872
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35790,7 +35790,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: dfddce9c4a769204bb766d666e2a4086, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.9
+      value: -1.8713204
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: dfddce9c4a769204bb766d666e2a4086, type: 3}
       propertyPath: m_LocalRotation.w
@@ -37753,7 +37753,7 @@ Transform:
   m_GameObject: {fileID: 1060782584}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 184.1, y: -4.1, z: -1.9}
+  m_LocalPosition: {x: 184.1, y: -4.03, z: -1.8038876}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -37771,7 +37771,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099999905
+  sink: 0.03
 --- !u!114 &1060782587
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37890,7 +37890,7 @@ Transform:
   m_GameObject: {fileID: 1065770404}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 323.30002, y: 9.099999, z: -1.9}
+  m_LocalPosition: {x: 323.30002, y: 9.17, z: -1.7707038}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -37908,7 +37908,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.10000038
+  sink: 0.03
 --- !u!114 &1065770407
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38179,7 +38179,7 @@ Transform:
   m_GameObject: {fileID: 1073273493}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -4.3999996, y: -0.18, z: -1.9}
+  m_LocalPosition: {x: -4.3999996, y: -0.03, z: -1.7827523}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -38197,7 +38197,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.18
+  sink: 0.03
 --- !u!114 &1073273496
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38619,7 +38619,7 @@ Transform:
   m_GameObject: {fileID: 1083323241}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 335.90002, y: 1.9, z: -1.9}
+  m_LocalPosition: {x: 335.90002, y: 1.97, z: -1.7369833}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -38637,7 +38637,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.100000024
+  sink: 0.03
 --- !u!114 &1083323244
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39000,7 +39000,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: dfddce9c4a769204bb766d666e2a4086, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.9
+      value: -1.8765361
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: dfddce9c4a769204bb766d666e2a4086, type: 3}
       propertyPath: m_LocalRotation.w
@@ -39367,7 +39367,7 @@ Transform:
   m_GameObject: {fileID: 1101615117}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 65.200005, y: -0.18, z: -1.9}
+  m_LocalPosition: {x: 65.200005, y: -0.03, z: -1.7712972}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -39385,7 +39385,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.18
+  sink: 0.03
 --- !u!114 &1101615120
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -40648,7 +40648,7 @@ Transform:
   m_GameObject: {fileID: 1133101049}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 30.400002, y: 6.82, z: -1.9}
+  m_LocalPosition: {x: 30.400002, y: 6.97, z: -1.7725556}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -40666,7 +40666,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.17999983
+  sink: 0.03
 --- !u!114 &1133101052
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -40932,7 +40932,7 @@ Transform:
   m_GameObject: {fileID: 1139839113}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 73.9, y: -0.18, z: -1.9}
+  m_LocalPosition: {x: 73.9, y: -0.03, z: -1.7716918}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -40950,7 +40950,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.18
+  sink: 0.03
 --- !u!114 &1139839116
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -41356,7 +41356,7 @@ Transform:
   m_GameObject: {fileID: 1145533360}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 326.2, y: 1.82, z: -1.9}
+  m_LocalPosition: {x: 326.2, y: 1.97, z: -1.7802713}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -41374,7 +41374,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.17999995
+  sink: 0.03
 --- !u!114 &1145533363
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42002,7 +42002,7 @@ Transform:
   m_GameObject: {fileID: 1176100556}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 69.100006, y: -0.1, z: -1.9}
+  m_LocalPosition: {x: 69.100006, y: -0.03, z: -1.7429705}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -42020,7 +42020,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1
+  sink: 0.03
 --- !u!114 &1176100559
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42761,7 +42761,7 @@ Transform:
   m_GameObject: {fileID: 1199538919}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 245.00002, y: 37.9, z: -1.9}
+  m_LocalPosition: {x: 245.00002, y: 37.97, z: -1.7743673}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -42779,7 +42779,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099998474
+  sink: 0.03
 --- !u!114 &1199538922
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42898,7 +42898,7 @@ Transform:
   m_GameObject: {fileID: 1199861726}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.49999952, y: -0.1, z: -1.9}
+  m_LocalPosition: {x: -0.49999952, y: -0.03, z: -1.7440159}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -42916,7 +42916,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1
+  sink: 0.03
 --- !u!114 &1199861729
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43080,7 +43080,7 @@ Transform:
   m_GameObject: {fileID: 1201284175}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 137.70001, y: 24.74, z: -1.9}
+  m_LocalPosition: {x: 137.70001, y: 24.97, z: -1.7745302}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -43098,7 +43098,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26000023
+  sink: 0.03
 --- !u!114 &1201284178
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -45566,7 +45566,7 @@ Transform:
   m_GameObject: {fileID: 1285440263}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 34.300003, y: 6.9, z: -1.9}
+  m_LocalPosition: {x: 34.300003, y: 6.97, z: -1.734201}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -45584,7 +45584,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099999905
+  sink: 0.03
 --- !u!114 &1285440266
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46240,7 +46240,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: dfddce9c4a769204bb766d666e2a4086, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.9
+      value: -1.8817518
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: dfddce9c4a769204bb766d666e2a4086, type: 3}
       propertyPath: m_LocalRotation.w
@@ -49248,7 +49248,7 @@ Transform:
   m_GameObject: {fileID: 1382864462}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 320.40002, y: 8.94, z: -1.9}
+  m_LocalPosition: {x: 320.40002, y: 9.17, z: -1.7823207}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -49266,7 +49266,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26000023
+  sink: 0.03
 --- !u!114 &1382864465
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -49385,7 +49385,7 @@ Transform:
   m_GameObject: {fileID: 1383886639}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 27.500002, y: -1.3000001, z: -1.9}
+  m_LocalPosition: {x: 27.500002, y: -1.23, z: -1.7979858}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -49403,7 +49403,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.100000024
+  sink: 0.03
 --- !u!114 &1383886642
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -50425,7 +50425,7 @@ Transform:
   m_GameObject: {fileID: 1407755855}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 242.1, y: 37.74, z: -1.9}
+  m_LocalPosition: {x: 242.1, y: 37.97, z: -1.7710488}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -50443,7 +50443,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.25999832
+  sink: 0.03
 --- !u!114 &1407755858
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51082,7 +51082,7 @@ Transform:
   m_GameObject: {fileID: 1422551259}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 243.1, y: 37.9, z: -1.9}
+  m_LocalPosition: {x: 243.1, y: 37.97, z: -1.7223008}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -51100,7 +51100,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099998474
+  sink: 0.03
 --- !u!114 &1422551262
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51217,7 +51217,7 @@ Transform:
   m_GameObject: {fileID: 1427544720}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 192.8, y: -4.1, z: -1.9}
+  m_LocalPosition: {x: 192.8, y: -4.03, z: -1.7973237}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -51235,7 +51235,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099999905
+  sink: 0.03
 --- !u!114 &1427544723
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -52112,7 +52112,7 @@ Transform:
   m_GameObject: {fileID: 1453720496}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 62.300003, y: -0.1, z: -1.9}
+  m_LocalPosition: {x: 62.300003, y: -0.03, z: -1.7705762}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -52130,7 +52130,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1
+  sink: 0.03
 --- !u!114 &1453720499
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -52249,7 +52249,7 @@ Transform:
   m_GameObject: {fileID: 1455881984}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 94.200005, y: -0.26, z: -1.9}
+  m_LocalPosition: {x: 94.200005, y: -0.03, z: -1.7857227}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -52267,7 +52267,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26
+  sink: 0.03
 --- !u!114 &1455881987
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -52386,7 +52386,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: dfddce9c4a769204bb766d666e2a4086, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.9
+      value: -1.8817518
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: dfddce9c4a769204bb766d666e2a4086, type: 3}
       propertyPath: m_LocalRotation.w
@@ -52583,7 +52583,7 @@ Transform:
   m_GameObject: {fileID: 1470763516}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 250.8, y: 37.74, z: -1.9}
+  m_LocalPosition: {x: 250.8, y: 37.97, z: -1.7702818}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -52601,7 +52601,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.25999832
+  sink: 0.03
 --- !u!114 &1470763519
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -52720,7 +52720,7 @@ Transform:
   m_GameObject: {fileID: 1474875844}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 219.90001, y: 6.9, z: -1.9}
+  m_LocalPosition: {x: 219.90001, y: 6.97, z: -1.7440276}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -52738,7 +52738,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099999905
+  sink: 0.03
 --- !u!114 &1474875847
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -53479,7 +53479,7 @@ Transform:
   m_GameObject: {fileID: 1478807702}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 308.80002, y: -14.18, z: -1.9}
+  m_LocalPosition: {x: 308.80002, y: -14.03, z: -1.7766216}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -53497,7 +53497,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1800003
+  sink: 0.03
 --- !u!114 &1478807705
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -54064,7 +54064,7 @@ Transform:
   m_GameObject: {fileID: 1509007806}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 201.5, y: 3.4, z: -1.9}
+  m_LocalPosition: {x: 201.5, y: 3.47, z: -1.7906268}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -54082,7 +54082,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099999905
+  sink: 0.03
 --- !u!114 &1509007809
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -54201,7 +54201,7 @@ Transform:
   m_GameObject: {fileID: 1510905875}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 324.30002, y: 9.099999, z: -1.9}
+  m_LocalPosition: {x: 324.30002, y: 9.17, z: -1.729974}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -54219,7 +54219,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.10000038
+  sink: 0.03
 --- !u!114 &1510905878
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -54336,7 +54336,7 @@ Transform:
   m_GameObject: {fileID: 1513526920}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 111.600006, y: -0.26, z: -1.9}
+  m_LocalPosition: {x: 111.600006, y: -0.03, z: -1.7780693}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -54354,7 +54354,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26
+  sink: 0.03
 --- !u!114 &1513526923
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -55544,7 +55544,7 @@ Transform:
   m_GameObject: {fileID: 1547008293}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 161.90001, y: 23.9, z: -1.9}
+  m_LocalPosition: {x: 161.90001, y: 23.97, z: -1.7478733}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -55562,7 +55562,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.10000038
+  sink: 0.03
 --- !u!114 &1547008296
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -55866,7 +55866,7 @@ Transform:
   m_GameObject: {fileID: 1554472870}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 100, y: 4.42, z: -1.9}
+  m_LocalPosition: {x: 100, y: 4.5699997, z: -1.7751446}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -55884,7 +55884,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.17999983
+  sink: 0.03
 --- !u!114 &1554472873
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56264,7 +56264,7 @@ Transform:
   m_GameObject: {fileID: 1563888469}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 332, y: 1.9, z: -1.9}
+  m_LocalPosition: {x: 332, y: 1.97, z: -1.7710476}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -56282,7 +56282,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.100000024
+  sink: 0.03
 --- !u!114 &1563888472
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56738,7 +56738,7 @@ Transform:
   m_GameObject: {fileID: 1578733205}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 173.5, y: 24.9, z: -1.9}
+  m_LocalPosition: {x: 173.5, y: 24.97, z: -1.724303}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -56756,7 +56756,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.10000038
+  sink: 0.03
 --- !u!114 &1578733208
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56963,7 +56963,7 @@ Transform:
   m_GameObject: {fileID: 1581340694}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 59.4, y: -0.26, z: -1.9}
+  m_LocalPosition: {x: 59.4, y: -0.03, z: -1.7765026}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -56981,7 +56981,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26
+  sink: 0.03
 --- !u!114 &1581340697
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -57527,7 +57527,7 @@ Transform:
   m_GameObject: {fileID: 1600200554}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.4999995, y: -0.26, z: -1.9}
+  m_LocalPosition: {x: -1.4999995, y: -0.03, z: -1.7704806}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -57545,7 +57545,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26
+  sink: 0.03
 --- !u!114 &1600200557
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -58240,7 +58240,7 @@ Transform:
   m_GameObject: {fileID: 1614812964}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 4.3000007, y: -0.18, z: -1.9}
+  m_LocalPosition: {x: 4.3000007, y: -0.03, z: -1.7785664}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -58258,7 +58258,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.18
+  sink: 0.03
 --- !u!114 &1614812967
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -58480,7 +58480,7 @@ Transform:
   m_GameObject: {fileID: 1637114104}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 126.100006, y: 24.82, z: -1.9}
+  m_LocalPosition: {x: 126.100006, y: 24.97, z: -1.7724357}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -58498,7 +58498,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1800003
+  sink: 0.03
 --- !u!114 &1637114107
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -58891,7 +58891,7 @@ Transform:
   m_GameObject: {fileID: 1645314487}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 39.100002, y: 6.82, z: -1.9}
+  m_LocalPosition: {x: 39.100002, y: 6.97, z: -1.7767301}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -58909,7 +58909,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.17999983
+  sink: 0.03
 --- !u!114 &1645314490
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -59515,7 +59515,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: dfddce9c4a769204bb766d666e2a4086, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.9
+      value: -1.8765361
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: dfddce9c4a769204bb766d666e2a4086, type: 3}
       propertyPath: m_LocalRotation.w
@@ -61300,7 +61300,7 @@ Transform:
   m_GameObject: {fileID: 1707801630}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 301.1, y: -14.1, z: -1.9}
+  m_LocalPosition: {x: 301.1, y: -14.03, z: -1.7472286}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -61318,7 +61318,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.10000038
+  sink: 0.03
 --- !u!114 &1707801633
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -63752,7 +63752,7 @@ Transform:
   m_GameObject: {fileID: 1771785319}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 127.100006, y: 24.9, z: -1.9}
+  m_LocalPosition: {x: 127.100006, y: 24.97, z: -1.7245202}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -63770,7 +63770,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.10000038
+  sink: 0.03
 --- !u!114 &1771785322
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -64024,7 +64024,7 @@ Transform:
   m_GameObject: {fileID: 1778194340}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 114.50001, y: -0.1, z: -1.9}
+  m_LocalPosition: {x: 114.50001, y: -0.03, z: -1.7766025}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -64042,7 +64042,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1
+  sink: 0.03
 --- !u!114 &1778194343
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -64319,7 +64319,7 @@ Transform:
   m_GameObject: {fileID: 1789928897}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 13.000001, y: 3.4199998, z: -1.9}
+  m_LocalPosition: {x: 13.000001, y: 3.57, z: -1.7892311}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -64337,7 +64337,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.18000007
+  sink: 0.03
 --- !u!114 &1789928900
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -65306,7 +65306,7 @@ Transform:
   m_GameObject: {fileID: 1804792165}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 185.1, y: -4.1, z: -1.9}
+  m_LocalPosition: {x: 185.1, y: -4.03, z: -1.726141}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -65324,7 +65324,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099999905
+  sink: 0.03
 --- !u!114 &1804792168
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -65793,7 +65793,7 @@ Transform:
   m_GameObject: {fileID: 1816434716}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 22.7, y: 0.4999999, z: -1.9}
+  m_LocalPosition: {x: 22.7, y: 0.56999993, z: -1.7260213}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -65811,7 +65811,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.099999994
+  sink: 0.03
 --- !u!114 &1816434719
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -67678,7 +67678,7 @@ Transform:
   m_GameObject: {fileID: 1886534025}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 207.3, y: 14.74, z: -1.9}
+  m_LocalPosition: {x: 207.3, y: 14.97, z: -1.7718885}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -67696,7 +67696,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26000023
+  sink: 0.03
 --- !u!114 &1886534028
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -68147,7 +68147,7 @@ Transform:
   m_GameObject: {fileID: 1902621523}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 10.1, y: -0.1, z: -1.9}
+  m_LocalPosition: {x: 10.1, y: -0.03, z: -1.7709486}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -68165,7 +68165,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1
+  sink: 0.03
 --- !u!114 &1902621526
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -68328,7 +68328,7 @@ Transform:
   m_GameObject: {fileID: 1904257829}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 149.3, y: 26.4, z: -1.9}
+  m_LocalPosition: {x: 149.3, y: 26.47, z: -1.7794809}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -68346,7 +68346,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.10000038
+  sink: 0.03
 --- !u!114 &1904257832
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -70033,7 +70033,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 69fd7517bdcf31a4495307ee353d5228, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.9
+      value: -1.8278207
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 69fd7517bdcf31a4495307ee353d5228, type: 3}
       propertyPath: m_LocalRotation.w
@@ -70697,7 +70697,7 @@ Transform:
   m_GameObject: {fileID: 1970579257}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 300.1, y: -14.18, z: -1.9}
+  m_LocalPosition: {x: 300.1, y: -14.03, z: -1.7764094}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -70715,7 +70715,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1800003
+  sink: 0.03
 --- !u!114 &1970579260
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -72040,7 +72040,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: dfddce9c4a769204bb766d666e2a4086, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.9
+      value: -1.8817518
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: dfddce9c4a769204bb766d666e2a4086, type: 3}
       propertyPath: m_LocalRotation.w
@@ -72280,7 +72280,7 @@ Transform:
   m_GameObject: {fileID: 2013302249}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 230.50002, y: 37.82, z: -1.9}
+  m_LocalPosition: {x: 230.50002, y: 37.97, z: -1.7999308}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -72298,7 +72298,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.1800003
+  sink: 0.03
 --- !u!114 &2013302252
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -72539,7 +72539,7 @@ Transform:
   m_GameObject: {fileID: 2019884058}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 204.40001, y: 6.82, z: -1.9}
+  m_LocalPosition: {x: 204.40001, y: 6.97, z: -1.7776153}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -72557,7 +72557,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.17999983
+  sink: 0.03
 --- !u!114 &2019884061
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -72676,7 +72676,7 @@ Transform:
   m_GameObject: {fileID: 2031176972}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 102.9, y: -0.26, z: -1.9}
+  m_LocalPosition: {x: 102.9, y: -0.03, z: -1.7720549}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -72694,7 +72694,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26
+  sink: 0.03
 --- !u!114 &2031176975
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74153,7 +74153,7 @@ Transform:
   m_GameObject: {fileID: 2094423518}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 276.90002, y: 43.74, z: -1.9}
+  m_LocalPosition: {x: 276.90002, y: 43.97, z: -1.7758245}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -74171,7 +74171,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.25999832
+  sink: 0.03
 --- !u!114 &2094423521
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74729,7 +74729,7 @@ Transform:
   m_GameObject: {fileID: 2108907638}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -10.2, y: 5.74, z: -1.9}
+  m_LocalPosition: {x: -10.2, y: 5.97, z: -1.7929456}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -74747,7 +74747,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26000023
+  sink: 0.03
 --- !u!114 &2108907641
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -75678,7 +75678,7 @@ Transform:
   m_GameObject: {fileID: 2134226834}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 129, y: 24.74, z: -1.9}
+  m_LocalPosition: {x: 129, y: 24.97, z: -1.770354}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -75696,7 +75696,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e562a088fa6708c4c96cbd1c053df5d2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CrimsonVeil.Runtime::CrimsonVeil.World.GroundAnchor
-  sink: 0.26000023
+  sink: 0.03
 --- !u!114 &2134226837
 MonoBehaviour:
   m_ObjectHideFlags: 0

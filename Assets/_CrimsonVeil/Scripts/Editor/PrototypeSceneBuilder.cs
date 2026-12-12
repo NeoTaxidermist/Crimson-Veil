@@ -177,18 +177,20 @@ namespace CrimsonVeil.EditorTools
                 F.Column(new Vector3(x, x > 30f && x < 43f ? 7f : 0f, 1.7f), LevelLayer.Playfield, 5f, true, (int)x).transform.SetParent(deco, true);
 
             // ---------------------------------------------------------------- decoration: foreground
-            // Foreground grass grows on the ground under it (never hanging in the air over a pit) and is rooted
-            // in the front lip of that ground — the same depth as the rock — so it moves with the ground at any
-            // camera angle instead of sliding against it in parallax. Roots sink a little into the lip.
+            // Foreground grass grows on the ground under it (never hanging in the air over a pit), on its top
+            // right behind the front lip — the same depth as the rock — so it moves with the ground at any
+            // camera angle instead of sliding against it in parallax. (v0.253.0) Its roots sit just under the
+            // top (GroundAnchor.RootSink), its whole foot behind the front face: sunk 10-26 cm in the lip it
+            // hung over the face ("Ta trava vyrusta divne z boku prostredi").
             Physics.SyncTransforms();
             for (int i = 0; i < 124; i++)
             {
                 float gx = -16f + i * 2.9f;
                 if (gx < TestRoomRight + 1.5f) continue;   // (no grass in the test room)
                 if (!GroundSpan(gx, 1.5f, out float gy, out float span)) continue;
-                OnLip(F.Grass(new Vector3(gx, gy - 0.1f - (i % 3) * 0.08f, 0f), LevelLayer.Foreground, 100 + i, span, new Vector2(0.6f, 2.1f), Mathf.RoundToInt(40 * span / 3.4f), null, 0.07f), gx, deco);
+                OnLip(F.Grass(new Vector3(gx, gy - GroundAnchor.RootSink, 0f), LevelLayer.Foreground, 100 + i, span, new Vector2(0.6f, 2.1f), Mathf.RoundToInt(40 * span / 3.4f), null, 0.07f), gx, deco);
                 if (i % 4 == 1 && GroundSpan(gx + 1f, 1f, out float fy, out _))
-                    OnLip(F.Fern(new Vector3(gx + 1f, fy - 0.1f, 0f), LevelLayer.Foreground, 400 + i, 2.2f, 11), gx + 1f, deco);
+                    OnLip(F.Fern(new Vector3(gx + 1f, fy - GroundAnchor.RootSink, 0f), LevelLayer.Foreground, 400 + i, 2.2f, 11), gx + 1f, deco);
                 // Thorny brambles and dry seed-heads between the grass tufts (key art density).
                 string fgModel = i % 8 == 3 ? "Bramble" : "Weeds";
                 float fgScale = 1.1f + 0.15f * (i % 3);
@@ -348,12 +350,13 @@ namespace CrimsonVeil.EditorTools
 
         /// <summary>
         /// Depth of the front lip of the terrain under x (just behind its front face), or the play plane's
-        /// front edge when there is none. Foreground plants rooted here stay glued to the ground in parallax.
+        /// front edge when there is none. Foreground plants stand right behind it with their whole foot and so
+        /// stay glued to the ground in parallax.
         /// </summary>
         public static float LipZ(float x)
             => GroundAnchor.FindGround(x, 60f, out _, out var block) ? GroundAnchor.LipZ(block) : -1.9f;
 
-        /// <summary>Roots a foreground plant in the ground lip with a <see cref="GroundAnchor"/>, so it also
+        /// <summary>Roots a foreground plant on the ground behind its lip with a <see cref="GroundAnchor"/>, so it also
         /// stays there when the level is edited later.</summary>
         static GameObject OnLip(GameObject go, float x, Transform parent)
         {

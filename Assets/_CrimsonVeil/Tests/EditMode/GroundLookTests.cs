@@ -90,13 +90,21 @@ namespace CrimsonVeil.Tests
         }
 
         [Test]
-        public void TheRowsOfATop_GetLighterFromTheFrontToTheBack()
+        public void TheGrassOfATop_GetsLighterFromTheFrontToTheBack()
         {
-            var tone = new Dictionary<string, float>();
-            TerrainBlock.GrassRows(5, 12f, 4f, 14f, 1f, (name, mesh, at) => tone[name] = mesh.colors.Average(c => Tone(c)));
-            Assert.AreEqual(3, tone.Count);
-            Assert.Less(tone["GrassFront"], tone["GrassMid"], "the front row is the darkest");
-            Assert.Less(tone["GrassMid"], tone["GrassBack"], "the back row the lightest: the rows part in depth");
+            // (one field over the whole top since v0.253.0 - GrassFieldTests; three rows before)
+            var front = new List<float>();
+            var back = new List<float>();
+            TerrainBlock.GrassOver(5, 12f, 4f, 14f, 1f, 0f, (name, mesh, at) =>
+            {
+                var v = mesh.vertices;
+                var col = mesh.colors;
+                for (int i = 0; i < v.Length; i++) (v[i].z < -1f ? front : v[i].z > 1f ? back : null)?.Add(Tone(col[i]));
+                Object.DestroyImmediate(mesh);
+            });
+            Assert.Greater(front.Count, 100);
+            Assert.Greater(back.Count, 100);
+            Assert.Less(front.Average(), back.Average() * 0.8f, "the front is the darkest, the back the lightest: the field parts in depth");
         }
 
         [Test]
@@ -202,7 +210,7 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(LevelKitMaterials.GrassTip.r, m.GetColor("_BaseColor").r, 1e-4f);
             Assert.Greater(LevelKitMaterials.GrassTip.r, 0.2f, "a pale tip is a clear grey (the whole clump was 0.02 before)");
             float darkestRoot = LevelKitMaterials.GrassTip.r * TerrainBlock.GrassFrontTone * 0.5f * ProceduralMeshes.GrassRootTone * ProceduralMeshes.GrassShadedEdge;
-            Assert.Less(darkestRoot, 0.02f, "and the foot of the front row is still ink-black");
+            Assert.Less(darkestRoot, 0.02f, "and the foot of the grass at the front is still ink-black");
         }
 
         [Test]

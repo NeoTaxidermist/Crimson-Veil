@@ -52,7 +52,7 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(-1.5f, box.center.y, 1e-4f, "top of the collider is the walkable top");
             var gen = go.transform.Find("__Generated");
             Assert.IsNotNull(gen.Find("Body"));
-            var grass = gen.Find("GrassFront").GetComponent<MeshFilter>().sharedMesh;
+            var grass = gen.Find("Grass0").GetComponent<MeshFilter>().sharedMesh;
             Assert.LessOrEqual(grass.bounds.max.x, 3.5f + 1e-3f, "grass never overhangs the right edge");
             Assert.GreaterOrEqual(grass.bounds.min.x, -3.5f - 1e-3f, "nor the left edge");
         }
@@ -76,10 +76,10 @@ namespace CrimsonVeil.Tests
         {
             var go = new GameObject("Block");
             var block = go.AddComponent<TerrainBlock>();
-            block.width = 6f; block.height = 2f;
+            block.width = 20f; block.height = 2f;
             block.Rebuild();
             var first = Meshes(go);
-            Assert.That(first.Length, Is.GreaterThanOrEqualTo(5), "its body, three rows of grass, its roots");
+            Assert.That(first.Length, Is.GreaterThanOrEqualTo(5), "its body, its grass in three pieces, its roots");
             block.Rebuild();
             foreach (var m in first) Assert.That(m == null, "rebuilt, its old meshes are gone");
             var second = Meshes(go);

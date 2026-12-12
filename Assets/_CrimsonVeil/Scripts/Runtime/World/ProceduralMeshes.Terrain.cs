@@ -261,7 +261,9 @@ namespace CrimsonVeil.World
             return !(neg && pos);
         }
 
-        /// <summary>Hanging roots / dead grass, growing downward from y = 0 (uv2.y = wind weight, 1 at the tip).</summary>
+        /// <summary>Hanging roots / dead grass, growing downward from y = 0 (uv2.y = wind weight, 1 at the tip).
+        /// Never behind z = 0: hung before a face they do not dip into it (until v0.253.0 they wandered 5 cm each
+        /// way in depth, and on a block's front face showed as broken dashes).</summary>
         public static Mesh HangingRoots(int seed, int strands, float width, Vector2 lengthRange)
         {
             var rnd = new System.Random(seed);
@@ -278,7 +280,7 @@ namespace CrimsonVeil.World
                 for (int s = 0; s <= segs; s++)
                 {
                     float t = (float)s / segs;
-                    var c = new Vector3(x0 + curl * t * t, -len * t, R(-0.05f, 0.05f));
+                    var c = new Vector3(x0 + curl * t * t, -len * t, -R(0f, 0.05f));
                     float half = w * 0.5f * (1f - t * 0.9f);
                     // (tones, v0.252.0: the grass material now reads them)
                     float lit = Mathf.Lerp(0.22f, 0.5f, t);

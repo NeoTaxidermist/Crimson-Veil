@@ -21,11 +21,11 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Stav:** hotovo ve v0.251.0 (pád na záda nebo na obličej, rubáš, potemnění, kokon, poklek, vstání). Uživatel ještě neviděl; celý PlayMode se pustí po schválení vzhledu. Poznámky: `Docs/claude/hero-death-rebirth.md`.
 - **Otevřené otázky** jsou níže v sekci „Čeká na rozhodnutí uživatele“: délka smrti a kokon po pádu do propasti.
 
-### Plastičtější tráva a terén, i ve zkušební místnosti · L  [hotovo ve v0.252.0, čeká na posouzení uživatelem]
+### Plastičtější tráva a terén, i ve zkušební místnosti · L  [hotovo ve v0.252.0, tráva opravená ve v0.253.0, čeká na posouzení uživatelem]
 - **Co:** lepší textury trávy a terénu, aby nepůsobily ploše. Týká se úrovní i zkušební místnosti a hal bossů (šedé kvádry).
 - **Proč:** uživatel 2026-12-11: „A taky chci aby vylepsi textury travy a obecne terenu. Prijde mi to takove ploche. Tim myslim i v te testovaci mistnosti.“
 - **Dopady:** `Shaders/Silhouette.shader`, materiály stavebnice (`LevelKitMaterials`), `TerrainBlock`, `ProceduralMeshes`, výkon na telefonu, testy `World`. Souvisí s položkou „Tráva v místnostech bossů“ níže.
-- **Stav:** hotovo ve v0.252.0. Skála, kvádry zkušební místnosti a podlahy hal jsou z lícovaných kamenů s měsíčním světlem pod horní hranou, zeď za postavami má velké slabé kameny, tráva má tóny a hladká stébla. Uživatel ještě neviděl. Celý PlayMode se pustí po schválení vzhledu.
+- **Stav:** hotovo ve v0.252.0. Skála, kvádry zkušební místnosti a podlahy hal jsou z lícovaných kamenů s měsíčním světlem pod horní hranou, zeď za postavami má velké slabé kameny, tráva má tóny a hladká stébla. Uživatel 2026-12-12 k trávě: „Ta trava vyrusta divne z boku prostredi. A je si necridka a jen ve trech pruzich.“ Opraveno ve v0.253.0: tráva je jedno hustší pole na vršku a nic neroste z líce (`Docs/claude/grass-field.md`). Ke kamennému vzhledu se uživatel ještě nevyjádřil. Celý PlayMode se pustí po schválení vzhledu.
 - **Odloženo:** „Nová země a tráva: změřit cenu na telefonu“ v sekci „Mělo by se“ a „Kamenný vzhled i pro rekvizity a vzdálené vrstvy“ v sekci „Mohlo by se“.
 - **Odkazy:** `Docs/claude/ground-look.md`, `Shaders/Silhouette.shader` (`_GROUND_ON`), `LevelKitMaterials.GroundLook`, `GroundLookTests`, `GroundLookPlayTests`.
 
@@ -235,9 +235,10 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 - **Proč:** uživatel 2026-12-11: „dej mi volitelnou moznost zapnout travu v mistostech bosu. Potrebuju mit moznost to ted pro testovani designu zapnout a vypnout i ma telefonu.“
 - **Dopady, pokud tráva zůstane:**
   - **Čitelnost v tuši:** Smrtčiny ruce jsou v trávě černé na černé a vidět jsou hlavně jejich karmínové nehty. Totéž je potřeba projít u výstrah ostatních bossů, které leží na podlaze, a u karmínových kapek.
-  - **Přední hrana:** přední řada trávy přesahuje přes hranu podlahy (kořeny až 12 cm pod vrškem), stejně jako na blocích v úrovních.
+  - **Přední hrana:** od v0.253.0 tráva začíná 15 cm za hranou podlahy a přes hranu nic nepřesahuje (dřív přední řada přesahovala, kořeny až 12 cm pod vrškem).
   - **Výkon:** asi 1 480 stébel a 15 tisíc trojúhelníků navíc. Na telefonu neměřeno.
   - **Od v0.252.0:** stéblo má 8 dílů místo 5, tedy asi 24 tisíc trojúhelníků. Tráva už není černá silueta, špičky jsou šedé. Čitelnost výstrah bossů v trávě je proto potřeba projít znovu.
+  - **Od v0.253.0:** tráva je jedno pole přes celou podlahu místo tří řad: 3 444 stébel, 30 tisíc trojúhelníků, pět kusů. V dráze postav je snížená na 60 %. Na telefonu neměřeno.
 - **Stav:** přepínač hotový a otestovaný, výchozí stav vypnuto (APK v0.250.0). Uživatel 2026-12-11 na otázku, jestli má tráva zůstat: „Zatim nechat“. Přepínač tedy zůstává, jak je. Natrvalo se tráva nedělá a neodstraňuje se, dokud uživatel neřekne konečné slovo. Čitelnost výstrah v tuši se bude řešit, až když tráva zůstane natrvalo.
 - **Odkazy:** `Docs/claude/boss-hall-grass.md`, `World/HallGrass.cs`, `PauseMenu.Grass`, `GameSettings.BossGrass`.
 
@@ -456,13 +457,13 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ### Nová země a tráva: změřit cenu na telefonu · S  [návrh od v0.252.0]
 - **Co:** změřit na telefonu, co stojí kamenný vzhled země a hustší síť trávy z v0.252.0, a podle výsledku ubrat.
-- **Proč:** vzhled jsem ladil jen na počítači. Země čte tři textury navíc (jednou zrno, dvakrát praskliny) a v halách bossů je čte i celá zeď za postavami. Stéblo má 8 dílů místo 5: v ruinách 294 tisíc trojúhelníků trávy místo 183 tisíc v celé úrovni.
+- **Proč:** vzhled jsem ladil jen na počítači. Země čte tři textury navíc (jednou zrno, dvakrát praskliny) a v halách bossů je čte i celá zeď za postavami. Stéblo má 8 dílů místo 5: v ruinách 294 tisíc trojúhelníků trávy místo 183 tisíc v celé úrovni. Od v0.253.0 je tráva pole přes celý vršek (asi 85 stébel na metr šířky místo 37): tráva a rostliny v ruinách mají 374 tisíc trojúhelníků.
 - **Dopady:** kdyby to telefon nestíhal, jde ubrat bez změny vzhledu zblízka:
   - zeď za postavami bez kamenů (`TestWall`);
-  - stébla zadní řady z méně dílů;
+  - řidší pole trávy (`TerrainBlock.GrassTuftsPerDensity`) nebo stébla z méně dílů;
   - vzhled země vypnutý v nižší kvalitě (souvisí s položkou „Nižší kvalita pro slabší telefony“).
-- **Stav:** neměřeno. APK v0.252.0 je k vyzkoušení.
-- **Odkazy:** `Docs/claude/ground-look.md`, `ProceduralMeshes.GrassSegments`, `LevelKitMaterials.TestWall`.
+- **Stav:** neměřeno. APK v0.253.0 je k vyzkoušení.
+- **Odkazy:** `Docs/claude/ground-look.md`, `Docs/claude/grass-field.md`, `ProceduralMeshes.GrassSegments`, `TerrainBlock.GrassTuftsPerDensity`, `LevelKitMaterials.TestWall`.
 
 ### Zadrhnutí při prvním objevení hrdiny · S  [návrh]
 - **Co:** první vytvoření nového hrdiny v editoru trvá ~4,8 s (načtení sítě 176 tisíc vrcholů, kompilace shaderu), každé další ~0,16 s (`Awake`: dvakrát `BakeMesh` celé sítě v `HeroAnimator.SetupContacts` a `SetupBodyPoints`).

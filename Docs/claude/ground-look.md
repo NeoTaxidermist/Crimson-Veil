@@ -36,8 +36,8 @@ rebuilt at run time.
 `ProceduralMeshes.Grass`: 8 pieces a blade (`GrassSegments`; with 5 a leaning blade's joints turned 10 degrees and
 showed as kinks, now under 7), drawn to a point, and vertex tones: `GrassToneAt(t)` from `GrassRootTone` 0.2 at the
 root to 1 at the tip, each blade its own tone (one in six dry and pale), the edge turned from the moon
-`GrassShadedEdge` 0.55 of the lit one. `TerrainBlock.GrassRows` gives the rows 0.62 / 0.8 / 1 from the front to the
-back. `GrassInk.mat` has `_VertexTint` 1 and its colour is the palest tip (`LevelKitMaterials.GrassTip`, 0.3; it was
+`GrassShadedEdge` 0.55 of the lit one. The grass of a top gets lighter from the front (0.62) to the back (1): three rows
+until v0.253.0, one field since (`TerrainBlock.GrassOver`, see [grass-field.md](grass-field.md)). `GrassInk.mat` has `_VertexTint` 1 and its colour is the palest tip (`LevelKitMaterials.GrassTip`, 0.3; it was
 0.02 for the whole clump). **Every mesh that wears GrassInk needs tones** - ferns and hanging roots got them; a mesh
 without vertex colours would come out the palest grey.
 
@@ -69,5 +69,7 @@ v0.251.0 were kept in the session's scratchpad (`readme/terrain_before`).
 - A stone's face is even inside (only the material's grain); stones are irregular polygons, not dressed blocks.
 - The cost on the phone was not measured (three more texture reads on the ground and, in the halls, on the whole
   backdrop). The grass has 8 pieces a blade instead of 5: 60 % more triangles (the ruins: 294 thousand instead
-  of 183 thousand in the whole level, a part of it in view).
-- The user has not seen it yet; the whole PlayMode run waits for the approval of the look.
+  of 183 thousand in the whole level, a part of it in view). Since v0.253.0 (a field instead of three rows):
+  374 thousand, see [grass-field.md](grass-field.md).
+- The user saw the grass (2026-12-12: it grew out of the side, sparse, in three strips; fixed in v0.253.0) and has
+  said nothing of the stone yet. The whole PlayMode run waits for the approval of the look.

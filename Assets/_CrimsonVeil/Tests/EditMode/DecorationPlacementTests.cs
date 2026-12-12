@@ -49,14 +49,15 @@ namespace CrimsonVeil.Tests
         }
 
         [Test]
-        public void EditorPlacedGrass_InTheForeground_TakesRootInTheLip()
+        public void EditorPlacedGrass_InTheForeground_StandsOnTheTopBehindTheLip()
         {
             var grass = LevelKitCatalog.Place(LevelKitCatalog.Find("Grass"), new Vector3(0.5f, 4f, 0f), LevelLayer.Foreground, null);
             var anchor = grass.GetComponent<GroundAnchor>();
             Assert.IsNotNull(anchor, "ground plants carry an anchor");
             Assert.IsTrue(anchor.OnGround);
             Assert.AreEqual(2f - anchor.sink, grass.transform.position.y, 0.02f, "dropped onto the floor top");
-            Assert.That(grass.transform.position.z, Is.InRange(-2f, -1.8f), "rooted in the front lip, not at the foreground depth");
+            // (behind the lip by its own foot's depth: its blades stand 15 cm each way - see GrassFieldTests)
+            Assert.That(grass.transform.position.z, Is.InRange(-2f + GroundAnchor.LipMargin, -1.6f), "on the top behind the front lip, not at the foreground depth");
         }
 
         [Test]
@@ -79,7 +80,7 @@ namespace CrimsonVeil.Tests
             Assert.AreEqual(1.2f, fern.transform.position.z, 1e-3f, "behind the play plane it keeps its depth on the top");
             LevelKitFactory.ApplyLayer(fern, LevelLayer.Foreground);
             anchor.Snap();
-            Assert.That(fern.transform.position.z, Is.InRange(-2f, -1.8f));
+            Assert.That(fern.transform.position.z, Is.InRange(-2f + GroundAnchor.LipMargin, -1.5f));
             LevelKitFactory.ApplyLayer(fern, LevelLayer.Mid);
             float midZ = fern.transform.position.z;
             anchor.Snap();
@@ -96,14 +97,15 @@ namespace CrimsonVeil.Tests
         }
 
         [Test]
-        public void TerrainGrass_GrowsFromTheFrontLip_AndCoversTheTop()
+        public void TerrainGrass_GrowsOnTheTop_BehindTheFrontLip_AndCoversIt()
         {
             var block = LevelKitFactory.Terrain(new Vector3(20f, 0f, 0f), 6f, 2f).GetComponent<TerrainBlock>();
             var gen = block.transform.Find("__Generated");
-            var front = gen.Find("GrassFront");
-            Assert.LessOrEqual(front.localPosition.z, -block.depth * 0.5f + 0.2f, "no bare top face in front of the grass");
-            Assert.IsNotNull(gen.Find("GrassMid"), "a middle row fills the top between front and back");
-            Assert.Less(front.GetComponent<MeshFilter>().sharedMesh.bounds.min.y, -0.03f, "roots sink into the edge, no seam");
+            Assert.IsNull(gen.Find("GrassFront"), "no row on the lip (until v0.253.0 a tenth of its blades grew out of the front face)");
+            var grass = gen.Find("Grass0").GetComponent<MeshFilter>().sharedMesh.bounds;
+            Assert.That(grass.min.z, Is.InRange(-block.depth * 0.5f + TerrainBlock.GrassLipInset - 1e-3f, -block.depth * 0.5f + 0.4f), "its first roots a step behind the lip");
+            Assert.Greater(grass.max.z, block.depth * 0.5f - 0.5f, "and it fills the top to its back");
+            Assert.That(grass.min.y, Is.InRange(-0.05f, -0.01f), "roots sink into the top, no seam");
         }
     }
 }

@@ -5,6 +5,20 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.256.0] – 2026-12-12
+### Změněno
+- **Břečťan je tmavší a hezčí** (uživatel: „Brectan tmavsi a hezci.“). Vzhled čeká na posouzení uživatelem.
+  - **List:** místo světlého hranatého útržku je to list břečťanu s pěti laloky: dlouhý lalok na špičce, jeden na každé straně a dva malé u řapíku, které tvoří srdčitou bázi. Mezi laloky je list vykrojený.
+  - **Barva:** list je přeložený podle střední žilky. Polovina odvrácená od měsíce je tuš, tmavší než kámen. Polovina k měsíci je šedá: u listů vzadu jako kámen, u listů vpředu o něco světlejší. Střed listu u řapíku je tmavý. Žádná část listu už není tak světlá, jako byly listy ve v0.255.0.
+  - **Zavěšení:** list visí na krátkém řapíku špičkou k zemi, už nesedí přímo na stonku.
+  - **Stonky:** jsou tenčí a vedou v plynulých obloucích, už se nelámou.
+  - **Velikost a počet:** největší listy mají 18 cm místo 15 cm a je jich asi o čtvrtinu méně.
+  - **Cena:** 79 tisíc trojúhelníků v celých ruinách místo 57 tisíc (list má 9 trojúhelníků místo 4). Na telefonu neměřeno.
+### Testy
+- `IvyTests`: test listů přepsaný na nový tvar (`ItsLeaves_HaveFiveLobesOnAStalk_AreLargerNearTheLip_AndOnlyTheyFlutter`) a nový test tónů (`ItsLeaves_AreDark_FoldedAlongTheMidrib_TheHalfToTheMoonTheLighter`): stinná polovina je tmavší než kámen, polovina k měsíci je světlejší, nic není tak světlé jako dřív.
+- EditMode celý 869 z 869. PlayMode cíleně `GroundLookPlayTests`, `HallGrassPlayTests` a `LevelExtensionPlayTests`: 18 z 18. Celý PlayMode se pustí, až uživatel vzhled schválí.
+- Snímky ze hry ve Full HD v pravých barvách i v tuši, vedle snímků z v0.255.0.
+
 ## [0.255.0] – 2026-12-12
 ### Přidáno
 - **Břečťan na bocích kamenných bloků** (uživatel: „Muzem udwlat u nejake popinave veci na bok tech kamenych bloku? Neco jako brectan?“). Vzhled čeká na posouzení uživatelem.

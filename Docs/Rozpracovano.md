@@ -282,6 +282,11 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.256.0, větev `newPolish`: břečťan tmavší a hezčí** (uživatel 2026-12-12 k v0.255.0: „Brectan tmavsi a hezci.“):
+    - **Hotovo:** list má pět laloků a srdčitou bázi, visí na řapíku špičkou k zemi a je přeložený podle střední žilky (jedna polovina tuš, druhá šedá od měsíce). Stonky jsou tenčí a plynulé. V ruinách 79 tisíc trojúhelníků (dřív 57 tisíc). Popis: `Docs/claude/ivy.md`.
+    - **Čeká na uživatele:** posoudit vzhled ze snímků (`C:\_ClaudeAI\unity\shots\brectan_tmavsi_1_pred_po.png`, `brectan_tmavsi_2_hra.png`, `brectan_tmavsi_3_tus.png`) a na telefonu z APK v0.256.0.
+    - **Neověřeno:** výkon na telefonu. Celý PlayMode po břečťanu neběžel (jen cílené třídy), pustí se po schválení vzhledu.
+    - **Testy:** EditMode celý 869 z 869, PlayMode cíleně 18 z 18 (`GroundLookPlayTests`, `HallGrassPlayTests`, `LevelExtensionPlayTests`).
   - **v0.255.0, větev `newPolish`: břečťan na bocích kamenných bloků** (uživatel 2026-12-12: „Muzem udwlat u nejake popinave veci na bok tech kamenych bloku? Neco jako brectan?“):
     - **Hotovo:** z horní hrany bloků visí po přední stěně břečťan (tmavé stonky, světlé listy, listy se hýbou ve větru). V ruinách na 48 z 66 bloků, 57 tisíc trojúhelníků. Popis a pasti: `Docs/claude/ivy.md`.
     - **Čeká na uživatele:** posoudit vzhled ze snímků (`C:\_ClaudeAI\unity\shots\brectan_1_pred_po.png`, `brectan_2_mista.png`, `brectan_3_tus.png`) a na telefonu z APK v0.255.0. Nabídnuto: pár karmínových listů mezi šedými.

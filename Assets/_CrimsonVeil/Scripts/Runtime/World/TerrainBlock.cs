@@ -111,7 +111,7 @@ namespace CrimsonVeil.World
 
         /// <summary>The ivy of a front face (v0.255.0): how far down its leaders creep on a block and on a wall (m),
         /// its largest leaves (m), and the lowest and the narrowest block that carries any (m).</summary>
-        public const float IvyReach = 1.9f, IvyWallReach = 2.8f, IvyLeaf = 0.15f, IvyLowest = 0.8f, IvyNarrowest = 1.2f;
+        public const float IvyReach = 1.9f, IvyWallReach = 2.8f, IvyLeaf = 0.18f, IvyLowest = 0.8f, IvyNarrowest = 1.2f;
         /// <summary>A block at least this high is a wall: its ivy creeps further down (m).</summary>
         public const float IvyWallFrom = 6f;
         /// <summary>How far before the face the ivy and the roots lie at the lip (m), and how much clear of the

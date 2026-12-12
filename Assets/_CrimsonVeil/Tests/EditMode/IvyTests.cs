@@ -39,26 +39,41 @@ namespace CrimsonVeil.Tests
 
         static bool IsLeaf(Vector2 uv) => uv.y > ProceduralMeshes.IvyLeafMark - 0.5f;
 
+        /// <summary>A leaf as it is laid (<see cref="ProceduralMeshes.IvyLeafVertices"/>): its stalk, then its left
+        /// half (foot, the lobe at its base, a notch, the lobe at its side, a notch, the tip) and its right half the
+        /// other way round.</summary>
         struct LeafOf
         {
-            public Vector3 foot, tip, lobeA, lobeB;
-            public float footTone, tipTone, toneA, toneB;
+            public Vector3 stem, foot, tip, baseL, notchL, sideL, notch2L, baseR, notchR, sideR, notch2R;
+            public float footToneL, sideToneL, tipToneL, footToneR, sideToneR, tipToneR, stalkTone;
+
+            public Vector2 Along => ((Vector2)(tip - foot)).normalized;
+            public float Length => Vector2.Distance(foot, tip);
+            /// <summary>The half whose lobe stands towards the moon (up and to +x), and the other one.</summary>
+            public bool LeftToTheMoon => Vector2.Dot((Vector2)(sideL - sideR), new Vector2(0.55f, 0.835f)) > 0f;
+            public float Lit => LeftToTheMoon ? sideToneL : sideToneR;
+            public float Shaded => LeftToTheMoon ? sideToneR : sideToneL;
+            public float LitFoot => LeftToTheMoon ? footToneL : footToneR;
         }
 
-        /// <summary>Its leaves: six vertices each, the foot first (uv.x 0), then a lobe, a notch, the tip, a notch, a lobe.</summary>
         static List<LeafOf> Leaves(Mesh m)
         {
             var v = m.vertices; var uv = m.uv; var col = m.colors;
             var leaves = new List<LeafOf>();
-            for (int i = 0; i + 5 < v.Length; i++)
+            for (int i = 0; i < v.Length;)
             {
-                if (!IsLeaf(uv[i]) || uv[i].x > 0.25f) continue;
+                if (!IsLeaf(uv[i])) { i++; continue; }
+                Assert.LessOrEqual(i + ProceduralMeshes.IvyLeafVertices, v.Length, "a whole leaf");
+                for (int k = 0; k < ProceduralMeshes.IvyLeafVertices; k++) Assert.IsTrue(IsLeaf(uv[i + k]), "a leaf's vertices lie together");
                 leaves.Add(new LeafOf
                 {
-                    foot = v[i], lobeA = v[i + 1], tip = v[i + 3], lobeB = v[i + 5],
-                    footTone = col[i].r, toneA = col[i + 1].r, tipTone = col[i + 3].r, toneB = col[i + 5].r,
+                    stem = (v[i] + v[i + 1]) * 0.5f, stalkTone = col[i].r,
+                    foot = v[i + 3], baseL = v[i + 4], notchL = v[i + 5], sideL = v[i + 6], notch2L = v[i + 7], tip = v[i + 8],
+                    notch2R = v[i + 10], sideR = v[i + 11], notchR = v[i + 12], baseR = v[i + 13],
+                    footToneL = col[i + 3].r, sideToneL = col[i + 6].r, tipToneL = col[i + 8].r,
+                    tipToneR = col[i + 9].r, sideToneR = col[i + 11].r, footToneR = col[i + 14].r,
                 });
-                i += 5;
+                i += ProceduralMeshes.IvyLeafVertices;
             }
             return leaves;
         }
@@ -79,12 +94,12 @@ namespace CrimsonVeil.Tests
                         Assert.Less(v[i].y, -0.004f, who + ": nothing of it over the lip");
                         Assert.That(Mathf.Abs(v[i].x), Is.LessThan(Width * 0.5f + 0.05f), who + ": nothing of it past the block's ends");
                     }
-                    // a stem is laid as pairs of vertices (its two edges), a leaf as six: the middle of every pair is
+                    // a stem is laid as pairs of vertices (its two edges), a leaf as fifteen: the middle of every pair is
                     // on the face (right under the lip the top's own unevenness, 2 cm, is let be)
                     int pairs = 0;
                     for (int i = 0; i + 1 < v.Length;)
                     {
-                        if (IsLeaf(uv[i])) { i += 6; continue; }
+                        if (IsLeaf(uv[i])) { i += ProceduralMeshes.IvyLeafVertices; continue; }
                         var mid = (v[i] + v[i + 1]) * 0.5f;
                         if (mid.y < -0.05f)
                             Assert.IsTrue(ProceduralMeshes.PointInPolygon(new Vector2(mid.x, mid.y), outline), who + ": a stem on the face, not in the air at " + mid);
@@ -94,7 +109,7 @@ namespace CrimsonVeil.Tests
                     Assert.Greater(pairs, 300, who);
                     Assert.Greater(m.bounds.max.y, -0.06f, who + ": it comes over the lip");
                     Assert.Less(m.bounds.min.y, -0.9f, who + ": and creeps well down the face");
-                    Assert.Greater(m.bounds.min.y, -(TerrainBlock.IvyReach + TerrainBlock.IvyLeaf + 0.05f), who + ": no further than its reach");
+                    Assert.Greater(m.bounds.min.y, -(TerrainBlock.IvyReach + TerrainBlock.IvyLeaf * 1.5f), who + ": no further than its reach and a leaf on its stalk");
                 }
         }
 
@@ -154,57 +169,99 @@ namespace CrimsonVeil.Tests
         }
 
         [Test]
-        public void ItsLeaves_HaveLobesAndTones_AreLargerNearTheLip_AndOnlyTheyFlutter()
+        public void ItsLeaves_HaveFiveLobesOnAStalk_AreLargerNearTheLip_AndOnlyTheyFlutter()
         {
             var m = Grow(1f);
             var v = m.vertices; var uv = m.uv; var wind = m.uv2; var col = m.colors;
             var leaves = Leaves(m);
-            Assert.Greater(leaves.Count, 8 * 40, "eight plants on 14 m, each with its leaves");
+            Assert.Greater(leaves.Count, 8 * 30, "eight plants on 14 m, each with its leaves");
 
-            float stemTone = 0f; int stems = 0;
             for (int i = 0; i < v.Length; i++)
             {
                 Assert.AreEqual(1f, col[i].a, 1e-4f, "not flagged as ground");
                 if (IsLeaf(uv[i]))
                 {
-                    if (uv[i].x < 0.25f) Assert.AreEqual(0f, wind[i].y, 1e-5f, "a leaf's foot holds to the stem");
+                    if (uv[i].x < 0.25f) Assert.AreEqual(0f, wind[i].y, 1e-5f, "a leaf's stalk and foot hold to the stem");
                     else if (uv[i].x > 0.75f) Assert.AreEqual(ProceduralMeshes.IvyTipWind, wind[i].y, 1e-5f, "its tip flutters most");
                     else Assert.AreEqual(ProceduralMeshes.IvyLobeWind, wind[i].y, 1e-5f);
                 }
-                else
-                {
-                    Assert.AreEqual(0f, wind[i].y, 1e-5f, "a stem clings to the stone: the wind does not move it");
-                    stemTone += col[i].r; stems++;
-                }
+                else Assert.AreEqual(0f, wind[i].y, 1e-5f, "a stem clings to the stone: the wind does not move it");
             }
-            Assert.Greater(stems, 500);
 
-            float darkest = leaves.Min(l => l.tipTone), lightest = leaves.Max(l => l.tipTone);
-            Assert.Greater(lightest - darkest, 0.3f, "each leaf its own tone");
-            Assert.Less(stemTone / stems, leaves.Average(l => l.tipTone) * 0.7f, "the stems are darker than the leaves");
-            Assert.Less(leaves.Average(l => l.footTone), leaves.Average(l => l.tipTone) * 0.7f, "a leaf is dark at its foot");
-            // the lobe towards the moon (to +x) is the lighter one
-            float towards = 0f, away = 0f;
+            int hanging = 0;
             foreach (var l in leaves)
             {
-                bool aIsRight = l.lobeA.x > l.lobeB.x;
-                towards += aIsRight ? l.toneA : l.toneB;
-                away += aIsRight ? l.toneB : l.toneA;
+                var along = l.Along;
+                var across = new Vector2(-along.y, along.x);
+                float Side(Vector3 p) => Vector2.Dot((Vector2)(p - l.foot), across);
+                float Far(Vector3 p) => Vector2.Dot((Vector2)(p - l.foot), along);
+                // the long lobe at its tip, one to each side, a small one each side of its foot
+                Assert.Greater(l.Length, Vector2.Distance(l.foot, l.sideL), "the lobe at its tip is the longest");
+                Assert.Greater(l.Length, Vector2.Distance(l.foot, l.sideR));
+                Assert.Less(Side(l.sideL), -0.3f * l.Length, "a lobe to its left");
+                Assert.Greater(Side(l.sideR), 0.3f * l.Length, "and one to its right");
+                Assert.Less(Far(l.baseL), 0f, "the lobes at its foot reach back past it: a heart-shaped foot");
+                Assert.Less(Far(l.baseR), 0f);
+                Assert.Less(Side(l.baseL), -0.25f * l.Length);
+                Assert.Greater(Side(l.baseR), 0.25f * l.Length);
+                // and between its lobes it is cut in
+                Assert.Greater(Side(l.notchL), Mathf.Max(Side(l.baseL), Side(l.sideL)) + 0.015f * l.Length, "a notch between the lobes of its left half");
+                Assert.Less(Side(l.notchR), Mathf.Min(Side(l.baseR), Side(l.sideR)) - 0.015f * l.Length);
+                Assert.Greater(Side(l.notch2L), Side(l.sideL) + 0.15f * l.Length, "and a deep one before its tip");
+                Assert.Less(Side(l.notch2R), Side(l.sideR) - 0.15f * l.Length);
+                Assert.That(Vector2.Distance(l.sideL, l.sideR) / l.Length, Is.InRange(0.8f, 1.45f), "about as broad as it is long");
+                Assert.That(l.Length, Is.InRange(TerrainBlock.IvyLeaf * 0.15f, TerrainBlock.IvyLeaf * 1.3f));
+                // on a stalk, off its stem
+                Assert.That(Vector2.Distance(l.stem, l.foot), Is.InRange(0.1f * l.Length, 1.3f * l.Length), "it stands off its stem on a stalk");
+                if (l.tip.y < l.foot.y) hanging++;
             }
-            Assert.Greater(towards, away * 1.15f);
+            Assert.Greater(hanging, leaves.Count * 0.85f, "the leaves hang with their tips to the ground");
 
-            // a leaf is about as broad as it is long, and its lobes stand out from its foot
-            foreach (var l in leaves.Take(50))
-            {
-                float length = Vector2.Distance(l.foot, l.tip), breadth = Vector2.Distance(l.lobeA, l.lobeB);
-                Assert.That(breadth / length, Is.InRange(0.7f, 1.05f));
-                Assert.That(length, Is.InRange(TerrainBlock.IvyLeaf * 0.15f, TerrainBlock.IvyLeaf * 1.2f));
-            }
             var near = leaves.Where(l => l.foot.y > -0.5f).ToList();
             var far = leaves.Where(l => l.foot.y < -0.9f).ToList();
             Assert.Greater(near.Count, 30); Assert.Greater(far.Count, 20);
-            Assert.Greater(near.Average(l => Vector2.Distance(l.foot, l.tip)), far.Average(l => Vector2.Distance(l.foot, l.tip)) * 1.15f,
-                "the old leaves near the lip are the large ones");
+            Assert.Greater(near.Average(l => l.Length), far.Average(l => l.Length) * 1.15f, "the old leaves near the lip are the large ones");
+        }
+
+        /// <summary>(v0.256.0, the user: "Brectan tmavsi a hezci.") A leaf is folded along its midrib: the half turned
+        /// from the moon is ink, darker than the stone of the face (0.5 to 1.2 of the material's colour); the half
+        /// turned to the moon is no paler than the darkest leaf of v0.255.0 was (2.2).</summary>
+        [Test]
+        public void ItsLeaves_AreDark_FoldedAlongTheMidrib_TheHalfToTheMoonTheLighter()
+        {
+            var m = Grow(1f);
+            var uv = m.uv; var col = m.colors;
+            var leaves = Leaves(m);
+
+            float stemTone = 0f; int stems = 0;
+            for (int i = 0; i < uv.Length; i++)
+            {
+                if (IsLeaf(uv[i])) Assert.Less(col[i].r, 2.2f, "no part of a leaf as pale as the leaves were");
+                else { stemTone += col[i].r; stems++; }
+            }
+            Assert.Greater(stems, 500);
+
+            foreach (var l in leaves)
+            {
+                Assert.Less(l.Shaded, 0.4f, "the half turned from the moon is ink: darker than the stone");
+                Assert.Greater(l.Lit, l.Shaded * 2f, "the half turned to the moon is clearly the lighter");
+                Assert.Less(l.LitFoot, l.Lit * 0.6f, "a leaf is dark at its heart, where its veins meet");
+                Assert.Less(l.stalkTone, 0.2f, "its stalk is ink");
+            }
+            Assert.Greater(leaves.Max(l => l.Lit) - leaves.Min(l => l.Lit), 0.8f, "the leaves at the back are darker than those in front");
+            Assert.That(leaves.Average(l => l.Lit), Is.InRange(1.1f, 1.8f), "on the whole a little lighter than the stone, no more");
+            Assert.Less(stemTone / stems, leaves.Average(l => l.Shaded) * 0.75f, "the stems are the darkest of it");
+
+            // the lit half is the one whose lobe stands towards the moon: to +x on a leaf that hangs straight down
+            int down = 0, rightLit = 0;
+            foreach (var l in leaves)
+            {
+                if (Vector2.Angle(l.Along, Vector2.down) > 25f) continue;
+                down++;
+                if (l.sideToneR > l.sideToneL) rightLit++;
+            }
+            Assert.Greater(down, 40);
+            Assert.AreEqual(down, rightLit, "the moon stands to the right");
         }
 
         [Test]

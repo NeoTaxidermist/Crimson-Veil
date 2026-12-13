@@ -5,6 +5,20 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.260.0] – 2026-12-13
+### Změněno
+- **Spoje skály se zdivem jsou zase rovné.** Uživatel ke snímkům kroku B: „Tyvlo to je jak pest na oko ty prechody“. Na otázku, jak dál, zvolil „Vrátit rovné spoje“. Propracované spoje z v0.259.0 šev zvýraznily, místo aby ho ztišily: na snímcích táhl oko sloupec světlých kamenů podél švu a řada hrbolatých kamenů pod zdí.
+  - **Odstraněno:** zuby cihel do skály, kameny skály mezi nimi, základ z hrubých kamenů pod zdí na skále a spadlé cihly na skále. Zeď zase končí rovně a skála u ní klade své kameny jako jinde.
+  - **Zůstává:** každé zdi chybí asi 6 % cihel. Šev mezi dvěma bloky vedle sebe je zavřený, takže jím neprosvítá světlé pozadí. Skála neklade vlastní kameny tam, kde v ní stojí zeď (zeď zapuštěná do skály na začátku levelu), dřív prorůstaly cihlami.
+- **Šev zavírají oba bloky, každý svým čelem.** Ve v0.259.0 kryl šev jeden z bloků jedním pásem přes oba. Na osvětlené skále byl ten pás vidět jako 3,5 cm tmavého zdiva, které nahoře i dole končilo schůdkem. Teď každý blok dotáhne své vlastní čelo přesně k hraně, kde se bloky stýkají. Jeden pás leží nahoře a končí na hraně (u zdiva se skálou ten od zdiva, u dvou stejných bloků ten levý), druhý zasahuje 6 mm pod něj, aby mezi nimi nezůstala spára.
+- **Dvě cihly vedle sebe už nikdy nechybí.** Na jedné zdi ve výšce očí chyběly tři cihly ze šesti v jedné řadě a vypadalo to jako holá plocha, ne jako vypadlá cihla.
+- **V ruinách:** z 66 bloků má souseda 37. Švů je 27 (54 pásů), jedna skála vynechává kameny pod zapuštěnou zdí.
+- **Cena:** trojúhelníků terénu v ruinách je 131 814 (po kroku A 133 783, ve v0.259.0 133 212). Hledání sousedů všech 66 bloků trvá v editoru asi 20 ms. Ve hře ani na telefonu to změřené není.
+### Testy
+- **`TerrainJoinsTests` přepsané na to, co zbylo (7 testů místo 10):** který blok klade který pás a jak je dlouhý; otisk spojů nezávisí na pořadí bloků; pás je čelo bloku a končí na jeho hraně, nebo 6 mm pod sousedovým pásem; skála neklade kameny pod zapuštěnou zdí; zdi chybí 3,5 až 8,5 % cihel a nikdy dvě vedle sebe (počítáno z mezer v řadách deseti zdí); bloky se najdou a soused se přestaví; v uložených ruinách je každý šev zavřený z obou stran, žádný kámen nepřesahuje konec bloku a na skále nic neleží.
+- **PlayMode:** `LevelExtensionPlayTests.TheJoinsOfRockAndMasonry_AreBuiltAsTheLevelLoads` se teď jmenuje `TheSeamsOfBlocksSideBySide_AreClosedAsTheLevelLoads`.
+- **Běhy:** EditMode celý 883 z 883. PlayMode kategorie World (`GroundLookPlayTests`, `HallGrassPlayTests`, `LevelExtensionPlayTests`) 20 z 20. Celý PlayMode poběží až po schválení vzhledu uživatelem.
+
 ## [0.259.0] – 2026-12-13
 ### Změněno
 - **Spoje skály se zdivem jsou propracované** (krok B přechodů mezi kameny a cihlami; uživatel na otázku, jestli sedí krok A: „ano“). Dřív jeden vzor skončil na rovné čáře a druhý začal.

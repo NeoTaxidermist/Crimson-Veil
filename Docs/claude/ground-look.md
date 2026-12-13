@@ -87,13 +87,14 @@ v0.251.0 were kept in the session's scratchpad (`readme/terrain_before`).
   said of the stone on 2026-12-12 that its joins with the bricks do not sit right (below). The whole PlayMode ran
   on 2026-12-12 (v0.257.1): 352 of 353, the one failure the placeholder above.
 
-## Stones and bricks: what does not sit (step A done in v0.258.0, step B in v0.259.0)
+## Stones and bricks: what does not sit (step A done in v0.258.0; step B built in v0.259.0, taken out in v0.260.0)
 
 The user: "Ale nejak mi nesedi ty prechody mez kameny a cihlamy. Jak bys to resil? Pouzivat oboje q neprovazovat?
 Vylepsit provazani? Nebo treba v kazdem levelu jine?" On the recommendation below, the same evening: "Udelame to
 co doporucujes, ale az zitra. Ted si to jenom zapis". So: step A, then step B, beginning on 2026-12-13. Step A is
-built ("Step A as built" below) and so is step B ("Step B as built"); what follows here is the state before
-them and the plan.
+built ("Step A as built" below). Step B was built ("Step B as built") and taken out again on the user's word
+("Step B taken out: straight seams again", the last part); what follows here is the state before them and
+the plan.
 
 What is there, from the code and the stills:
 
@@ -184,6 +185,10 @@ One pattern a face. The seams between a rock block and a masonry one are still s
 
 ### Step B as built (v0.259.0, 2026-12-13; the user: "ano")
 
+**Most of this is gone again (v0.260.0, next part).** It is kept as the record of what was tried: the teeth,
+the rock's part between them, the foundation, the fallen bricks and their constants are no longer in the
+code. Still there: the missing bricks, the seam (closed otherwise now), finding the neighbours, the stamp.
+
 The joins of rock and masonry are worked. All of it is geometry in the two blocks' own meshes; the shader is
 untouched. The code is `ProceduralMeshes.TerrainJoins.cs` (the joins and the rock's part), the Ruin branch of
 `TerrainRelief` (the masonry's part) and `TerrainBlock` (finding the neighbours).
@@ -264,4 +269,73 @@ untouched. The code is `ProceduralMeshes.TerrainJoins.cs` (the joins and the roc
     over it; no slit was seen on the stills, none was looked for along a level seam.
   - The plug wall at x -14 stands inside the rock, both fronts in one plane: nothing shows on the stills;
     whether it shimmers in motion is not checked.
-  - The user has not seen step B in the game yet. The whole PlayMode waits for their word on the look.
+  - The user saw step B on the stills only, and turned it down (next part).
+
+### Step B taken out: straight seams again (v0.260.0, 2026-12-13)
+
+On the sheets of step B before and after, the user: "Tyvlo to je jak pest na oko ty prechody". Asked how to go
+on (take the worked joins out, only quieten them, or hide the seams under ivy), they chose "Vrátit rovné
+spoje": the look of step A, keeping the fix of the white hairline in the seam and the 6 % of missing bricks.
+
+- **Why it was loud** (my reading of the stills, not the user's words): the worked joins put more things on
+  the seam, not fewer. The rock's fill stones between the teeth stood in a column of pale stones along the
+  seam, their top bevels lit. The foundation was a row of scalloped stones of one size under a black wall:
+  a string of beads again (as the thin stones of step A were). On every sheet the straight seam of step A
+  was the calmer one.
+- **Lesson:** where two materials meet, a straight quiet line is better than a worked join that draws the
+  eye. Do not bring teeth, fill stones, a stone foundation or rubble back unasked. The two ways the user
+  did not take, if the seams are ever to be quieter still: toning the stones at the join down, or ivy over
+  the seams.
+- **Gone from the code:** `Teeth`, `Footing`, `Rubble`, `ToothRows`, `RockJoins`, `Free`, `TerrainBox.seed`
+  and every tooth, foundation and rubble constant; in `TerrainRelief` the masonry's teeth and foundation.
+  `ProceduralMeshes.Terrain.cs` is the file of v0.258.1 again plus the three things below.
+- **What stays:**
+  - `MasonryMissing` (6 % of a wall's bricks, by `Hash01(seed, row, n)`).
+  - `clear`: a rock sets no proud stone where masonry stands in it (the plug wall at x -14: the one rect in
+    the ruins). In step A the rock's stones came through that wall's bricks.
+  - The closed seam, finding the neighbours (`TerrainBlock`), `TerrainJoinWatcher`, the order-free `Stamp()`.
+- **Never two missing bricks side by side** (`gone` in the course's loop). The hash is even (5.9 % over 96,000
+  bricks, neighbours as often as chance has it), and chance is the trouble: of a level's several hundred
+  courses a few lose three of their six to eight bricks (0.4 to 1 % of courses, by the binomial), and one
+  such stood at eye level by the game's path. A hole two or three bricks wide reads as a bare patch of
+  wall, not as a brick fallen out.
+- **The seam is closed from both sides now.** The one cover of v0.259.0 was laid by one block over both:
+  where masonry met a lit rock it showed as 3.5 cm of the wall's dark bed on the rock, ending in a step at
+  both its ends (found on a 3x crop of a close still; about 2 px at the game's zoom). Now each of the two
+  blocks lays a strip of its **own** face from `SeamCover` (0.035) inside its side out to the seam, so each
+  face keeps its own look up to a straight line where the boxes meet.
+  - One strip lies over (`SeamProud` 0.0015; of two makes the masonry's, of one make the left block's) and
+    ends at its block's own side. The other lies under (`SeamProudUnder` 0.0008, `Seam.under`) and goes on
+    `Seam.reach` past its side: to the other block's side and `SeamLap` (6 mm) beneath its strip. Two strips
+    that only met edge to edge would be two meshes sharing a line: a crack could show the haze again.
+  - Boxes up to `Touch` (5 cm) apart or into one another: the strip under still goes to the other's side.
+  - Heights as before: from `SeamOverFoot` over the higher foot to `SeamUnderTop` under the lower top.
+  - Both heights stay under every chamfer (the coping's 2 mm, a rock stone's 2.4 mm, a brick's 6 mm).
+- **In the saved ruins (v0.260.0):** 37 of the 66 blocks have joins: 27 seams, so 54 strips (27 of them
+  under), and one `clear`. The terrain has 131,814 triangles and 240,847 vertices (133,783 and 244,700
+  after step A). `JoinsNow()` of all 66 takes about 20 ms in the editor, building all 66 about 500 ms there.
+  Not measured in the game or on the phone.
+- **Tests:** `TerrainJoinsTests` has 7 tests now (who lays which strip; the stamp; a strip's geometry over
+  and under; the rock's `clear`; the share of missing bricks and no hole wider than a brick, counted from
+  the gaps in the courses of ten walls; blocks finding one another; the saved ruins: every seam closed from
+  both sides, no stone past a block's end, nothing on a rock's top). The PlayMode test is
+  `LevelExtensionPlayTests.TheSeamsOfBlocksSideBySide_AreClosedAsTheLevelLoads`. In a test a strip is told
+  from a stone by how proud it lies (`IsStrip`).
+- **Stills:** the same 26 views of `TempReadmeMedia.M146_Joins`; step A, step B and now side by side on
+  `C:\_ClaudeAI\unity\shots\kameny_rovne_*.png`. Eleven of the 26 views were compared against step A side
+  by side (side 1 and 10, foot 4 and 9, the corner at 16, the plug wall, the rock on a wall, corner 8, game
+  4, 9 and 16; in ink side 1 and foot 9). The differences found: the missing bricks, the seam (no hairline,
+  a straight line over the strips' height, where step A's sides wandered 2 cm), and no rock stones through
+  the plug wall's bricks. The other fifteen views were not looked at one by one.
+- **What still does not sit, or is not checked:**
+  - Deep down a tall wall the faces are near black, as before.
+  - One wall can still lose several bricks near one another in neighbouring courses (the wall of view
+    game 9 has four holes in its three upper courses); only side by side in one course is ruled out.
+  - A block's lower corner is cut off over its lowest half metre and the strips begin above it: beside a
+    neighbour that notch still shows the haze behind.
+  - A block lying on a block has nothing over its (level) seam; no slit was seen there, none was looked for.
+  - The plug wall at x -14 stands inside the rock, both fronts in one plane: nothing shows on the stills;
+    whether it shimmers in motion is not checked.
+  - The strips lie 0.8 and 1.5 mm off the face: clean on the editor's stills; whether a phone's depth buffer
+    keeps them apart from the face and from each other is not checked.
+  - The user has seen none of this in the game yet. The whole PlayMode waits for their word on the look.

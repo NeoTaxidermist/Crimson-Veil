@@ -282,7 +282,21 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
-  - **v0.259.0, větev `newPolish`: krok B přechodů kámen/cihla je hotový, čeká na slovo uživatele ke vzhledu** (uživatel 2026-12-13 na otázku, jestli sedí krok A: „ano“):
+  - **v0.260.0, větev `newPolish`: spoje skály a zdiva jsou zase rovné, čeká se na slovo uživatele ke vzhledu** (uživatel 2026-12-13 ke snímkům kroku B: „Tyvlo to je jak pest na oko ty prechody“; na otázku, jak dál, zvolil „Vrátit rovné spoje“):
+    - **Pryč:** zuby cihel do skály, kameny skály mezi nimi, kamenný základ pod zdí na skále, spadlé cihly. Krok B šev zvýraznil, místo aby ho ztišil. Bez výslovného přání uživatele se to nevrací.
+    - **Zůstává:** asi 6 % chybějících cihel, zavřený šev mezi bloky vedle sebe, skála bez vlastních kamenů pod zapuštěnou zdí.
+    - **Dvě opravy toho, co zůstává** (obě nalezené na zvětšeninách snímků):
+      - **Šev:** jeden pás přes oba bloky byl na světlé skále vidět jako 3,5 cm tmavého zdiva se schůdkem na koncích. Teď každý blok dotáhne své čelo k hraně. Jeden pás leží nahoře, druhý jde 6 mm pod něj.
+      - **Cihly:** dvě vedle sebe už nikdy nechybí. Na jedné zdi ve výšce očí chyběly tři ze šesti v řadě a vypadalo to jako holá plocha.
+    - **Jak:** `ProceduralMeshes.TerrainJoins.cs` (`TerrainJoins.Of`, `Seam.under`, `Seam.reach`, `clear`), větev zdiva v `TerrainRelief` (`gone`). `TerrainBlock` a `TerrainJoinWatcher` mají jen jiné komentáře. Podrobnosti v `Docs/claude/ground-look.md`, oddíl „Step B taken out“.
+    - **V ruinách:** z 66 bloků má souseda 37; 27 švů (54 pásů), 1 skála se zapuštěnou zdí. Trojúhelníků terénu 131 814 (po kroku A 133 783).
+    - **Testy:** EditMode celý 883 z 883 (`TerrainJoinsTests` má 7 testů místo 10), PlayMode kategorie World 20 z 20. Celý PlayMode až po schválení vzhledu.
+    - **Snímky** (krok A, krok B, teď; pravé barvy i tuš): `C:\_ClaudeAI\unity\shots\kameny_rovne_*.png`, poslané uživateli. Místní klip `TempReadmeMedia.M146_Joins` se necommituje.
+    - **APK:** sestavuje se až po tomhle commitu (`Builds/Android/CrimsonVeil-0.260.0.apk`). Jestli se sestavení povedlo, tady zapsané není.
+    - **Další krok:** počkat na slovo uživatele ke vzhledu. Po schválení pustit celý PlayMode.
+    - **Neověřeno:** výkon na telefonu, cena hledání sousedů při načtení levelu ve hře (v editoru asi 20 ms) a jestli telefon udrží pásy švu těsně nad čelem bez problikávání. Uživatel to ještě neviděl ve hře.
+    - **Stále platí:** pravé barvy jsou zapnuté (před vydáním vrátit tuš). Hluboko na vysokých zdech jsou stěny skoro černé.
+  - **v0.259.0, větev `newPolish`: krok B přechodů kámen/cihla byl postavený; uživatel ho zamítl a ve v0.260.0 je z větší části pryč** (uživatel 2026-12-13 na otázku, jestli sedí krok A: „ano“):
     - **Zuby:** kde zeď stojí bokem u skály, vybíhají poslední cihly řad do skály, střídavě dlouhé a krátké, některé chybí. Skála tam nemá vlastní kameny a mezi zuby klade menší.
     - **Základ:** zeď na skále má dole řadu velkých hrubých kamenů. Je součástí sítě zdi, ne skály (balvany postavené skálou byly celé světlé jako její hrana, zahozeno).
     - **Spadlé cihly** leží na skále v koutě pod bokem zdi. Každé zdi chybí asi 6 % cihel.
@@ -291,7 +305,7 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - **V ruinách:** z 66 bloků má spoj 32; zuby na 9 spojích, 3 základy, 8 hromádek cihel, 27 krytých švů. Trojúhelníků terénu 133 212 (dřív 133 783).
     - **Testy:** EditMode celý 886 z 886 (10 nových v `TerrainJoinsTests`), PlayMode kategorie World 20 z 20 (1 nový). Celý PlayMode až po schválení vzhledu.
     - **Snímky před a po** (pravé barvy i tuš): `C:\_ClaudeAI\unity\shots\kameny_krokB_*.png`, poslané uživateli. Místní klip `TempReadmeMedia.M146_Joins` se necommituje.
-    - **Další krok:** počkat na slovo uživatele ke vzhledu kroku B. Po schválení pustit celý PlayMode.
+    - **Další krok (už neplatí):** uživatel krok B zamítl, viz v0.260.0 výše.
     - **Neověřeno:** výkon na telefonu a cena hledání spojů při načtení levelu ve hře (v editoru 22 ms). Uživatel krok B ještě neviděl ve hře.
     - **Stále platí:** pravé barvy jsou zapnuté (před vydáním vrátit tuš). Hluboko na vysokých zdech jsou stěny skoro černé a zuby tam nejsou vidět.
   - **v0.258.1, větev `newPolish`: jen dokumentace** (2026-12-13):

@@ -95,7 +95,7 @@ namespace CrimsonVeil.World
             for (int i = gen.childCount - 1; i >= 0; i--) DestroySafe(gen.GetChild(i).gameObject);
             made.Clear();
 
-            // (v0.259.0) what its front face meets: rock against masonry (TerrainJoins)
+            // (v0.259.0) what its front face meets: the blocks beside it and in it (TerrainJoins)
             var plane = InItsPlane();
             var boxes = BoxesOf(plane);
             var joins = plane.Count > 1 ? TerrainJoins.Of(Box().Value, boxes, plane.IndexOf(this)) : null;
@@ -138,7 +138,7 @@ namespace CrimsonVeil.World
             var s = t.lossyScale;
             if (Mathf.Abs(s.x - 1f) > 0.01f || Mathf.Abs(s.y - 1f) > 0.01f || Mathf.Abs(s.z - 1f) > 0.01f) return null;
             var p = t.position;
-            return new TerrainBox { left = p.x - width * 0.5f, right = p.x + width * 0.5f, top = p.y, bottom = p.y - height, seed = seed, style = style };
+            return new TerrainBox { left = p.x - width * 0.5f, right = p.x + width * 0.5f, top = p.y, bottom = p.y - height, style = style };
         }
 
         float FrontZ => transform.position.z - depth * 0.5f;
@@ -197,8 +197,8 @@ namespace CrimsonVeil.World
         public int JoinsBuilt => built ? builtStamp : 0;
 
         /// <summary>
-        /// The blocks near it that were built before it stood here as it does now are built again: a join is the
-        /// work of both its blocks. (When a level loads this finds nothing to do: every block is built knowing all
+        /// The blocks near it that were built before it stood here as it does now are built again: a seam is
+        /// closed by both its blocks. (When a level loads this finds nothing to do: every block is built knowing all
         /// the others, and one that has not been built yet builds itself.)
         /// </summary>
         void RefreshNeighbours(System.Collections.Generic.List<TerrainBlock> plane, System.Collections.Generic.List<TerrainBox> boxes)
@@ -215,7 +215,7 @@ namespace CrimsonVeil.World
                     var o = plane[i];
                     if (i == me || !o.built) continue;
                     var b = boxes[i];
-                    // (only one near enough to meet it, or to have had rubble where it now stands)
+                    // (only one near enough to meet it - or one that has joins, which may have been with it)
                     const float reach = 1f;
                     bool far = b.left > own.right + reach || b.right < own.left - reach || b.bottom > own.top + reach || b.top < own.bottom - reach;
                     if (far && o.builtStamp == 0) continue;

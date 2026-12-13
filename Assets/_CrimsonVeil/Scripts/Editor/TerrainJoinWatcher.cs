@@ -7,8 +7,8 @@ namespace CrimsonVeil.EditorTools
 {
     /// <summary>
     /// (v0.259.0) A terrain block moved in the editor (Scene view drag, Inspector, scripts) takes its joins along:
-    /// where rock meets masonry the two blocks are built for each other (<see cref="TerrainJoins"/>), so a block
-    /// that leaves or arrives has itself and its neighbours built again. Resizing already rebuilds the block; a
+    /// two blocks side by side close their seam between them (<see cref="TerrainJoins"/>), so a block that leaves
+    /// or arrives has itself and its neighbours built again. Resizing already rebuilds the block; a
     /// move changes no field of it, and nothing would tell it. (As <see cref="GroundAnchorWatcher"/> does for the
     /// plants.)
     /// </summary>

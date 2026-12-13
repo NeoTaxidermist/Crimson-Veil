@@ -62,11 +62,12 @@ namespace CrimsonVeil.Tests
 
         Vector3 P => pc.transform.position;
 
-        /// <summary>(v0.259.0) Where rock meets masonry the two blocks are built for one another (teeth of bricks into
-        /// the rock, the rock's stones between them: TerrainJoinsTests) - also when the level loads in the game, where
-        /// the first block is built before the others have woken and all of them ask for their neighbours in one frame.</summary>
+        /// <summary>(v0.259.0) Blocks are built knowing the blocks beside them (two side by side close their seam:
+        /// TerrainJoinsTests) - also when the level loads in the game, where the first block is built before the
+        /// others have woken and all of them ask for their neighbours in one frame. (v0.260.0: the worked joins of
+        /// rock and masonry are gone again; the closed seams are what is left.)</summary>
         [UnityTest]
-        public IEnumerator TheJoinsOfRockAndMasonry_AreBuiltAsTheLevelLoads()
+        public IEnumerator TheSeamsOfBlocksSideBySide_AreClosedAsTheLevelLoads()
         {
             yield return null;
             int blocks = 0, joined = 0;
@@ -77,7 +78,7 @@ namespace CrimsonVeil.Tests
                 if (b.JoinsBuilt != 0) joined++;
             }
             Assert.Greater(blocks, 60, "the level's blocks");
-            Assert.GreaterOrEqual(joined, 16, "the walls and the rock they meet (18 on 2026-12-13)");
+            Assert.GreaterOrEqual(joined, 30, "the blocks with a neighbour beside them, and the rock a wall stands in (37 on 2026-12-13)");
         }
 
         [UnityTest]

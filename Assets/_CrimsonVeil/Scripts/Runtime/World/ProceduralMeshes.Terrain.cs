@@ -92,10 +92,9 @@ namespace CrimsonVeil.World
         public const float GroundPlainFlag = 0.5f;
 
         /// <summary>Extruded terrain block mesh (front, back and side walls) from <see cref="TerrainOutline"/>.
-        /// <paramref name="joins"/> (v0.259.0): what its front face meets - masonry beside rock stands out into it in
-        /// teeth and has a foundation of rough stones where it stands on rock, rock sets its stones between the
-        /// teeth and carries the bricks that fell off, and of two blocks side by side one covers their seam
-        /// (<see cref="TerrainJoins"/>). Without them the block is built as if it stood alone.</summary>
+        /// <paramref name="joins"/> (v0.259.0): what its front face meets (<see cref="TerrainJoins"/>) - two blocks side
+        /// by side close their seam, and rock sets no stone of its own where masonry stands in it.
+        /// Without them the block is built as if it stood alone.</summary>
         public static Mesh Terrain(float width, float height, float depth, TerrainStyle style, float roughness, int seed, TerrainJoins joins = null)
         {
             var outline = TerrainOutline(width, height, style, roughness, seed);
@@ -132,14 +131,16 @@ namespace CrimsonVeil.World
                     else b.Tri(a, c2, c1);
                 }
             }
-            // (v0.259.0) The seams it covers: a strip of its own face (the rock's fitted stones, the masonry's bed)
-            // over the slit between it and the block beside it - part of the body, so it is shaded as the face is.
+            // (v0.259.0) Its seams: a strip of its own face (the rock's fitted stones, the masonry's bed) laid out to
+            // where the block beside it begins - part of the body, so it is shaded as the face is. (v0.260.0) Both
+            // blocks lay one, each to the seam: one strip over, the other a little further and under it.
             if (joins != null)
             {
                 b.tint = style == TerrainStyle.Ruin ? Mortar : Color.white;
                 foreach (var s in joins.seams)
                 {
-                    float x0 = s.edge - SeamCover, x1 = s.edge + SeamCover, zs = -hz - SeamProud;
+                    float inner = s.edge - s.side * SeamCover, outer = s.edge + s.side * s.reach;
+                    float x0 = Mathf.Min(inner, outer), x1 = Mathf.Max(inner, outer), zs = -hz - (s.under ? SeamProudUnder : SeamProud);
                     Vector2 p0 = new Vector2(x0, s.from), p1 = new Vector2(x0, s.to), p2 = new Vector2(x1, s.to), p3 = new Vector2(x1, s.from);
                     b.Quad(new Vector3(p0.x, p0.y, zs), new Vector3(p1.x, p1.y, zs), new Vector3(p2.x, p2.y, zs), new Vector3(p3.x, p3.y, zs),
                         Vector3.back, UV(p0), UV(p1), UV(p2), UV(p3));
@@ -148,7 +149,6 @@ namespace CrimsonVeil.World
             }
             int body = b.v.Count;
             TerrainRelief(b, outline, width, height, -hz, style, roughness, seed, joins);
-            if (joins != null && style == TerrainStyle.Rock) RockJoins(b, outline, -hz, roughness, joins);
             b.tint = Color.white;
             // (v0.252.0) the body says it is ground: the Silhouette shader lays its stone look (washes, the moonlit
             // lip, shade with depth) only where a vertex's alpha is a ground flag - the urns, plinths and posts that
@@ -292,95 +292,42 @@ namespace CrimsonVeil.World
                 }
                 // The courses. (v0.258.0) They go down to the face's foot, the last of them cut to what is left of it,
                 // and under a floating block's belly as far as the stone does: under them was bare bed too.
-                // (v0.259.0) Where rock lies beside a course, its last brick stands out into the rock or is gone
-                // (ToothRows: the rock fits its stones to the same rows); and here and there a brick has fallen out
-                // of the wall - it read as very regular.
-                Dictionary<int, ToothRow> teethLeft = null, teethRight = null;
-                if (joins != null)
-                    foreach (var t in joins.teeth)
-                    {
-                        var into = t.side < 0 ? (teethLeft ?? (teethLeft = new Dictionary<int, ToothRow>())) : (teethRight ?? (teethRight = new Dictionary<int, ToothRow>()));
-                        foreach (var tooth in ToothRows(t)) into[tooth.row] = tooth;
-                    }
+                // (v0.259.0) Here and there a brick has fallen out of the wall: with every brick in its place it read
+                // as very regular. Which one is told by the wall's seed, the course and the brick's place in it.
+                // (v0.260.0) Never two side by side: a hole two or three bricks wide read as a bare patch of wall.
                 float ch = MasonryCourse, lowest = float.MaxValue;
                 foreach (var p in outline) lowest = Mathf.Min(lowest, p.y);
-                // (v0.259.0) Where it stands on rock its lowest courses are a foundation (below): bricks are laid
-                // there only from this height up - the foot of the lowest course that clears the foundation.
-                float bricksFrom = float.MinValue;
-                if (joins != null && joins.footings.Count > 0)
-                    for (float fy = -MasonryFirstCourse; ; fy -= ch)
-                    {
-                        float f = fy - half - (ch - MasonryJoint);
-                        if (f < -height + FoundationLeast) break;
-                        bricksFrom = f;
-                    }
-                bool Founded(float left, float right)
-                {
-                    foreach (var f in joins.footings) if (left < f.to && right > f.from) return true;
-                    return false;
-                }
                 int row = 0;
                 for (float y = -MasonryFirstCourse; y - half - MasonryLeast > lowest + MasonryFootClear; y -= ch, row++)
                 {
-                    ToothRow t0 = default, t1 = default;
-                    bool join0 = teethLeft != null && teethLeft.TryGetValue(row, out t0), join1 = teethRight != null && teethRight.TryGetValue(row, out t1);
-                    // (a brick out in the rock is held by the wall behind its end: it is asked about there)
-                    bool joined = join0 || join1;
-                    float In(float px) => joined ? Mathf.Clamp(px, -hw + 0.06f, hw - 0.06f) : px;
-                    float x = join0 ? -hw - t0.length : -hw + (row % 2 == 1 ? 0.35f : 0f), end = join1 ? hw + t1.length : hw;
-                    for (int n = 0; x < end; n++)
+                    float x = -hw + (row % 2 == 1 ? 0.35f : 0f);
+                    bool gone = false;
+                    for (int n = 0; x < hw; n++)
                     {
-                        float xe = Mathf.Min(end, x + R(0.7f, 1.3f));
-                        if (join1 && end - xe < 0.3f) xe = end;   // (a tooth is no sliver)
-                        bool first = join0 && n == 0, last = join1 && xe >= end;
+                        float xe = Mathf.Min(hw, x + R(0.7f, 1.3f));
                         float left = x + half, right = xe - half, mid = (x + xe) * 0.5f, top = y - half;
                         Color tone = StoneTone(rnd, 1f);
                         float proud = R(0.06f, 0.11f), tilt = R(-1f, 1f);
                         x = xe;
                         if (right - left <= 0.2f) continue;
-                        if ((first && t0.missing) || (last && t1.missing)) continue;
-                        if (!first && !last && Hash01(seed, row, n) < MasonryMissing) continue;
-                        if (top - (ch - MasonryJoint) < bricksFrom - 0.001f && Founded(left, right)) continue;
-                        float under = Mathf.Max(FootAt(In(left)), Mathf.Max(FootAt(In(mid)), FootAt(In(right)))) + MasonryFootClear;
+                        gone = !gone && Hash01(seed, row, n) < MasonryMissing;
+                        if (gone) continue;
+                        float under = Mathf.Max(FootAt(left), Mathf.Max(FootAt(mid), FootAt(right))) + MasonryFootClear;
                         float foot = Mathf.Max(top - (ch - MasonryJoint), under);
                         if (top - foot < MasonryLeast) continue;
                         float cy = (top + foot) * 0.5f;
-                        if (!Inside(In(left), cy) || !Inside(In(right), cy) || !Inside(In(left), top - 0.01f) || !Inside(In(right), top - 0.01f)) continue;
+                        if (!Inside(left, cy) || !Inside(right, cy) || !Inside(left, top - 0.01f) || !Inside(right, top - 0.01f)) continue;
                         b.tint = tone;
                         Stone(b, new Vector2(mid, cy), right - left, top - foot, z, proud, 0.07f, tilt);
                     }
                 }
-                // The foundation: large rough stones from the rock's edge (a little into it: the straight line of
-                // the rock's lip is broken under the wall) up to the first course of bricks. Brick, rough block,
-                // rock - the bricks stood straight on the rock's lip.
-                if (bricksFrom > float.MinValue)
-                    foreach (var f in joins.footings)
-                    {
-                        var fr = new System.Random(f.seed * 5381 + 17);
-                        float FR(float a, float c) => a + (float)fr.NextDouble() * (c - a);
-                        // (a stone's leaning ends reach a little past its box: the first and the last stay that
-                        // much inside the stretch, so that none stands out past the wall's end)
-                        float last = f.to - 0.12f;
-                        for (float x = f.from + 0.12f; x < last - 0.3f;)
-                        {
-                            float xe = Mathf.Min(last, x + FR(0.8f, 1.5f));
-                            if (last - xe < 0.5f) xe = last;
-                            float dip = FR(0f, FoundationDip), shy = FR(0.02f, 0.09f), tilt = FR(-1.5f, 1.5f);
-                            float proud = FR(0.08f, 0.11f), bevel = FR(0.05f, 0.08f);
-                            int shape = fr.Next();
-                            b.tint = StoneTone(fr, 0.95f);
-                            float left = x + half, right = xe - half, foot = -height - dip, top = bricksFrom - MasonryJoint - shy;
-                            x = xe;
-                            StonePoly(b, RockStone(shape, new Vector2((left + right) * 0.5f, (top + foot) * 0.5f), right - left, top - foot, tilt), z, proud, bevel);
-                        }
-                    }
                 return;
             }
 
             // Rock: stones standing proud of the face in rough bands, some missing, the bands' spacing varies.
             // (v0.258.0) Irregular ones (RockStone): they were boxes - dressed blocks stuck on a cliff of fitted stones.
             bool AllInside(List<Vector2> poly) { foreach (var p in poly) if (!Inside(p.x, p.y)) return false; return true; }
-            // (v0.259.0) where masonry's teeth lie on this face, or masonry itself stands in it, it sets no stone of its own
+            // (v0.259.0) where masonry stands in this face (a wall let into the rock), it sets no stone of its own
             bool Cleared(List<Vector2> poly)
             {
                 if (joins == null || joins.clear.Count == 0) return false;

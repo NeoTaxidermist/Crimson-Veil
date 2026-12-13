@@ -5,6 +5,13 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.258.1] – 2026-12-13
+### Dokumentace
+- **Spuštění sestavení APK, když je Unity na pozadí.** Odložené volání `EditorApplication.delayCall` se tentokrát vůbec nezavolalo (dvě čekala tři minuty ve frontě). Sestavení se rozběhlo až jednorázovým voláním na `EditorApplication.update`. Postup je v `Docs/claude/phone-build.md`.
+- `Docs/Rozpracovano.md`: APK `CrimsonVeil-0.258.0.apk` je sestavené z commitu v0.258.0.
+### Testy
+- Žádné: mění se jen dokumentace.
+
 ## [0.258.0] – 2026-12-13
 ### Změněno
 - **Každá stěna terénu má jen jeden vzor** (krok A přechodů mezi kameny a cihlami; uživatel: „tak se do toho pust“).

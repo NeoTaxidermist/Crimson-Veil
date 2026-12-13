@@ -16,6 +16,13 @@ is not committed).
   (or `.Release()`), then bring Unity to the front (the build stalls in the background: keybd_event Alt +
   SetForegroundWindow). Check the game is not playing first. Takes ~10 min; the first switch to Android imports
   every texture (longer). Confirm within a minute that it started.
+  - (2026-12-13, v0.258.0) With Unity in the background the `delayCall` may never run: two handlers sat in the
+    queue for three minutes (`EditorApplication.delayCall.GetInvocationList()` still listed them, with MCP's own
+    `CacheIdentityOnMainThread`) and no `[android] version` line came. A one-shot on `EditorApplication.update`
+    (a handler that takes itself off, then calls `AndroidBuild.Release()`) ran at once, and the build went
+    through with Unity still in the background (6.5 min).
+  - Before queueing the second way, take the stuck handlers off `delayCall` (those whose declaring type is
+    `MCPDynamicCode`), or the build runs once more when they do fire.
 - `Editor/AndroidBuild.cs` sets everything at build time, so `ProjectSettings.asset` and the URP assets need not be
   committed (they differ per machine):
   - IL2CPP, ARM64 only, landscape only, APK (not AAB), frame timing stats on, Unity's own JDK.

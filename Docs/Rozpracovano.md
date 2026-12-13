@@ -282,6 +282,10 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.258.1, větev `newPolish`: jen dokumentace** (2026-12-13):
+    - **APK:** `Builds/Android/CrimsonVeil-0.258.0.apk` je sestavené z commitu v0.258.0 (krok A). Stránka pro telefon: `http://192.168.0.221:8765/`.
+    - **Zapsaná past:** s Unity na pozadí se `EditorApplication.delayCall` nemusí vůbec zavolat. Sestavení se spouští jednorázovým voláním na `EditorApplication.update` (`Docs/claude/phone-build.md`).
+    - **Další krok je beze změny:** slovo uživatele ke vzhledu kroku A, potom krok B (viz v0.258.0 níže).
   - **v0.258.0, větev `newPolish`: krok A přechodů kámen/cihla je hotový, krok B čeká na slovo uživatele** (uživatel 2026-12-13: „tak se do toho pust“):
     - **Zdivo:** bez spár kamenů ze shaderu. Pod horní hranou řada dlouhých kamenů (římsa, vystupuje 1,2 cm), řady cihel až k patě stěny.
     - **Skála:** vystouplé kameny jsou nepravidelné (`ProceduralMeshes.RockStone`, 8 až 10 rohů), ne pravoúhlé desky.

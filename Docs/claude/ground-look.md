@@ -87,12 +87,13 @@ v0.251.0 were kept in the session's scratchpad (`readme/terrain_before`).
   said of the stone on 2026-12-12 that its joins with the bricks do not sit right (below). The whole PlayMode ran
   on 2026-12-12 (v0.257.1): 352 of 353, the one failure the placeholder above.
 
-## Stones and bricks: what does not sit (step A done in v0.258.0, step B waits for the user's word)
+## Stones and bricks: what does not sit (step A done in v0.258.0, step B in v0.259.0)
 
 The user: "Ale nejak mi nesedi ty prechody mez kameny a cihlamy. Jak bys to resil? Pouzivat oboje q neprovazovat?
 Vylepsit provazani? Nebo treba v kazdem levelu jine?" On the recommendation below, the same evening: "Udelame to
 co doporucujes, ale az zitra. Ted si to jenom zapis". So: step A, then step B, beginning on 2026-12-13. Step A is
-built ("Step A as built" below); what follows here is the state before it and the plan.
+built ("Step A as built" below) and so is step B ("Step B as built"); what follows here is the state before
+them and the plan.
 
 What is there, from the code and the stills:
 
@@ -178,5 +179,89 @@ One pattern a face. The seams between a rock block and a masonry one are still s
 - **Stills:** the local clip `TempReadmeMedia.M145_StonesAndBricks` (never committed) shoots rock, masonry and
   four joins close and at the game's zoom, in true colours and in ink. The sheets before and after are
   `C:\_ClaudeAI\unity\shots\kameny_krokA_*.png`.
-- **Open:** the user has not said yet whether the look sits. Step B on their word. Masonry now reads very
-  regular (step B's missing bricks would break it); the tall walls are near black, as before.
+- **After it:** asked "Sedí vám vzhled kroku A?", the user answered "ano" (2026-12-13), and step B began.
+  Masonry read very regular (step B's missing bricks break it); the tall walls are near black, as before.
+
+### Step B as built (v0.259.0, 2026-12-13; the user: "ano")
+
+The joins of rock and masonry are worked. All of it is geometry in the two blocks' own meshes; the shader is
+untouched. The code is `ProceduralMeshes.TerrainJoins.cs` (the joins and the rock's part), the Ruin branch of
+`TerrainRelief` (the masonry's part) and `TerrainBlock` (finding the neighbours).
+
+- **A block is told what it meets:** `ProceduralMeshes.Terrain(..., TerrainJoins joins = null)`. Without joins
+  it is built as if it stood alone. `TerrainJoins.Of(self, others, skip)` works them out from the blocks'
+  boxes (`TerrainBox`: left, right, top, bottom, seed, style); everything in it is in the block's own space (x
+  from its middle, y from its top). Two blocks touch within `Touch` (0.05 m).
+- **Both blocks of a pair must agree without sharing state.** A `Teeth` record holds the masonry's end, the
+  side, the masonry's seed and the heights **from the masonry's top**; `ToothRows(teeth)` gives the courses
+  from that alone, with `Hash01(a, b, c)` in place of a random stream. The masonry lays its bricks by it, the
+  rock fits its stones by it.
+- **Teeth** (masonry beside rock, `Teeth`): a course's last brick stands out past the block's end, alternately
+  long (`ToothLongLeast` 0.3 to `ToothLongMost` 0.62) and short (up to `ToothShortMost` 0.08); one course in
+  five breaks the alternation and `ToothMissing` (16 %) lose their last brick. They run from `TeethBelowTop`
+  (0.3) under the lower of the two tops down to `TeethOverRockFoot` (0.55) over the rock's ragged foot.
+- **The rock's part** (`RockJoins`, and `clear` in `TerrainRelief`): no proud stone of its own in the strip the
+  teeth lie in (`TeethStrip` 0.9 m) nor where masonry stands in it; a stone between the teeth in four courses
+  of five, no prouder than `JoinStoneProud` (0.11); for a course without its last brick a stone that reaches
+  0.12 to 0.32 m into the hole.
+- **Foundation** (masonry standing on a rock's top over at least `FootingLeast` 1.2 m, `Footing`): bricks only
+  from the lowest course whose foot is `FoundationLeast` (0.5) over the wall's foot; below, `RockStone`s 0.8 to
+  1.5 m wide in the masonry's own mesh, dipping up to `FoundationDip` (0.1) over the rock's lip.
+  - Tried and thrown out: boulders built by the **rock** before the wall's foot. Whatever a rock builds above
+    its own top is `under = 0` to the shader, so as bright as its lip: pale stepping stones stuck on a black
+    wall. In the masonry's mesh the same stones are shaded as the wall is.
+- **Fallen bricks** (`Rubble`, the rock's): 4 to 7 boxes up to `RubbleLargest` (0.6) on the rock's top, in the
+  corner where a wall's side rises from it or at the free end of a wall standing on it, within `RubbleFurthest`
+  (1.7) of the wall and `RubbleDeepest` (1.3) of the front. Only where the top goes on for `RubbleRoom` (1.5)
+  and no block stands there (`Free`).
+- **Missing bricks:** `MasonryMissing` (6 %) of all bricks, by `Hash01(seed, row, n)`; never a join's last brick.
+  This changes every masonry face a little.
+- **The seam's cover** (`Seam`, any two blocks side by side, also of one make). A block's drawn side wanders
+  `SideRelief` (2 cm) in and out of its box, so between two blocks there are slits up to 4 cm wide and as deep
+  as the blocks. With the camera straight before one the pale haze behind shows through: on the close stills
+  of the teeth, a white hairline in every bed joint on the seam (it was there before step B along whole
+  seams). One of the two lays a strip of its own face over it: `SeamCover` (0.035) to each side, `SeamProud`
+  (0.0015) off the face, from `SeamOverFoot` (0.5) over the higher foot to `SeamUnderTop` (0.03) under the
+  lower top, if that is at least `SeamLeast` (0.3). Of two makes the masonry lays it, of one make the block on
+  the left.
+  - It is added before `body` is counted in `Terrain`, so it carries the face's own flag and tint.
+  - `SeamProud` has to stay under every chamfer: the coping's begins 2 mm off the face (`CopingProud` 0.012
+    less its bevel 0.01), a brick's 6 mm. At 6 mm and at 2 mm the cover lay level with them (tests found it).
+- **Finding the neighbours** (`TerrainBlock.Rebuild`): the blocks of the same scene that are enabled, square
+  (`Box()` is null for a block turned or scaled) and have their front within 2 cm of its own (`InItsPlane`).
+  - `FindObjectsByType` also returns blocks that have not woken, so at level load every block is built once
+    with full knowledge. Do not ask `isActiveAndEnabled` there: it is false before a block wakes.
+  - In the game the answer is kept for the frame (`AllBlocks`): 66 searches took 12 ms in the editor.
+  - `JoinsBuilt` is the stamp of the joins a block was built with, `JoinsNow()` of those it has. After its
+    own build a block rebuilds the built neighbours whose stamp changed (`RefreshNeighbours`).
+  - `TerrainJoins.Stamp()` must not depend on the order of the joins: Unity returns the blocks in no order
+    that holds. A wall with rock on both its sides had another stamp after the level had loaded than while
+    it did (the saved-ruins test found it). It is a sum of one hash a join.
+  - In the editor `TerrainJoinWatcher` calls `Moved()` on a block whose position changed; that rebuilds it
+    and the neighbours it left.
+- **In the saved ruins:** 32 of the 66 blocks have joins (14 of them a seam's cover only). 9 joins with teeth
+  (90 courses, 12 without their last brick), 3 foundations, 8 heaps of fallen bricks, 27 covered seams. Of
+  the 17 pairs of rock and masonry, a rock lying on a wall (two) and a pair touching at a corner get nothing.
+- **What it costs:** the terrain of the ruins has 133,212 triangles and 243,460 vertices (133,783 and 244,700
+  before: the missing bricks take away more than the joins add). `JoinsNow()` of all 66 blocks takes 22 ms in
+  the editor, where nothing is kept; building all 66 takes 525 ms there. Neither is measured in the game or on
+  the phone.
+- **Tests:** `TerrainJoinsTests` (EditMode, 10: the same teeth from both sides, their lengths and how many
+  are missing, bricks out only along the join, the rock's stones clear of the teeth, the seam's cover, the
+  foundation, the fallen bricks, blocks finding one another and the neighbour rebuilt, the saved ruins) and
+  `LevelExtensionPlayTests.TheJoinsOfRockAndMasonry_AreBuiltAsTheLevelLoads`. In a test a stone is told from
+  the cover by how proud it lies (`IsStone`).
+- **Stills:** the local clip `TempReadmeMedia.M146_Joins` (never committed) shoots 26 views (side joins,
+  foundations, fallen bricks, the rock lying on a wall, the game's zoom) in true colours and in ink. For a
+  "before" set of views that did not exist yet, the step's files were stashed, the clip shot and the stash
+  popped. The sheets before and after are `C:\_ClaudeAI\unity\shots\kameny_krokB_*.png`.
+- **What still does not sit, or is not checked:**
+  - Deep down a tall wall the faces are near black as before: teeth and stones can hardly be seen there.
+  - Some fallen bricks are hidden by grass and props (the join at x 17).
+  - A block's lower corner is cut off over its lowest half metre, and the cover begins above it: beside a
+    neighbour that notch still shows the haze behind.
+  - A block lying on a block has no cover over its (level) seam. A wall on rock has its foundation stones
+    over it; no slit was seen on the stills, none was looked for along a level seam.
+  - The plug wall at x -14 stands inside the rock, both fronts in one plane: nothing shows on the stills;
+    whether it shimmers in motion is not checked.
+  - The user has not seen step B in the game yet. The whole PlayMode waits for their word on the look.

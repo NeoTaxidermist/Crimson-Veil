@@ -62,6 +62,24 @@ namespace CrimsonVeil.Tests
 
         Vector3 P => pc.transform.position;
 
+        /// <summary>(v0.259.0) Where rock meets masonry the two blocks are built for one another (teeth of bricks into
+        /// the rock, the rock's stones between them: TerrainJoinsTests) - also when the level loads in the game, where
+        /// the first block is built before the others have woken and all of them ask for their neighbours in one frame.</summary>
+        [UnityTest]
+        public IEnumerator TheJoinsOfRockAndMasonry_AreBuiltAsTheLevelLoads()
+        {
+            yield return null;
+            int blocks = 0, joined = 0;
+            foreach (var b in Object.FindObjectsByType<CrimsonVeil.World.TerrainBlock>(FindObjectsSortMode.None))
+            {
+                blocks++;
+                Assert.AreEqual(b.JoinsNow(), b.JoinsBuilt, b.name + " at x " + b.transform.position.x.ToString("F1") + ": built with the joins it has");
+                if (b.JoinsBuilt != 0) joined++;
+            }
+            Assert.Greater(blocks, 60, "the level's blocks");
+            Assert.GreaterOrEqual(joined, 16, "the walls and the rock they meet (18 on 2026-12-13)");
+        }
+
         [UnityTest]
         public IEnumerator IntoTheTower_UnderItsWall()
         {

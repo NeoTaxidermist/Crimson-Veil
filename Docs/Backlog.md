@@ -14,15 +14,17 @@ Značky: **[rozhodnuto]** uživatel výslovně chce · **[návrh]** můj návrh,
 
 ## Musí se (rozhodnuto, čeká na práci)
 
-### Přechody mezi kameny a cihlami na terénu: krok B (krok A hotov) · M  [krok A ve v0.258.0, krok B čeká na slovo uživatele]
+### Přechody mezi kameny a cihlami na terénu: kroky A i B hotové · M  [krok A ve v0.258.0, krok B ve v0.259.0, čeká na slovo uživatele ke vzhledu]
 - **Co:** na stěnách bloků se potkávají dva vzory, které o sobě nevědí. Oprava má dva kroky.
   - **Krok A, každá stěna jen jeden vzor:** zdivo bez kamenů ze shaderu (kameny jsou cihly samy), skála bez pravoúhlých desek (nepravidelné vystouplé kameny, nebo žádné).
   - **Krok B, propracované spoje:** kde zdivo navazuje na skálu, končí cihly střídavě delší a kratší, některé chybí a u paty leží suť. V ruinách je takových spojů 17 (10 vedle sebe, 7 na sobě).
   - **Jeden materiál na level** se nedělá jako oprava. Je to pravidlo pro další levely: každý má jeden hlavní materiál.
 - **Proč:** uživatel 2026-12-12: „Ale nejak mi nesedi ty prechody mez kameny a cihlamy. Jak bys to resil? Pouzivat oboje q neprovazovat? Vylepsit provazani? Nebo treba v kazdem levelu jine?“ Na doporučení (A, potom B) odpověděl: „Udelame to co doporucujes, ale az zitra. Ted si to jenom zapis“.
 - **Dopady:** `Silhouette.shader` (část `_GROUND_ON`), `ProceduralMeshes.Terrain` a `TerrainRelief`, `TerrainBlock`, testy `GroundLookPlayTests` a testy terénu v EditMode. Břečťan a kořeny leží přes vystouplé kameny (`ReliefProud`), po změně reliéfu je potřeba je zkontrolovat.
-- **Stav:** krok A je hotový ve v0.258.0 (2026-12-13), snímky před a po (pravé barvy i tuš) jdou uživateli. Krok B začne až po jeho slově. Celý PlayMode až po schválení vzhledu. Výkon na telefonu po kroku A není změřený: trojúhelníků terénu v ruinách přibylo z 89 760 na 133 783.
-- **Odkazy:** `Docs/claude/ground-look.md` (oddíl „Stones and bricks“, i s postupem), snímek stavu před prací `C:\_ClaudeAI\unity\shots\kameny_a_cihly_ted.png`, snímky před a po kroku A `C:\_ClaudeAI\unity\shots\kameny_krokA_*.png`.
+- **Stav:** krok A je hotový ve v0.258.0 a uživatel ho schválil (2026-12-13, „ano“). Krok B je hotový ve v0.259.0 (2026-12-13): zuby cihel do skály, kameny skály mezi nimi, základ z hrubých kamenů pod zdí na skále, spadlé cihly v koutě, 6 % chybějících cihel a krytý šev mezi bloky vedle sebe. Snímky před a po (pravé barvy i tuš) má uživatel. Čeká se na jeho slovo ke vzhledu, potom poběží celý PlayMode.
+  - **Neověřeno:** výkon na telefonu (trojúhelníků terénu v ruinách je 133 212, před krokem A 89 760) a cena hledání spojů při načtení levelu ve hře (v editoru 22 ms na 66 bloků).
+  - **Nesedí nebo nezkontrolováno:** hluboko na vysokých zdech jsou stěny skoro černé, zuby tam nejsou vidět. Uříznutý spodní roh bloku u souseda dál ukazuje pozadí. Šev bloku ležícího na bloku krytý není. Zeď zapuštěná do skály u x −14 má obě čela v jedné rovině, na snímcích bez vady, v pohybu nezkontrolováno.
+- **Odkazy:** `Docs/claude/ground-look.md` (oddíl „Stones and bricks“, i s postupem), snímek stavu před prací `C:\_ClaudeAI\unity\shots\kameny_a_cihly_ted.png`, snímky před a po kroku A `C:\_ClaudeAI\unity\shots\kameny_krokA_*.png`, kroku B `C:\_ClaudeAI\unity\shots\kameny_krokB_*.png`.
 
 ### Smrt a znovuzrození hrdiny v kokonu ze šály · L  [hotovo ve v0.251.0, pád do propasti ve v0.254.0]
 - **Co:** lepší animace smrti hrdiny. Po smrti se hrdina znovu zrodí v pokleku, obalený kokonem ze šály; kokon se rozvine a hrdina vstane.

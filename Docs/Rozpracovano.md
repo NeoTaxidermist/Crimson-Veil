@@ -282,6 +282,18 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.259.0, větev `newPolish`: krok B přechodů kámen/cihla je hotový, čeká na slovo uživatele ke vzhledu** (uživatel 2026-12-13 na otázku, jestli sedí krok A: „ano“):
+    - **Zuby:** kde zeď stojí bokem u skály, vybíhají poslední cihly řad do skály, střídavě dlouhé a krátké, některé chybí. Skála tam nemá vlastní kameny a mezi zuby klade menší.
+    - **Základ:** zeď na skále má dole řadu velkých hrubých kamenů. Je součástí sítě zdi, ne skály (balvany postavené skálou byly celé světlé jako její hrana, zahozeno).
+    - **Spadlé cihly** leží na skále v koutě pod bokem zdi. Každé zdi chybí asi 6 % cihel.
+    - **Krytý šev:** mezi dvěma bloky vedle sebe prosvítalo pozadí jako vlasová čárka (boky bloků jsou zvlněné o 2 cm). Jeden z bloků šev kryje pásem vlastního čela, i u dvou bloků stejného materiálu.
+    - **Jak:** `ProceduralMeshes.TerrainJoins.cs` (`TerrainJoins.Of`, `ToothRows`, `RockJoins`), větev zdiva v `TerrainRelief`, `TerrainBlock` (`InItsPlane`, `JoinsNow`, `JoinsBuilt`, `Moved`), `Scripts/Editor/TerrainJoinWatcher.cs`. Podrobnosti v `Docs/claude/ground-look.md`, oddíl „Step B as built“.
+    - **V ruinách:** z 66 bloků má spoj 32; zuby na 9 spojích, 3 základy, 8 hromádek cihel, 27 krytých švů. Trojúhelníků terénu 133 212 (dřív 133 783).
+    - **Testy:** EditMode celý 886 z 886 (10 nových v `TerrainJoinsTests`), PlayMode kategorie World 20 z 20 (1 nový). Celý PlayMode až po schválení vzhledu.
+    - **Snímky před a po** (pravé barvy i tuš): `C:\_ClaudeAI\unity\shots\kameny_krokB_*.png`, poslané uživateli. Místní klip `TempReadmeMedia.M146_Joins` se necommituje.
+    - **Další krok:** počkat na slovo uživatele ke vzhledu kroku B. Po schválení pustit celý PlayMode.
+    - **Neověřeno:** výkon na telefonu a cena hledání spojů při načtení levelu ve hře (v editoru 22 ms). Uživatel krok B ještě neviděl ve hře.
+    - **Stále platí:** pravé barvy jsou zapnuté (před vydáním vrátit tuš). Hluboko na vysokých zdech jsou stěny skoro černé a zuby tam nejsou vidět.
   - **v0.258.1, větev `newPolish`: jen dokumentace** (2026-12-13):
     - **APK:** `Builds/Android/CrimsonVeil-0.258.0.apk` je sestavené z commitu v0.258.0 (krok A). Stránka pro telefon: `http://192.168.0.221:8765/`.
     - **Zapsaná past:** s Unity na pozadí se `EditorApplication.delayCall` nemusí vůbec zavolat. Sestavení se spouští jednorázovým voláním na `EditorApplication.update` (`Docs/claude/phone-build.md`).

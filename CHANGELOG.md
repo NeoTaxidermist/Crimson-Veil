@@ -5,6 +5,25 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.259.0] – 2026-12-13
+### Změněno
+- **Spoje skály se zdivem jsou propracované** (krok B přechodů mezi kameny a cihlami; uživatel na otázku, jestli sedí krok A: „ano“). Dřív jeden vzor skončil na rovné čáře a druhý začal.
+  - **Zuby:** kde zeď stojí bokem u skály, vybíhají poslední cihly řad do skály, střídavě dlouhé (0,3 až 0,62 m) a krátké (do 8 cm). Každá pátá řada střídání poruší a asi šestině řad poslední cihla chybí.
+  - **Skála u zdi:** v pásu 0,9 m u konce zdi nemá vlastní vystouplé kameny. Mezi zuby klade menší kameny a do díry po chybějící cihle jeden kámen zasahuje.
+  - **Základ:** zeď, která stojí na skále, má dole místo cihel řadu velkých hrubých kamenů (0,8 až 1,5 m), zapuštěných až 10 cm přes hranu skály. Cihly začínají nejméně půl metru nad patou.
+  - **Spadlé cihly:** v koutě, kde bok zdi vychází z vršku skály, leží na skále 4 až 7 spadlých cihel. Neleží tam, kde stojí jiný blok.
+  - **Chybějící cihly:** každé zdi chybí asi 6 % cihel, aby nepůsobila tak pravidelně.
+  - **Krytý šev:** boky bloků jsou zvlněné o 2 cm, takže mezi dvěma bloky vedle sebe byla až 4cm štěrbina na celou hloubku. Když kamera stála přímo před ní, prosvítalo jí světlé pozadí jako vlasová čárka. Jeden z obou bloků teď šev kryje pásem vlastního čela. Platí i pro dva bloky stejného materiálu.
+  - **Jak bloky o sobě vědí:** `TerrainBlock.Rebuild()` si najde bloky se stejnou rovinou čela a z jejich rozměrů spočítá spoje (`TerrainJoins.Of`). Oba bloky počítají zuby ze stejných čísel, takže se shodnou bez sdíleného stavu. Když se blok v editoru posune, přestaví se i jeho sousedé (`TerrainJoinWatcher`).
+  - **V ruinách:** z 66 bloků má spoj 32. Zubů je 9 spojů (90 řad, 12 bez poslední cihly), základy 3, hromádek spadlých cihel 8, krytých švů 27.
+  - **Cena:** trojúhelníků terénu v ruinách je 133 212 (před krokem B 133 783, chybějící cihly víc uberou, než spoje přidají). Hledání spojů všech 66 bloků trvá v editoru 22 ms. Ve hře ani na telefonu to změřené není.
+  - **Zkoušeno a zahozeno:** balvany, které skála stavěla před patou zdi nad svým vrškem. Byly celé světlé jako hrana skály a vypadaly jako bledé kameny přilepené na černé zdi. Proto je základ součástí zdi.
+### Testy
+- **Nová třída v EditMode (10 testů, `TerrainJoinsTests`):** oba bloky spočítají stejné zuby; zuby se střídají a některé chybí; cihly vybíhají jen podél spoje; skála drží své kameny mimo zuby; jeden z bloků kryje šev; zeď na skále má základ; spadlé cihly leží jen na volném místě; bloky se najdou a soused se přestaví; uložené ruiny mají spoje postavené, žádný zub nevisí ve vzduchu a žádná cihla neleží ve zdi.
+- **Nový v PlayMode (1):** `LevelExtensionPlayTests.TheJoinsOfRockAndMasonry_AreBuiltAsTheLevelLoads`.
+- **Chyba nalezená testem:** otisk spojů (`TerrainJoins.Stamp`) závisel na pořadí, v jakém Unity bloky vrátí. Zeď se skálou po obou stranách měla po načtení levelu jiný otisk než při něm. Otisk už na pořadí nezávisí.
+- **Běhy:** EditMode celý 886 z 886. PlayMode kategorie World (`GroundLookPlayTests`, `HallGrassPlayTests`, `LevelExtensionPlayTests`) 20 z 20. Celý PlayMode poběží až po schválení vzhledu uživatelem.
+
 ## [0.258.1] – 2026-12-13
 ### Dokumentace
 - **Spuštění sestavení APK, když je Unity na pozadí.** Odložené volání `EditorApplication.delayCall` se tentokrát vůbec nezavolalo (dvě čekala tři minuty ve frontě). Sestavení se rozběhlo až jednorázovým voláním na `EditorApplication.update`. Postup je v `Docs/claude/phone-build.md`.

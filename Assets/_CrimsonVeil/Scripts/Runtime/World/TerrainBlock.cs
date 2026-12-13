@@ -49,6 +49,12 @@ namespace CrimsonVeil.World
         /// the block itself: see <see cref="OnDestroy"/>.</summary>
         readonly System.Collections.Generic.List<Mesh> made = new System.Collections.Generic.List<Mesh>();
 
+        /// <summary>(v0.259.0) Whether it has been built, and with which joins (<see cref="TerrainJoins.Stamp"/>; 0: none).</summary>
+        bool built;
+        int builtStamp;
+        /// <summary>A block building its neighbours again does not have them build theirs.</summary>
+        static bool refreshing;
+
         public Bounds TopBounds => new Bounds(transform.position + Vector3.down * height * 0.5f, new Vector3(width, height, depth));
         public float TopY => transform.position.y;
         public float LeftX => transform.position.x - width * 0.5f;
@@ -89,7 +95,14 @@ namespace CrimsonVeil.World
             for (int i = gen.childCount - 1; i >= 0; i--) DestroySafe(gen.GetChild(i).gameObject);
             made.Clear();
 
-            Part(gen, "Body", ProceduralMeshes.Terrain(width, height, depth, style, roughness, seed), bodyMaterial, Vector3.zero);
+            // (v0.259.0) what its front face meets: rock against masonry (TerrainJoins)
+            var plane = InItsPlane();
+            var boxes = BoxesOf(plane);
+            var joins = plane.Count > 1 ? TerrainJoins.Of(Box().Value, boxes, plane.IndexOf(this)) : null;
+            built = true;
+            builtStamp = joins != null ? joins.Stamp() : 0;
+
+            Part(gen, "Body", ProceduralMeshes.Terrain(width, height, depth, style, roughness, seed, joins), bodyMaterial, Vector3.zero);
 
             if (grassOnTop && grassDensity > 0f && width > 0.8f)
                 GrassOver(seed, width, depth, grassDensity, grassHeight, -transform.position.z, (name, mesh, at) => Part(gen, name, mesh, grassMaterial, at));
@@ -112,6 +125,115 @@ namespace CrimsonVeil.World
                 else if (Application.isPlaying) Destroy(mesh);
                 else DestroyImmediate(mesh);
             }
+
+            RefreshNeighbours(plane, boxes);
+        }
+
+        /// <summary>(v0.259.0) Its box in the level, as its neighbours see it. Null when it does not stand square
+        /// (turned or scaled): such a block joins nothing.</summary>
+        public TerrainBox? Box()
+        {
+            var t = transform;
+            if (Quaternion.Angle(t.rotation, Quaternion.identity) > 0.5f) return null;
+            var s = t.lossyScale;
+            if (Mathf.Abs(s.x - 1f) > 0.01f || Mathf.Abs(s.y - 1f) > 0.01f || Mathf.Abs(s.z - 1f) > 0.01f) return null;
+            var p = t.position;
+            return new TerrainBox { left = p.x - width * 0.5f, right = p.x + width * 0.5f, top = p.y, bottom = p.y - height, seed = seed, style = style };
+        }
+
+        float FrontZ => transform.position.z - depth * 0.5f;
+
+        /// <summary>The blocks of its scene that stand square with their fronts in one plane with its own - itself
+        /// among them; none if it does not stand square. (Asked of the scene, not of a list the blocks keep: when a
+        /// level loads, the first block is built before the others have woken, and it has to know them already.)</summary>
+        System.Collections.Generic.List<TerrainBlock> InItsPlane()
+        {
+            var list = new System.Collections.Generic.List<TerrainBlock>();
+            if (Box() == null) return list;
+            float front = FrontZ;
+            foreach (var o in AllBlocks())
+            {
+                if (o == null || !o.enabled || !o.gameObject.activeInHierarchy || o.gameObject.scene != gameObject.scene) continue;
+                if (Mathf.Abs(o.FrontZ - front) > 0.02f || o.Box() == null) continue;
+                list.Add(o);
+            }
+            return list;
+        }
+
+        static TerrainBlock[] found;
+        static int foundFrame = -1;
+
+        /// <summary>
+        /// Every terrain block there is. When a level loads, each of its blocks asks in the same frame, and the
+        /// first answer already holds them all (also those that have not woken yet): in the game it is kept for
+        /// the frame (66 searches of the ruins took 12 ms in the editor). A block made later in the frame is not
+        /// in it and asks again. Only who there is is kept - where each stands is read every time.
+        /// </summary>
+        TerrainBlock[] AllBlocks()
+        {
+            if (Application.isPlaying && found != null && foundFrame == Time.frameCount && System.Array.IndexOf(found, this) >= 0) return found;
+            found = FindObjectsByType<TerrainBlock>(FindObjectsSortMode.None);
+            foundFrame = Time.frameCount;
+            return found;
+        }
+
+        static System.Collections.Generic.List<TerrainBox> BoxesOf(System.Collections.Generic.List<TerrainBlock> blocks)
+        {
+            var boxes = new System.Collections.Generic.List<TerrainBox>(blocks.Count);
+            foreach (var o in blocks) boxes.Add(o.Box().Value);
+            return boxes;
+        }
+
+        /// <summary>The joins it would be built with now (<see cref="TerrainJoins.Stamp"/>; 0: none).</summary>
+        public int JoinsNow()
+        {
+            var plane = InItsPlane();
+            if (plane.Count < 2) return 0;
+            var joins = TerrainJoins.Of(Box().Value, BoxesOf(plane), plane.IndexOf(this));
+            return joins != null ? joins.Stamp() : 0;
+        }
+
+        /// <summary>The joins it was built with (0: none, or not built yet).</summary>
+        public int JoinsBuilt => built ? builtStamp : 0;
+
+        /// <summary>
+        /// The blocks near it that were built before it stood here as it does now are built again: a join is the
+        /// work of both its blocks. (When a level loads this finds nothing to do: every block is built knowing all
+        /// the others, and one that has not been built yet builds itself.)
+        /// </summary>
+        void RefreshNeighbours(System.Collections.Generic.List<TerrainBlock> plane, System.Collections.Generic.List<TerrainBox> boxes)
+        {
+            if (refreshing || plane.Count < 2) return;
+            int me = plane.IndexOf(this);
+            if (me < 0) return;
+            refreshing = true;
+            try
+            {
+                var own = boxes[me];
+                for (int i = 0; i < plane.Count; i++)
+                {
+                    var o = plane[i];
+                    if (i == me || !o.built) continue;
+                    var b = boxes[i];
+                    // (only one near enough to meet it, or to have had rubble where it now stands)
+                    const float reach = 1f;
+                    bool far = b.left > own.right + reach || b.right < own.left - reach || b.bottom > own.top + reach || b.top < own.bottom - reach;
+                    if (far && o.builtStamp == 0) continue;
+                    var theirs = TerrainJoins.Of(b, boxes, i);
+                    if ((theirs != null ? theirs.Stamp() : 0) != o.builtStamp) o.Rebuild();
+                }
+            }
+            finally { refreshing = false; }
+        }
+
+        /// <summary>(v0.259.0) It was moved (the editor tells it): if its joins are others now it is built again, and
+        /// so are the neighbours whose joins changed.</summary>
+        public void Moved()
+        {
+            if (!built || !gameObject.scene.IsValid()) return;
+            if (JoinsNow() != builtStamp) { Rebuild(); return; }
+            var plane = InItsPlane();
+            RefreshNeighbours(plane, BoxesOf(plane));
         }
 
         /// <summary>The ivy of a front face (v0.255.0): how far down its leaders creep on a block and on a wall (m),

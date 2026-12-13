@@ -292,7 +292,8 @@ namespace CrimsonVeil.EditorTools
         public struct GroundLook
         {
             /// <summary>On every face of whatever wears the material (plain cubes), or only on meshes that flag
-            /// themselves with <see cref="World.ProceduralMeshes.GroundFlag"/> (a TerrainBlock's body).</summary>
+            /// themselves with <see cref="World.ProceduralMeshes.GroundFlag"/> (a TerrainBlock's body; with
+            /// <see cref="World.ProceduralMeshes.GroundPlainFlag"/> where it is one stone already and takes no joints).</summary>
             public bool everyFace;
             /// <summary>The top in the mesh's own space (a terrain body 0, a unit cube 0.5).</summary>
             public float topY;

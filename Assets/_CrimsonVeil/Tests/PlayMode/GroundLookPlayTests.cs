@@ -98,6 +98,25 @@ namespace CrimsonVeil.Tests
 #endif
         }
 
+        /// <summary>A face 12 m broad and 4 m tall with its top at <see cref="TopY"/>, every vertex of it with the same
+        /// ground flag in its colour's alpha (a terrain body's way of telling the shader what it is).</summary>
+        GameObject Face(Material m, float flag)
+        {
+            var mesh = new Mesh();
+            made.Add(mesh);
+            mesh.vertices = new[] { new Vector3(-6f, -4f, 0f), new Vector3(6f, -4f, 0f), new Vector3(6f, 0f, 0f), new Vector3(-6f, 0f, 0f) };
+            mesh.normals = new[] { Vector3.back, Vector3.back, Vector3.back, Vector3.back };
+            var tone = new Color(1f, 1f, 1f, flag);
+            mesh.colors = new[] { tone, tone, tone, tone };
+            mesh.triangles = new[] { 0, 2, 1, 0, 3, 2 };
+            var go = new GameObject("Face");
+            made.Add(go);
+            go.transform.position = new Vector3(0f, TopY, 0f);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = m;
+            return go;
+        }
+
         /// <summary>The picture's brightness, row by row from the bottom.</summary>
         float[,] Shoot()
         {
@@ -158,6 +177,37 @@ namespace CrimsonVeil.Tests
             float lip = Mean(Band(after, 0.03f, 0.25f)), middle = Mean(Band(after, 1.2f, 2f)), deep = Mean(Band(after, 3.2f, 3.9f));
             Assert.Greater(lip, middle + 0.05f, "the moon lies on the lip under the top edge");
             Assert.Greater(middle, deep + 0.02f, "and the face falls into shade with depth");
+        }
+
+        /// <summary>(v0.258.0) The user, 2026-12-12: the stones and the bricks did not sit together - the shader's fitted
+        /// stones ran across the masonry's bricks. A brick, its bed, a stone standing proud of the rock are one stone
+        /// already and say so (<see cref="ProceduralMeshes.GroundPlainFlag"/>): no joints across them, the lip and the
+        /// shade as on any ground.</summary>
+        [UnityTest]
+        public IEnumerator AFaceThatIsOneStone_HasNoJointsAcrossIt_ButKeepsTheLipAndTheShade()
+        {
+            var stone = Stone(0.34f, true, false, 0f);
+            var fittedFace = Face(stone, ProceduralMeshes.GroundFlag);
+            yield return Drawn();
+            var fitted = Shoot();
+            fittedFace.SetActive(false);
+            var plainFace = Face(stone, ProceduralMeshes.GroundPlainFlag);
+            yield return Drawn();
+            var plain = Shoot();
+            plainFace.SetActive(false);
+            Face(stone, 1f);
+            yield return Drawn();
+            var none = Shoot();
+
+            // (a strip at one depth under the top: the lip and the shade are even along it, what differs is the stone.
+            // Measured 2026-12-13: the fitted stones spread 0.16, one stone 0.05; its lip 0.53, middle 0.31, foot 0.23)
+            float joints = Spread(Band(fitted, 1.2f, 1.5f)), oneStone = Spread(Band(plain, 1.2f, 1.5f));
+            Assert.Greater(joints, 0.1f, "the fitted stones: dark joints and lit rims");
+            Assert.Less(oneStone, joints * 0.5f, "one stone: its washes, and no joint across it");
+            float lip = Mean(Band(plain, 0.03f, 0.25f)), middle = Mean(Band(plain, 1.2f, 2f)), deep = Mean(Band(plain, 3.2f, 3.9f));
+            Assert.Greater(lip, middle + 0.05f, "the moon lies on its lip all the same");
+            Assert.Greater(middle, deep + 0.02f, "and it falls into shade with depth");
+            Assert.AreEqual(Mean(Band(none, 0.03f, 0.25f)), Mean(Band(none, 3.2f, 3.9f)), 0.03f, "a mesh that does not flag itself is no ground, as before");
         }
 
         [UnityTest]

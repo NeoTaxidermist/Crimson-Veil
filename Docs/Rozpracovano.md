@@ -282,6 +282,15 @@ Vývoj běží na dvou počítačích (**Lenovo** = hlavní, RTX 2060; **DELL** 
     - Prošly Casting, CombatFeel, HeroMoveSet, PlayerController, GrappleSwing (87 z 89), HitFeel, Combat a Creature (16 z 16).
     - Padá jen známý tunelový štít (1,51 m, viz výše) a EditMode `AnAimedSwing_TurnsTheArm` (kolena, už dřív).
   - **Nahrávky:** `bic_beh_nahoru.mp4`, `bic_skok_beh.mp4` a `bic_salto.mp4` ve scratchpadu (klip `TempReadmeMedia.M42_WhipInMotion`).
+  - **v0.258.0, větev `newPolish`: krok A přechodů kámen/cihla je hotový, krok B čeká na slovo uživatele** (uživatel 2026-12-13: „tak se do toho pust“):
+    - **Zdivo:** bez spár kamenů ze shaderu. Pod horní hranou řada dlouhých kamenů (římsa, vystupuje 1,2 cm), řady cihel až k patě stěny.
+    - **Skála:** vystouplé kameny jsou nepravidelné (`ProceduralMeshes.RockStone`, 8 až 10 rohů), ne pravoúhlé desky.
+    - **Jak:** druhá značka sítě `GroundPlainFlag` (alfa vrcholu 0,5) = zem bez spár; shader `Silhouette` počítá `groundOn` a `fitted`. Podrobnosti v `Docs/claude/ground-look.md`, oddíl „Step A as built“.
+    - **Testy:** EditMode celý 876 z 876 (3 nové), PlayMode kategorie World 19 z 19 (1 nový). Celý PlayMode až po schválení vzhledu.
+    - **Snímky před a po** (pravé barvy i tuš, zblízka i z herní vzdálenosti): `C:\_ClaudeAI\unity\shots\kameny_krokA_*.png`, poslané uživateli. Místní klip `TempReadmeMedia.M145_StonesAndBricks` se necommituje.
+    - **Další krok:** počkat na slovo uživatele ke vzhledu. Potom krok B: cihly do zubů, chybějící cihly a suť u paty na 17 spojích skály se zdivem.
+    - **Neověřeno:** výkon na telefonu (trojúhelníků terénu v ruinách přibylo z 89 760 na 133 783). Uživatel vzhled ještě neviděl ve hře.
+    - **Stále platí:** pravé barvy jsou zapnuté (před vydáním vrátit tuš), spoje skály se zdivem jsou dál rovné čáry, vysoké stěny jsou skoro černé jako dřív.
   - **v0.257.2, větev `newPolish`: rozhodnuto o přechodech kámen/cihla, práce začne 2026-12-13** (uživatel 2026-12-12: „Udelame to co doporucujes, ale az zitra. Ted si to jenom zapis“):
     - **Rozhodnuto:** nejdřív krok A (každá stěna jen jeden vzor), potom krok B (propracované spoje skály se zdivem). Jeden materiál na level jen jako pravidlo pro další levely.
     - **Další krok (2026-12-13):** krok A.

@@ -5,6 +5,21 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.258.0] – 2026-12-13
+### Změněno
+- **Každá stěna terénu má jen jeden vzor** (krok A přechodů mezi kameny a cihlami; uživatel: „tak se do toho pust“).
+  - **Zdivo:** přes cihly a jejich lože už neběží spáry kamenů ze shaderu. Pod horní hranou leží řada dlouhých kamenů (římsa). Řady cihel jdou až k patě stěny (dřív končily asi 0,7 m nad ní) a u plovoucích bloků sledují jejich spodek.
+  - **Skála:** vystouplé kameny už nejsou pravoúhlé desky. Jsou nepravidelné (8 až 10 rohů, žádný ostřejší než 95°), širší než vyšší a v pásu sedí každý jinak vysoko. Na některých leží malý úlomek.
+  - **Jak:** síť terénu má druhou značku `ProceduralMeshes.GroundPlainFlag` (alfa vrcholu 0,5): zem, která je už sama jeden kámen. Shader `Silhouette` na ní nechá světlo na horní hraně, skvrny a stín s hloubkou, jen nekreslí spáry. Skála sama a horní plochy mají dál `GroundFlag`.
+  - **Břečťan a kořeny** leží přes kameny jako dřív (`ReliefProud` a `ReliefBelowTop` se nemění). Římsa vystupuje jen 1,2 cm, méně než to, co leží na stěně u hrany (2 cm).
+  - **Cena:** trojúhelníků terénu v ruinách přibylo z 89 760 na 133 783 (skála 54 640 → 93 101, zdivo 35 120 → 40 682). Výkon na telefonu není změřený.
+  - **Zbývá krok B:** spoje skály se zdivem jsou dál rovné čáry. Začne až po slově uživatele.
+### Testy
+- **Nové v EditMode (3, `GroundLookTests`):** `AFaceCarriesOnePattern_TheFittedStonesOnTheRockItself_NoneAcrossABrickOrAProudStone`, `TheRocksProudStones_AreIrregular_ConvexAndWithNoCornerAsSharpAsABoxs`, `Masonry_HasACopingUnderItsLip_AndCoursesDownToItsFoot`.
+- **Upravené:** `GroundLookTests.ATerrainsBody_SaysItIsGround_ThePlantsOnItDoNot` (obě značky), `IvyTests.TheFacesRelief_IsNoProuderThanTheIvyIsToldItIs` (římsa pod hranou).
+- **Nový v PlayMode (1):** `GroundLookPlayTests.AFaceThatIsOneStone_HasNoJointsAcrossIt_ButKeepsTheLipAndTheShade`. Naměřeno: rozptyl jasu se spárami 0,16, bez spár 0,05; jas u hrany 0,53, uprostřed 0,31, u paty 0,23.
+- **Běhy:** EditMode celý 876 z 876. PlayMode kategorie World (`GroundLookPlayTests`, `HallGrassPlayTests`, `LevelExtensionPlayTests`) 19 z 19. Celý PlayMode poběží až po schválení vzhledu uživatelem.
+
 ## [0.257.2] – 2026-12-12
 ### Dokumentace
 - **Rozhodnuto o přechodech mezi kameny a cihlami** (uživatel: „Udelame to co doporucujes, ale az zitra. Ted si to jenom zapis“). Nejdřív každé stěně jen jeden vzor (krok A), potom propracované spoje skály se zdivem (krok B). Práce začne 2026-12-13; ve hře se zatím nic nemění.

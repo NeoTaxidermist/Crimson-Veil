@@ -115,7 +115,8 @@ namespace CrimsonVeil.Tests
                 var body = ProceduralMeshes.Terrain(8f, 3f, 4f, style, 0.5f, 3);
                 var col = body.colors;
                 Assert.AreEqual(body.vertexCount, col.Length, style + ": every vertex has its tone");
-                Assert.IsTrue(col.All(c => c.a == ProceduralMeshes.GroundFlag), style + ": the whole body flags itself for the shader's ground look");
+                Assert.IsTrue(col.All(c => c.a == ProceduralMeshes.GroundFlag || c.a == ProceduralMeshes.GroundPlainFlag),
+                    style + ": the whole body flags itself for the shader's ground look");
             }
             var ruin = ProceduralMeshes.Terrain(8f, 3f, 4f, TerrainStyle.Ruin, 0.5f, 3);
             Assert.IsTrue(ruin.colors.Any(c => c.r < 0.9f), "the mortar and the stones' shades are still there");
@@ -127,6 +128,128 @@ namespace CrimsonVeil.Tests
             };
             foreach (var p in plants)
                 Assert.IsTrue(p.colors.All(c => c.a == 1f), p.name + " is not ground");
+        }
+
+        /// <summary>(v0.258.0) The user, 2026-12-12: "Ale nejak mi nesedi ty prechody mez kameny a cihlamy." The shader
+        /// laid its fitted stones over everything that was ground, so their joints ran across the masonry's bricks and
+        /// across the rock's proud slabs. Now a face carries one pattern: the fitted stones on the rock itself and on a
+        /// top; a brick, the bed it lies in and a stone standing proud of the rock are one stone each.</summary>
+        [Test]
+        public void AFaceCarriesOnePattern_TheFittedStonesOnTheRockItself_NoneAcrossABrickOrAProudStone()
+        {
+            const float depth = 4f;
+            foreach (TerrainStyle style in System.Enum.GetValues(typeof(TerrainStyle)))
+                foreach (int seed in new[] { 1, 3, 8 })
+                {
+                    var body = ProceduralMeshes.Terrain(9f, 4f, depth, style, 0.6f, seed);
+                    var v = body.vertices; var n = body.normals; var col = body.colors;
+                    string who = style + " seed " + seed;
+                    int proud = 0, face = 0, top = 0, side = 0;
+                    for (int i = 0; i < v.Length; i++)
+                    {
+                        bool fitted = col[i].a == ProceduralMeshes.GroundFlag;
+                        bool wall = v[i].z == -depth * 0.5f || v[i].z == depth * 0.5f;
+                        if (v[i].z < -depth * 0.5f - 1e-3f)
+                        {
+                            proud++;
+                            Assert.IsFalse(fitted, who + ": what stands proud of the face is one stone each");
+                        }
+                        else if (wall && n[i].z < -0.9f)
+                        {
+                            face++;
+                            Assert.AreEqual(style == TerrainStyle.Rock, fitted, who + ": the front face itself (the rock's fitted stones, masonry's bed)");
+                        }
+                        else if (wall && n[i].y > 0.7f)
+                        {
+                            top++;
+                            Assert.IsTrue(fitted, who + ": the top keeps its flags");
+                        }
+                        else if (wall && Mathf.Abs(n[i].x) > 0.7f)
+                        {
+                            side++;
+                            Assert.AreEqual(style == TerrainStyle.Rock, fitted, who + ": the block's ends");
+                        }
+                    }
+                    Assert.Greater(proud, 20, who);
+                    Assert.Greater(face, 10, who);
+                    Assert.Greater(top, 10, who);
+                    Assert.Greater(side, 4, who);
+                    Object.DestroyImmediate(body);
+                }
+        }
+
+        /// <summary>(v0.258.0) The rock's proud stones were boxes: dressed blocks stuck on a cliff. They are irregular now.</summary>
+        [Test]
+        public void TheRocksProudStones_AreIrregular_ConvexAndWithNoCornerAsSharpAsABoxs()
+        {
+            var rnd = new System.Random(5);
+            float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+            var corners = new HashSet<int>();
+            float sharpestOfAll = 180f;
+            for (int seed = 0; seed < 600; seed++)
+            {
+                // (the sizes the relief asks for, and the chips that sit on some stones)
+                bool chip = seed % 4 == 3;
+                float h = chip ? R(0.14f, 0.22f) : R(0.36f, 0.72f), w = chip ? R(0.22f, 0.4f) : Mathf.Max(R(0.6f, 1.3f), h * 1.25f);
+                float tilt = chip ? R(-15f, 15f) : R(-6f, 6f);
+                var centre = new Vector2(R(-5f, 5f), R(-4f, -1f));
+                var stone = ProceduralMeshes.RockStone(seed, centre, w, h, tilt);
+                string who = "seed " + seed + " " + w.ToString("F2") + " x " + h.ToString("F2");
+                corners.Add(stone.Count);
+                Assert.That(stone.Count, Is.InRange(8, 10), who);
+                float sharpest = ProceduralMeshes.SharpestCorner(stone);
+                sharpestOfAll = Mathf.Min(sharpestOfAll, sharpest);
+                Assert.GreaterOrEqual(sharpest, ProceduralMeshes.RockStoneBluntest, who + ": convex, and no corner as sharp as a box's");
+                // it stays in its box (its leaning ends reach a little past it along the stone, never above or below)
+                var back = Quaternion.Euler(0f, 0f, -tilt);
+                float area = 0f;
+                for (int i = 0; i < stone.Count; i++)
+                {
+                    Vector3 q = back * (stone[i] - centre);
+                    Assert.LessOrEqual(Mathf.Abs(q.y), h * 0.5f + 1e-4f, who);
+                    Assert.LessOrEqual(Mathf.Abs(q.x), w * 0.5f + h * 0.125f + 1e-4f, who);
+                    Vector2 a = stone[i] - centre, c = stone[(i + 1) % stone.Count] - centre;
+                    area += (a.x * c.y - a.y * c.x) * 0.5f;
+                }
+                Assert.Greater(area, 0.6f * w * h, who + ": a stone, not a sliver of its box");
+                var again = ProceduralMeshes.RockStone(seed, centre, w, h, tilt);
+                Assert.AreEqual(stone, again, who + ": the same seed, the same stone");
+            }
+            Assert.Greater(corners.Count, 1, "they differ in their corners");
+            Assert.Less(sharpestOfAll, 120f, "and they are no smooth ovals either (the sharpest corner met: " + sharpestOfAll + ")");
+        }
+
+        /// <summary>(v0.258.0) With the shader's stones gone from masonry, where no brick lay the bare bed showed: under the lip
+        /// and at the face's foot. A coping course lies under the lip now (all but flush, so that ivy and roots lie before
+        /// it) and the courses go down to the foot.</summary>
+        [Test]
+        public void Masonry_HasACopingUnderItsLip_AndCoursesDownToItsFoot()
+        {
+            const float depth = 4f, height = 4f;
+            Assert.Less(ProceduralMeshes.CopingProud, TerrainBlock.FaceProudAtLip, "what lies on the face at the lip lies before the coping");
+            foreach (int seed in new[] { 1, 3, 8, 21 })
+            {
+                var body = ProceduralMeshes.Terrain(9f, height, depth, TerrainStyle.Ruin, 0.6f, seed);
+                var v = body.vertices; var n = body.normals;
+                int coping = 0;
+                float lowest = float.MaxValue, copingTop = float.MinValue, copingFoot = float.MaxValue;
+                for (int i = 0; i < v.Length; i++)
+                {
+                    float proud = -depth * 0.5f - v[i].z;
+                    if (proud < 1e-3f || n[i].z > -0.9f) continue;   // (the stones' front faces)
+                    lowest = Mathf.Min(lowest, v[i].y);
+                    if (v[i].y < -ProceduralMeshes.MasonryFirstCourse) continue;
+                    coping++;
+                    Assert.AreEqual(ProceduralMeshes.CopingProud, proud, 1e-4f, "seed " + seed + ": above the first course only the coping");
+                    copingTop = Mathf.Max(copingTop, v[i].y);
+                    copingFoot = Mathf.Min(copingFoot, v[i].y);
+                }
+                Assert.GreaterOrEqual(coping, 4 * 5, "seed " + seed + ": a course of stones under the lip (9 m: at least five)");
+                Assert.That(copingTop, Is.InRange(-0.12f, -ProceduralMeshes.CopingBelowTop), "seed " + seed + ": right under the lip");
+                Assert.That(copingFoot, Is.InRange(-ProceduralMeshes.MasonryFirstCourse, -0.3f), "seed " + seed + ": down to the first course");
+                Assert.Less(lowest, -height + 0.2f, "seed " + seed + ": the courses reach the face's foot (they ended 0.7 m over it)");
+                Object.DestroyImmediate(body);
+            }
         }
 
         /// <summary>The grass material reads vertex tones now: a mesh that wears it without any would be its palest grey.</summary>

@@ -248,7 +248,11 @@ Shader "CrimsonVeil/Silhouette"
                 half groundTone = 1.0, groundOn = 0.0;
                 #if defined(_GROUND_ON)
                 {
-                    groundOn = saturate(_GroundAll + 1.0 - i.tint.a);
+                    // (v0.258.0) vertex alpha 0: ground with the fitted stones; a half: ground that is one stone already
+                    // (a brick and its bed, a stone standing proud of the rock) - the lip, the washes and the shade, no
+                    // joints across it; 1: no ground, unless _GroundAll (a plain block has no vertex colours)
+                    groundOn = saturate(_GroundAll + (1.0 - i.tint.a) * 2.0);
+                    half fitted = saturate(abs(i.tint.a - 0.5) * 4.0 - 0.5);
                     float3 gn = abs(normalize(i.normalWS));
                     // the pattern lies in the face's own plane (a top read in x-y was streaks: its y does not change)
                     float2 face = gn.y > 0.7 ? i.positionWS.xz : (gn.x > 0.7 ? i.positionWS.zy : i.positionWS.xy);
@@ -267,7 +271,8 @@ Shader "CrimsonVeil/Silhouette"
                         float e0 = SAMPLE_TEXTURE2D_LOD(_CVCracks, sampler_CVCracks, cq * (1.0 / CV_CRACK_PERIOD), 0).r * CV_CRACK_RANGE;
                         float e1 = SAMPLE_TEXTURE2D_LOD(_CVCracks, sampler_CVCracks, (cq + toMoon) * (1.0 / CV_CRACK_PERIOD), 0).r * CV_CRACK_RANGE;
                         top = smoothstep(0.0, _GroundBevel, e0);
-                        bump = (top - smoothstep(0.0, _GroundBevel, e1)) * _GroundEmboss;
+                        bump = (top - smoothstep(0.0, _GroundBevel, e1)) * _GroundEmboss * fitted;
+                        top = lerp(1.0, top, fitted);
                     }
                     float sy = length(float3(UNITY_MATRIX_M._m01, UNITY_MATRIX_M._m11, UNITY_MATRIX_M._m21));
                     float under = max(0.0, (_GroundTopY - i.positionOS.y) * sy);

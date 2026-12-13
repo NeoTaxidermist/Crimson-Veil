@@ -87,12 +87,12 @@ v0.251.0 were kept in the session's scratchpad (`readme/terrain_before`).
   said of the stone on 2026-12-12 that its joins with the bricks do not sit right (below). The whole PlayMode ran
   on 2026-12-12 (v0.257.1): 352 of 353, the one failure the placeholder above.
 
-## Stones and bricks: what does not sit (decided 2026-12-12, not begun)
+## Stones and bricks: what does not sit (step A done in v0.258.0, step B waits for the user's word)
 
 The user: "Ale nejak mi nesedi ty prechody mez kameny a cihlamy. Jak bys to resil? Pouzivat oboje q neprovazovat?
 Vylepsit provazani? Nebo treba v kazdem levelu jine?" On the recommendation below, the same evening: "Udelame to
-co doporucujes, ale az zitra. Ted si to jenom zapis". So: step A, then step B, beginning on 2026-12-13. Nothing
-is changed yet.
+co doporucujes, ale az zitra. Ted si to jenom zapis". So: step A, then step B, beginning on 2026-12-13. Step A is
+built ("Step A as built" below); what follows here is the state before it and the plan.
 
 What is there, from the code and the stills:
 
@@ -127,7 +127,8 @@ The options, in the user's order, and what was recommended (2026-12-12):
     state is `C:\_ClaudeAI\unity\shots\kameny_a_cihly_ted.png`.
   - Step A, masonry: the shader's stones off on `TerrainStyle.Ruin` blocks. `groundOn` is `1 - vertex alpha`, so a
     half value would only fade the whole look: the mesh needs a second flag of its own (another channel) for
-    "ground without stones". The lip's light, the washes and the shade with depth stay; a brick keeps its tone.
+    "ground without stones" (as built it is a half value after all, with the shader's `groundOn` doubled: below).
+    The lip's light, the washes and the shade with depth stay; a brick keeps its tone.
   - Step A, rock: no boxes. Irregular proud stones (or none), their depth still within `ReliefProud`, so that the
     ivy and the hanging roots keep lying over them.
   - Then stills before and after to the user, and only after their word step B (teeth of bricks into the rock,
@@ -137,3 +138,45 @@ The options, in the user's order, and what was recommended (2026-12-12):
 - What would be touched: the `_GROUND_ON` part of the shader (a way to switch the stones off on a block, e.g. a
   second value of the vertex flag), `TerrainRelief`, `TerrainBlock`, `GroundLookPlayTests` and the terrain's
   EditMode tests; the ivy and the hanging roots lie over the relief (`ReliefProud`) and have to follow it.
+
+### Step A as built (v0.258.0, 2026-12-13; the user: "tak se do toho pust")
+
+One pattern a face. The seams between a rock block and a masonry one are still straight lines: that is step B.
+
+- **Two ground flags in the vertex alpha** (`ProceduralMeshes.Terrain`, the loop over `b.col` at its end):
+  - `GroundFlag` 0: ground with the shader's fitted stones. The rock's body, and every top (normal y over 0.7).
+  - `GroundPlainFlag` 0.5: ground that is one stone already: every vertex of the relief (a brick, a coping
+    stone, a stone standing proud of the rock) and masonry's faces (the bed the bricks lie in).
+  - 1: no ground (urns, plinths, posts), unless the material says `_GroundAll` (plain cubes).
+  - The shader: `groundOn = saturate(_GroundAll + (1 - a) * 2)`, so a half is full ground;
+    `fitted = saturate(abs(a - 0.5) * 4 - 0.5)` is 1 at alpha 0 and at 1 and 0 round a half. `fitted` scales the
+    joints' bump and lifts `top` to 1 (no dark joint); the washes, the lip and the shade with depth do not ask it.
+  - No other mesh has a vertex alpha between 0 and 1 (checked: `Terrain` is the only place that writes one).
+- **Masonry** (`TerrainRelief`, the Ruin branch). With the shader's stones gone, bare bed showed wherever no
+  brick lay: a strip under the lip and the last 0.7 m over the foot. So:
+  - A coping course under the lip: stones 1 to 1.9 m long from `CopingBelowTop` (0.05) down to the first
+    course, proud by `CopingProud` (0.012) only. That is less than `TerrainBlock.FaceProudAtLip` (0.02), so the
+    ivy and the hanging roots at the lip lie before it. It is the one piece of relief above `ReliefBelowTop`.
+  - The courses go down to the face's foot (`FootAt`: the outline's lowest point at that x), the last brick cut
+    to what is left (`MasonryLeast` 0.14, `MasonryFootClear` 0.04); under a floating block they follow its belly.
+- **Rock** (`TerrainRelief`, the rest). `RockStone(seed, centre, w, h, tilt)` gives an outline of 8 to 10
+  corners: a slab with every corner broken off, leaning ends, crooked long edges; convex, no corner sharper
+  than `RockStoneBluntest` (95 degrees; if the crooked one fails, the plain octagon is returned). Built with
+  `StonePoly`. A chip (a small `RockStone`) sits on a quarter of them.
+  - Tried and thrown out on the stills: stones 0.3 to 0.7 m tall and up to 1.6 m long with deep dips read as
+    blades. Now `h` 0.36 to 0.72, `w` at least 1.25 `h` and at most 1.3 m, dips up to 0.1 `h`.
+  - A band's stones all hanging from its top line read as a string of beads: each now sits a random way down
+    its band.
+  - `ReliefProud` and `ReliefBelowTop` are as they were, so the ivy needed no change.
+- **What it costs:** the terrain of the saved ruins went from 89,760 to 133,783 triangles (rock 54,640 to
+  93,101: a stone of 8 to 10 corners is about 40 triangles, a box was 18; masonry 35,120 to 40,682) and from
+  172,050 to 244,700 vertices. Not measured on the phone.
+- **Tests:** `GroundLookTests` (the flags by part, `RockStone`'s shape, the coping and the courses to the
+  foot), `IvyTests.TheFacesRelief_...` (knows the coping), `GroundLookPlayTests.AFaceThatIsOneStone_...` (a
+  face flagged plain: spread of brightness along a strip 0.05 against 0.16 with joints; lip 0.53, middle 0.31,
+  foot 0.23).
+- **Stills:** the local clip `TempReadmeMedia.M145_StonesAndBricks` (never committed) shoots rock, masonry and
+  four joins close and at the game's zoom, in true colours and in ink. The sheets before and after are
+  `C:\_ClaudeAI\unity\shots\kameny_krokA_*.png`.
+- **Open:** the user has not said yet whether the look sits. Step B on their word. Masonry now reads very
+  regular (step B's missing bricks would break it); the tall walls are near black, as before.

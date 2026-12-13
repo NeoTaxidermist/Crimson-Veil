@@ -83,8 +83,13 @@ namespace CrimsonVeil.World
             return pts;
         }
 
-        /// <summary>The vertex alpha by which a terrain body tells the Silhouette shader it is ground.</summary>
+        /// <summary>The vertex alpha by which a terrain body tells the Silhouette shader it is ground: the shader lays its
+        /// fitted stones there, the moonlit lip and the shade with depth.</summary>
         public const float GroundFlag = 0f;
+        /// <summary>(v0.258.0) Ground too, but one stone already - a brick of masonry and the bed it lies in, a stone
+        /// standing proud of the rock: the lip, the washes and the shade, and no fitted stones across it. (The user,
+        /// 2026-12-12: the stones and the bricks did not sit together - the stones' joints ran across the bricks.)</summary>
+        public const float GroundPlainFlag = 0.5f;
 
         /// <summary>Extruded terrain block mesh (front, back and side walls) from <see cref="TerrainOutline"/>.</summary>
         public static Mesh Terrain(float width, float height, float depth, TerrainStyle style, float roughness, int seed)
@@ -123,12 +128,21 @@ namespace CrimsonVeil.World
                     else b.Tri(a, c2, c1);
                 }
             }
+            int body = b.v.Count;
             TerrainRelief(b, outline, width, height, -hz, style, roughness, seed);
             b.tint = Color.white;
-            // (v0.252.0) the body says it is ground: the Silhouette shader lays its stone look (washes, beds, the
-            // moonlit lip, shade with depth) only where a vertex's alpha is GroundFlag - the urns, plinths and
-            // posts that wear the same material have none (alpha 1) and stay as they were
-            for (int i = 0; i < b.col.Count; i++) { var c = b.col[i]; c.a = GroundFlag; b.col[i] = c; }
+            // (v0.252.0) the body says it is ground: the Silhouette shader lays its stone look (washes, the moonlit
+            // lip, shade with depth) only where a vertex's alpha is a ground flag - the urns, plinths and posts that
+            // wear the same material have none (alpha 1) and stay as they were.
+            // (v0.258.0) One pattern a face: the shader's fitted stones only on the rock itself and on a top. What
+            // stands proud of a face is one stone each, and masonry's faces are its bricks and their bed.
+            for (int i = 0; i < b.col.Count; i++)
+            {
+                var c = b.col[i];
+                bool fitted = i < body && (style == TerrainStyle.Rock || b.n[i].y > 0.7f);
+                c.a = fitted ? GroundFlag : GroundPlainFlag;
+                b.col[i] = c;
+            }
             return b.ToMesh("Terrain");
         }
 
@@ -137,6 +151,84 @@ namespace CrimsonVeil.World
         public static float ReliefProud(TerrainStyle style, float roughness)
             => style == TerrainStyle.Ruin ? 0.11f : 0.16f * (0.5f + Mathf.Clamp01(roughness));
         public const float ReliefBelowTop = 0.38f;
+
+        /// <summary>
+        /// Masonry (v0.258.0): the bed showing between two stones, the first course's line under the top, the least
+        /// of a brick worth laying at the face's foot and how far it stays off that foot.
+        /// </summary>
+        public const float MasonryJoint = 0.06f, MasonryFirstCourse = 0.4f, MasonryLeast = 0.14f, MasonryFootClear = 0.04f;
+        /// <summary>
+        /// Masonry's coping: a course of long stones from this far under the top down to the first course, standing
+        /// only so proud of the face - less than what lies on the face at the lip (ivy, hanging roots:
+        /// <c>TerrainBlock.FaceProudAtLip</c>).
+        /// </summary>
+        public const float CopingBelowTop = 0.05f, CopingProud = 0.012f;
+
+        /// <summary>No corner of one of the rock's proud stones is sharper than this (degrees); a box's are 90.</summary>
+        public const float RockStoneBluntest = 95f;
+
+        /// <summary>
+        /// (v0.258.0) The outline of one of the rock's proud stones (counter-clockwise), inside a box
+        /// <paramref name="w"/> by <paramref name="h"/> round <paramref name="centre"/>, tilted: a slab with every
+        /// corner broken off, its ends leaning, its long edges crooked - 8 to 10 corners, convex, none sharper
+        /// than <see cref="RockStoneBluntest"/>. (Meant for stones broader than they are tall.)
+        /// </summary>
+        public static List<Vector2> RockStone(int seed, Vector2 centre, float w, float h, float tiltDeg)
+        {
+            var rnd = new System.Random(seed);
+            float R(float a, float c) => a + (float)rnd.NextDouble() * (c - a);
+            float hx = w * 0.5f, hy = h * 0.5f;
+            // each corner of the box is broken off: so far along the stone's end and so far along its long edge
+            // (bottom-left, bottom-right, top-right, top-left)
+            var cutX = new float[4]; var cutY = new float[4]; var dip = new float[4];
+            for (int i = 0; i < 4; i++)
+            {
+                dip[i] = R(0f, 0.1f) * h;
+                float end = R(0.14f, 0.24f) * h;
+                cutY[i] = dip[i] + end;
+                cutX[i] = Mathf.Min(R(0.35f, 0.9f) * h, 0.3f * w, end * 2.7f);
+            }
+            float lean = R(-0.25f, 0.25f);
+            float ridgeBottom = R(0.3f, 0.7f), ridgeTop = R(0.3f, 0.7f);
+            bool hasRidgeBottom = rnd.NextDouble() < 0.6, hasRidgeTop = rnd.NextDouble() < 0.6;
+            var rot = Quaternion.Euler(0f, 0f, tiltDeg);
+            for (int plain = 0; ; plain++)
+            {
+                // (the plain stone - no dips, no ridges - is the one sure to be blunt enough)
+                float k = plain == 0 ? 1f : 0f;
+                var pts = new List<Vector2>(10);
+                float bl = -hx + cutX[0], br = hx - cutX[1], tr = hx - cutX[2], tl = -hx + cutX[3];
+                pts.Add(new Vector2(bl, -hy + dip[0] * k));
+                if (hasRidgeBottom && plain == 0) pts.Add(new Vector2(Mathf.Lerp(bl, br, ridgeBottom), -hy));
+                pts.Add(new Vector2(br, -hy + dip[1] * k));
+                pts.Add(new Vector2(hx, -hy + cutY[1]));
+                pts.Add(new Vector2(hx, hy - cutY[2]));
+                pts.Add(new Vector2(tr, hy - dip[2] * k));
+                if (hasRidgeTop && plain == 0) pts.Add(new Vector2(Mathf.Lerp(tr, tl, ridgeTop), hy));
+                pts.Add(new Vector2(tl, hy - dip[3] * k));
+                pts.Add(new Vector2(-hx, hy - cutY[3]));
+                pts.Add(new Vector2(-hx, -hy + cutY[0]));
+                for (int i = 0; i < pts.Count; i++)
+                {
+                    var p = rot * new Vector3(pts[i].x + pts[i].y * lean, pts[i].y, 0f);
+                    pts[i] = centre + new Vector2(p.x, p.y);
+                }
+                if (plain > 0 || SharpestCorner(pts) >= RockStoneBluntest) return pts;
+            }
+        }
+
+        /// <summary>The sharpest corner (degrees inside) of a counter-clockwise polygon; 0 if it is not convex.</summary>
+        public static float SharpestCorner(IReadOnlyList<Vector2> poly)
+        {
+            float sharpest = 180f;
+            for (int i = 0; i < poly.Count; i++)
+            {
+                Vector2 into = poly[i] - poly[(i + poly.Count - 1) % poly.Count], on = poly[(i + 1) % poly.Count] - poly[i];
+                if (into.x * on.y - into.y * on.x <= 0f) return 0f;
+                sharpest = Mathf.Min(sharpest, 180f - Vector2.Angle(into, on));
+            }
+            return sharpest;
+        }
 
         /// <summary>
         /// Carved front face: rock gets protruding strata slabs (tilted a little, moonlit on top), ruin
@@ -152,49 +244,97 @@ namespace CrimsonVeil.World
 
             if (style == TerrainStyle.Ruin)
             {
-                float ch = 0.48f;
+                // (the face's foot under a place on it: the lowest the outline goes there)
+                float FootAt(float px)
+                {
+                    float low = float.MaxValue;
+                    for (int i = 0, j = outline.Count - 1; i < outline.Count; j = i++)
+                    {
+                        Vector2 a = outline[i], c = outline[j];
+                        if ((a.x > px) == (c.x > px)) continue;
+                        low = Mathf.Min(low, a.y + (px - a.x) / (c.x - a.x) * (c.y - a.y));
+                    }
+                    return low;
+                }
+                float half = MasonryJoint * 0.5f;
+                // (v0.258.0) The coping: a course of long stones under the lip, all but flush with the face - what lies
+                // on the face there (ivy, hanging roots) lies before it. The strip was bare bed: the shader's fitted
+                // stones showed in it, as they did across the bricks.
+                for (float x = -hw; x < hw;)
+                {
+                    float xe = x + R(1f, 1.9f);
+                    if (xe > hw - 0.6f) xe = hw;   // no sliver at the end
+                    float left = x + half, right = xe - half, top = -CopingBelowTop, foot = -MasonryFirstCourse + half;
+                    Color tone = StoneTone(rnd, 1f);
+                    x = xe;
+                    if (right - left <= 0.2f || !Inside(left, top - 0.005f) || !Inside(right, top - 0.005f)) continue;
+                    b.tint = tone;
+                    Stone(b, new Vector2((left + right) * 0.5f, (top + foot) * 0.5f), right - left, top - foot, z, CopingProud, 0.01f);
+                }
+                // The courses. (v0.258.0) They go down to the face's foot, the last of them cut to what is left of it,
+                // and under a floating block's belly as far as the stone does: under them was bare bed too.
+                float ch = 0.48f, lowest = float.MaxValue;
+                foreach (var p in outline) lowest = Mathf.Min(lowest, p.y);
                 int row = 0;
-                for (float y = -0.4f; y - ch > bottom; y -= ch, row++)
+                for (float y = -MasonryFirstCourse; y - half - MasonryLeast > lowest + MasonryFootClear; y -= ch, row++)
                 {
                     float x = -hw + (row % 2 == 1 ? 0.35f : 0f);
                     while (x < hw)
                     {
-                        float w = R(0.7f, 1.3f), xe = Mathf.Min(hw, x + w);
-                        float cx = (x + xe) * 0.5f, cy = y - ch * 0.5f, sw = xe - x - 0.06f, sh = ch - 0.06f;
-                        if (sw > 0.2f && Inside(cx - sw * 0.5f, cy) && Inside(cx + sw * 0.5f, cy) && Inside(cx, cy - sh * 0.5f))
-                        {
-                            b.tint = StoneTone(rnd, 1f);
-                            Stone(b, new Vector2(cx, cy), sw, sh, z, R(0.06f, 0.11f), 0.07f, R(-1f, 1f));
-                        }
+                        float xe = Mathf.Min(hw, x + R(0.7f, 1.3f));
+                        float left = x + half, right = xe - half, mid = (x + xe) * 0.5f, top = y - half;
+                        Color tone = StoneTone(rnd, 1f);
+                        float proud = R(0.06f, 0.11f), tilt = R(-1f, 1f);
                         x = xe;
+                        if (right - left <= 0.2f) continue;
+                        float under = Mathf.Max(FootAt(left), Mathf.Max(FootAt(mid), FootAt(right))) + MasonryFootClear;
+                        float foot = Mathf.Max(top - (ch - MasonryJoint), under);
+                        if (top - foot < MasonryLeast) continue;
+                        float cy = (top + foot) * 0.5f;
+                        if (!Inside(left, cy) || !Inside(right, cy) || !Inside(left, top - 0.01f) || !Inside(right, top - 0.01f)) continue;
+                        b.tint = tone;
+                        Stone(b, new Vector2(mid, cy), right - left, top - foot, z, proud, 0.07f, tilt);
                     }
                 }
                 return;
             }
 
-            // Rock strata: slabs in rough bands, some missing, the band spacing varies.
+            // Rock: stones standing proud of the face in rough bands, some missing, the bands' spacing varies.
+            // (v0.258.0) Irregular ones (RockStone): they were boxes - dressed blocks stuck on a cliff of fitted stones.
+            bool AllInside(List<Vector2> poly) { foreach (var p in poly) if (!Inside(p.x, p.y)) return false; return true; }
             float rough = Mathf.Clamp01(roughness);
-            for (float y = -0.38f; y > bottom; y -= R(0.42f, 0.75f))
+            float bandTop = -ReliefBelowTop;
+            while (bandTop > bottom)
             {
+                float band = R(0.65f, 1.05f);
                 float x = -hw + R(0f, 0.5f);
                 while (x < hw)
                 {
-                    float w = R(0.5f, 1.7f), h = R(0.16f, 0.4f);
-                    float cx = x + w * 0.5f, cy = y - h * 0.5f;
-                    x += w + R(0.04f, 0.3f);
-                    if (rnd.NextDouble() < 0.3) continue; // gap: the raw rock behind shows
+                    // (broad rather than long: as long thin slabs they read as blades, not as stones of the cliff)
+                    float h = R(0.36f, Mathf.Min(0.72f, band - 0.12f)), w = Mathf.Max(R(0.6f, 1.3f), h * 1.25f);
+                    // (each a little lower in its band than the last: a row of them in one line read as a string of beads)
+                    float cx = x + w * 0.5f, cy = bandTop - h * 0.5f - R(0f, Mathf.Max(0f, band - h - 0.14f));
+                    x += w + R(0.05f, 0.4f);
                     float tilt = R(-6f, 6f) * rough;
-                    var rot = Quaternion.Euler(0f, 0f, tilt);
-                    Vector3 ex = rot * new Vector3(w * 0.5f, 0f, 0f), ey = rot * new Vector3(0f, h * 0.5f, 0f);
-                    if (!Inside(cx - ex.x - ey.x, cy - ex.y - ey.y) || !Inside(cx + ex.x - ey.x, cy + ex.y - ey.y) ||
-                        !Inside(cx - ex.x + ey.x, cy - ex.y + ey.y) || !Inside(cx + ex.x + ey.x, cy + ex.y + ey.y)) continue;
-                    float proud = R(0.06f, 0.16f) * (0.5f + rough);
-                    b.tint = StoneTone(rnd, 1.05f);
-                    Stone(b, new Vector2(cx, cy), w, h, z, proud, R(0.05f, 0.1f), tilt);
-                    // A chipped smaller stone sitting on some slabs.
-                    if (rnd.NextDouble() < 0.25 && Inside(cx, cy + h * 0.5f + 0.12f) && cy + h * 0.5f + 0.2f < -0.32f)
-                        b.Box(new Vector3(cx + R(-w, w) * 0.3f, cy + h * 0.5f + 0.08f, z - proud * 0.4f), new Vector3(R(0.15f, 0.35f), R(0.1f, 0.18f), proud * 0.8f), Quaternion.Euler(0f, 0f, R(-15f, 15f)));
+                    float proud = R(0.06f, 0.16f) * (0.5f + rough), bevel = R(0.05f, 0.1f);
+                    int shape = rnd.Next();
+                    bool gap = rnd.NextDouble() < 0.35, chip = rnd.NextDouble() < 0.25;
+                    float chipAt = R(-0.3f, 0.3f), chipW = R(0.22f, 0.4f), chipH = R(0.14f, 0.22f), chipTilt = R(-15f, 15f);
+                    Color tone = StoneTone(rnd, 1.05f);
+                    if (gap) continue;   // the raw rock behind shows
+                    var stone = RockStone(shape, new Vector2(cx, cy), w, h, tilt);
+                    if (!AllInside(stone)) continue;
+                    b.tint = tone;
+                    StonePoly(b, stone, z, proud, bevel);
+                    // A chip of rock sitting on some of them (never nearer the top than the stones themselves may be).
+                    if (!chip) continue;
+                    var small = RockStone(shape ^ 0x5bd1, new Vector2(cx + chipAt * w, cy + h * 0.5f + chipH * 0.5f + 0.02f), chipW, chipH, chipTilt);
+                    float highest = float.MinValue;
+                    foreach (var p in small) highest = Mathf.Max(highest, p.y);
+                    if (highest > -ReliefBelowTop + 0.08f || !AllInside(small)) continue;
+                    StonePoly(b, small, z, proud * 0.8f, bevel * 0.7f);
                 }
+                bandTop -= band;
             }
         }
 

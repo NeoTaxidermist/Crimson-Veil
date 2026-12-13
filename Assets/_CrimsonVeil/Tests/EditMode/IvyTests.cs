@@ -138,7 +138,8 @@ namespace CrimsonVeil.Tests
         }
 
         /// <summary>The numbers the ivy trusts: nothing of a face's relief stands prouder than <see cref="ProceduralMeshes.ReliefProud"/>
-        /// or begins higher than <see cref="ProceduralMeshes.ReliefBelowTop"/> less a tilted slab's corner.</summary>
+        /// or begins higher than <see cref="ProceduralMeshes.ReliefBelowTop"/> less a tilted slab's corner. (v0.258.0) But for
+        /// masonry's coping under the lip, which is all but flush: the ivy at the lip lies before it.</summary>
         [Test]
         public void TheFacesRelief_IsNoProuderThanTheIvyIsToldItIs()
         {
@@ -152,13 +153,21 @@ namespace CrimsonVeil.Tests
                         string who = style + " rough " + rough + " seed " + seed;
                         float told = ProceduralMeshes.ReliefProud(style, rough);
                         float highest = float.NegativeInfinity, proudest = 0f;
+                        int coping = 0;
                         foreach (var p in body.vertices)
                         {
                             float proud = -depth * 0.5f - p.z;
                             if (proud < 1e-3f) continue;
                             proudest = Mathf.Max(proudest, proud);
+                            if (style == TerrainStyle.Ruin && p.y > -ProceduralMeshes.MasonryFirstCourse && proud <= ProceduralMeshes.CopingProud + 1e-4f)
+                            {
+                                coping++;
+                                continue;
+                            }
                             highest = Mathf.Max(highest, p.y);
                         }
+                        Assert.Less(ProceduralMeshes.CopingProud, TerrainBlock.FaceProudAtLip, "the ivy at the lip lies before the coping");
+                        if (style == TerrainStyle.Ruin) Assert.Greater(coping, 0, who + ": masonry has its coping");
                         Assert.LessOrEqual(proudest, told + 1e-3f, who);
                         if (proudest > 0f) Assert.Less(highest, -(ProceduralMeshes.ReliefBelowTop - 0.1f), who + ": the highest of its proud stones");
                     }
